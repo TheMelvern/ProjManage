@@ -181,7 +181,7 @@ try {
   await page.reload();
   assert.equal(await page.getByLabel('Project name (required)').inputValue(),'Approved Browser Project');
   const nextStep = page.getByRole('button',{name:'Next',exact:true});
-  await page.getByText('Select members and roles',{exact:true}).click();
+  await page.getByText('Add project member',{exact:true}).click();
   await page.locator('.team-option input:enabled').first().check();
   await nextStep.click();
   await page.getByRole('radio',{name:/Waterfall/}).check();
