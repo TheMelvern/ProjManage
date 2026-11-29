@@ -218,87 +218,98 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     : <form id="project-charter-form" onSubmit={create} className="charter-wizard">
       <div className="main-fields">
         {step === 0 &&
-        <section className="project-info-step" aria-labelledby="project-info-title">
-          <header className="project-info-intro">
+        <section className="project-composer" aria-labelledby="project-info-title">
+          <header className="project-composer-head">
             <div>
               <span className="project-info-kicker">Project setup</span>
               <h2 id="project-info-title">Project information</h2>
-              <p>Define the project identity, delivery window and people who will be involved. <span className="required-note"><span aria-hidden="true">*</span> Required fields</span></p>
+              <p>Set the core project details before building the workflow and schedule.</p>
             </div>
-            <span className="project-creator">Created by <strong>{profile.name || profile.email || 'Current user'}</strong></span>
+            <div className="composer-created-by"><span>Created by</span><strong>{profile.name || profile.email || 'Current user'}</strong></div>
           </header>
 
-          <div className="project-info-card">
-            <header className="project-info-card-head">
-              <span className="project-info-card-icon"><Icon name="folder_open"/></span>
-              <div><h3>Project details</h3><p>Core information used across the portal and reporting.</p></div>
-            </header>
-            <div className="field-grid project-details-grid">
-              <label className="wide">Project name <span className="required-asterisk" aria-hidden="true">*</span>
-                <input value={name} onChange={event => update("name", event.target.value)} required minLength={2} maxLength={140} placeholder="e.g. Customer self-service portal" />
+          <div className="composer-body">
+            <label className="composer-field composer-span-all">Project name <span className="required-asterisk" aria-hidden="true">*</span>
+              <input value={name} onChange={event => update("name", event.target.value)} required minLength={2} maxLength={140} placeholder="e.g. Customer self-service portal" />
+            </label>
+
+            <div className="composer-grid composer-grid-two">
+              <label className="composer-field">Planned start
+                <SmartDatePicker modelValue={startDate} ariaLabel="Planned start date" onChange={value => update("startDate", value)} />
               </label>
-              <label>Client / business unit
+              <label className="composer-field">Planned end
+                <SmartDatePicker modelValue={endDate} ariaLabel="Planned end date" onChange={value => update("endDate", value)} min={startDate} />
+              </label>
+            </div>
+
+            <div className="composer-grid composer-grid-three">
+              <div className="composer-field">
+                <span className="composer-label">Created by</span>
+                <div className="composer-readonly"><i className="member-avatar" aria-hidden="true">{(profile.name || profile.email || 'U').split(/\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase()}</i><span>{profile.name || profile.email || 'Current user'}</span></div>
+              </div>
+              <label className="composer-field">Priority
+                <SmartSelect ariaLabel="Project priority" modelValue={draft.priority} options={['LOW','MEDIUM','HIGH','CRITICAL'].map(value=>({value,label:value[0]+value.slice(1).toLowerCase()}))} onChange={v=>update('priority',String(v))}/>
+              </label>
+              <label className="composer-field">Status
+                <SmartSelect ariaLabel="Project status" modelValue={draft.status} options={['PLANNING','ACTIVE','ON_HOLD','COMPLETED','CANCELLED'].map(value=>({value,label:value[0]+value.slice(1).toLowerCase().replace('_',' ')}))} onChange={v=>update('status',String(v))}/>
+              </label>
+            </div>
+
+            <div className="composer-field composer-members">
+              <span className="composer-label">Project members <span className="required-asterisk" aria-hidden="true">*</span></span>
+              <div className="member-token-field">
+                <div className="member-token-list">
+                  {team.map(member=><span className="member-token" key={member.userId}>
+                    <i className="member-avatar" aria-hidden="true">{member.name.split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</i>
+                    <span>{member.name}</span>
+                    <button type="button" aria-label={'Remove '+member.name+' from project team'} onClick={()=>update('team',draft.team.filter(item=>item.userId!==member.userId))}><Icon name="close"/></button>
+                  </span>)}
+                  {!team.length && <span className="member-token-placeholder">Add at least one project member</span>}
+                </div>
+                <details className="member-picker compact-member-picker">
+                  <summary aria-label="Add or manage project members" title="Add or manage project members"><Icon name="add"/><span>{team.length ? 'Manage' : 'Add member'}</span><Icon name="expand_more"/></summary>
+                  <div className="member-picker-body">
+                    <div className="member-search"><Icon name="search"/><input type="search" aria-label="Find team members" placeholder="Find a name or department" value={memberSearch} onChange={e=>setMemberSearch(e.target.value)}/></div>
+                    {teamState === 'loading' && <p role="status">Loading workspace users…</p>}
+                    {teamState === 'failed' && <p role="alert">Could not load workspace users. <button type="button" onClick={()=>setRetry(retry+1)}>Retry</button></p>}
+                    {teamState==='ready' && !matchingMembers.length && <p>No matching members.</p>}
+                    {matchingMembers.map(member=>{
+                      const selected = draft.team.some(item=>item.userId===member.id);
+                      return <div key={member.id} className="plan-member"><label className="team-option"><input type="checkbox" checked={selected} disabled={!selected && member.status!=='ACTIVE'}
+                        onChange={()=>update('team', selected ? draft.team.filter(item=>item.userId!==member.id) : [...draft.team,{userId:member.id,name:member.name,projectRole:"Team member",plannedHours:0}])} />
+                        <i className="member-avatar" aria-hidden="true">{member.name.split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</i><span>{member.name}</span><small>{member.status==='ACTIVE'?member.department:member.status.toLowerCase()}</small></label>
+                        {selected && <label className="plan-role">Project role<input maxLength={80} value={draft.team.find(item=>item.userId===member.id)?.projectRole ?? 'Team member'}
+                          onChange={event=>update('team', draft.team.map(item=>item.userId===member.id ? {...item,projectRole:event.target.value} : item))} /></label>}
+                      </div>;
+                    })}
+                    {teamState==='ready' && draft.team.filter(item=>!members.some(m=>m.id===item.userId)).map(item=><label key={item.userId} className="team-option">
+                      <input type="checkbox" checked onChange={()=>update('team',draft.team.filter(m=>m.userId!==item.userId))}/>{item.name} (unavailable)</label>)}
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <div className="composer-grid composer-grid-three composer-secondary-fields">
+              <label className="composer-field">Client / business unit
                 <input value={client} onChange={event => update("client", event.target.value)} maxLength={140} placeholder="Internal or external customer" />
               </label>
-              <label>Country
+              <label className="composer-field">Country
                 <input autoComplete="country-name" maxLength={100} value={draft.country} onChange={event=>update("country",event.target.value)} placeholder="e.g. Malaysia" />
               </label>
-              <label>Project reference
+              <label className="composer-field">Project reference
                 <input value={reference} onChange={event => update("reference", event.target.value)} maxLength={40} placeholder="Internal reference" />
               </label>
             </div>
-            <label className="stacked project-overview">Overview and outcome
-              <textarea value={description} onChange={event => update("description", event.target.value)} rows={4} maxLength={1500} placeholder="Business objective, scope, key deliverables and success criteria" />
+
+            <label className="composer-field composer-span-all">Overview and outcome
+              <textarea value={description} onChange={event => update("description", event.target.value)} rows={5} maxLength={1500} placeholder="Business objective, scope, key deliverables and success criteria" />
             </label>
           </div>
 
-          <div className="project-info-card">
-            <header className="project-info-card-head">
-              <span className="project-info-card-icon"><Icon name="calendar_month"/></span>
-              <div><h3>Planning</h3><p>Set the project window and current delivery state.</p></div>
-            </header>
-            <div className="field-grid planning-fields">
-              <label>Planned start <SmartDatePicker modelValue={startDate} ariaLabel="Planned start date" onChange={value => update("startDate", value)} /></label>
-              <label>Planned end <SmartDatePicker modelValue={endDate} ariaLabel="Planned end date" onChange={value => update("endDate", value)} min={startDate} /></label>
-              <label>Priority<SmartSelect ariaLabel="Project priority" modelValue={draft.priority} options={['LOW','MEDIUM','HIGH','CRITICAL'].map(value=>({value,label:value[0]+value.slice(1).toLowerCase()}))} onChange={v=>update('priority',String(v))}/></label>
-              <label>Status<SmartSelect ariaLabel="Project status" modelValue={draft.status} options={['PLANNING','ACTIVE','ON_HOLD','COMPLETED','CANCELLED'].map(value=>({value,label:value[0]+value.slice(1).toLowerCase().replace('_',' ')}))} onChange={v=>update('status',String(v))}/></label>
-            </div>
-          </div>
-
-          <div className="project-info-card project-team-card">
-            <header className="project-info-card-head">
-              <span className="project-info-card-icon"><Icon name="groups"/></span>
-              <div><h3>Project team <span className="required-asterisk" aria-hidden="true">*</span></h3><p>Add at least one member and define their responsibilities.</p></div>
-              <span className="team-count">{team.length} {team.length===1?'member':'members'}</span>
-            </header>
-
-            {team.length>0 && <ul className="selected-team team-roster" aria-label="Selected team members">{team.map(member=><li key={member.userId}>
-              <i className="member-avatar" aria-hidden="true">{member.name.split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</i>
-              <span className="selected-member-copy"><strong>{member.name}</strong><small>{member.projectRole || 'Team member'}</small></span>
-              <button type="button" aria-label={'Remove '+member.name+' from project team'} onClick={()=>update('team',draft.team.filter(item=>item.userId!==member.userId))}><Icon name="close"/></button>
-            </li>)}</ul>}
-
-            <details className="member-picker">
-              <summary><Icon name="add"/><span>{team.length ? 'Add or manage project members' : 'Add project members'}</span><Icon name="expand_more"/></summary>
-              <div className="member-picker-body">
-                <div className="member-search"><Icon name="search"/><input type="search" aria-label="Find team members" placeholder="Find a name or department" value={memberSearch} onChange={e=>setMemberSearch(e.target.value)}/></div>
-                {teamState === 'loading' && <p role="status">Loading workspace users…</p>}
-                {teamState === 'failed' && <p role="alert">Could not load workspace users. <button type="button" onClick={()=>setRetry(retry+1)}>Retry</button></p>}
-                {teamState==='ready' && !matchingMembers.length && <p>No matching members.</p>}
-                {matchingMembers.map(member=>{
-                  const selected = draft.team.some(item=>item.userId===member.id);
-                  return <div key={member.id} className="plan-member"><label className="team-option"><input type="checkbox" checked={selected} disabled={!selected && member.status!=='ACTIVE'}
-                    onChange={()=>update('team', selected ? draft.team.filter(item=>item.userId!==member.id) : [...draft.team,{userId:member.id,name:member.name,projectRole:"Team member",plannedHours:0}])} />
-                    <i className="member-avatar" aria-hidden="true">{member.name.split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</i><span>{member.name}</span><small>{member.status==='ACTIVE'?member.department:member.status.toLowerCase()}</small></label>
-                    {selected && <label className="plan-role">Project role<input maxLength={80} value={draft.team.find(item=>item.userId===member.id)?.projectRole ?? 'Team member'}
-                      onChange={event=>update('team', draft.team.map(item=>item.userId===member.id ? {...item,projectRole:event.target.value} : item))} /></label>}
-                  </div>;
-                })}
-                {teamState==='ready' && draft.team.filter(item=>!members.some(m=>m.id===item.userId)).map(item=><label key={item.userId} className="team-option">
-                  <input type="checkbox" checked onChange={()=>update('team',draft.team.filter(m=>m.userId!==item.userId))}/>{item.name} (unavailable)</label>)}
-              </div>
-            </details>
-          </div>
+          <footer className="project-composer-note">
+            <span><span className="required-asterisk" aria-hidden="true">*</span> Required information</span>
+            <span>Project details stay editable until the request is submitted for approval.</span>
+          </footer>
         </section>}
         {step === 1 && <>
         <section className="studio-sheet planning-board"><header className="planning-identity"><div className="planning-symbol"><Icon name="delivery"/></div>
