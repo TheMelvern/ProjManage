@@ -163,7 +163,7 @@ export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,ed
   },[tasks,team,start,end,projectName,view,writable,scale]);
 
   return <div ref={panel} className={view==='Gantt'?'compact-project-gantt chart-panel':'chart-panel'}>
-    <div className="plan-tools">{!expanded && actions}<div className="plan-utilities">
+    <div className="plan-tools"><div className="plan-utilities">
       {view==='Gantt' && <button type="button" onClick={()=>{const chart=instance.current;if(chart){const now=new Date();if(now<chart.config.start_date! || now>chart.config.end_date!)setMessage('Today is outside the project schedule.');else {chart.showDate(now);setMessage('');}}}}>Today</button>}
       <button type="button" aria-expanded={filterOpen} onClick={()=>{setFilterOpen(!filterOpen);if(filterOpen)setQuery('');}}><Icon name="tune"/>Filter</button>
       {view==='Gantt' && <label className="plan-scale"><Icon name="calendar_month"/><select aria-label="Timeline scale" value={scale} onChange={e=>setScale(e.target.value)}>{['Auto','Days','Weeks','Months'].map(unit=><option key={unit}>{unit}</option>)}</select></label>}
