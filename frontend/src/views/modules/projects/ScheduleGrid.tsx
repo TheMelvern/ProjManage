@@ -18,5 +18,5 @@ const Chart = lazy(() => import('./DhtmlxSchedule'));
 
 export function ScheduleGrid(props: ScheduleProps) {
   const Schedule = props.view === 'Kanban' ? Board : Chart;
-  return <Suspense fallback={<p role="status">Loading schedule…</p>}>{props.actions && <div className="plan-tools">{props.actions}</div>}<Schedule {...props}/></Suspense>;
+  return <>{props.actions && <div className="plan-tools">{props.actions}</div>}<Suspense fallback={<p role="status">Loading schedule…</p>}><Schedule {...props}/></Suspense></>;
 }
