@@ -192,6 +192,10 @@ try {
   if (await page.getByRole('heading',{name:'Review project'}).count() === 0) {
     await page.locator('#project-charter-form button[type=submit]').click();
   }
+  if (await page.getByRole('heading',{name:'Review project'}).count() === 0) {
+    const validation = await page.locator('[role=alert]').allTextContents();
+    throw new Error('Project review did not open: ' + validation.join(' | '));
+  }
   await page.getByRole('heading',{name:'Review project'}).waitFor();
   await page.getByRole('button',{name:'Submit project for approval'}).click();
   await page.getByRole('heading',{name:'Project submitted for approval'}).waitFor({timeout:15000});
