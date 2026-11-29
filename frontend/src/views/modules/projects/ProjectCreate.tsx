@@ -218,34 +218,85 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     : <form id="project-charter-form" onSubmit={create} className="charter-wizard">
       <div className="main-fields">
         {step === 0 && 
-        <section className="studio-sheet"><header className="sheet-head"><Icon name="folder_open"/><h2>Project info</h2></header>
-          <div className="field-grid"><label className="wide">Project name (required) <input value={name} onChange={event => update("name", event.target.value)} required minLength={2} maxLength={140} placeholder="e.g. Customer self-service portal" /></label></div>
-          <div className="field-grid"><label>Planned start <SmartDatePicker modelValue={startDate} ariaLabel="Planned start date" onChange={value => update("startDate", value)} /></label>
-          <label>Planned end <SmartDatePicker modelValue={endDate} ariaLabel="Planned end date" onChange={value => update("endDate", value)} min={startDate} /></label></div>
-<div className="info-trio"><label>Created by<input readOnly value={profile.name || profile.email || ''}/></label>
-          <label>Priority<SmartSelect ariaLabel="Project priority" modelValue={draft.priority} options={['LOW','MEDIUM','HIGH','CRITICAL'].map(value=>({value,label:value[0]+value.slice(1).toLowerCase()}))} onChange={v=>update('priority',String(v))}/></label>
-          <label>Status<SmartSelect ariaLabel="Project status" modelValue={draft.status} options={['PLANNING','ACTIVE','ON_HOLD','COMPLETED','CANCELLED'].map(value=>({value,label:value[0]+value.slice(1).toLowerCase().replace('_',' ')}))} onChange={v=>update('status',String(v))}/></label></div>
-<div className="info-members"><strong>Members</strong>          {team.length>0 && <ul className="selected-team" aria-label="Selected team members">{team.map(member=><li key={member.userId}>
-            {member.name}<button type="button" aria-label={'Remove '+member.name+' from project team'} onClick={()=>update('team',draft.team.filter(item=>item.userId!==member.userId))}><Icon name="close"/></button>
-          </li>)}</ul>}
-<details><summary>Select members and roles</summary>          <div className="member-search"><Icon name="search"/><input type="search" aria-label="Find team members" placeholder="Find a name or department" value={memberSearch} onChange={e=>setMemberSearch(e.target.value)}/></div>
-          {teamState === 'loading' && <p role="status">Loading workspace users…</p>}
-          {teamState === 'failed' && <p role="alert">Could not load workspace users. <button type="button" onClick={()=>setRetry(retry+1)}>Retry</button></p>}
-          {teamState==='ready' && !matchingMembers.length && <p>No matching members.</p>}
-          {matchingMembers.map(member=>{
-            const selected = draft.team.some(item=>item.userId===member.id);
-            return <div key={member.id} className="plan-member"><label className="team-option"><input type="checkbox" checked={selected} disabled={!selected && member.status!=='ACTIVE'}
-              onChange={()=>update('team', selected ? draft.team.filter(item=>item.userId!==member.id) : [...draft.team,{userId:member.id,name:member.name,projectRole:"Team member",plannedHours:0}])} />
-              <i className="member-avatar" aria-hidden="true">{member.name.split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</i><span>{member.name}</span><small>{member.status==='ACTIVE'?member.department:member.status.toLowerCase()}</small></label>
-              {selected && <label className="plan-role">Project role<input maxLength={80} value={draft.team.find(item=>item.userId===member.id)?.projectRole ?? 'Team member'}
-                onChange={event=>update('team', draft.team.map(item=>item.userId===member.id ? {...item,projectRole:event.target.value} : item))} /></label>}
-            </div>;
-          })}
-          {teamState==='ready' && draft.team.filter(item=>!members.some(m=>m.id===item.userId)).map(item=><label key={item.userId} className="team-option">
-            <input type="checkbox" checked onChange={()=>update('team',draft.team.filter(m=>m.userId!==item.userId))}/>{item.name} (unavailable)</label>)}
+        <section className="studio-sheet project-info-workspace">
+          <header className="project-info-intro">
+            <div>
+              <span className="project-info-kicker">Project setup</span>
+              <h2>Project information</h2>
+              <p>Define the project identity, delivery window and people responsible for moving it forward.</p>
+            </div>
+            <span className="project-owner-meta"><Icon name="person"/><span>Created by <strong>{profile.name || profile.email || 'Current user'}</strong></span></span>
+          </header>
 
-</details></div><div className="field-grid"><label>Client / business unit (optional) <input value={client} onChange={event => update("client", event.target.value)} maxLength={140} placeholder="Internal or external customer" /></label><label>Country (optional)<input autoComplete="country-name" maxLength={100} value={draft.country} onChange={event=>update("country",event.target.value)} /></label><label>Project reference (optional) <input value={reference} onChange={event => update("reference", event.target.value)} maxLength={40} placeholder="Optional internal reference" /></label></div>
-          <label className="stacked">Overview and outcome <textarea value={description} onChange={event => update("description", event.target.value)} rows={5} maxLength={1500} placeholder="Business objective, scope, key deliverables and success criteria" /></label>
+          <section className="project-info-card" aria-labelledby="project-details-title">
+            <header className="project-info-card-head">
+              <span className="project-info-card-icon"><Icon name="folder_open"/></span>
+              <div><h3 id="project-details-title">Project details</h3><p>Core information used throughout the workspace.</p></div>
+            </header>
+            <div className="project-info-grid">
+              <label className="wide">Project name <span className="required-mark">Required</span>
+                <input value={name} onChange={event => update("name", event.target.value)} required minLength={2} maxLength={140} placeholder="e.g. Customer self-service portal" />
+              </label>
+              <label>Client / business unit <span className="optional-mark">Optional</span>
+                <input value={client} onChange={event => update("client", event.target.value)} maxLength={140} placeholder="Internal or external customer" />
+              </label>
+              <label>Country <span className="optional-mark">Optional</span>
+                <input autoComplete="country-name" maxLength={100} value={draft.country} onChange={event=>update("country",event.target.value)} placeholder="e.g. Malaysia" />
+              </label>
+              <label>Project reference <span className="optional-mark">Optional</span>
+                <input value={reference} onChange={event => update("reference", event.target.value)} maxLength={40} placeholder="Optional internal reference" />
+              </label>
+              <label className="wide">Overview and outcome
+                <textarea value={description} onChange={event => update("description", event.target.value)} rows={4} maxLength={1500} placeholder="Business objective, scope, key deliverables and success criteria" />
+              </label>
+            </div>
+          </section>
+
+          <section className="project-info-card" aria-labelledby="project-planning-title">
+            <header className="project-info-card-head">
+              <span className="project-info-card-icon"><Icon name="calendar_month"/></span>
+              <div><h3 id="project-planning-title">Planning</h3><p>Set the initial delivery window, priority and lifecycle status.</p></div>
+            </header>
+            <div className="project-planning-grid">
+              <label>Planned start <SmartDatePicker modelValue={startDate} ariaLabel="Planned start date" onChange={value => update("startDate", value)} /></label>
+              <label>Planned end <SmartDatePicker modelValue={endDate} ariaLabel="Planned end date" onChange={value => update("endDate", value)} min={startDate} /></label>
+              <label>Priority<SmartSelect ariaLabel="Project priority" modelValue={draft.priority} options={['LOW','MEDIUM','HIGH','CRITICAL'].map(value=>({value,label:value[0]+value.slice(1).toLowerCase()}))} onChange={v=>update('priority',String(v))}/></label>
+              <label>Status<SmartSelect ariaLabel="Project status" modelValue={draft.status} options={['PLANNING','ACTIVE','ON_HOLD','COMPLETED','CANCELLED'].map(value=>({value,label:value[0]+value.slice(1).toLowerCase().replace('_',' ')}))} onChange={v=>update('status',String(v))}/></label>
+            </div>
+          </section>
+
+          <section className="project-info-card project-team-card" aria-labelledby="project-team-title">
+            <header className="project-info-card-head">
+              <span className="project-info-card-icon"><Icon name="group"/></span>
+              <div><h3 id="project-team-title">Project team</h3><p>Add active workspace members and define their responsibilities.</p></div>
+              <span className="team-count">{team.length} {team.length===1?'member':'members'}</span>
+            </header>
+            {team.length>0 && <ul className="selected-team selected-team-cards" aria-label="Selected team members">{team.map(member=><li key={member.userId}>
+              <span className="member-avatar" aria-hidden="true">{member.name.split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</span>
+              <span className="selected-team-copy"><strong>{member.name}</strong><small>{member.projectRole || 'Team member'}</small></span>
+              <button type="button" aria-label={'Remove '+member.name+' from project team'} onClick={()=>update('team',draft.team.filter(item=>item.userId!==member.userId))}><Icon name="close"/></button>
+            </li>)}</ul>}
+            <details className="member-picker">
+              <summary><Icon name="add"/><span>Add project member</span><Icon name="expand_more"/></summary>
+              <div className="member-picker-panel">
+                <div className="member-search"><Icon name="search"/><input type="search" aria-label="Find team members" placeholder="Find a name or department" value={memberSearch} onChange={e=>setMemberSearch(e.target.value)}/></div>
+                {teamState === 'loading' && <p role="status">Loading workspace users…</p>}
+                {teamState === 'failed' && <p role="alert">Could not load workspace users. <button type="button" onClick={()=>setRetry(retry+1)}>Retry</button></p>}
+                {teamState==='ready' && !matchingMembers.length && <p>No matching members.</p>}
+                {matchingMembers.map(member=>{
+                  const selected = draft.team.some(item=>item.userId===member.id);
+                  return <div key={member.id} className="plan-member"><label className="team-option"><input type="checkbox" checked={selected} disabled={!selected && member.status!=='ACTIVE'}
+                    onChange={()=>update('team', selected ? draft.team.filter(item=>item.userId!==member.id) : [...draft.team,{userId:member.id,name:member.name,projectRole:"Team member",plannedHours:0}])} />
+                    <i className="member-avatar" aria-hidden="true">{member.name.split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</i><span>{member.name}</span><small>{member.status==='ACTIVE'?member.department:member.status.toLowerCase()}</small></label>
+                    {selected && <label className="plan-role">Project role<input maxLength={80} value={draft.team.find(item=>item.userId===member.id)?.projectRole ?? 'Team member'}
+                      onChange={event=>update('team', draft.team.map(item=>item.userId===member.id ? {...item,projectRole:event.target.value} : item))} /></label>}
+                  </div>;
+                })}
+                {teamState==='ready' && draft.team.filter(item=>!members.some(m=>m.id===item.userId)).map(item=><label key={item.userId} className="team-option">
+                  <input type="checkbox" checked onChange={()=>update('team',draft.team.filter(m=>m.userId!==item.userId))}/>{item.name} (unavailable)</label>)}
+              </div>
+            </details>
+          </section>
         </section>}
         {step === 1 && <>
         <section className="studio-sheet planning-board"><header className="planning-identity"><div className="planning-symbol"><Icon name="delivery"/></div>
