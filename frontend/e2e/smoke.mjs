@@ -128,7 +128,7 @@ try {
   const topbar=page.locator('.app-topbar');
   assert.equal(await sidebar.getByRole('button',{name:'Sign out'}).count(),0);
   assert.equal(await topbar.getByRole('button',{name:'Sign out'}).count(),0);
-  assert.equal(await topbar.locator('.profile-badge').count(),1);
+  assert.equal(await topbar.locator('.profile-badge').count(),0,'Account identity belongs in the sidebar, not the top bar');
   assert.equal(await topbar.locator('.user-label, .profile-role').count(),0);
   assert.equal(await sidebar.getByRole('link',{name:'Notification Center'}).count(),0);
   assert.equal(await sidebar.getByRole('link',{name:'Connected Workflows'}).count(),0);
@@ -175,12 +175,12 @@ try {
   await page.getByText('E2E Delivery Project').first().waitFor({timeout:15000});
   await page.getByRole('link',{name:/Create project/}).click();
   await page.getByRole('heading',{name:'Create a project'}).waitFor();
-  await page.getByLabel('Project name (required)').fill('Approved Browser Project');
+  await page.getByLabel('Project name').fill('Approved Browser Project');
   await page.getByText('Draft saved in this browser tab').waitFor();
   await page.reload();
-  assert.equal(await page.getByLabel('Project name (required)').inputValue(),'Approved Browser Project');
+  assert.equal(await page.getByLabel('Project name').inputValue(),'Approved Browser Project');
   const nextStep = page.getByRole('button',{name:'Next',exact:true});
-  await page.getByText('Select members and roles',{exact:true}).click();
+  await page.getByText('Add project members',{exact:true}).click();
   await page.locator('.team-option input:enabled').first().check();
   await nextStep.click();
   await page.getByRole('radio',{name:/Waterfall/}).check();
