@@ -192,7 +192,9 @@ try {
   await page.getByRole('listbox',{name:'Assignee for task 1'}).getByRole('option').first().click();
   await page.getByLabel('Start date',{exact:true}).fill('2026-12-01');
   await page.getByLabel('Planned hours',{exact:true}).fill('8.25');
-  await nextStep.click();
+  if (await page.getByRole('heading',{name:'Review project'}).count() === 0) {
+    await page.locator('#project-charter-form button[type=submit]').click();
+  }
   await page.getByRole('heading',{name:'Review project'}).waitFor();
   await page.getByRole('button',{name:'Submit project for approval'}).click();
   await page.getByRole('heading',{name:'Project submitted for approval'}).waitFor({timeout:15000});
