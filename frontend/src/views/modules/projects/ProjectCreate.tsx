@@ -267,7 +267,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
 
           <div className="project-info-card project-team-card">
             <header className="project-info-card-head">
-              <span className="project-info-card-icon"><Icon name="group"/></span>
+              <span className="project-info-card-icon"><Icon name="groups"/></span>
               <div><h3>Project team</h3><p>Add project members and define their responsibilities.</p></div>
               <span className="team-count">{team.length} {team.length===1?'member':'members'}</span>
             </header>
