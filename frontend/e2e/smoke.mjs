@@ -198,6 +198,10 @@ try {
   }
   await page.getByRole('heading',{name:'Review project'}).waitFor();
   await page.getByRole('button',{name:'Submit project for approval'}).click();
+  if (await page.getByRole('heading',{name:'Project submitted for approval'}).count() === 0) {
+    const submitErrors = await page.locator('[role=alert]').allTextContents();
+    if (submitErrors.length) throw new Error('Project submission failed: ' + submitErrors.join(' | '));
+  }
   await page.getByRole('heading',{name:'Project submitted for approval'}).waitFor({timeout:15000});
   const reviewBrowser=await browser.newPage();
   try {
