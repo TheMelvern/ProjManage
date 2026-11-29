@@ -128,7 +128,7 @@ try {
   const topbar=page.locator('.app-topbar');
   assert.equal(await sidebar.getByRole('button',{name:'Sign out'}).count(),0);
   assert.equal(await topbar.getByRole('button',{name:'Sign out'}).count(),0);
-  assert.equal(await topbar.locator('.profile-badge').count(),1);
+  assert.equal(await topbar.locator('.profile-badge').count(),0,'Account identity belongs in the sidebar, not the top bar');
   assert.equal(await topbar.locator('.user-label, .profile-role').count(),0);
   assert.equal(await sidebar.getByRole('link',{name:'Notification Center'}).count(),0);
   assert.equal(await sidebar.getByRole('link',{name:'Connected Workflows'}).count(),0);
