@@ -175,7 +175,7 @@ try {
   await page.getByText('E2E Delivery Project').first().waitFor({timeout:15000});
   await page.getByRole('link',{name:/Create project/}).click();
   await page.getByRole('heading',{name:'Create a project'}).waitFor();
-  await page.getByLabel('Project name (required)').fill('Approved Browser Project');
+  await page.getByLabel('Project name').fill('Approved Browser Project');
   await page.getByText('Draft saved in this browser tab').waitFor();
   await page.reload();
   assert.equal(await page.getByLabel('Project name (required)').inputValue(),'Approved Browser Project');
