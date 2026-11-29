@@ -187,9 +187,13 @@ try {
   await page.getByRole('radio',{name:/Waterfall/}).check();
   await page.getByRole('button',{name:'Add task'}).click();
   await page.getByLabel('Task name',{exact:true}).fill('Discovery');
+  const taskAssignee=page.getByRole('combobox',{name:'Assignee for task 1'});
+  await taskAssignee.click();
+  await page.getByRole('listbox',{name:'Assignee for task 1'}).getByRole('option').first().click();
   await page.getByLabel('Start date',{exact:true}).fill('2026-12-01');
   await page.getByLabel('Planned hours',{exact:true}).fill('8.25');
   await nextStep.click();
+  await page.getByRole('heading',{name:'Review project'}).waitFor();
   await page.getByRole('button',{name:'Submit project for approval'}).click();
   await page.getByRole('heading',{name:'Project submitted for approval'}).waitFor({timeout:15000});
   const reviewBrowser=await browser.newPage();
