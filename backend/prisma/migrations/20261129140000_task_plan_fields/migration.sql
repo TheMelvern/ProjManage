@@ -1,0 +1,1 @@
+ALTER TABLE "Task" ADD COLUMN "assigneeId" TEXT, ADD COLUMN "plannedHours" DOUBLE PRECISION, ADD COLUMN "durationDays" INTEGER;

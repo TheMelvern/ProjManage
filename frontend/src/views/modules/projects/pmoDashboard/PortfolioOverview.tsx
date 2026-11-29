@@ -1,3 +1,5 @@
+import { EmptyState } from '../../../../components/EmptyState';
+import { Icon } from '../../../../components/Icon';
 import { useEffect, useState } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../../api/axiosConfig';
@@ -55,13 +57,12 @@ function rankPriorities(projects: Project[]) {
   return ranked.slice(0, 4);
 }
 
-export function PortfolioOverview({ role, link }: { role?: string; link: (path: string) => string }) {
+export function PortfolioOverview({ canCreateProject, link }: { canCreateProject: boolean; link: (path: string) => string }) {
   const [report, setReport] = useState<Portfolio | null>(null);
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(liveMode);
   const [error, setError] = useState('');
   const [healthFilter, setHealthFilter] = useState('');
-  const canCreateProject = ['ADMIN', 'PMO', 'PROJECT_MANAGER'].includes(role ?? '');
   const projects = report?.projects ?? [];
   const visibleProjects = healthFilter ? projects.filter(project => project.health === healthFilter) : projects;
   const priorities = rankPriorities(projects);
@@ -94,23 +95,17 @@ export function PortfolioOverview({ role, link }: { role?: string; link: (path: 
         <div className="header-actions">
           {date && <time className="portfolio-date" dateTime={generatedAt} title={date.toLocaleString()}>Updated {updated}</time>}
           <button type="button" className="pmo-control quiet" disabled={loading} onClick={() => setRevision(current => current + 1)}>
-            <span className="material-symbols-outlined" aria-hidden="true">refresh</span>Refresh
+            <Icon name="refresh" />Refresh
           </button>
         </div>
       </header>
       {!liveMode ? <p className="portfolio-message" role="status">Connect your local API and enable VITE_USE_LIVE_API=true to see real portfolio data.</p>
         : loading ? <p className="portfolio-message" role="status">{report ? 'Refreshing portfolio…' : 'Loading portfolio metrics…'}</p>
         : error && <p className="portfolio-message error" role="alert">{error} {report && 'Showing the last available portfolio.'}</p>}
-      {report && (projects.length === 0 ? <section className="portfolio-onboarding">
-        <span className="record-icon material-symbols-outlined" aria-hidden="true">folder_open</span>
-        <div className="portfolio-start-copy">
-          <h2>No active projects yet</h2><p>Approved projects appear here with delivery health and progress.</p>
-          <div className="work-actions">
-            {canCreateProject && <a className="pmo-control primary" href={link('/projects/new')}>Create project</a>}
+      {report && (projects.length === 0 ? <EmptyState icon="folder_open" title="No active projects yet" description="Approved projects appear here with delivery health and progress.">
+          {canCreateProject && <a className="pmo-control primary" href={link('/projects/new')}>Create project</a>}
             <a className={canCreateProject ? 'pmo-control quiet' : 'pmo-control primary'} href={link('/projects')}>View projects and requests</a>
-          </div>
-        </div>
-      </section> : <>
+        </EmptyState> : <>
         {priorities.length > 0 && <section className="portfolio-panel portfolio-attention">
           <div className="panel-heading"><h2>Needs attention</h2><p>Highest-priority items across your portfolio</p></div>
           <ol className="priority-list">{priorities.map(item => <li key={item.id}>

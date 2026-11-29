@@ -1,3 +1,6 @@
+import { projectSetup } from './project-setup';
+import { recordActivity } from './portal-activity';
+import { makerPermission } from './role-permissions';
 import { BadRequestException, Body, Controller, ForbiddenException, NotFoundException, Post, Req, UseGuards } from '@nestjs/common';
 import { IsIn, IsObject, IsOptional, IsString, MaxLength, MinLength, IsUUID } from 'class-validator';
 import { Prisma } from '@prisma/client';
@@ -17,12 +20,13 @@ class OperationDto {
   @IsOptional() @IsString() projectId?: string;
   @IsOptional() @IsString() targetId?: string;
   @IsOptional() @IsUUID() revisesRequestId?: string;
+  @IsOptional() @IsObject() setup?: Record<string, unknown>;
   @IsObject() values!: Record<string, unknown>;
   @IsString() @MinLength(5) @MaxLength(400) summary!: string;
 }
 
 const writable: Record<Kind, string[]> = {
-  PROJECT_CREATE: ['name','client','description','startDate','targetEndDate','deliveryMethod'],
+  PROJECT_CREATE: ['status','priority','name','country','client','description','startDate','targetEndDate','deliveryMethod'],
   TASK_CREATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId'],
   TASK_UPDATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','status'],
   RISK_CREATE: ['title','description','severity','ownerName','mitigation','targetDate'],
@@ -66,11 +70,12 @@ function validateValues(kind: Kind, values: Record<string, unknown>): Record<str
     const clean = value.trim();
     if (clean.length > 1500) throw new BadRequestException('Field exceeds maximum size');
     if (['name','title'].includes(key) && (clean.length < 2 || clean.length > 200)) throw new BadRequestException('Name/title must have 2–200 characters');
+    if (key === 'country' && clean.length > 100) throw new BadRequestException('Country exceeds 100 characters');
     if (key === 'deliveryMethod' && !['KANBAN','WATERFALL'].includes(clean)) throw new BadRequestException('Invalid delivery method');
     if (key === 'itemType' && !['EPIC','STORY','TASK','BUG','MILESTONE'].includes(clean)) throw new BadRequestException('Invalid work item type');
     if (key === 'priority' && !['LOW','MEDIUM','HIGH','CRITICAL'].includes(clean)) throw new BadRequestException('Invalid priority');
     if (['parentId','dependsOnId'].includes(key) && !/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(clean)) throw new BadRequestException('Invalid task reference');
-    if (key === 'status' && !statusValues.includes(clean as typeof statusValues[number])) throw new BadRequestException('Invalid status');
+    if (key === 'status' && !(kind === 'PROJECT_CREATE' ? ['PLANNING','ACTIVE','ON_HOLD','COMPLETED','CANCELLED'].includes(clean) : statusValues.includes(clean as typeof statusValues[number]))) throw new BadRequestException('Invalid status');
     if (key === 'severity' && !severityValues.includes(clean)) throw new BadRequestException('Invalid severity');
     if (['dueDate','targetDate','startDate','targetEndDate','workDate'].includes(key) && (!Number.isFinite(Date.parse(clean)))) {
       throw new BadRequestException('Invalid date');
@@ -104,12 +109,13 @@ export class OperationProposalsController {
   @Post('operations')
   async submit(@Req() req: AuthenticatedRequest, @Body() input: OperationDto) {
     const { kind } = input;
-    const editor = ['ADMIN','PMO','PROJECT_MANAGER'].includes(req.principal.role);
-    if (kind !== 'TIMESHEET_CREATE' && !editor) throw new ForbiddenException('Maker permissions required');
+    if (!req.principal.permissions.includes(makerPermission[kind])) throw new ForbiddenException('Maker permissions required');
     if (input.revisesRequestId) {
       if (kind !== 'PROJECT_CREATE') throw new BadRequestException('This request type does not support revisions');
       await assertReturnedRequest(this.prisma, req.principal, input.revisesRequestId, kind);
     }
+    if (input.setup && kind !== 'PROJECT_CREATE') throw new BadRequestException('Project setup is only available for a new project');
+    const setup = input.setup ? await projectSetup(this.prisma, req.principal.organizationId, input.setup) : undefined;
     const values = validateValues(kind, input.values);
     if (kind === 'PROJECT_CREATE') {
       if (typeof values.name !== 'string') throw new BadRequestException('Project name is required');
@@ -195,16 +201,16 @@ export class OperationProposalsController {
         kind, entityId: input.targetId || input.projectId || null,
         summary: input.summary.trim(),
         payload: { projectId: input.projectId || null, targetId: input.targetId || null,
-          values: values as Prisma.InputJsonValue, snapshot, previousUpdatedAt: previousUpdatedAt || null,
+          ...(setup ? { setup } : {}), values: values as Prisma.InputJsonValue, snapshot, previousUpdatedAt: previousUpdatedAt || null,
           ...(input.revisesRequestId ? { revisesRequestId: input.revisesRequestId } : {}) }
       }
     });
-    await this.prisma.auditEvent.create({ data: {
+    await recordActivity(this.prisma, {
       organizationId: req.principal.organizationId, actorId: req.principal.userId,
       action: 'REVIEW_SUBMITTED', entityType: kind, entityId: review.id
-    } });
+    });
     await notifyReviewers(this.prisma, req.principal.organizationId, req.principal.userId,
-      input.summary, kind === 'REPORT_PUBLISH', kind, review.id);
+      input.summary, kind, review.id);
     return { success: true, data: { id: review.id, kind: review.kind, status: review.status } };
   }
 }

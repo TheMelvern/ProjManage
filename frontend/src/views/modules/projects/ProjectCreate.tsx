@@ -1,3 +1,8 @@
+import { ScheduleGrid } from './ScheduleGrid';
+import { usePortalProfile } from '../../../App';
+import { SmartSelect } from '../../../components/SmartSelect';
+import { TaskPlan, scheduleTasks, durationDays, TeamPlan, totalHours, TimelinePreview, type ProjectSetup, type TeamAllocation, type TimelineItem } from './ProjectPlan';
+import { Icon } from '../../../components/Icon';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
@@ -5,17 +10,20 @@ import { SmartDatePicker } from '../../../components/SmartDatePicker';
 import './ProjectCreate.css';
 
 const liveMode = import.meta.env.VITE_USE_LIVE_API === 'true';
-const blank = { name: '', client: '', reference: '', description: '', method: 'KANBAN', startDate: '', endDate: '' };
+const steps = ['Project info', 'Workflow & schedule', 'Review'];
+interface Member { id:string; name:string; department?:string; status:string }
+const blank = { team: [] as TeamAllocation[], timeline: [] as TimelineItem[], priority:'MEDIUM', status:'PLANNING', name: '', country: '', client: '', reference: '', description: '', method: 'KANBAN', startDate: '', endDate: '' };
 interface Revision {
   id: string;
   kind: string;
   status: string;
   makerId: string;
   comment?: string;
-  proposed?: { values?: { name?: string; client?: string; description?: string; deliveryMethod?: string; startDate?: string; targetEndDate?: string } };
+  proposed?: { setup?: ProjectSetup; values?: { name?: string; country?: string; priority?: string; status?: string; client?: string; description?: string; deliveryMethod?: string; startDate?: string; targetEndDate?: string } };
 }
 interface Props {
   revise?: string;
+  draftIdentity?: string;
   link: (path: string) => string;
   setLeaveGuard: (guard: (() => boolean) | undefined) => void;
 }
@@ -24,9 +32,39 @@ const deliveryOptions = [
   { value: 'WATERFALL', label: 'Waterfall \u00b7 Phases', description: 'Organize deliverables into phases and milestones.' },
 ];
 
-export function ProjectCreate({ revise, link, setLeaveGuard }: Props) {
-  const [draft, setDraft] = useState(blank);
+function restoreDraft(key: string) {
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(key) ?? 'null') as Record<string, unknown> | null;
+    if (cached && Object.entries(blank).every(([key,value])=>(['country','priority','status'].includes(key) && cached[key] === undefined) || typeof value !== 'string' || typeof cached[key] === 'string')) {
+      const team = Array.isArray(cached.team) ? cached.team.filter(item=>item && typeof item.userId==='string' && typeof item.name==='string' && Number.isFinite(item.plannedHours)) : [];
+      const timeline = Array.isArray(cached.timeline) ? cached.timeline.filter(item=>item && ['title','start','end'].every(key=>typeof item[key]==='string')) : [];
+      return {...blank,...cached,team,timeline};
+    }
+  } catch { /* The form still works when browser storage is unavailable. */ }
+  return blank;
+}
+
+export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Props) {
+  const draftKey = !revise && draftIdentity ? 'pmo:project-draft:' + draftIdentity : '';
+  const [draft, setDraft] = useState(() => draftKey ? restoreDraft(draftKey) : blank);
+  const [draftSaved, setDraftSaved] = useState(draft !== blank);
   const { name, client, reference, description, method, startDate, endDate } = draft;
+  const profile = usePortalProfile();
+  const [view,setView] = useState<'List'|'Kanban'|'Gantt'>();
+  const [editing,setEditing] = useState<number | null>(null);
+  const [memberSearch,setMemberSearch] = useState('');
+  const [step,setStep] = useState(0);
+  const [members,setMembers] = useState<Member[]>([]);
+  const [teamState,setTeamState] = useState<'loading'|'ready'|'failed'>('loading');
+  const [retry,setRetry] = useState(0);
+  useEffect(()=>{
+    const controller = new AbortController();
+    setTeamState('loading');
+    api.get<{data: Member[]}>('/projects/team-options',{signal:controller.signal}).then(({data})=>{
+      if (!controller.signal.aborted) { setMembers(data.data); setTeamState('ready'); }
+    }).catch(()=>{if(!controller.signal.aborted)setTeamState('failed');});
+    return ()=>controller.abort();
+  },[retry]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
@@ -54,7 +92,8 @@ export function ProjectCreate({ revise, link, setLeaveGuard }: Props) {
         const match = description.match(/^Reference: ([^\n]+)(?:\n|$)/);
         setOriginal(request);
         setDraft({
-          name: values.name || '', client: values.client || '', reference: match?.[1] || '',
+          team:request.proposed?.setup?.team ?? [], timeline:request.proposed?.setup?.timeline ?? [],
+          priority:values.priority || 'MEDIUM', status:values.status || 'PLANNING', country: values.country || '', name: values.name || '', client: values.client || '', reference: match?.[1] || '',
           description: description.slice(match?.[0].length ?? 0), method: values.deliveryMethod || 'KANBAN',
           startDate: values.startDate?.slice(0, 10) || '', endDate: values.targetEndDate?.slice(0, 10) || '',
         });
@@ -69,32 +108,80 @@ export function ProjectCreate({ revise, link, setLeaveGuard }: Props) {
   }, [revise]);
 
   useEffect(() => {
-    const dirty = [name, client, reference, description].some(value => value.trim()) || startDate || endDate || method !== 'KANBAN';
-    setLeaveGuard(() => !submitting.current && (success || !dirty || window.confirm('Discard your unsaved project draft?')));
+    const dirty = [name, draft.country, client, reference, description].some(value => value.trim()) || startDate || endDate || method !== 'KANBAN' || draft.team.length || draft.timeline.length;
+    setLeaveGuard(() => !submitting.current && (success || !dirty || draftSaved || window.confirm('Discard your unsaved project draft?')));
     return () => setLeaveGuard(undefined);
-  }, [name, client, reference, description, startDate, endDate, method, success, setLeaveGuard]);
+  }, [name, draft.country, client, reference, description, startDate, endDate, method, draft.team, draft.timeline, success, draftSaved, setLeaveGuard]);
 
-  function update(field: keyof typeof blank, value: string) {
-    setDraft(current => ({ ...current, [field]: value }));
+  function update<K extends keyof typeof blank>(field: K, value: typeof blank[K]) {
+    const next = { ...draft, [field]: value };
+    if (field === 'startDate') {
+      next.timeline = scheduleTasks(next.timeline.map(task=>task.start===startDate ? {...task,start:next.startDate} : task),next.startDate);
+    }
+    setDraft(next);
+    if (!draftKey) return;
+    try {
+      sessionStorage.setItem(draftKey, JSON.stringify(next));
+      setDraftSaved(true);
+    } catch {
+      setDraftSaved(false);
+    }
+  }
+
+  const team = draft.team.map(member=>({...member,plannedHours:draft.timeline.reduce((hours,task)=>hours+(task.assigneeId===member.userId ? task.plannedHours || 0 : 0),0)}));
+  function changeTasks(tasks: TimelineItem[]) {
+    update('timeline',scheduleTasks(tasks,startDate));
+  }
+  function editTask(index: number, change: Partial<TimelineItem>) {
+    changeTasks(draft.timeline.map((task,i)=>i===index ? {...task,...change} : task));
+  }
+
+  const matchingMembers = members.filter(member=>(member.name+' '+(member.department || '')).toLowerCase().includes(memberSearch.trim().toLowerCase()));
+  function addWork(milestone:boolean) {
+    setEditing(draft.timeline.length);
+    changeTasks([...draft.timeline,{title:'',milestone,start:startDate,end:startDate,duration:milestone?0:1,plannedHours:0,assigneeId:team.length===1?team[0].userId:''}]);
+  }
+  const workActions=<div className="work-split">
+    <button type="button" className="work-primary" aria-label="Add task" onClick={()=>addWork(false)}><Icon name="add"/>Add work</button>
+    <details><summary aria-label="More work types" title="More work types"><Icon name="expand_more"/></summary>
+      <button type="button" onClick={e=>{e.currentTarget.closest('details')?.removeAttribute('open');addWork(true);}}>Add milestone</button></details></div>;
+
+  function discardDraft() {
+    if (!draftKey) return;
+    try { sessionStorage.removeItem(draftKey); } catch { /* No stored draft to clear. */ }
+    setStep(0);
+    setDraft(blank);
+    setDraftSaved(false);
   }
 
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current || !liveMode || name.trim().length < 2 || revisionLoading || (revise && !original)) return;
     setError('');
+    if (step === 0 && (!draft.team.length || teamState !== 'ready' || draft.team.some(member=>!members.some(option=>option.id===member.userId && option.status==='ACTIVE')))) {
+      setError('Select at least one active project team member to continue.'); return;
+    }
+    if (step >= 1 && draft.timeline.some(item=>!item.title.trim() || !item.start || !item.end || item.end < item.start)) {
+      setEditing(draft.timeline.findIndex(item=>!item.title.trim() || !item.start || !item.end || item.end<item.start));setError('Enter an activity name and valid dates for each timeline row.'); return;
+    }
     if (endDate && startDate && endDate < startDate) {
       setError('Target completion must be after the start date.');
       return;
     }
+    if (step >= 1 && draft.timeline.some(task=>!team.some(member=>member.userId===task.assigneeId))) {
+      setEditing(draft.timeline.findIndex(task=>!team.some(m=>m.userId===task.assigneeId)));setError('Choose a project team member for each task.'); return;
+    }
+    if (step < steps.length - 1) { setStep(step + 1); return; }
     submitting.current = true;
     setBusy(true);
     try {
       const result = await api.post<{ data?: { id: string } }>('/reviews/operations', {
         kind: 'PROJECT_CREATE',
+        setup:{team:team.map(({userId,plannedHours,projectRole})=>({userId,plannedHours,projectRole})),timeline:draft.timeline},
         ...(original ? { revisesRequestId: original.id } : {}),
         summary: 'Create project ' + name.trim(),
         values: {
-          name: name.trim(), client: client.trim(),
+          priority:draft.priority, status:draft.status, name: name.trim(), ...(draft.country.trim() ? {country:draft.country.trim()} : {}), client: client.trim(),
           description: [reference.trim() && 'Reference: ' + reference.trim(), description.trim()].filter(Boolean).join('\n'),
           deliveryMethod: method,
           ...(startDate ? { startDate: new Date(startDate + 'T12:00:00').toISOString() } : {}),
@@ -103,6 +190,9 @@ export function ProjectCreate({ revise, link, setLeaveGuard }: Props) {
       });
       setSubmittedId(result.data.data?.id || '');
       setSuccess(true);
+      if (draftKey) {
+        try { sessionStorage.removeItem(draftKey); } catch { /* The request was already submitted. */ }
+      }
     } catch (failure) {
       const message = isAxiosError<{ message?: string | string[] }>(failure) ? failure.response?.data?.message : undefined;
       setError((Array.isArray(message) ? message.join(', ') : message) ||
@@ -114,35 +204,103 @@ export function ProjectCreate({ revise, link, setLeaveGuard }: Props) {
   }
 
   return (
-  <main className="create-page operational-page">
-    <header className="page-top operational-heading"><div><h1>Create a project</h1><p>Set up the project charter, delivery approach, and initial schedule. An independent checker approves the project before it becomes active.</p></div><a className="pmo-control quiet" href={link("/projects")}>Back to projects</a></header>
+  <main className="create-page operational-page setup-studio">
+    <header className="page-top operational-heading"><div><h1>Create a project</h1></div><a className="pmo-control quiet" href={link("/projects")}>Back to projects</a></header>
     {revisionLoading && <p role="status">Loading the returned charter…</p>}
     {original && <p className="notice">Revising a returned request. {original.comment && <strong>Checker: {original.comment}</strong>}</p>}
+    <div className={success ? undefined : "project-setup-layout"}>
+    {!success && <ol className="charter-steps" aria-label="Project setup steps">{steps.map((label,index)=>
+      <li key={label} aria-current={index===step?'step':undefined}><button type="button" disabled={index>=step || busy}
+        onClick={()=>{setError('');setStep(index);}}><span>{index<step ? <Icon name="check"/> : index+1}</span>{label}</button></li>)}</ol>}
+    <div className="setup-content">
     {error && <p className="alert error" role="alert">{error}</p>}
-    {success ? <section className="success-card" role="status"><span className="material-symbols-outlined">task_alt</span><h2>Project submitted for approval</h2><p>Your project charter is pending independent review. Once approved, its Project Workspace will appear among the project cards.</p><div className="actions"><a href={link(submittedId ? "/projects/approvals/" + encodeURIComponent(submittedId) : "/projects/approvals")}>Track approval</a><a href={link("/projects")}>Back to projects</a></div></section>
-    : <form id="project-charter-form" onSubmit={create} className="create-grid">
+    {success ? <section className="success-card" role="status"><Icon name="task_alt" /><h2>Project submitted for approval</h2><p>Your project charter is pending independent review. Once approved, its Project Workspace will appear among the project cards.</p><div className="actions"><a href={link(submittedId ? "/projects/approvals/" + encodeURIComponent(submittedId) : "/projects/approvals")}>Track approval</a><a href={link("/projects")}>Back to projects</a></div></section>
+    : <form id="project-charter-form" onSubmit={create} className="charter-wizard">
       <div className="main-fields">
-        <section className="panel"><div className="section-heading"><div><h2>Project information</h2><p>Define what success looks like and who the project serves.</p></div></div>
-          <div className="field-grid"><label className="wide">Project name (required) <input value={name} onChange={event => update("name", event.target.value)} required minLength={2} maxLength={140} placeholder="e.g. Customer self-service portal" /></label><label>Client / business unit (optional) <input value={client} onChange={event => update("client", event.target.value)} maxLength={140} placeholder="Internal or external customer" /></label><label>Project reference (optional) <input value={reference} onChange={event => update("reference", event.target.value)} maxLength={40} placeholder="Optional internal reference" /></label></div>
+        {step === 0 && 
+        <section className="studio-sheet"><header className="sheet-head"><Icon name="folder_open"/><h2>Project info</h2></header>
+          <div className="field-grid"><label className="wide">Project name (required) <input value={name} onChange={event => update("name", event.target.value)} required minLength={2} maxLength={140} placeholder="e.g. Customer self-service portal" /></label></div>
+          <div className="field-grid"><label>Planned start <SmartDatePicker modelValue={startDate} ariaLabel="Planned start date" onChange={value => update("startDate", value)} /></label>
+          <label>Planned end <SmartDatePicker modelValue={endDate} ariaLabel="Planned end date" onChange={value => update("endDate", value)} min={startDate} /></label></div>
+<div className="info-trio"><label>Created by<input readOnly value={profile.name || profile.email || ''}/></label>
+          <label>Priority<SmartSelect ariaLabel="Project priority" modelValue={draft.priority} options={['LOW','MEDIUM','HIGH','CRITICAL'].map(value=>({value,label:value[0]+value.slice(1).toLowerCase()}))} onChange={v=>update('priority',String(v))}/></label>
+          <label>Status<SmartSelect ariaLabel="Project status" modelValue={draft.status} options={['PLANNING','ACTIVE','ON_HOLD','COMPLETED','CANCELLED'].map(value=>({value,label:value[0]+value.slice(1).toLowerCase().replace('_',' ')}))} onChange={v=>update('status',String(v))}/></label></div>
+<div className="info-members"><strong>Members</strong>          {team.length>0 && <ul className="selected-team" aria-label="Selected team members">{team.map(member=><li key={member.userId}>
+            {member.name}<button type="button" aria-label={'Remove '+member.name+' from project team'} onClick={()=>update('team',draft.team.filter(item=>item.userId!==member.userId))}><Icon name="close"/></button>
+          </li>)}</ul>}
+<details><summary>Select members and roles</summary>          <div className="member-search"><Icon name="search"/><input type="search" aria-label="Find team members" placeholder="Find a name or department" value={memberSearch} onChange={e=>setMemberSearch(e.target.value)}/></div>
+          {teamState === 'loading' && <p role="status">Loading workspace users…</p>}
+          {teamState === 'failed' && <p role="alert">Could not load workspace users. <button type="button" onClick={()=>setRetry(retry+1)}>Retry</button></p>}
+          {teamState==='ready' && !matchingMembers.length && <p>No matching members.</p>}
+          {matchingMembers.map(member=>{
+            const selected = draft.team.some(item=>item.userId===member.id);
+            return <div key={member.id} className="plan-member"><label className="team-option"><input type="checkbox" checked={selected} disabled={!selected && member.status!=='ACTIVE'}
+              onChange={()=>update('team', selected ? draft.team.filter(item=>item.userId!==member.id) : [...draft.team,{userId:member.id,name:member.name,projectRole:"Team member",plannedHours:0}])} />
+              <i className="member-avatar" aria-hidden="true">{member.name.split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</i><span>{member.name}</span><small>{member.status==='ACTIVE'?member.department:member.status.toLowerCase()}</small></label>
+              {selected && <label className="plan-role">Project role<input maxLength={80} value={draft.team.find(item=>item.userId===member.id)?.projectRole ?? 'Team member'}
+                onChange={event=>update('team', draft.team.map(item=>item.userId===member.id ? {...item,projectRole:event.target.value} : item))} /></label>}
+            </div>;
+          })}
+          {teamState==='ready' && draft.team.filter(item=>!members.some(m=>m.id===item.userId)).map(item=><label key={item.userId} className="team-option">
+            <input type="checkbox" checked onChange={()=>update('team',draft.team.filter(m=>m.userId!==item.userId))}/>{item.name} (unavailable)</label>)}
+
+</details></div><div className="field-grid"><label>Client / business unit (optional) <input value={client} onChange={event => update("client", event.target.value)} maxLength={140} placeholder="Internal or external customer" /></label><label>Country (optional)<input autoComplete="country-name" maxLength={100} value={draft.country} onChange={event=>update("country",event.target.value)} /></label><label>Project reference (optional) <input value={reference} onChange={event => update("reference", event.target.value)} maxLength={40} placeholder="Optional internal reference" /></label></div>
           <label className="stacked">Overview and outcome <textarea value={description} onChange={event => update("description", event.target.value)} rows={5} maxLength={1500} placeholder="Business objective, scope, key deliverables and success criteria" /></label>
-        </section>
-        <section className="panel"><div className="section-heading"><div><h2 id="delivery-method">Delivery method</h2><p>Choose the default view for project work. Both approaches share one backlog.</p></div></div>
+        </section>}
+        {step === 1 && <>
+        <section className="studio-sheet planning-board"><header className="planning-identity"><div className="planning-symbol"><Icon name="delivery"/></div>
+          <div className="planning-title"><small>Project Delivery / Workflow &amp; schedule</small><h2>{name}</h2></div>
+          <span className="planning-status">{draft.status.replace('_',' ').toLowerCase()}</span>
+          <div className="method-line"><span id="delivery-method">Delivery method</span>
           <div className="method-grid" role="radiogroup" aria-labelledby="delivery-method">
             {deliveryOptions.map(option => <label key={option.value} className={method === option.value ? "method-card picked" : "method-card"}>
-              <input type="radio" name="delivery-method" checked={method === option.value} value={option.value} aria-label={option.label} onChange={() => update("method", option.value)} />
-              <strong>{option.label}</strong><small>{option.description}</small>
+              <input type="radio" name="delivery-method" checked={method === option.value} value={option.value} aria-label={option.label} onChange={() => {update("method", option.value);setView(undefined);}} />
+              <Icon name={option.value==='KANBAN'?'delivery':'calendar_month'}/>{option.value==='KANBAN'?'Kanban':'Waterfall'}
             </label>)}
-          </div>
+          </div></div>
+          </header>
+          <nav className="schedule-views" aria-label="Schedule views">{(['List','Kanban','Gantt'] as const).map(tab=><button type="button" key={tab} aria-pressed={(view ?? (method==='KANBAN'?'Kanban':'Gantt'))===tab} onClick={()=>setView(tab)}><Icon name={tab==='List'?'description':tab==='Kanban'?'delivery':'calendar_month'}/>{tab}</button>)}</nav>
+          <ScheduleGrid actions={workActions} projectName={name} tasks={draft.timeline} team={team} start={startDate} end={endDate} view={view ?? (method==='KANBAN'?'Kanban':'Gantt')} edit={setEditing} change={editTask}/>
+          {draft.timeline.map((item,index)=>editing===index && <details open key={index} className="studio-task" onInvalidCapture={event=>{event.currentTarget.open=true;}}>
+            <summary><Icon name="chevron_right"/><strong>{item.title || 'Untitled task'}</strong><small>{item.plannedHours || 0} h</small></summary><div className="activity-row">
+            <label>Item type<SmartSelect ariaLabel="Schedule item type" modelValue={item.milestone?'Milestone':'Task'} options={['Task','Milestone']}
+              onChange={v=>editTask(index,{milestone:v==='Milestone',duration:v==='Milestone'?0:1,plannedHours:v==='Milestone'?0:item.plannedHours})}/></label>
+            <label>Task name<input required maxLength={200} value={item.title} onChange={e=>editTask(index,{title:e.target.value})}/></label>
+            <div className="schedule-picker"><span>Assignee</span><SmartSelect ariaLabel={'Assignee for task '+(index+1)} modelValue={team.some(m=>m.userId===item.assigneeId)?item.assigneeId || '':''}
+              options={team.map(m=>({value:m.userId,label:m.name}))} onChange={id=>editTask(index,{assigneeId:String(id)})}/></div>
+            <label>Planned hours<input disabled={item.milestone} type="number" min="0" max="100000" step=".25" required value={item.plannedHours ?? 0} onChange={e=>editTask(index,{plannedHours:Number(e.target.value)})}/></label>
+            <label>Duration (calendar days)<input disabled={item.milestone} type="number" min={item.milestone?0:1} max="3650" required value={durationDays(item)} onChange={e=>editTask(index,{duration:Number(e.target.value)})}/></label>
+            <div className="schedule-picker"><span>Predecessor</span><SmartSelect ariaLabel={'Predecessor for task '+(index+1)} modelValue={String(item.predecessor ?? '')}
+              options={[{value:'',label:'None'},...draft.timeline.slice(0,index).map((task,i)=>({value:String(i),label:task.title || 'Task '+(i+1)}))]}
+              onChange={value=>editTask(index,{predecessor:value===''?null:Number(value)})}/></div>
+            <label>Start date<input type="date" required disabled={item.predecessor!=null} value={item.start} onChange={e=>editTask(index,{start:e.target.value})}/></label>
+            <label>Finish date<output>{item.end || '—'}</output></label>
+            <button type="button" className="pmo-control quiet" onClick={()=>{setEditing(null);changeTasks(draft.timeline.filter((_,i)=>i!==index).map(task=>({...task,
+              predecessor:task.predecessor===index ? null : task.predecessor!=null && task.predecessor>index ? task.predecessor-1 : task.predecessor})));}} aria-label={'Remove task '+(index+1)}><Icon name="delete"/>Remove</button></div></details>)}
+          {editing!==null && <button type="button" className="pmo-control quiet" onClick={()=>setEditing(null)}>Close task editor</button>}
         </section>
-        <section className="panel"><div className="section-heading"><div><h2>Schedule & milestones</h2><p>Set indicative dates. You can refine your work items after approval.</p></div></div>
-          <div className="field-grid"><label>Planned start <SmartDatePicker modelValue={startDate} ariaLabel="Planned start date" onChange={value => update("startDate", value)} /></label><label>Target completion <SmartDatePicker modelValue={endDate} ariaLabel="Target completion date" onChange={value => update("endDate", value)} min={startDate} /></label></div>
-        </section>
+        </>}
+        {step === 2 && <section className="studio-sheet charter-review"><header className="sheet-head"><Icon name="fact_check"/><h2>Review project</h2></header>
+          <div className="review-identity"><h3>{name}</h3><span>{team.length} team members · {draft.timeline.length} tasks · {totalHours(team)} h planned</span></div>
+          <dl>{[['Priority',draft.priority],['Status',draft.status.replace('_',' ')],['Client / business unit',client],['Country',draft.country],['Project reference',reference],['Overview and outcome',description],
+            ['Delivery method',deliveryOptions.find(option=>option.value===method)?.label],['Planned start',startDate],['Target completion',endDate]]
+            .filter(([,value])=>value).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+          <h3>Project team</h3>
+          {draft.team.length ? <TeamPlan team={team}/> : <p>No team members assigned.</p>}
+          <h3>{method === 'KANBAN' ? 'Kanban board' : 'Gantt timeline'}</h3>
+          {draft.timeline.length>0 && <TaskPlan items={draft.timeline} team={team}/>}
+          {draft.timeline.length ? <TimelinePreview projectName={name} start={startDate} end={endDate} team={team} method={method} items={draft.timeline}/> : <p>No activities planned.</p>}
+        </section>}
       </div>
-      <aside className="summary"><div className="panel summary-panel"><h2>Charter summary</h2><div className="preview"><span>Project</span><strong>{name||'Untitled project'}</strong><span>Delivery</span><strong>{method==='KANBAN'?'Kanban / Agile':'Waterfall / Phased'}</strong><span>Schedule</span><strong>{startDate||'TBD'} — {endDate||'TBD'}</strong></div><p className="notice">A separate reviewer must approve this charter before the project becomes active.</p><div className="charter-actions">
-        <a className="pmo-control quiet" href={link("/projects")}>Cancel</a>
-        <button type="submit" className="pmo-control primary" disabled={busy || name.trim().length < 2 || !liveMode || revisionLoading || Boolean(revise && !original)}>{busy?'Submitting…':'Submit project for approval'}</button>
-      </div></div></aside>
+      <div className="charter-actions">    {!success && draftSaved && <div className="project-draft-note">
+      <span>Draft saved in this browser tab</span>
+      <button type="button" className="pmo-control quiet" onClick={discardDraft} disabled={busy}>Discard draft</button>
+    </div>}
+{step>0 && <button type="button" className="pmo-control quiet" disabled={busy} onClick={()=>{setStep(step-1);setError('');}}>Back</button>}
+        <button type="submit" className="pmo-control primary" disabled={busy || name.trim().length<2 || !liveMode || revisionLoading || Boolean(revise && !original)}>
+          {busy?'Submitting…':step===2?'Submit project for approval':'Next'}</button></div>
     </form>}
+    </div></div>
   </main>
   );
 }

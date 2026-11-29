@@ -45,16 +45,9 @@ class ActionPatchDto {
 export class RaidController {
   constructor(private readonly prisma: PrismaService, private readonly projects: ProjectsService) {}
 
-  private async authorize(req: AuthenticatedRequest, projectId: string, write = false) {
-    await this.projects.findOne(req.principal.organizationId, projectId);
-    if (write && !['ADMIN', 'PMO', 'PROJECT_MANAGER'].includes(req.principal.role)) {
-      throw new ForbiddenException('RAID editing permission required');
-    }
-  }
-
   @Get()
   async list(@Req() req: AuthenticatedRequest, @Param('projectId') projectId: string) {
-    await this.authorize(req, projectId);
+    await this.projects.findOne(req.principal.organizationId, projectId);
     const [risks, issues, decisions, actions] = await Promise.all([
       this.prisma.risk.findMany({ where: { projectId }, orderBy: { createdAt: 'desc' } }),
       this.prisma.issue.findMany({ where: { projectId }, orderBy: { createdAt: 'desc' } }),

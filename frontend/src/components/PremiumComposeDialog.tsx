@@ -1,11 +1,16 @@
+import { Icon } from './Icon';
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import './PremiumComposeDialog.css';
 
 interface Props {
   open: boolean;
+  placement?: 'center' | 'end';
   title: string;
+  className?: string;
+  hideCloseButton?: boolean;
   eyebrow?: string;
   description?: string;
+  headingAccessory?: ReactNode;
   error?: string;
   children: ReactNode;
   footer?: ReactNode;
@@ -13,7 +18,7 @@ interface Props {
 }
 
 export function PremiumComposeDialog({
-  open, title, eyebrow = 'NEW RECORD', description, error, children, footer, onClose,
+  open, title, className, hideCloseButton = false, placement = 'center', eyebrow = 'NEW RECORD', description, headingAccessory, error, children, footer, onClose,
 }: Props) {
   const heading = useId();
   const dialog = useRef<HTMLElement>(null);
@@ -29,7 +34,7 @@ export function PremiumComposeDialog({
   if (!open) return null;
 
   return (
-    <div className="premium-compose-overlay"
+    <div className="premium-compose-overlay" data-placement={placement}
       onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}
       onKeyDown={event => {
         if (event.key === 'Escape') {
@@ -46,16 +51,17 @@ export function PremiumComposeDialog({
           destination?.focus();
         }
       }}>
-      <section ref={dialog} className="premium-compose-dialog" role="dialog" aria-modal="true" aria-labelledby={heading} tabIndex={-1}>
+      <section ref={dialog} className={['premium-compose-dialog', className].filter(Boolean).join(' ')} role="dialog" aria-modal="true" aria-labelledby={heading} tabIndex={-1}>
         <header className="premium-compose-header">
           <div className="premium-compose-heading">
-            <p className="premium-compose-eyebrow">{eyebrow}</p>
+            {eyebrow && <p className="premium-compose-eyebrow">{eyebrow}</p>}
             <h2 id={heading}>{title}</h2>
+            {headingAccessory}
             {description && <p className="premium-compose-description">{description}</p>}
           </div>
-          <button className="premium-compose-close" type="button" aria-label="Close creation dialog" onClick={onClose}>
-            <span className="material-symbols-outlined" aria-hidden="true">close</span>
-          </button>
+          {!hideCloseButton && <button className="premium-compose-close" type="button" aria-label="Close creation dialog" onClick={onClose}>
+            <Icon name="close" />
+          </button>}
         </header>
         <div className="premium-compose-body">{error && <p className="premium-compose-error" role="alert">{error}</p>}{children}</div>
         {footer && <footer className="premium-compose-footer">{footer}</footer>}

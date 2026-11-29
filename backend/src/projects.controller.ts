@@ -27,6 +27,12 @@ export class ProjectsController {
     return this.projects.list(req.principal.organizationId);
   }
 
+  @Get('team-options')
+  teamOptions(@Req() req: AuthenticatedRequest) {
+    if (!req.principal.permissions.includes('projects.create')) throw new ForbiddenException('Project creation permission required');
+    return this.projects.teamOptions(req.principal.organizationId);
+  }
+
   @Get('summary')
   summary(@Req() req: AuthenticatedRequest) {
     return this.projects.summary(req.principal.organizationId);
@@ -37,11 +43,7 @@ export class ProjectsController {
     return this.projects.findOne(req.principal.organizationId, id);
   }
 
-  private assertCanEdit(req: AuthenticatedRequest) {
-    if (!['ADMIN', 'PMO', 'PROJECT_MANAGER'].includes(req.principal.role)) {
-      throw new ForbiddenException('Project edit permission required');
-    }
-  }
+
 
   @Post()
   create(@Req() req: AuthenticatedRequest, @Body() body: CreateProjectDto) {

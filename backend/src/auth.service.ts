@@ -2,6 +2,7 @@ import { ForbiddenException, HttpException, Injectable, UnauthorizedException } 
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from './prisma.service';
 import { compare } from 'bcryptjs';
+import { lookupRole, unassignedRole } from './role-permissions';
 
 @Injectable()
 export class AuthService {
@@ -38,6 +39,11 @@ export class AuthService {
     if (!user.emailVerifiedAt) throw new ForbiddenException('Email verification required before sign-in');
     const membership = user.memberships[0];
     if (!membership) throw new UnauthorizedException('No organization membership');
+    if (membership.status !== 'ACTIVE') throw new ForbiddenException('Your workspace membership is inactive or suspended');
+    if (membership.role !== unassignedRole) {
+      const role = await lookupRole(this.prisma, membership.organizationId, membership.role);
+      if (!role || role.suspended) throw new ForbiddenException('Your workspace role is suspended or unavailable');
+    }
     const configuredSession = await this.prisma.organizationParameter.findUnique({
       where: { organizationId_key: { organizationId: membership.organizationId,
         key: 'sessionTimeoutMinutes' } }
@@ -51,6 +57,7 @@ export class AuthService {
       role: membership.role,
       ver: user.sessionVersion
     }, { expiresIn: sessionMinutes * 60 });
+    await this.prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
     return {
       success: true,
       data: {

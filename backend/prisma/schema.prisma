@@ -34,6 +34,7 @@ model Organization {
   name      String
   projects  Project[]
   users     Membership[]
+  customRoles CustomRole[]
   auditEvents AuditEvent[]
   reviewRequests ReviewRequest[]
   parameters OrganizationParameter[]
@@ -51,6 +52,7 @@ model User {
   lockedUntil DateTime?
   sessionVersion Int @default(0)
   emailVerifiedAt DateTime?
+  lastLoginAt DateTime?
   avatarDataUrl String? @db.Text
   themeMode String @default("system")
   accentColor String @default("blue")
@@ -60,11 +62,31 @@ model User {
   createdAt   DateTime     @default(now())
 }
 
+model CustomRole {
+  id             String       @id @default(uuid())
+  organizationId String
+  name           String
+  nameKey        String
+  description    String
+  permissions    String[]
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, nameKey])
+}
+
+enum MembershipStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
 model Membership {
+  status         MembershipStatus @default(ACTIVE)
   id             String       @id @default(uuid())
   organizationId String
   userId         String
   role           String       @default("MEMBER")
+  permissionOverride Json?
   department     String?
   organization   Organization @relation(fields: [organizationId], references: [id])
   user           User         @relation(fields: [userId], references: [id])
@@ -72,6 +94,9 @@ model Membership {
 }
 
 model Project {
+  priority String @default("MEDIUM")
+  country String?
+  teamPlan Json?
   id             String         @id @default(uuid())
   organizationId String
   name           String
@@ -95,6 +120,9 @@ model Project {
 }
 
 model Task {
+  assigneeId String?
+  plannedHours Float?
+  durationDays Int?
   id          String     @id @default(uuid())
   projectId   String
   title       String

@@ -1,0 +1,45 @@
+import { ScheduleGrid } from './ScheduleGrid';
+export interface TeamAllocation { userId: string; name: string; projectRole?: string; plannedHours: number }
+export interface TimelineItem { milestone?: boolean; title: string; start: string; end: string; assigneeId?: string; plannedHours?: number; duration?: number; predecessor?: number | null }
+export interface ProjectSetup { team: TeamAllocation[]; timeline: TimelineItem[] }
+
+const dayMs = 86400000;
+export function durationDays(item: TimelineItem) {
+  return item.duration ?? (Math.round((Date.parse(item.end)-Date.parse(item.start))/dayMs)+1 || 1);
+}
+
+export function scheduleTasks(items: TimelineItem[], projectStart: string) {
+  const result: TimelineItem[] = [];
+  for (const item of items) {
+    const previous = item.predecessor == null ? undefined : result[item.predecessor];
+    const start = previous?.end ? shiftDay(previous.end,1) : item.start || projectStart;
+    const duration = item.milestone ? 0 : durationDays(item);
+    result.push({...item,plannedHours:item.plannedHours ?? 0,start,duration,end:item.milestone ? start : start && duration >= 1 ? shiftDay(start,duration-1) : ''});
+  }
+  return result;
+}
+
+function shiftDay(day: string, count: number) {
+  const time = Date.parse(day) + count * dayMs;
+  return Number.isFinite(time) ? new Date(time).toISOString().slice(0,10) : '';
+}
+
+export function TaskPlan({items,team}:{items:TimelineItem[];team:TeamAllocation[]}) {
+  return <div style={{overflowX:'auto'}}><table className="team-plan"><thead><tr>{['Task','Assignee','Planned hours','Duration','Predecessor'].map(label=><th key={label}>{label}</th>)}</tr></thead>
+    <tbody>{items.map((item,index)=><tr key={index}><td>{item.title}</td><td>{team.find(member=>member.userId===item.assigneeId)?.name || '—'}</td>
+      <td>{item.plannedHours ?? '—'}</td><td>{durationDays(item)} d</td><td>{item.predecessor == null ? '—' : items[item.predecessor]?.title}</td></tr>)}</tbody></table></div>;
+}
+
+export function totalHours(team: TeamAllocation[]) {
+  return team.reduce((sum, member) => sum + member.plannedHours, 0);
+}
+
+export function TeamPlan({ team }: { team: TeamAllocation[] }) {
+  return <table className="team-plan"><thead><tr><th>Team member</th><th>Project role</th><th>Planned hours</th></tr></thead>
+    <tbody>{team.map(member => <tr key={member.userId}><td>{member.name}</td><td>{member.projectRole || "Team member"}</td><td>{member.plannedHours}</td></tr>)}</tbody><tfoot><tr><th colSpan={2}>Total planned time</th><td>{totalHours(team)} h</td></tr></tfoot>
+  </table>;
+}
+
+export function TimelinePreview({items, method, team,projectName,start,end}:{projectName?:string;start?:string;end?:string;items:TimelineItem[]; method:unknown; team:TeamAllocation[]}) {
+  return items.length ? <ScheduleGrid projectName={projectName} start={start} end={end} tasks={items} team={team} view={method==='KANBAN'?'Kanban':'Gantt'}/> : null;
+}

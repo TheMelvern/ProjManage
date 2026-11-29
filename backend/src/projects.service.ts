@@ -6,6 +6,12 @@ import { ProjectStatus, HealthStatus } from '@prisma/client';
 export class ProjectsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async teamOptions(organizationId: string) {
+    const rows = await this.prisma.membership.findMany({ where: { organizationId }, orderBy: {user:{name:'asc'}},
+      select: {status:true,department:true,user:{select:{id:true,name:true}}} });
+    return { success:true, data:rows.map(row=>({...row.user, department:row.department, status:row.status})) };
+  }
+
   async list(organizationId: string) {
     const projects = await this.prisma.project.findMany({
       where: { organizationId },

@@ -1,3 +1,6 @@
+import { EmptyState } from '../../../components/EmptyState';
+import { ModuleTabs } from '../ModuleTabs';
+import { SearchField } from '../../../components/SearchField';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
@@ -124,9 +127,10 @@ export function Parameters({ hr = false }: { hr?: boolean }) {
   return (
     <main className="admin-page operational-page">
       <header className="operational-heading"><div>
-        <h1>{hr ? 'HR setup' : 'Admin Parameters'}</h1>
+        <h1>{hr ? 'HR Policies' : 'Admin Parameters'}</h1>
         <p>{hr ? 'Manage leave entitlements, holidays, and expense claim policy.' : 'Manage organization, reporting, and security settings.'}</p>
       </div></header>
+      <ModuleTabs />
       {error && <p className="message error" role="alert">{error}</p>}
       {notice && <p className="message" role="status">{notice}</p>}
       <section className="work-panel settings-catalogue" aria-labelledby="catalogue-title">
@@ -136,12 +140,12 @@ export function Parameters({ hr = false }: { hr?: boolean }) {
         </div></header>
         <div className="work-toolbar work-filters filter-toolbar">
           <label htmlFor="parameter-search">Search settings
-            <input id="parameter-search" value={query} type="search" placeholder="Find a setting" onChange={event => setQuery(event.target.value)} />
+            <SearchField id="parameter-search" value={query} placeholder="Find a setting" onChange={event => setQuery(event.target.value)} />
           </label>
           {query && <button className="pmo-control quiet" type="button" onClick={() => setQuery('')}>Clear search</button>}
         </div>
         {loading ? <p className="work-panel-empty" role="status">Loading approved settings{'\u2026'}</p>
-          : groups.length === 0 && <p className="work-panel-empty">No settings match your search.</p>}
+          : groups.length === 0 && <EmptyState icon="tune" title="No settings match your search" />}
         {groups.map(group => <section key={group.name} className="settings-group">
           <h3>{group.name}</h3>
           <ul>{group.items.map(setting => <li key={setting.key}>

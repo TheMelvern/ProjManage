@@ -35,8 +35,23 @@ button, input, select, textarea, optgroup, option {
 }
 body { font-size: var(--pmo-type-body); line-height: var(--pmo-line-body); }
 button, input, select, textarea { font-family: inherit; }
-.material-symbols-outlined {
-  font-family: 'Material Symbols Outlined' !important;
+.pmo-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  font-size: 1em;
+  line-height: 1;
+  vertical-align: middle;
+  pointer-events: none;
+}
+.pmo-icon svg {
+  display: block;
+  inline-size: 1em;
+  block-size: 1em;
+}
+.pmo-icon:is(.smart-chevron, .smart-check) svg {
+  inline-size: 100%;
+  block-size: 100%;
 }
 
 /* Shared application hierarchy: all operational modules follow one scale. */

@@ -11,6 +11,7 @@ export function reviewArea(kind: string) {
   return moduleByKind[kind] || 'admin';
 }
 
-export function reviewPath(request: { id: string; kind: string }) {
+export function reviewPath(request: { id: string; kind: string; approvalPath?: string }) {
+  if (request.approvalPath) return request.approvalPath;
   return '/' + reviewArea(request.kind) + '/approvals/' + encodeURIComponent(request.id);
 }

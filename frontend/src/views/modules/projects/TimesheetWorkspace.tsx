@@ -1,3 +1,7 @@
+import { EmptyState } from '../../../components/EmptyState';
+import { ModuleTabs } from '../ModuleTabs';
+import { usePortalProfile } from '../../../App';
+import { Icon } from '../../../components/Icon';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
@@ -9,7 +13,7 @@ import './TimesheetWorkspace.css';
 const liveMode = import.meta.env.VITE_USE_LIVE_API === 'true';
 interface Project { id: string; name: string }
 interface Entry { id: string; workDate: string; description?: string; hours: number | string }
-interface Props { requestedProject?: string; create?: boolean; link: (path: string) => string }
+interface Props { requestedProject?: string; onProjectChange: (id: string) => void; create?: boolean; link: (path: string) => string }
 
 function localToday() {
   const date = new Date();
@@ -30,7 +34,8 @@ function describe(failure: unknown) {
     (failure instanceof Error ? failure.message : 'Operation failed');
 }
 
-export function TimesheetWorkspace({ requestedProject, create, link }: Props) {
+export function TimesheetWorkspace({ requestedProject, create, onProjectChange, link }: Props) {
+  const canSubmit = usePortalProfile().permissions?.includes('timesheets.submit') ?? true;
   const today = localToday();
   const [workDate, setWorkDate] = useState(today);
   const [projectId, setProjectId] = useState('');
@@ -136,20 +141,19 @@ export function TimesheetWorkspace({ requestedProject, create, link }: Props) {
     <main className="timesheets operational-page">
       <header className="work-header operational-heading">
         <div><h1>Timesheets</h1><p>Log work against a project and track approved hours by week.</p></div>
-        {projectId && <button type="button" className="pmo-control primary" onClick={() => setComposeOpen(true)}>
-          <span className="material-symbols-outlined" aria-hidden="true">add</span>Log time
+        {projectId && canSubmit && <button type="button" className="pmo-control primary" onClick={() => setComposeOpen(true)}>
+          <Icon name="add" />Log time
         </button>}
       </header>
+      <ModuleTabs />
       {!liveMode && <p className="notice" role="status">Sign in to a connected workspace to log time.</p>}
       {error && <p className="notice error" role="alert">{error}</p>}
       {message && <p className="notice success" role="status">{message}</p>}
       {loading && <p role="status">Loading time entries{'\u2026'}</p>}
-      {liveMode && !loading && !error && projects.length === 0 && <section className="work-empty">
-        <span className="record-icon material-symbols-outlined" aria-hidden="true">schedule</span>
-        <div><h2>No active project yet</h2><p>Once a project is approved, you can log time and see approved entries here.</p></div>
-        <a className="pmo-control primary" href={link('/projects')}>View projects and requests</a>
-      </section>}
-      <PremiumComposeDialog open={composeOpen} title="New time entry" eyebrow="RESOURCE / TIMESHEETS"
+      {liveMode && !loading && !error && projects.length === 0 && <EmptyState icon="schedule" title="No active project yet" description="Once a project is approved, you can log time and see approved entries here.">
+          <a className="pmo-control primary" href={link('/projects')}>View projects and requests</a>
+        </EmptyState>}
+      <PremiumComposeDialog open={composeOpen && canSubmit} title="New time entry" eyebrow="RESOURCE / TIMESHEETS"
         description="Choose a project, enter your hours, and send the entry for review." error={error} onClose={close}
         footer={<>
           <button type="button" className="pmo-control" disabled={busy} onClick={close}>Cancel</button>
@@ -179,13 +183,13 @@ export function TimesheetWorkspace({ requestedProject, create, link }: Props) {
         <header className="work-toolbar">
           <div><h2 id="time-ledger">Approved time</h2><p aria-live="polite">{formatDate(start)} {'\u2013'} {formatDate(last)} {'\u00b7'} {weeklyHours.toFixed(2)} hours</p></div>
           <div className="work-actions">
-            <button type="button" className="pmo-control quiet" aria-label="Previous week" onClick={() => setWeekOffset(current => current - 1)}>{'\u2039'}</button>
+            <button type="button" className="pmo-control quiet" aria-label="Previous week" onClick={() => setWeekOffset(current => current - 1)}><Icon name="chevron_left" /></button>
             <button type="button" className="pmo-control quiet" onClick={() => setWeekOffset(0)}>This week</button>
-            <button type="button" className="pmo-control quiet" aria-label="Next week" disabled={weekOffset >= 0} onClick={() => setWeekOffset(current => current + 1)}>{'\u203a'}</button>
+            <button type="button" className="pmo-control quiet" aria-label="Next week" disabled={weekOffset >= 0} onClick={() => setWeekOffset(current => current + 1)}><Icon name="chevron_right" /></button>
           </div>
         </header>
         <div className="work-toolbar work-filters filter-toolbar">
-          <label>Project <SmartSelect modelValue={projectId} ariaLabel="Timesheet project" options={options} onChange={value => setProjectId(String(value))} /></label>
+          <label>Project <SmartSelect modelValue={projectId} ariaLabel="Timesheet project" options={options} onChange={value => { setProjectId(String(value)); onProjectChange(String(value)); }} /></label>
           {projectId && <div className="work-actions">
             <a className="pmo-control quiet" href={link('/projects/' + encodeURIComponent(projectId) + '/workspace')}>Open project</a>
             <a className="pmo-control quiet" href={link('/timesheets/detail?projectId=' + encodeURIComponent(projectId))}>Full history</a>

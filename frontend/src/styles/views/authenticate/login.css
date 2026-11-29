@@ -1,5 +1,4 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
 /* PMO Login Component Styles */
 .login-container {
   font-family: 'Inter', sans-serif;
@@ -546,13 +545,6 @@
 .dark .login-form-input:focus {
   border-color: #1337ec;
   box-shadow: 0 0 0 3px rgba(19, 55, 236, 0.2);
-}
-
-/* Material Symbols */
-.material-symbols-outlined {
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-  display: inline-block;
-  line-height: 1;
 }
 
 /* Animation for loading state */

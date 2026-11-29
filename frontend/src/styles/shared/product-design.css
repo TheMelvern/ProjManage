@@ -36,7 +36,7 @@
 .app-shell .sidebar-links .nav-category {padding:0;margin:12px 8px 3px;font-size:11px;line-height:16px;letter-spacing:.035em;text-transform:uppercase}
 .app-shell .sidebar-links a {min-height:40px;padding:8px 10px;gap:10px;border-radius:8px}
 .app-shell .sidebar-links a[aria-current=page] {background:var(--pmo-accent-soft);color:var(--pmo-accent)}
-.app-shell .sidebar-links .material-symbols-outlined {font-size:19px}
+.app-shell .sidebar-links .pmo-icon {font-size:19px}
 .app-shell .sidebar-bottom {padding:8px 12px}
 .app-shell .sidebar-signout {min-height:44px}
 .drawer-close {margin-inline-start:auto;flex:none;display:grid;place-items:center;min-width:44px;min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--pmo-text)}
@@ -86,8 +86,8 @@
   outline: 2px solid var(--pmo-accent-ink);
   outline-offset: 1px;
 }
-.app-topbar :is(.menu-toggle, .notification-shortcut) .material-symbols-outlined {
-  font-size: 20px;
+.app-topbar :is(.menu-toggle, .notification-shortcut) .pmo-icon {
+  font-size: 18px;
 }
 .app-topbar :is(.topbar-avatar-image, .topbar-avatar-initials) {
   inline-size: 30px;
@@ -178,7 +178,7 @@
   width:max-content;max-width:100%;min-height:44px;padding:8px 14px;
   white-space:nowrap;flex:none;border-radius:9px;box-shadow:none;
 }
-.app-shell .app-content .create-project-action .material-symbols-outlined {font-size:18px}
+.app-shell .app-content .create-project-action .pmo-icon {font-size:18px}
 .app-shell .app-content .requests {padding:16px 20px;margin:0 0 20px}
 .requests h2 {margin:0 0 10px}
 .requests ul {padding:0;margin:0;list-style:none}
@@ -377,7 +377,7 @@
   border-color:var(--pmo-accent-ink);
 }
 .app-shell .app-content :is(a,button,[role=combobox]):focus-visible {outline-color:var(--pmo-accent-ink)}
-.app-shell .app-content :is(.smart-trigger,.date-trigger) :is(.material-symbols-outlined,.smart-chevron) {color:var(--pmo-accent-ink)}
+.app-shell .app-content :is(.smart-trigger,.date-trigger) :is(.pmo-icon,.smart-chevron) {color:var(--pmo-accent-ink)}
 .app-shell .app-content .pmo-control.primary:not(:disabled),.app-shell-login .auth-primary:not(:disabled) {
   background:var(--pmo-accent);
   color:var(--pmo-on-accent);
@@ -504,7 +504,7 @@
 .app-shell .portfolio-header .header-actions {flex:0 0 auto;flex-wrap:nowrap;gap:8px}
 .app-shell .app-content .portfolio-date {background:transparent;font-weight:500;font-size:12px;letter-spacing:0;padding:0;white-space:nowrap}
 .app-shell .portfolio-header .header-actions .quiet {background:transparent;box-shadow:none}
-.portfolio-header .header-actions .material-symbols-outlined {font-size:18px}
+.portfolio-header .header-actions .pmo-icon {font-size:18px}
 .portfolio-onboarding,.work-empty {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start}
 .portfolio-onboarding {max-width:820px}
 .portfolio-onboarding .work-actions {margin-top:12px}
@@ -557,22 +557,24 @@
   inline-size:100%; min-block-size:44px; padding:8px 11px;
   border:1px solid var(--pmo-border); border-radius:10px;
   background:var(--pmo-input); color:var(--pmo-text);
-  font-size:var(--pmo-type-body); font-weight:550; text-align:start; cursor:pointer;
+  font-size:var(--pmo-type-body); font-weight:400; text-align:start; cursor:pointer;
 }
 .smart-value { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .smart-value.placeholder, .smart-empty { color:var(--pmo-muted); }
-.smart-select .smart-chevron, .smart-check { inline-size:15px; block-size:15px; flex:none; color:var(--pmo-muted); }
-.smart-trigger[aria-expanded=true] .smart-chevron { transform:rotate(180deg); color:var(--pmo-accent-ink); }
+.smart-select .smart-trigger .smart-chevron, .app-shell .app-content .smart-trigger .smart-chevron { inline-size:15px; block-size:15px; flex:none; color:var(--pmo-muted); }
+.smart-trigger[aria-expanded=true] .smart-chevron { transform:rotate(180deg); }
 .smart-select .smart-trigger:disabled { opacity:.55; cursor:not-allowed; }
-.app-shell .app-content .smart-select .smart-trigger:is(:hover:not(:disabled),[aria-expanded=true]) {
-  background:var(--pmo-surface-alt); border-color:var(--pmo-action-border);
+.smart-select .smart-trigger[aria-expanded=true],
+.app-shell .app-content .smart-select .smart-trigger[aria-expanded=true] {
+  border-color:#4245ed; outline:1px solid #4245ed !important; outline-offset:0;
+  box-shadow:0 0 0 3px rgb(66 69 237 / 8%);
 }
 .smart-select .smart-menu,
 .app-shell .app-content .smart-select .smart-menu {
   position:absolute; inset-block-start:calc(100% + 5px); inset-inline:0; min-inline-size:min(100%,140px);
   overflow:auto; overscroll-behavior:contain; scroll-padding:5px; padding:5px;
-  border:1px solid var(--pmo-border); border-radius:12px;
-  background:var(--pmo-panel); color:var(--pmo-text); box-shadow:0 8px 28px rgb(15 23 42 / 14%);
+  border:1px solid var(--pmo-border); border-radius:6px;
+  background:var(--pmo-panel); color:var(--pmo-text); box-shadow:0 2px 6px rgb(15 23 42 / 10%);
 }
 .smart-select .smart-menu.opens-up,
 .app-shell .app-content .smart-select .smart-menu.opens-up {
@@ -580,14 +582,19 @@
 }
 .smart-menu [role=option], .smart-empty {
   display:flex; justify-content:space-between; align-items:center; gap:8px;
-  min-block-size:38px; padding:6px 8px; border-radius:7px;
+  min-block-size:44px; padding:8px 12px; border-radius:7px;
   font-size:var(--pmo-type-body); line-height:1.4; overflow-wrap:anywhere;
 }
-.smart-menu [role=option] { cursor:pointer; }
-.smart-menu [aria-selected=true] { color:var(--pmo-accent-ink); font-weight:650; }
-.smart-menu [aria-selected=true] .smart-check { color:var(--pmo-accent-ink); }
+.smart-menu [role=option] {
+  cursor:pointer; color:var(--pmo-text); font-family:var(--pmo-font-body);
+  font-weight:400; text-align:start;
+}
+
+@media (pointer:coarse) {
+  .smart-menu [role=option] { min-block-size:44px; }
+}
 .smart-menu [role=option]:hover { background:var(--pmo-surface-alt); }
-.smart-menu [role=option].active { background:var(--pmo-action-tint); box-shadow:inset 2px 0 var(--pmo-accent-ink); }
+.smart-menu [role=option].active { background:var(--pmo-surface-alt); }
 @media (max-width:600px) {
   .smart-select .smart-trigger, .app-shell .app-content .smart-select .smart-trigger { font-size:16px; }
 }

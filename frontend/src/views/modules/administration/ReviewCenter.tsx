@@ -1,3 +1,7 @@
+import { TaskPlan, TeamPlan, TimelinePreview, type ProjectSetup } from '../projects/ProjectPlan';
+import { EmptyState } from '../../../components/EmptyState';
+import { ModuleTabs } from '../ModuleTabs';
+import { Icon } from '../../../components/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
@@ -11,15 +15,16 @@ const kindGroups={
   projects:['PROJECT_CREATE','PROJECT_UPDATE','TASK_CREATE','TASK_UPDATE'],
   raid:['RISK_CREATE','RISK_UPDATE','ISSUE_CREATE','ISSUE_UPDATE','DECISION_CREATE','ACTION_CREATE','ACTION_UPDATE'],
   timesheets:['TIMESHEET_CREATE'],reports:['REPORT_PUBLISH'],leave:['LEAVE_REQUEST'],claims:['CLAIM_REQUEST'],
-  admin:['REGISTRATION','PARAMETER_UPDATE','MEMBERSHIP_UPDATE']
+  users:['REGISTRATION','MEMBERSHIP_UPDATE'],parameters:['PARAMETER_UPDATE'],hr:['PARAMETER_UPDATE'],audit:[] as string[]
 };
 
 export type ReviewModule = keyof typeof kindGroups;
 const moduleLabels: Record<ReviewModule, string> = {
   projects: 'Project', raid: 'RAID', timesheets: 'Timesheet', reports: 'Report',
-  leave: 'Leave', claims: 'Claim', admin: 'Administration',
+  leave: 'Leave', claims: 'Claim', users:'User',parameters:'Parameter',hr:'HR policy',audit:'Audit & Security',
 };
 interface Review {
+  canDecide?: boolean;
   id: string;
   kind: string;
   status: string;
@@ -33,6 +38,7 @@ interface Review {
   reviewedAt?: string;
   proposed?: {
     values?: Record<string, unknown>;
+    setup?: ProjectSetup;
     projectId?: string;
     targetId?: string;
     revisesRequestId?: string;
@@ -42,12 +48,15 @@ interface Review {
 }
 interface Props {
   module: ReviewModule;
+  base: string;
   requestedId?: string;
   scopeQuery?: string;
+  statusQuery?: string;
+  projectContext?: string;
   userId?: string;
   role?: string;
   link: (path: string) => string;
-  requestLink: (id: string) => string;
+  onReviewed: (query: string) => void;
 }
 const statuses = [
   { value: 'PENDING', label: 'Pending review' }, { value: 'RETURNED', label: 'Returned' },
@@ -58,7 +67,8 @@ const scopes = [
 ];
 const fields: Partial<Record<string, string>> = {
   name: 'Project name', client: 'Client / business unit', startDate: 'Planned start', targetEndDate: 'Target completion',
-  description: 'Overview and outcome', deliveryMethod: 'Delivery method',
+  country: 'Country', description: 'Overview and outcome', deliveryMethod: 'Delivery method',
+  previousRole: 'Current role', newRole: 'Proposed role',
 };
 const ignored = new Set(['snapshot', 'targetId', 'projectId', 'previousUpdatedAt', 'revisesRequestId', 'amountMinor']);
 const labelKind = (value: unknown) => String(value || '').replaceAll('_', ' ').toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
@@ -78,7 +88,7 @@ function describe(failure: unknown) {
     (failure instanceof Error ? failure.message : 'Request failed');
 }
 
-export function ReviewCenter({ module, requestedId, scopeQuery, userId, role, link, requestLink }: Props) {
+export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuery, projectContext, userId, role, link, onReviewed }: Props) {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -86,7 +96,7 @@ export function ReviewCenter({ module, requestedId, scopeQuery, userId, role, li
   const [notice, setNotice] = useState('');
   const [comment, setComment] = useState('');
   const [scope, setScope] = useState(scopeQuery === 'MINE' || scopeQuery === 'CHECK' ? scopeQuery : 'ALL');
-  const [filter, setFilter] = useState('ALL');
+  const [filter, setFilter] = useState(statuses.some(item => item.value === statusQuery) ? statusQuery! : 'ALL');
   const [revision, refresh] = useState(0);
   const [current, setCurrent] = useState<Record<string, unknown> | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -97,18 +107,25 @@ export function ReviewCenter({ module, requestedId, scopeQuery, userId, role, li
   const selectedStatus = selected?.status;
   const targetId = selected?.proposed?.targetId;
   const projectId = selected?.proposed?.projectId || (selectedKind === 'PROJECT_UPDATE' ? selected?.entityId : undefined);
-  const values = selected?.proposed?.values ?? Object.fromEntries(Object.entries(selected?.proposed ?? {}).filter(([key]) => !ignored.has(key)));
+  const proposed = selected?.proposed;
+  const values = selectedKind === 'MEMBERSHIP_UPDATE'
+    ? proposed?.direct ? { permissionsAdded: proposed.permissionsAdded, permissionsRemoved: proposed.permissionsRemoved,
+      ...(proposed.previousStatus !== proposed.nextStatus ? { previousStatus: proposed.previousStatus, newStatus: proposed.nextStatus } : {}) }
+      : { previousRole: proposed?.previousRoleName ?? proposed?.previousRole, newRole: proposed?.newRoleName ?? proposed?.newRole }
+    : proposed?.values ?? Object.fromEntries(Object.entries(proposed ?? {}).filter(([key]) => !ignored.has(key)));
   const details = Object.entries(values).filter(([, value]) =>
     value !== '' && ['string', 'number', 'boolean'].includes(typeof value));
   const name = selected?.proposed?.values?.name;
   const requestTitle = selectedKind === 'REPORT_PUBLISH' ? 'Executive snapshot request'
     : (selectedKind === 'PROJECT_CREATE' || selectedKind === 'PROJECT_UPDATE') && typeof name === 'string' && name
       ? name + ' · Project request' : selected?.summary || 'Approval request';
-  const base = '/' + module + '/approvals';
-  const reviewable = (review?: Review) => review?.status === 'PENDING' && Boolean(userId) &&
-    review.makerId !== userId && ['ADMIN', 'PMO', 'PROJECT_MANAGER'].includes(role ?? '') &&
-    (!['admin', 'claims'].includes(module) || role === 'ADMIN') &&
-    (review.kind !== 'REPORT_PUBLISH' || (role !== 'PROJECT_MANAGER' && Boolean(review.proposed?.snapshot)));
+
+  const filters = new URLSearchParams();
+  if (scope !== 'ALL') filters.set('scope', scope);
+  if (filter !== 'ALL') filters.set('status', filter);
+  if (projectContext) filters.set('projectId', projectContext);
+  const queueQuery = filters.size ? '?' + filters.toString() : '';
+  const reviewable = (review?: Review) => Boolean(review?.canDecide);
   const scoped = reviews.filter(review => scope === 'ALL' || (scope === 'MINE' ? review.makerId === userId : reviewable(review)));
   const visible = scoped.filter(review => filter === 'ALL' || review.status === filter);
   const revisionPath = selectedStatus === 'RETURNED' && selected?.makerId === userId ?
@@ -187,6 +204,7 @@ export function ReviewCenter({ module, requestedId, scopeQuery, userId, role, li
       setCurrent(null);
       setReviews(rows => rows.map(review => review.id === selected.id ? { ...review, status: decision } : review));
       refresh(value => value + 1);
+      if (requestedId) onReviewed(queueQuery);
     } catch (failure) {
       setError(describe(failure));
     } finally {
@@ -198,15 +216,15 @@ export function ReviewCenter({ module, requestedId, scopeQuery, userId, role, li
   return <main className={requestedId ? 'review-page operational-page with-request' : 'review-page operational-page'}>
     <header className="review-heading operational-heading">
       <div>
-        {requestedId && <a className="approval-back" href={link(base)}>
-          <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span> Back to approvals</a>}
+        {requestedId && <a className="approval-back" href={link(base + queueQuery)}>
+          <Icon name="arrow_back" /> Back to approvals</a>}
         <h1 ref={heading} tabIndex={-1}>{requestedId ? requestTitle : moduleLabels[module] + ' approvals'}</h1>
         {selected && <div className="request-context"><span className="record-state" data-state={selected.status}>{labelKind(selected.status)}</span>
           {selected.status === 'PENDING' && <span>Awaiting independent review</span>}</div>}
-        {!requestedId && <p>Review requests and decisions for this module.</p>}
       </div>
       <button type="button" className="pmo-control quiet" disabled={loading} onClick={() => refresh(value => value + 1)}>{requestedId ? 'Refresh request' : 'Refresh queue'}</button>
     </header>
+      <ModuleTabs />
     {error && <p className="feedback error" role="alert">{error}</p>}
     {notice && <p className="feedback" role="status">{notice}</p>}
     {!requestedId && <section className="approval-totals" aria-label="Filter by approval status">
@@ -228,11 +246,11 @@ export function ReviewCenter({ module, requestedId, scopeQuery, userId, role, li
         onClear={() => { setScope('ALL'); setFilter('ALL'); }} />}
       {loading ? <div role="status">Loading review requests…</div>
         : error && reviews.length === 0 ? <div className="empty">Use Refresh queue to try again.</div>
-        : visible.length === 0 ? <div className="empty">{scope === 'CHECK' && filter === 'ALL' ? 'No requests need your review.'
-          : scope === 'MINE' && filter === 'ALL' ? 'You have no requests in this queue.' : 'No requests match this view.'}</div>
+        : visible.length === 0 ? <EmptyState icon="fact_check" title={scope === 'CHECK' && filter === 'ALL' ? 'No requests need your review.'
+          : scope === 'MINE' && filter === 'ALL' ? 'You have no requests in this queue.' : 'No requests match this view.'} />
         : <div role="region" aria-label="Approval requests"><ul className="approval-list record-list">
           {visible.map(review => <li key={review.id}><a className="approval-row record-row" aria-current={requestedId === review.id ? 'page' : undefined}
-            href={requestLink(review.id)}>
+            href={link(base + '/' + encodeURIComponent(review.id) + queueQuery)}>
             <span className="approval-avatar" aria-hidden="true">{review.makerName?.trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join('') || 'RQ'}</span>
             <span className="approval-record"><strong>{review.summary}</strong>
               <small>{labelKind(review.kind)} · {review.makerName || 'Applicant'} · {review.id.slice(0, 8)}</small>
@@ -240,14 +258,14 @@ export function ReviewCenter({ module, requestedId, scopeQuery, userId, role, li
             </span>
             <span className="record-state" data-state={review.status}>{labelKind(review.status)}</span>
             <span className="approval-open">{reviewable(review) ? 'Review' : 'View request'}</span>
-            <span className="material-symbols-outlined approval-arrow" aria-hidden="true">chevron_right</span>
+            <Icon name="chevron_right" className="approval-arrow" />
           </a></li>)}
         </ul></div>}
     </section>
     {!requestedId && <details className="review-policy"><summary>How approvals work</summary>
       <p>An authorized checker reviews each request independently. Decisions are recorded in the audit history.</p></details>}
     {requestedId && loading && <p role="status">Loading request…</p>}
-    {requestedId && !loading && !error && !selected && <p role="status">This request is unavailable. <a href={link(base)}>Back to approvals</a></p>}
+    {requestedId && !loading && !error && !selected && <p role="status">This request is unavailable. <a href={link(base + queueQuery)}>Back to approvals</a></p>}
     {requestedId && selected && <div className="approval-detail-stack">
       <section id="review-detail" className="review-card approval-detail" aria-labelledby="review-title">
         <div className="section-title"><h2 id="review-title">Request details <small>· {selected.id.slice(0, 8)}</small></h2></div>
@@ -270,14 +288,18 @@ export function ReviewCenter({ module, requestedId, scopeQuery, userId, role, li
         </section> : <dl className="review-details">{details.map(([key, value]) => <div key={key}>
           <dt>{fields[key] || labelKind(key.replace(/([a-z])([A-Z])/g, '$1 $2'))}</dt><dd>{valueLabel(key, value)}</dd>
         </div>)}</dl>)}
+        {selectedKind === 'PROJECT_CREATE' && selected.proposed?.setup && <section>
+          {selected.proposed.setup.team.length>0 && <><h3>Project team and planned hours</h3><TeamPlan team={selected.proposed.setup.team}/></>}
+          {selected.proposed.setup.timeline.length>0 && <TaskPlan items={selected.proposed.setup.timeline} team={selected.proposed.setup.team}/>}
+          <TimelinePreview projectName={String(selected.proposed.values?.name || 'Project schedule')} start={String(selected.proposed.values?.startDate || '').slice(0,10)} end={String(selected.proposed.values?.targetEndDate || '').slice(0,10)} team={selected.proposed.setup.team} method={selected.proposed.values?.deliveryMethod ?? "KANBAN"} items={selected.proposed.setup.timeline}/></section>}
         {selectedKind === 'REPORT_PUBLISH' && (selected.proposed?.snapshot
           ? <PortfolioSnapshot data={selected.proposed.snapshot} title="Frozen executive snapshot" />
           : <p role="alert">The submitted snapshot is unavailable.</p>)}
         {selectedKind === 'REGISTRATION' && <p className="info">Registration details are redacted until account approval. Password hashes are never returned by this API.</p>}
       </section>
       {reviewable(selected) ? <section className="review-card decision" aria-labelledby="decision-title">
-        <h2 id="decision-title">Record a decision</h2><p>Include a reason when returning or rejecting a request.</p>
-        <label htmlFor="review-comment">Decision comment</label>
+        <h2 id="decision-title">Review request</h2><p>Include a reason when returning or rejecting a request.</p>
+        <label htmlFor="review-comment">Comment</label>
         <textarea id="review-comment" value={comment} onChange={event => setComment(event.target.value)} rows={3} maxLength={1000}
           placeholder="Reason for rejection / return or review notes" />
         <div className="review-actions">

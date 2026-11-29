@@ -1,11 +1,13 @@
+import { Icon } from '../../../components/Icon';
 import { useRef, useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
 import './AccountAccess.css';
 
-const titles={forgot:'Reset your password',reset:'Choose a new password',
+const titles={invite:'Set up your PMO Portal account',forgot:'Reset your password',reset:'Choose a new password',
   resend:'Resend verification',verify:'Verify your email'};
 const descriptions={
+  invite:'Choose a password of at least 12 characters to accept your invitation.',
   forgot:'Enter your registered work email. A reset link is sent if the account is eligible.',
   reset:'Choose a unique password of at least 12 characters. Existing sessions will be revoked.',
   resend:'After administrator approval, request a fresh verification email for your account.',
@@ -40,9 +42,9 @@ export function AccountAccess({ mode, token, link, removeToken }: Props) {
     try {
       const result = await api.post<{ data: { message?: string } }>('/auth/' + path, payload);
       const verify = path === 'verify-email';
-      const reset = path === 'reset-password';
+      const reset = path === 'reset-password' || path === 'accept-invitation';
       setSuccess(result.data.data.message || (verify ? 'Email verified. You can now sign in.' :
-        reset ? 'Password reset. Sign in using the new password.' : 'Request submitted.'));
+        mode === 'invite' ? 'Account ready. You can now sign in.' : reset ? 'Password reset. Sign in using the new password.' : 'Request submitted.'));
       if (verify || reset) removeToken();
     } catch (failure) {
       const message = isAxiosError<{ message?: string | string[] }>(failure) ? failure.response?.data?.message : undefined;
@@ -71,7 +73,7 @@ export function AccountAccess({ mode, token, link, removeToken }: Props) {
       return;
     }
     if (!token || submitting.current) return;
-    await execute('reset-password', { token, password });
+    await execute(mode === 'invite' ? 'accept-invitation' : 'reset-password', { token, password });
     setPassword('');
     setConfirmation('');
   }
@@ -83,7 +85,7 @@ export function AccountAccess({ mode, token, link, removeToken }: Props) {
       <p className="eyebrow">PMO PORTAL / SECURE ACCESS</p>
       <p className="account-story-title">Your workspace, protected.</p>
       <p>Account verification and recovery use short-lived, one-time links delivered to your registered email address.</p>
-      <div className="brand-pill"><span className="material-symbols-outlined" aria-hidden="true">verified_user</span> Independent account governance</div>
+      <div className="brand-pill"><Icon name="verified_user" /> Independent account governance</div>
     </section>
     <section className="account-card">
       <p className="eyebrow">ACCOUNT SECURITY</p>
@@ -95,16 +97,17 @@ export function AccountAccess({ mode, token, link, removeToken }: Props) {
         <input id="recovery-email" value={email} onChange={event => setEmail(event.target.value)} type="email" autoComplete="email" required placeholder="name@company.com"/>
         <button type="submit" disabled={busy}>{busy?'Submitting…':mode==='forgot'?'Send password reset link':'Send verification link'}</button>
       </form>}
-      {(mode==='reset' && token && !success) && <form onSubmit={reset}>
+      {((mode==='reset' || mode==='invite') && token && !success) && <form onSubmit={reset}>
         <label htmlFor="new-password">New password</label>
         <input id="new-password" value={password} onChange={event => setPassword(event.target.value)} type="password" autoComplete="new-password" minLength={12} maxLength={128} required/>
         <label htmlFor="confirm-password">Confirm new password</label>
         <input id="confirm-password" value={confirmation} onChange={event => setConfirmation(event.target.value)} type="password" autoComplete="new-password" minLength={12} maxLength={128} required/>
-        <button type="submit" disabled={busy || !token}>{busy?'Resetting…':'Reset password'}</button>
+        <button type="submit" disabled={busy || !token}>{busy?'Saving…':mode==='invite'?'Activate account':'Reset password'}</button>
       </form>}
       {(mode==='verify' && token && !success) && <form onSubmit={verify}>
         <button type="submit" disabled={busy || !token}>{busy?'Verifying…':'Verify my email'}</button>
       </form>}
+      {mode === 'invite' && !token && !success && <p role="alert">Open the full invitation link from your email.</p>}
       {(!token && !success && (mode === 'reset' || mode === 'verify')) && <section className="notice error">
         <p>This {mode === 'reset' ? 'password reset' : 'verification'} link is incomplete.</p>
         <a className="pmo-control" href={link(mode === 'reset' ? '/forgot-password' : '/resend-verification')}>Request a new link</a>

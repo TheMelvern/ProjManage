@@ -46,6 +46,12 @@ export class AuthController {
     return this.tokens.requestReset(body.email);
   }
 
+  @Post('accept-invitation')
+  acceptInvitation(@Body() body: ResetPasswordDto, @Req() req: Request) {
+    this.throttle.limit('invite:' + req.ip, 10, 15 * 60_000);
+    return this.tokens.resetPassword(body.token, body.password, 'INVITE');
+  }
+
   @Post('reset-password')
   resetPassword(@Body() body: ResetPasswordDto, @Req() req: Request) {
     this.throttle.limit('reset:' + req.ip, 10, 15 * 60_000);

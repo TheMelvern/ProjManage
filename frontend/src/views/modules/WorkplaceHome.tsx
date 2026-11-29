@@ -1,3 +1,8 @@
+import { useEffect, useState } from 'react';
+import api from '../../api/axiosConfig';
+import { useWorkRequests } from './useWorkRequests';
+import { reviewPath } from '../../utils/reviewNavigation';
+import { Icon } from '../../components/Icon';
 import { allowedWorkplaceGroups } from '../../workplaceNavigation';
 import './WorkplaceHome.css';
 
@@ -10,10 +15,24 @@ const shortcutLabels = new Map([
 
 interface Props {
   role?: string;
+  userId?: string;
+  permissions?: string[];
   link: (path: string) => string;
 }
 
-export function WorkplaceHome({ role, link }: Props) {
+export function WorkplaceHome({ role, userId, permissions, link }: Props) {
+  const work = useWorkRequests(userId);
+  const nextItems = [...work.returned, ...work.checking].slice(0, 4);
+  const [projects, setProjects] = useState<{ id: string; name: string; health: string }[] | null>(null);
+  useEffect(() => {
+    if (!userId) return;
+    const controller = new AbortController();
+    void api.get<{ data: { projects: typeof projects } }>('/reports/portfolio', { signal: controller.signal })
+      .then(({ data }) => { if (!controller.signal.aborted) setProjects(data.data.projects); })
+      .catch(() => { /* Requests and navigation remain available while portfolio data is unavailable. */ });
+    return () => controller.abort();
+  }, [userId]);
+  const atRisk = projects?.filter(project => ['AMBER', 'RED'].includes(project.health)).slice(0, 3) ?? [];
   const groups = allowedWorkplaceGroups(role);
   const shortcuts = groups.flatMap(group => group.items).flatMap(item => {
     const label = shortcutLabels.get(item.to);
@@ -24,29 +43,43 @@ export function WorkplaceHome({ role, link }: Props) {
   return (
     <main className="workplace-home">
       <header className="workplace-intro">
-        <h1>Workplace</h1>
-        <p>Projects, people and approvals in one place.</p>
+        <div><h1>Workplace</h1><p>Projects, people and approvals in one place.</p></div>
+        <a className="pmo-control quiet" href={link('/demo')}>Explore sample workflow</a>
       </header>
 
+      <section className="workplace-attention" aria-labelledby="workplace-attention">
+        <header><h2 id="workplace-attention">Needs attention</h2><a href={link('/my-work')}>My work</a></header>
+        {work.loading ? <p role="status">Loading your requests…</p> : work.error
+          ? <p role="alert">Could not load your requests. <button type="button" className="pmo-control quiet" onClick={work.refresh}>Retry</button></p>
+          : nextItems.length === 0 ? <p>No requests need your attention.</p>
+          : <ul>{nextItems.map(item => <li key={item.id}>
+            <a href={link(reviewPath(item) + '?scope=' + (item.canDecide ? 'CHECK' : 'MINE'))}>
+              <strong>{item.summary}</strong><span>{item.canDecide ? 'Review' : 'Returned'}</span>
+            </a>
+          </li>)}</ul>}
+      </section>
+
+      {atRisk.length > 0 && <section className="workplace-attention" aria-label="Projects to watch">
+        <header><h2>Projects to watch</h2><a href={link('/portfolio')}>Portfolio</a></header>
+        <ul>{atRisk.map(project => <li key={project.id}><a href={link('/projects/' + encodeURIComponent(project.id) + '/workspace')}>
+          <strong>{project.name}</strong><span>{project.health === 'RED' ? 'Critical' : 'At risk'}</span>
+        </a></li>)}</ul>
+      </section>}
       <nav className="destination-shelf" aria-label="Workspace shortcuts">
         {shortcuts.map(item => (
           <a key={item.to} href={link(item.to)}>
-            <span className="destination-icon material-symbols-outlined" aria-hidden="true">{item.icon}</span>
+            <Icon name={item.icon} className="destination-icon" />
             <span>{item.label}</span>
           </a>
         ))}
       </nav>
 
-      <section className="workplace-next" aria-label="Next steps">
-        <a className="pmo-control quiet" href={link('/my-work')}>Open my work</a>
-        <a className="pmo-control quiet" href={link('/demo')}>Explore sample workflow</a>
-      </section>
       {role === 'ADMIN' && (
         <details className="workplace-setup">
           <summary>Set up your workspace</summary>
           <ol>
             <li><a href={link('/admin/users')}>Review users and checker access</a></li>
-            <li><a href={link('/projects/new')}>Submit your first project</a></li>
+            {permissions?.includes('projects.create') && <li><a href={link('/projects/new')}>{projects?.length ? 'Create another project' : 'Submit your first project'}</a>{Boolean(projects?.length) && <span> · First project approved</span>}</li>}
             <li><a href={link('/projects/approvals')}>Track independent approval</a></li>
           </ol>
         </details>
@@ -58,7 +91,7 @@ export function WorkplaceHome({ role, link }: Props) {
           {groups.map(group => (
             <section key={group.title} className={group.title === 'Delivery' ? 'area-card area-card-main' : 'area-card'}>
               <div className="area-intro">
-                <span className="destination-icon material-symbols-outlined" aria-hidden="true">{group.icon}</span>
+                <Icon name={group.icon} className="destination-icon" />
                 <h3>{group.title}</h3>
                 <p>{group.description}</p>
               </div>
@@ -67,7 +100,7 @@ export function WorkplaceHome({ role, link }: Props) {
                   <li key={item.to}>
                     <a href={link(item.to)}>
                       <span>{item.label}</span>
-                      <span className="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                      <Icon name="chevron_right" />
                     </a>
                   </li>
                 ))}
@@ -76,7 +109,7 @@ export function WorkplaceHome({ role, link }: Props) {
           ))}
           <section className="area-card inbox-card">
             <div className="area-intro">
-              <span className="destination-icon material-symbols-outlined" aria-hidden="true">notifications</span>
+              <Icon name="notifications" className="destination-icon" />
               <h3>Notification inbox</h3>
               <p>Check approval requests and decisions addressed to you.</p>
             </div>

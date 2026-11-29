@@ -24,7 +24,7 @@ export class EmailService {
     }
     return url.toString();
   }
-  async sendLink(to: string, name: string, purpose: 'VERIFY' | 'RESET', token: string): Promise<void> {
+  async sendLink(to: string, name: string, purpose: 'VERIFY' | 'RESET' | 'INVITE', token: string): Promise<void> {
     this.assertConfigured();
     const base = process.env.FRONTEND_ORIGIN || 'http://localhost:5174';
     const target = new URL(base);
@@ -32,14 +32,14 @@ export class EmailService {
       (process.env.NODE_ENV === 'production' && target.protocol !== 'https:')) {
       throw new ServiceUnavailableException('A valid HTTPS FRONTEND_ORIGIN is required for verification links');
     }
-    const path = purpose === 'VERIFY' ? 'verify-email' : 'reset-password';
+    const path = purpose === 'INVITE' ? 'accept-invitation' : purpose === 'VERIFY' ? 'verify-email' : 'reset-password';
     const link = target.origin + '/#/' + path + '?token=' + encodeURIComponent(token);
-    const subject = purpose === 'VERIFY' ? 'Verify your PMO Portal email' : 'Reset your PMO Portal password';
+    const subject = purpose === 'INVITE' ? 'Your PMO Portal account is ready' : purpose === 'VERIFY' ? 'Verify your PMO Portal email' : 'Reset your PMO Portal password';
     const text = 'Hello ' + name + ',\n\nUse this one-time link to ' +
-      (purpose === 'VERIFY' ? 'verify your account' : 'reset your password') +
+      (purpose === 'INVITE' ? 'accept your PMO Portal invitation and create your password within 24 hours' : purpose === 'VERIFY' ? 'verify your account' : 'reset your password') +
       ':\n' + link + '\n\nIf you did not request this, you may ignore this message.';
     const html = '<p>Hello ' + escapeHtml(name) + ',</p><p>' +
-      (purpose === 'VERIFY' ? 'Verify your PMO Portal account:' : 'Reset your PMO Portal password:') +
+      (purpose === 'INVITE' ? 'Your PMO Portal account has been created. Set your password within 24 hours to sign in.' : purpose === 'VERIFY' ? 'Verify your PMO Portal account:' : 'Reset your PMO Portal password:') +
       '</p><p><a href="' + escapeHtml(link) + '">Open secure link</a></p>' +
       '<p>If you did not request this, you may ignore this email.</p>';
     let response: Response;

@@ -1,3 +1,5 @@
+import { ModuleTabs } from '../ModuleTabs';
+import { usePortalProfile } from '../../../App';
 import { useEffect, useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
@@ -64,6 +66,7 @@ function estimate({ startDate, endDate, dayType, type }: typeof blank, balance: 
 }
 
 export function LeaveTracker({ request, revise, isAdmin, link }: Props) {
+  const canSubmit = usePortalProfile().permissions?.includes('leave.submit') ?? true;
   const [draft, setDraft] = useState(blank);
   const { type, startDate, endDate, reason, dayType } = draft;
   const [composeOpen, setComposeOpen] = useState(request === '1');
@@ -191,8 +194,9 @@ export function LeaveTracker({ request, revise, isAdmin, link }: Props) {
     <main className="leave-screen operational-page">
       <header className="header operational-heading">
         <div><h1>Leave tracker</h1><p>Request leave, track decisions and check your organization’s policy.</p></div>
-        <button type="button" className="pmo-control primary" onClick={() => setComposeOpen(true)}>Request leave</button>
+        <button type="button" className="pmo-control primary" disabled={!canSubmit} onClick={() => setComposeOpen(true)}>Request leave</button>
       </header>
+      <ModuleTabs />
       {error && <p className="message error" role="alert">{error}</p>}
       {success && <p className="message" role="status">{success}</p>}
       <div className="summary">
@@ -202,7 +206,7 @@ export function LeaveTracker({ request, revise, isAdmin, link }: Props) {
       </div>
       {balanceLoading && <p role="status">Updating leave balances…</p>}
       {balanceError && <p role="alert">{balanceError}{balance ? ' Showing the last available balance.' : ''} <button type="button" className="pmo-control" onClick={() => refreshBalance(current => current + 1)}>Retry balances</button></p>}
-      <PremiumComposeDialog open={composeOpen} title="New leave request" eyebrow="PEOPLE / LEAVE"
+      <PremiumComposeDialog open={composeOpen && canSubmit} title="New leave request" eyebrow="PEOPLE / LEAVE"
         description="Choose your dates and prepare a clear handover before requesting approval." error={error} onClose={closeRequest}
         footer={<>
           <button type="button" className="pmo-control" disabled={busy} onClick={closeRequest}>Cancel</button>
@@ -226,7 +230,7 @@ export function LeaveTracker({ request, revise, isAdmin, link }: Props) {
         </form>
       </PremiumComposeDialog>
       <LeaveRecords records={requests ?? []} balances={balance} loaded={Boolean(requests)} loading={loading}
-        recordsError={requestsError} busy={busy} isAdmin={isAdmin} link={link} onRefresh={load} onCancel={cancelRequest} />
+        recordsError={requestsError} busy={busy} isAdmin={isAdmin} link={link} onRefresh={load} onCancel={canSubmit ? cancelRequest : undefined} />
     </main>
   );
 }

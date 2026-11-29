@@ -1,3 +1,6 @@
+import { EmptyState } from '../../../components/EmptyState';
+import { usePortalProfile } from '../../../App';
+import { Icon } from '../../../components/Icon';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
@@ -40,6 +43,8 @@ function describe(error: unknown) {
 export function DetailWorkspace({ area, requestedProject, link }: {
   area: DetailArea; requestedProject?: string; link: (path: string) => string;
 }) {
+  const { permissions } = usePortalProfile();
+  const can = (key: string) => permissions?.includes(key) ?? true;
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectId, setProjectId] = useState('');
   const [project, setProject] = useState<Project | null>(null);
@@ -209,13 +214,13 @@ export function DetailWorkspace({ area, requestedProject, link }: {
               <label>Health<SmartSelect modelValue={projectDraft.health} ariaLabel="Project health" options={health} onChange={value => updateProject('health', String(value))} /></label>
             </div>
             <label>Description<textarea value={projectDraft.description} onChange={event => updateProject('description', event.target.value)} rows={3} maxLength={1500} /></label>
-            <button type="submit" disabled={busy}>Submit edits for check</button>
+            <button type="submit" disabled={busy || !can('projects.update')}>Submit edits for check</button>
           </form>
           <h2>Delivery tasks</h2>
           <div className="rows">{tasks.map(task => <div key={task.id} className="record">
             <div className="record-copy"><strong>{task.title}</strong><small>{task.dueDate ? 'Due ' + formatDate(task.dueDate) : 'No due date'}</small></div>
             <span className="pill">{task.status}</span>
-            <button type="button" className="secondary" disabled={busy} onClick={() => proposeTask(task)}>
+            <button type="button" className="secondary" disabled={busy || !can('tasks.update')} onClick={() => proposeTask(task)}>
               {task.status === 'DONE' ? 'Reopen' : 'Mark done'} for check</button>
           </div>)}{tasks.length === 0 && <p>No approved tasks yet.</p>}</div>
         </section>}
@@ -239,7 +244,7 @@ export function DetailWorkspace({ area, requestedProject, link }: {
             <label>Owner<input value={raidDraft.ownerName} onChange={event => updateRaid('ownerName', event.target.value)} placeholder="Responsible person" /></label>
             {raidTab === 'risks' && <label>Mitigation<textarea value={raidDraft.mitigation} onChange={event => updateRaid('mitigation', event.target.value)} rows={3} /></label>}
             {raidTab === 'issues' && <label>Resolution<textarea value={raidDraft.resolution} onChange={event => updateRaid('resolution', event.target.value)} rows={3} /></label>}
-            <button type="submit" disabled={busy}>Submit amendment for check</button>
+            <button type="submit" disabled={busy || !can(raidTab + '.update')}>Submit amendment for check</button>
           </form>}
         </section>}
         {area === 'timesheets' && <section className="card">
@@ -267,11 +272,9 @@ export function DetailWorkspace({ area, requestedProject, link }: {
             <strong>{task.title}</strong><small>Due {formatDate(task.dueDate)}</small></div>)}</div> : <p>No overdue tasks.</p>}
           <a className="link" href={link('/reports')}>Approved executive publications</a>
         </section>}
-      </> : !error && <section className="work-empty">
-        <span className="record-icon material-symbols-outlined" aria-hidden="true">folder_open</span>
-        <div><h2>No project available</h2><p>Open Projects to find an active project or follow a pending request.</p></div>
-        <a className="pmo-control primary" href={link('/projects')}>View projects and requests</a>
-      </section>}
+      </> : !error && <EmptyState icon="folder_open" title="No project available" description="Open Projects to find an active project or follow a pending request.">
+          <a className="pmo-control primary" href={link('/projects')}>View projects and requests</a>
+        </EmptyState>}
       {project && <section className="card"><h2>Related workflows</h2><div className="links">
         <a href={link('/projects')}>Projects</a><a href={link('/raid' + context)}>RAID</a>
         <a href={link('/timesheets' + context)}>Timesheets</a><a href={link('/reports')}>Reports</a>

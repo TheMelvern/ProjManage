@@ -1,3 +1,6 @@
+import { EmptyState } from '../../../components/EmptyState';
+import { notificationLink } from '../../../utils/notificationLink';
+import { Icon } from '../../../components/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
@@ -18,9 +21,6 @@ interface Inbox {
   unread: number;
 }
 
-const allowedLinks = new Set(['/approvals','/projects/approvals','/raid/approvals','/timesheets/approvals','/leave/approvals','/claims/approvals','/reports/approvals','/admin/approvals','/leave','/projects','/reports','/timesheets','/admin/users']);
-const requestLink = /^\/(projects|raid|timesheets|leave|reports|admin|claims)\/approvals\/[0-9a-f-]{36}$/i;
-
 function failureMessage(error: unknown) {
   const message = isAxiosError<{ message?: string | string[] }>(error) ? error.response?.data?.message : undefined;
   return (Array.isArray(message) ? message.join(', ') : message) ||
@@ -32,7 +32,7 @@ export function NotificationCenter({ link }: { link: (path: string) => string })
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [filter, setFilter] = useState<'all' | 'unread' | 'activity'>('all');
   const load = useRef<AbortController | null>(null);
   const updating = useRef(false);
 
@@ -79,14 +79,14 @@ export function NotificationCenter({ link }: { link: (path: string) => string })
     }
   }
 
-  const visibleItems = unreadOnly ? inbox.items.filter(item => !item.readAt) : inbox.items;
+  const visibleItems = inbox.items.filter(item => filter === 'all' || (filter === 'unread' ? !item.readAt : item.kind === 'ACTIVITY'));
 
   return (
     <main className="notification-page operational-page">
       <header className="page-heading operational-heading">
         <div>
           <h1>Notification Center</h1>
-          <p>Approval requests, decisions and operational updates addressed to your account.</p>
+          <p>Approval updates and a history of your actions in the workspace.</p>
         </div>
         <button type="button" className="pmo-control quiet" disabled={loading || busy} onClick={refresh}>Refresh</button>
       </header>
@@ -96,27 +96,29 @@ export function NotificationCenter({ link }: { link: (path: string) => string })
           <h2>Inbox</h2>
           <div className="inbox-actions">
             <div className="work-actions filter-switch" role="group" aria-label="Notification filter">
-              <button type="button" className="pmo-control quiet" aria-pressed={!unreadOnly} onClick={() => setUnreadOnly(false)}>All</button>
-              <button type="button" className="pmo-control quiet" aria-pressed={unreadOnly} onClick={() => setUnreadOnly(true)}>
+              <button type="button" className="pmo-control quiet" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All</button>
+              <button type="button" className="pmo-control quiet" aria-pressed={filter === 'unread'} onClick={() => setFilter('unread')}>
                 Unread{inbox.unread > 0 && <span> {'\u00b7'} {inbox.unread}</span>}
               </button>
+              <button type="button" className="pmo-control quiet" aria-pressed={filter === 'activity'} onClick={() => setFilter('activity')}>Activity</button>
             </div>
             {inbox.unread > 0 && <button type="button" className="pmo-control quiet" disabled={busy || loading} onClick={() => markRead()}>Mark all read</button>}
           </div>
         </div>
         {loading ? <p role="status">{'Loading notifications\u2026'}</p>
-          : visibleItems.length === 0 ? <p className="empty">{unreadOnly
+          : visibleItems.length === 0 ? <EmptyState icon="notifications" title={filter === 'unread'
             ? 'You\u2019re caught up. There are no unread notifications.'
-            : 'No notifications yet. Approval updates will appear here.'}</p>
+            : filter === 'activity' ? 'No activity yet.' : 'No notifications or activity yet.'} />
           : (
             <div className="item-list">
               {visibleItems.map(item => {
                 const decision = item.kind === 'REVIEW_DECISION';
-                const kind = decision ? 'Decision' : item.kind === 'REVIEW_PENDING' ? 'Needs review' : 'Update';
+                const activity = item.kind === 'ACTIVITY';
+                const kind = activity ? 'Activity' : decision ? 'Decision' : item.kind === 'REVIEW_PENDING' ? 'Needs review' : 'Update';
                 return (
                   <article key={item.id} className={item.readAt ? 'item' : 'item unread'}>
                     <div className="record-icon">
-                      <span className="material-symbols-outlined" aria-hidden="true">{decision ? 'fact_check' : 'notifications_active'}</span>
+                      <Icon name={activity || decision ? 'fact_check' : 'notifications_active'} />
                     </div>
                     <div className="item-text">
                       <strong>{item.title}</strong><p>{item.body}</p>
@@ -126,8 +128,8 @@ export function NotificationCenter({ link }: { link: (path: string) => string })
                       <span className="unread-marker" aria-label="Unread" />
                       <button type="button" className="pmo-control quiet" disabled={busy} onClick={() => markRead(item)}>Mark read</button>
                     </>}
-                    {item.link && (allowedLinks.has(item.link) || requestLink.test(item.link)) &&
-                      <a className="pmo-control quiet" href={link(item.link)} onClick={() => markRead(item)}>Open</a>}
+                    {notificationLink(item.link) &&
+                      <a className="pmo-control quiet" href={link(item.link!)} onClick={() => markRead(item)}>Open</a>}
                   </article>
                 );
               })}

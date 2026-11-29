@@ -1,21 +1,28 @@
 .workplace-home {
   max-width: 1460px;
   margin-inline: auto;
-  padding: clamp(30px, 5vw, 72px) var(--product-gutter) 48px;
+  padding: clamp(24px, 3vw, 44px) var(--product-gutter) 48px;
 }
 .app-shell .app-content .workplace-intro h1 {
   margin: 0;
 }
+.workplace-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .85rem;
+  margin-bottom: 1.25rem;
+}
 .workplace-intro p {
-  max-width: 28ch;
-  margin: 14px 0 0;
+  margin: .35rem 0 0;
   line-height: 1.35;
 }
 .destination-shelf {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
-  margin-block: clamp(24px, 4vw, 48px);
+  margin-block: 1.25rem;
   padding-block: 14px;
   border-block: 1px solid var(--pmo-border);
 }
@@ -25,7 +32,7 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
-  min-height: 88px;
+  min-height: 72px;
   padding: 9px 4px;
   border-radius: 15px;
   color: var(--pmo-text);
@@ -90,7 +97,7 @@
   font-weight: 600;
 }
 .app-shell .app-content .area-links a:hover { color: var(--pmo-accent-ink); }
-.area-links .material-symbols-outlined { font-size: 18px; }
+.area-links .pmo-icon { font-size: 18px; }
 .inbox-card { background: var(--pmo-surface-alt); }
 @media (max-width: 800px) {
   .area-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -100,3 +107,11 @@
   .destination-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
   .app-shell .app-content .destination-shelf a { font-size: 12px; }
 }
+
+.workplace-attention { padding: 1rem 1.25rem; border: 1px solid var(--pmo-border); border-radius: 16px; background: var(--pmo-surface); }
+.workplace-attention header, .workplace-attention li a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.workplace-attention + .workplace-attention { margin-top: .85rem; }
+.workplace-attention h2 { margin: 0; }
+.workplace-attention ul { list-style: none; padding: 0; margin: .65rem 0 0; }
+.workplace-attention li a { padding: .7rem 0; border-top: 1px solid var(--pmo-border); overflow-wrap: anywhere; }
+.workplace-attention li span { color: var(--pmo-muted); white-space: nowrap; }

@@ -16,7 +16,7 @@
   font-weight: 650;
   text-decoration: none;
 }
-.approval-back .material-symbols-outlined { font-size: 17px; }
+.approval-back .pmo-icon { font-size: 17px; }
 .approval-totals {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

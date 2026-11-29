@@ -1,4 +1,6 @@
-import { BadRequestException, Body, Controller, Get, Patch, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { recordActivity } from './portal-activity';
+import { capability } from './role-permissions';
+import { BadRequestException, ForbiddenException, Param, Body, Controller, Get, Patch, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { IsIn, IsString, MaxLength, MinLength } from 'class-validator';
 import { compare, hash } from 'bcryptjs';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
@@ -44,8 +46,27 @@ export class ProfileController {
     });
     return { success: true, data: {
       ...user, role: membership?.role || req.principal.role, organization: org?.name || 'Organization',
+      roleName: req.principal.roleName, permissions: req.principal.permissions,
       organizationId: req.principal.organizationId, department: membership?.department || null
     } };
+  }
+
+  @Get('transfer-access/:action')
+  checkTransferAccess(@Req() req: AuthenticatedRequest, @Param('action') action: string) {
+    const transfers = new Map([
+      [capability.leaveExport, 'export leave records'],
+      [capability.reportsExport, 'export published reports'],
+      [capability.accessImport, 'import user access settings'],
+      [capability.accessExport, 'export user access settings'],
+    ] as const);
+    const purpose = transfers.get(action as typeof capability.leaveExport | typeof capability.reportsExport |
+      typeof capability.accessImport | typeof capability.accessExport);
+    if (!purpose) throw new BadRequestException('Unknown transfer action');
+    const userSettings = action === capability.accessImport || action === capability.accessExport;
+    if (!req.principal.permissions.includes(action) || (userSettings && req.principal.role !== 'ADMIN')) {
+      throw new ForbiddenException('You do not have permission to ' + purpose + '.');
+    }
+    return { success: true };
   }
 
   @Patch()
@@ -56,10 +77,10 @@ export class ProfileController {
       where: { id: req.principal.userId },
       data: { name }, select: { id: true, name: true, email: true }
     });
-    await this.prisma.auditEvent.create({ data: {
+    await recordActivity(this.prisma, {
       organizationId: req.principal.organizationId, actorId: req.principal.userId,
       action: 'PROFILE_UPDATED', entityType: 'USER', entityId: req.principal.userId
-    } });
+    });
     return { success: true, data: { ...user, role: req.principal.role } };
   }
 
@@ -70,10 +91,10 @@ export class ProfileController {
       data: { themeMode: body.themeMode, accentColor: body.accentColor },
       select: { themeMode: true, accentColor: true }
     });
-    await this.prisma.auditEvent.create({ data: {
+    await recordActivity(this.prisma, {
       organizationId: req.principal.organizationId, actorId: req.principal.userId,
       action: 'APPEARANCE_UPDATED', entityType: 'USER', entityId: req.principal.userId
-    } });
+    });
     return { success: true, data: user };
   }
 
@@ -94,8 +115,8 @@ export class ProfileController {
     }
     const user=await this.prisma.user.update({where:{id:req.principal.userId},
       data:{avatarDataUrl:body.dataUrl},select:{avatarDataUrl:true}});
-    await this.prisma.auditEvent.create({data:{organizationId:req.principal.organizationId,
-      actorId:req.principal.userId,action:'PROFILE_AVATAR_UPDATED',entityType:'USER',entityId:req.principal.userId}});
+    await recordActivity(this.prisma, {organizationId:req.principal.organizationId,
+      actorId:req.principal.userId,action:'PROFILE_AVATAR_UPDATED',entityType:'USER',entityId:req.principal.userId});
     return {success:true,data:user};
   }
 
@@ -116,10 +137,10 @@ export class ProfileController {
       await tx.user.update({ where: { id: user.id }, data: {
         passwordHash, sessionVersion: { increment: 1 }, failedLogins: 0, lockedUntil: null
       } });
-      await tx.auditEvent.create({ data: {
+      await recordActivity(tx, {
         organizationId: req.principal.organizationId, actorId: req.principal.userId,
         action: 'PASSWORD_CHANGED', entityType: 'USER', entityId: user.id
-      } });
+      });
     });
     return { success: true, data: {
       sessionsRevoked: true, message: 'Password changed. Please sign in with your new password.'

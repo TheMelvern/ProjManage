@@ -1,3 +1,6 @@
+import {TeamPlan, type TeamAllocation} from './ProjectPlan';
+import { usePortalProfile } from '../../../App';
+import { Icon } from '../../../components/Icon';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
@@ -16,10 +19,11 @@ const tabs = [
 const empty = { itemType: 'STORY', priority: 'MEDIUM', title: '', description: '', phase: '', status: 'TODO',
   startDate: '', dueDate: '', parentId: '', dependsOnId: '' };
 type Draft = typeof empty;
-type Task = Pick<Draft, 'title' | 'status'> & Partial<Draft> & { id: string };
+type Task = Pick<Draft, 'title' | 'status'> & Partial<Draft> & { id: string; assigneeId?: string; plannedHours?: number; durationDays?: number };
 interface Project {
+  teamPlan?:TeamAllocation[];
   id: string; name: string; status: string; health: string;
-  description?: string; deliveryMethod?: string; client?: string; startDate?: string; targetEndDate?: string;
+  description?: string; deliveryMethod?: string; priority?: string; country?: string; client?: string; startDate?: string; targetEndDate?: string;
 }
 interface Entry { id: string; workDate: string; hours: number; userName?: string; description?: string }
 interface Props {
@@ -58,15 +62,16 @@ function WorkFields({ draft, tasks, selected, update }: {
 }) {
   const choices = tasks.filter(task => task.id !== selected);
   const options = (items: Task[]) => items.map(item => ({ value: item.id, label: item.title }));
-  return <div className="field-grid">
+  return <div className="field-grid task-composer">
+    <label className="wide">Title<input value={draft.title} onChange={event => update('title', event.target.value)}
+      required minLength={2} maxLength={200} placeholder="Task name" /></label>
+    <label className="wide">Description<textarea value={draft.description} onChange={event => update('description', event.target.value)}
+      maxLength={1500} rows={selected ? 4 : 3} placeholder={selected ? undefined : 'Requirements, acceptance criteria, context'} /></label>
+
     <label>{selected ? 'Type' : 'Work type'}<SmartSelect modelValue={draft.itemType} ariaLabel={selected ? 'Detail work type' : 'Work item type'}
       options={types} onChange={value => update('itemType', String(value))} /></label>
     <label>Priority<SmartSelect modelValue={draft.priority} ariaLabel={selected ? 'Detail priority' : 'Work priority'}
       options={priorities} onChange={value => update('priority', String(value))} /></label>
-    <label className="wide">Title<input value={draft.title} onChange={event => update('title', event.target.value)}
-      required minLength={2} maxLength={200} placeholder={selected ? undefined : 'As a user, I want…'} /></label>
-    <label className="wide">Description<textarea value={draft.description} onChange={event => update('description', event.target.value)}
-      maxLength={1500} rows={selected ? 4 : 3} placeholder={selected ? undefined : 'Requirements, acceptance criteria, context'} /></label>
     <label>{selected ? 'Phase' : 'Phase / stage'}<input value={draft.phase} onChange={event => update('phase', event.target.value)}
       maxLength={100} placeholder={selected ? undefined : 'e.g. Design, Build, Test'} /></label>
     {selected && <label>Status<SmartSelect modelValue={draft.status} ariaLabel="Detail status" options={statusOptions}
@@ -85,6 +90,8 @@ function WorkFields({ draft, tasks, selected, update }: {
 }
 
 export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, patchQuery }: Props) {
+  const { permissions } = usePortalProfile();
+  const can = (key: string) => permissions?.includes(key) ?? true;
   const [project, setProject] = useState<Project | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -99,7 +106,7 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
   const [scale, setScale] = useState('month');
   const dragging = useRef('');
   const submitting = useRef(false);
-  const view = tabs.find(([key]) => key === viewQuery)?.[0] ?? (project?.deliveryMethod === 'WATERFALL' ? 'waterfall' : 'info');
+  const view = tabs.find(([key]) => key === viewQuery)?.[0] ?? (project?.deliveryMethod === 'WATERFALL' ? 'waterfall' : 'kanban');
   const hours = entries.reduce((sum, entry) => sum + Number(entry.hours), 0);
   const progress = tasks.length ? Math.round(100 * tasks.filter(task => task.status === 'DONE').length / tasks.length) : 0;
   const phases = [...new Set(tasks.map(task => task.phase || 'Unassigned'))];
@@ -191,11 +198,13 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
   }
 
   function updateStatus(task: Task, status: string) {
+    if (!can('tasks.update')) return;
     if (status !== task.status) void propose('TASK_UPDATE', 'Update work item ' + task.title, { status },
       'Status update submitted for independent approval.', task.id);
   }
 
   function saveDetails() {
+    if (!can('tasks.update')) return;
     if (!selected || detail.title.trim().length < 2) return;
     if (detail.startDate && detail.dueDate && detail.dueDate < detail.startDate) {
       setError('Due date must not precede the start date.');
@@ -232,8 +241,8 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
 
   return <main className="hub operational-page">
     <header className="hub-header operational-heading">
-      <div><a href={link('/projects')} className="back">← Projects &amp; Tasks</a>
-        <h1>{project?.name || 'Project workspace'}</h1><p>{project?.description || 'Plan work, delivery and effort in one place.'}</p>
+      <div><a href={link('/projects')} className="back"><Icon name="arrow_back" /> Project Delivery</a>
+        <h1>{project?.name || 'Project workspace'}</h1>{project?.description && <p>{project.description}</p>}
       </div>
       {project && <>
         <a className="pmo-control quiet" href={link('/raid' + context)}>Project RAID</a>
@@ -247,7 +256,7 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
       <section className="insights">
         <article><small>Delivery method</small><strong>{project.deliveryMethod === 'WATERFALL' ? 'Waterfall' : 'Kanban / Agile'}</strong></article>
         <article><small>Work items</small><strong>{tasks.length}</strong></article>
-        <article><small>Completed</small><strong>{progress}%</strong></article>
+        <article><small>Completed</small><strong>{progress}%</strong><progress aria-label="Tasks completed" value={progress} max={100}/></article>
         <article><small>Approved time</small><strong>{hours.toFixed(1)} h</strong></article>
       </section>
       <nav className="hub-tabs" aria-label="Project workspace views">{tabs.map(([key, label]) => <button key={key} type="button"
@@ -257,14 +266,16 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
         <div className="information">{[
           ['Project name', project.name], ['Client / business unit', project.client || 'Not specified'],
           ['Status', project.status], ['Health', project.health], ['Planned start', date(project.startDate)],
-          ['Target completion', date(project.targetEndDate)], ['Delivery approach', project.deliveryMethod || 'KANBAN'],
+          ['Priority', pretty(project.priority || 'MEDIUM')], ['Country', project.country || '—'], ['Target completion', date(project.targetEndDate)], ['Delivery approach', project.deliveryMethod || 'KANBAN'],
         ].map(([label, value]) => <div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
+        {Boolean(project.teamPlan?.length) && <><h3>Project team</h3><TeamPlan team={project.teamPlan!} /></>}
         <div className="overview"><h3>Overview</h3><p>{project.description || 'No project overview has been provided.'}</p></div>
         <a href={link('/projects/detail' + context)} className="secondary-link">Submit project amendments for approval</a>
       </section>}
       {view === 'timesheets' && <section className="panel">
         <div className="section-title"><h2>Project timesheet</h2><a href={link('/timesheets' + context)} className="secondary-link">Submit time entry</a></div>
-        <p className="hint">These entries show approved effort only. Team access follows the project's existing timesheet permissions.</p>
+        {Boolean(project.teamPlan?.length) && <><h3>Planned hours</h3><TeamPlan team={project.teamPlan!} /></>}
+        <h3>Approved time entries</h3>
         <div className="scroll-table" tabIndex={0} role="region" aria-label="Project timesheet table"><table>
           <thead><tr>{['Date', 'Team member', 'Hours', 'Work description'].map(column => <th scope="col" key={column}>{column}</th>)}</tr></thead>
           <tbody>{entries.map(row => <tr key={row.id}><td>{date(row.workDate)}</td><td>{row.userName || 'Team member'}</td>
@@ -298,8 +309,8 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
         <div className="section-title"><div>
           <h2>{view === 'backlog' ? 'Work item backlog' : view === 'kanban' ? 'Kanban board' : 'Waterfall delivery phases'}</h2>
           <p className="hint">Epics, stories, tasks, bugs and milestones use one approved work-item register.</p>
-        </div><button type="button" className="primary" onClick={() => setShowCreate(current => !current)}>{showCreate ? 'Close creation' : '+ New work item'}</button></div>
-        <PremiumComposeDialog open={showCreate} title="Create a work item" eyebrow="PROJECTS / NEW WORK"
+        </div><button type="button" className="primary" disabled={!can('tasks.create')} onClick={() => setShowCreate(current => !current)}>{showCreate ? 'Close creation' : '+ New work item'}</button></div>
+        <PremiumComposeDialog open={showCreate && can('tasks.create')} title="Create a work item" eyebrow="PROJECTS / NEW WORK"
           description="Describe the outcome, set delivery details, and submit it for independent approval." error={error}
           onClose={() => { if (!busy) setShowCreate(false); }}>
           <form className="item-form" onSubmit={createItem}>
@@ -347,10 +358,12 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
         eyebrow={pretty(selected.itemType || 'TASK') + ' · ' + pretty(selected.priority || 'MEDIUM')}
         error={error} onClose={() => { if (!busy) setSelected(null); }} footer={<>
           <button type="button" className="pmo-control" disabled={busy} onClick={() => setSelected(null)}>Cancel</button>
-          <button type="button" className="pmo-control primary" disabled={busy || detail.title.trim().length < 2} onClick={saveDetails}>{busy ? 'Submitting…' : 'Submit changes for approval'}</button>
+          <button type="button" className="pmo-control primary" disabled={busy || !can('tasks.update') || detail.title.trim().length < 2} onClick={saveDetails}>{busy ? 'Submitting…' : 'Submit changes for approval'}</button>
         </>}>
         {notice && <p role="status" className="alert">{notice}</p>}
         <div className="work-item-fields">
+          {selected.assigneeId && <dl><dt>Assignee</dt><dd>{project.teamPlan?.find(member=>member.userId===selected.assigneeId)?.name}</dd>
+            <dt>Planned hours</dt><dd>{selected.plannedHours} h</dd><dt>Planned duration</dt><dd>{selected.durationDays} calendar days</dd></dl>}
           <WorkFields draft={detail} tasks={tasks} selected={selected.id} update={(key, value) => setDetail(current => ({ ...current, [key]: value }))} />
           {tasks.some(task => task.parentId === selected.id) && <div className="related-items"><strong>Subtasks</strong>
             {tasks.filter(task => task.parentId === selected.id).map(task => <button key={task.id} type="button" onClick={() => openDetails(task)}>

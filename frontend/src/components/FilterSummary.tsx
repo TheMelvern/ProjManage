@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import { useRef } from 'react';
 
 export interface FilterChip {
@@ -34,7 +35,7 @@ export function FilterSummary({ chips, count, total, noun = 'results', onRemove,
             <button key={chip.key} type="button" className="filter-chip"
               aria-label={`Remove ${chip.label} filter`} onClick={() => changeFilters(() => onRemove(chip.key))}>
               <span><small>{chip.label}</small> {chip.value}</span>
-              <span className="material-symbols-outlined" aria-hidden="true">close</span>
+              <Icon name="close" />
             </button>
           ))}
           <button type="button" className="filter-clear" onClick={() => changeFilters(onClear)}>

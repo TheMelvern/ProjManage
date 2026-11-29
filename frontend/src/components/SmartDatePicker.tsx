@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import './SmartDatePicker.css';
 
@@ -122,13 +123,13 @@ export function SmartDatePicker({ modelValue = '', id, ariaLabel, min, max, disa
           }
         }}>
         <span>{modelValue ? parse(modelValue).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Select date'}</span>
-        <span className="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+        <Icon name="calendar_month" />
       </button>
       {open && <div className="date-popover" role="dialog" aria-label={ariaLabel || 'Date picker'}>
         <div className="calendar-heading">
-          <button type="button" aria-label="Previous month" onClick={() => shift(-1)}>{'\u2039'}</button>
+          <button type="button" aria-label="Previous month" onClick={() => shift(-1)}><Icon name="chevron_left" /></button>
           <strong>{view.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</strong>
-          <button type="button" aria-label="Next month" onClick={() => shift(1)}>{'\u203a'}</button>
+          <button type="button" aria-label="Next month" onClick={() => shift(1)}><Icon name="chevron_right" /></button>
         </div>
         <div className="calendar-grid">
           {weekdays.map((day, index) => <span key={index} className="weekday">{day}</span>)}

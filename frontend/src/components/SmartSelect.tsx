@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 export type SelectValue = string | number;
@@ -81,7 +82,7 @@ export function SmartSelect({
     const bounds = trigger.current.getBoundingClientRect();
     const below = window.innerHeight - bounds.bottom - 12;
     const above = bounds.top - 12;
-    const opensUp = below < Math.min(248, options.length * 40 + 12) && above > below;
+    const opensUp = below < Math.min(248, options.length * 44 + 12) && above > below;
     setPlacement({ opensUp, height: Math.max(40, Math.min(248, opensUp ? above : below)) });
   }, [open, options.length]);
 
@@ -119,9 +120,7 @@ export function SmartSelect({
         <span className={selected ? 'smart-value' : 'smart-value placeholder'} title={selected?.label}>
           {selected?.label || placeholder}
         </span>
-        <svg className="smart-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <Icon name="expand_more" className="smart-chevron" />
       </button>
       {open && (
         <div ref={menu} id={listId} className={placement.opensUp ? 'smart-menu opens-up' : 'smart-menu'}
@@ -129,14 +128,9 @@ export function SmartSelect({
           {normalized.length === 0 && <div className="smart-empty">No options available</div>}
           {normalized.map((option, index) => (
             <div id={optionId(index)} key={option.value} role="option" aria-selected={modelValue === option.value}
-              className={index === active ? 'active' : undefined} onPointerDown={event => event.preventDefault()}
+              className={index === active ? 'active' : undefined} onPointerMove={() => setActiveIndex(index)} onPointerDown={event => event.preventDefault()}
               onClick={() => choose(option.value)}>
               <span>{option.label}</span>
-              {modelValue === option.value && (
-                <svg className="smart-check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="m3.5 8 3 3 6-6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              )}
             </div>
           ))}
         </div>

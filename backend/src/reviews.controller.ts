@@ -1,5 +1,9 @@
+import {randomUUID} from 'crypto';
+import { projectSetup } from './project-setup';
+import { recordActivity } from './portal-activity';
+import { canChangeMembershipStatus, capability, checkerPermission, lockRoleAssignments, lookupRole, membershipPermissions, permissionOverride, reviewViewPermission, unassignedRole } from './role-permissions';
 import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, NotFoundException, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
-import { HealthStatus, Prisma, ProjectStatus, ReviewStatus } from '@prisma/client';
+import { HealthStatus, MembershipStatus, Prisma, ProjectStatus, ReviewStatus } from '@prisma/client';
 import { IsEmail, IsEnum, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 import { hash } from 'bcryptjs';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
@@ -63,7 +67,7 @@ export class RegistrationController {
         payload: { email, name: input.name.trim(), passwordHash }
       }
     });
-    await notifyReviewers(this.prisma, org.id, null, 'New account registration awaiting approval', true, 'REGISTRATION', request.id);
+    await notifyReviewers(this.prisma, org.id, null, 'New account registration awaiting approval', 'REGISTRATION', request.id);
     return { success: true, data: { id: request.id, status: request.status, message: 'Registration submitted for administrator approval' } };
   }
 }
@@ -74,36 +78,35 @@ export class ReviewsController {
   constructor(private readonly prisma: PrismaService,
     private readonly emailTokens: EmailTokenService) {}
 
-  private assertChecker(req: AuthenticatedRequest) {
-    if (!['ADMIN', 'PMO', 'PROJECT_MANAGER'].includes(req.principal.role)) {
-      throw new ForbiddenException('Independent reviewer role required');
-    }
-  }
-
   @Get()
   async list(@Req() req: AuthenticatedRequest, @Query('module') module?: string, @Query('id') id?: string) {
     const kinds: Record<string,string[]> = {
       projects:['PROJECT_CREATE','PROJECT_UPDATE','TASK_CREATE','TASK_UPDATE'],
       raid:['RISK_CREATE','RISK_UPDATE','ISSUE_CREATE','ISSUE_UPDATE','DECISION_CREATE','ACTION_CREATE','ACTION_UPDATE'],
       timesheets:['TIMESHEET_CREATE'], reports:['REPORT_PUBLISH'], leave:['LEAVE_REQUEST'], claims:['CLAIM_REQUEST'],
+      users:['REGISTRATION','MEMBERSHIP_UPDATE'], parameters:['PARAMETER_UPDATE'], hr:['PARAMETER_UPDATE'], audit:[],
       admin:['REGISTRATION','PARAMETER_UPDATE','MEMBERSHIP_UPDATE']
     };
     if (module && !kinds[module]) throw new BadRequestException('Unknown approval module');
-    const role = req.principal.role;
+    const ownerPermissions: Record<string,string> = {users:'users.view',parameters:'parameters.view',hr:'hr.view',audit:'audit.view'};
+    if (module && ownerPermissions[module] && !req.principal.permissions.includes(ownerPermissions[module])) throw new ForbiddenException('Module access required');
+    if (module && ['admin', ...Object.keys(ownerPermissions)].includes(module) && !req.principal.permissions.includes('adminreviews.view')) throw new ForbiddenException('Admin approvals view permission required');
+    const allowedKinds = Object.keys(checkerPermission).filter(kind => kinds.admin.includes(kind)
+      ? req.principal.role === 'ADMIN' && req.principal.permissions.includes('adminreviews.approve')
+      : req.principal.permissions.includes(checkerPermission[kind]));
+    const visibleKinds = Object.entries(checkerPermission).filter(([kind, permission]) =>
+      (kinds.admin.includes(kind) ? req.principal.permissions.includes('adminreviews.view') :
+        allowedKinds.includes(kind) || req.principal.permissions.includes(reviewViewPermission[permission]))
+    ).map(([kind]) => kind);
     const requests = await this.prisma.reviewRequest.findMany({
       where: {
         organizationId: req.principal.organizationId,
         ...(id ? { id } : {}),
-        ...(role === 'ADMIN' ? {} : { OR: [{ kind: { not: 'CLAIM_REQUEST' } }, { makerId: req.principal.userId }] }),
-        ...(module || (role !== 'ADMIN' && role !== 'MEMBER') ? {
-          kind: {
-            ...(module ? { in: kinds[module] } : {}),
-            ...(role !== 'ADMIN' && role !== 'MEMBER' ? {
-              notIn: ['REGISTRATION', 'PARAMETER_UPDATE', 'MEMBERSHIP_UPDATE']
-            } : {})
-          }
-        } : {}),
-        ...(['ADMIN', 'PMO', 'PROJECT_MANAGER'].includes(role) ? {} : { makerId: req.principal.userId })
+        ...(module === 'hr' || module === 'parameters' ? { [module === 'hr' ? 'AND' : 'NOT']: {
+          OR: ['leave','claim'].map(prefix => ({payload:{path:['key'],string_starts_with:prefix}}))
+        }} : {}),
+        ...(module ? { kind: { in: kinds[module] } } : {}),
+        OR: [{ makerId: req.principal.userId }, { kind: { in: visibleKinds } }],
       },
       orderBy: { createdAt: 'desc' }, take: 150
     });
@@ -114,6 +117,8 @@ export class ReviewsController {
     const names = new Map(users.map(u => [u.id, u.name]));
     return { success: true, data: requests.map(r => ({
       ...safeRequest(r),
+      approvalPath: reviewApprovalPath(r.kind, r.id, (r.payload as Prisma.JsonObject)?.key),
+      canDecide: r.status === 'PENDING' && r.makerId !== req.principal.userId && allowedKinds.includes(r.kind),
       makerName: r.makerId ? names.get(r.makerId) || 'Unknown member' : 'Applicant',
       checkerName: r.checkerId ? names.get(r.checkerId) || 'Unknown reviewer' : null
     })) };
@@ -121,7 +126,7 @@ export class ReviewsController {
 
   @Post('projects')
   async submitProject(@Req() req: AuthenticatedRequest, @Body() input: ProjectReviewDto) {
-    this.assertChecker(req);
+    if (!req.principal.permissions.includes(capability.projectUpdate)) throw new ForbiddenException('Maker permissions required');
     if (input.status === undefined && input.health === undefined && input.name === undefined &&
       input.client === undefined && input.description === undefined) {
       throw new BadRequestException('Provide at least one project change');
@@ -143,17 +148,19 @@ export class ReviewsController {
           previousUpdatedAt: project.updatedAt.toISOString() }
       }
     });
-    await this.prisma.auditEvent.create({ data: {
+    await recordActivity(this.prisma, {
       organizationId: req.principal.organizationId, actorId: req.principal.userId,
       action: 'REVIEW_SUBMITTED', entityType: 'PROJECT_UPDATE', entityId: change.id
-    } });
-    await notifyReviewers(this.prisma, req.principal.organizationId, req.principal.userId, change.summary, false, 'PROJECT_UPDATE', change.id);
+    });
+    await notifyReviewers(this.prisma, req.principal.organizationId, req.principal.userId, change.summary, 'PROJECT_UPDATE', change.id);
     return { success: true, data: safeRequest(change) };
   }
 
   @Post(':id/decision')
   async decide(@Req() req: AuthenticatedRequest, @Param('id') id: string, @Body() body: DecisionDto) {
-    this.assertChecker(req);
+    if (!Object.values(checkerPermission).some(key => req.principal.permissions.includes(key))) {
+      throw new ForbiddenException('Independent reviewer permission required');
+    }
     if (body.decision !== 'APPROVED' && !body.comment?.trim()) {
       throw new BadRequestException('A reason is required when rejecting or returning a request');
     }
@@ -166,14 +173,12 @@ export class ReviewsController {
       if (review.makerId === req.principal.userId) {
         throw new ForbiddenException('Makers cannot approve or review their own requests');
       }
-      if (['REGISTRATION', 'MEMBERSHIP_UPDATE'].includes(review.kind) && req.principal.role !== 'ADMIN') {
-        throw new ForbiddenException('Only organization administrators can approve account registration');
-      }
-      if (['PARAMETER_UPDATE', 'CLAIM_REQUEST'].includes(review.kind) && req.principal.role !== 'ADMIN') {
-        throw new ForbiddenException('An independent administrator must review this request');
-      }
-      if (review.kind === 'LEAVE_REQUEST' && !['ADMIN', 'PMO', 'PROJECT_MANAGER'].includes(req.principal.role)) {
-        throw new ForbiddenException('Leave checker permission required');
+      const required = checkerPermission[review.kind];
+      const mayDecide = required === capability.adminCheck
+        ? req.principal.role === 'ADMIN' && req.principal.permissions.includes('adminreviews.approve')
+        : req.principal.permissions.includes(required);
+      if (!mayDecide) {
+        throw new ForbiddenException('Checker permission required for this request');
       }
       // Acquire the pending state atomically inside this transaction to prevent double approval.
       const claimed = await tx.reviewRequest.updateMany({
@@ -186,8 +191,17 @@ export class ReviewsController {
       if (body.decision === 'APPROVED') {
         if (review.kind === 'PROJECT_CREATE') {
           const values = (payload.values || {}) as Prisma.JsonObject;
+          const setup = payload.setup ? await projectSetup(tx, review.organizationId, payload.setup) : undefined;
+          const taskIds = setup?.timeline.map(()=>randomUUID()) ?? [];
           await tx.project.create({ data: {
+            ...(setup ? {teamPlan: setup.team, tasks: {create:setup.timeline.map((item,index) => ({
+              id:taskIds[index], assigneeId:item.assigneeId, plannedHours:item.plannedHours, durationDays:item.duration,
+              dependsOnId:item.predecessor==null ? undefined : taskIds[item.predecessor],
+              title:item.title, itemType:item.milestone ? 'MILESTONE' : 'TASK', startDate:new Date(item.start), dueDate:new Date(item.end)
+            }))}} : {}),
             organizationId: review.organizationId, name: String(values.name),
+            status: (values.status as ProjectStatus) || 'PLANNING', priority: String(values.priority || 'MEDIUM'),
+            country: typeof values.country === 'string' ? values.country : undefined,
             client: typeof values.client === 'string' ? values.client : undefined,
             description: typeof values.description === 'string' ? values.description : undefined,
             deliveryMethod: ['WATERFALL','KANBAN'].includes(String(values.deliveryMethod)) ? String(values.deliveryMethod) : 'KANBAN',
@@ -295,8 +309,6 @@ export class ReviewsController {
             await tx.timesheetEntry.create({ data: { projectId, userId: review.makerId,
               workDate: date('workDate')!, hours: Number(values.hours), description: str('description') } });
           } else if (review.kind === 'REPORT_PUBLISH') {
-            if (!['ADMIN','PMO'].includes(req.principal.role))
-              throw new ForbiddenException('PMO checker required to release executive reports');
             // Approval of the versioned snapshot is recorded in ReviewRequest and AuditEvent.
           }
         } else if (review.kind === 'PROJECT_UPDATE') {
@@ -317,20 +329,51 @@ export class ReviewsController {
           if (req.principal.role !== 'ADMIN') {
             throw new ForbiddenException('Administrator checker required for role changes');
           }
+          await lockRoleAssignments(tx, review.organizationId);
           const membership = await tx.membership.findFirst({
             where: { id: String(payload.membershipId), organizationId: review.organizationId }
           });
           if (!membership || membership.role !== payload.previousRole) {
             throw new ConflictException('Membership changed; submit a new role proposal');
           }
-          if (membership.role === 'ADMIN' && payload.newRole !== 'ADMIN') {
+          const nextRole = payload.direct === true && payload.newRole === unassignedRole
+            ? { permissions: [], suspended: false }
+            : typeof payload.newRole === 'string' ? await lookupRole(tx, review.organizationId, payload.newRole) : null;
+          if (!nextRole || nextRole.suspended) {
+            throw new ConflictException('The proposed role is unavailable');
+          }
+          if (payload.previousStatus !== undefined && membership.status !== payload.previousStatus) {
+            throw new ConflictException('User status changed; submit a new access proposal');
+          }
+          const nextStatus = Object.values(MembershipStatus).find(status => status === payload.nextStatus) ?? membership.status;
+          if (!canChangeMembershipStatus(membership.status, nextStatus)) {
+            throw new ConflictException('This user status transition is unavailable.');
+          }
+          if (membership.role === 'ADMIN' && membership.status === 'ACTIVE' &&
+              (payload.newRole !== 'ADMIN' || nextStatus !== 'ACTIVE')) {
             const count = await tx.membership.count({
-              where: { organizationId: review.organizationId, role: 'ADMIN' }
+              where: { organizationId: review.organizationId, role: 'ADMIN', status: 'ACTIVE' }
             });
-            if (count <= 2) throw new ConflictException('At least two independent administrators must remain');
+            if (count <= 2) throw new ConflictException('At least two active administrators must remain');
+          }
+          // Older requests can contain actions retired from the two navigation-only workflows.
+          const withoutRetiredActions = (value: Prisma.JsonValue | undefined) => Array.isArray(value)
+            ? value.filter(key => typeof key !== 'string' || !/^(home|mywork)\.(create|edit|approve|import|export)$/.test(key)) : value;
+          if (payload.previousPermissions !== undefined &&
+              JSON.stringify(permissionOverride(membership.permissionOverride)) !== JSON.stringify(withoutRetiredActions(payload.previousPermissions))) {
+            throw new ConflictException('User permissions changed; submit a new access proposal');
+          }
+          if (payload.direct === true && JSON.stringify([...membershipPermissions(nextRole.permissions, membership.permissionOverride)].sort()) !==
+              JSON.stringify(withoutRetiredActions(payload.previousEffectivePermissions))) {
+            throw new ConflictException('Effective access changed; submit a new access proposal');
+          }
+          const nextPermissions = permissionOverride(payload.nextPermissions);
+          if (payload.direct === true && membership.role !== payload.newRole) {
+            throw new ConflictException('The proposed user permissions are unavailable');
           }
           await tx.membership.update({
-            where: { id: membership.id }, data: { role: String(payload.newRole) }
+            where: { id: membership.id },
+            data: { role: String(payload.newRole), status: nextStatus, permissionOverride: nextPermissions ?? Prisma.DbNull }
           });
           // Role changes immediately revoke previously issued access tokens.
           await tx.user.update({ where: { id: membership.userId },
@@ -408,7 +451,10 @@ export class ReviewsController {
           const user = await tx.user.create({
             data: { email, name: String(payload.name), passwordHash: String(payload.passwordHash) }
           });
-          await tx.membership.create({ data: { userId: user.id, organizationId: review.organizationId, role: 'MEMBER' } });
+          await lockRoleAssignments(tx, review.organizationId);
+          const defaultRole = await lookupRole(tx, review.organizationId, 'MEMBER');
+          const role = defaultRole && !defaultRole.suspended ? 'MEMBER' : unassignedRole;
+          await tx.membership.create({ data: { userId: user.id, organizationId: review.organizationId, role } });
         } else {
           throw new BadRequestException('Unsupported review type');
         }
@@ -424,10 +470,8 @@ export class ReviewsController {
           ...(review.kind === 'REGISTRATION' ? { payload: { email: payload.email, name: payload.name } as Prisma.InputJsonValue } : {})
         }
       });
-      await tx.auditEvent.create({
-        data: { organizationId: review.organizationId, actorId: req.principal.userId,
-          action: 'REVIEW_' + body.decision, entityType: review.kind, entityId: review.id }
-      });
+      await recordActivity(tx, { organizationId: review.organizationId, actorId: req.principal.userId,
+          action: 'REVIEW_' + body.decision, entityType: review.kind, entityId: review.id });
       if (review.makerId && review.makerId !== req.principal.userId) {
         await tx.notification.create({ data: {
           organizationId: review.organizationId,
@@ -435,7 +479,7 @@ export class ReviewsController {
           kind: 'REVIEW_DECISION',
           title: 'Request ' + body.decision.toLowerCase(),
           body: review.summary.slice(0, 350),
-          link: reviewApprovalPath(review.kind, review.id)
+          link: reviewApprovalPath(review.kind, review.id, payload.key)
         } });
       }
       return updated;

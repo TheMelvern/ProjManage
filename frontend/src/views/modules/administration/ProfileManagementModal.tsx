@@ -1,3 +1,4 @@
+import { Icon } from '../../../components/Icon';
 import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
@@ -5,7 +6,7 @@ import { applyAppearance, saveAppearance, APPEARANCE_MODES, ACCENT_COLORS } from
 import './ProfileManagementModal.css';
 
 export interface Profile {
-  id?: string; name?: string; email?: string; avatarDataUrl?: string; organization?: string; role?: string;
+  id?: string; name?: string; email?: string; avatarDataUrl?: string; organization?: string; role?: string; roleName?: string; permissions?: string[];
   department?: string; createdAt?: string; emailVerifiedAt?: string; organizationId?: string;
   themeMode?: string; accentColor?: string;
 }
@@ -203,7 +204,7 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
             <p>Manage your account information and credentials.</p></div>
         </div>
         <button type="button" className="close-modal" aria-label="Close profile management" onClick={close}>
-          <span className="material-symbols-outlined" aria-hidden="true">close</span>
+          <Icon name="close" />
         </button>
       </header>
       <div className="profile-content">
@@ -228,7 +229,7 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
             <p className="profile-hint">Email address changes require a separate verification workflow.</p>
             <div className="profile-grid">
               <div><span>Organization</span><strong>{profile.organization || '—'}</strong></div>
-              <div><span>Workspace role</span><strong>{formatRole(profile.role)}</strong></div>
+              <div><span>Workspace role</span><strong>{profile.roleName || formatRole(profile.role)}</strong></div>
               <div><span>Department</span><strong>{profile.department || 'Not assigned'}</strong></div>
               <div><span>Account created</span><strong>{profile.createdAt ? new Date(profile.createdAt).toLocaleDateString() : '—'}</strong></div>
               <div><span>Email verification</span><strong>{profile.emailVerifiedAt ? 'Verified' : 'Pending'}</strong></div>
@@ -240,14 +241,14 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
             <fieldset className="appearance-fieldset"><legend>Display mode</legend>
               <div className="appearance-options">
                 {modes.map(mode => <button key={mode.value} type="button" disabled={busy} aria-pressed={appearance.themeMode === mode.value} onClick={() => chooseAppearance("themeMode", mode.value)}>
-                  <span className="material-symbols-outlined" aria-hidden="true">{mode.icon}</span>{mode.label}
+                  <Icon name={mode.icon} />{mode.label}
                 </button>)}
               </div>
             </fieldset>
             <fieldset className="appearance-fieldset"><legend>Accent color</legend>
               <div className="accent-options">
                 {accents.map(accent => <button key={accent.value} type="button" disabled={busy} aria-pressed={appearance.accentColor === accent.value} aria-label={accent.label} title={accent.label} onClick={() => chooseAppearance("accentColor", accent.value)}>
-                  <span className="accent-swatch" style={{ backgroundColor: 'var(--pmo-swatch-' + accent.value + ')' }}>{appearance.accentColor === accent.value && <span className="material-symbols-outlined" aria-hidden="true">check</span>}</span>
+                  <span className="accent-swatch" style={{ backgroundColor: 'var(--pmo-swatch-' + accent.value + ')' }}>{appearance.accentColor === accent.value && <Icon name="check" />}</span>
                   <small>{accent.label}</small>
                 </button>)}
               </div>

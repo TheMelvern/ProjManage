@@ -1,3 +1,7 @@
+import { EmptyState } from '../../../../components/EmptyState';
+import { ModuleTabs } from '../../ModuleTabs';
+import { usePortalProfile } from '../../../../App';
+import { Icon } from '../../../../components/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../../api/axiosConfig';
@@ -5,6 +9,7 @@ import { PortfolioSnapshot } from '../../../../components/PortfolioSnapshot';
 import { PremiumComposeDialog } from '../../../../components/PremiumComposeDialog';
 import { SmartSelect } from '../../../../components/SmartSelect';
 import { snapshotCSV, type Snapshot } from '../../../../utils/portfolioSnapshot';
+import { requireTransferAccess } from '../../../../api/transferAccess';
 import './ReportsView.css';
 
 const liveMode = import.meta.env.VITE_USE_LIVE_API === 'true';
@@ -13,7 +18,7 @@ interface Report {
   summary: { totalProjects: number; activeProjects: number; atRiskProjects: number; overdueTasks: number };
   projects: { id: string; name: string; client?: string; status: string; health: string; progressPercent: number; overdueTasks: number }[];
 }
-interface Publication { id: string; summary: string; reviewedAt: string; snapshot: Snapshot }
+interface Publication { id: string; makerId?: string | null; summary: string; reviewedAt: string; snapshot: Snapshot }
 
 function formatLabel(value: string) {
   return (value || 'Unknown').toLowerCase().replaceAll('_', ' ').replace(/\b\w/g, letter => letter.toUpperCase());
@@ -38,6 +43,8 @@ function download(snapshot: Snapshot) {
 }
 
 export function ReportsView({ link }: { link: (path: string) => string }) {
+  const { id: userId, permissions } = usePortalProfile();
+  const canSubmit = permissions?.includes('reports.submit') ?? true;
   const [loading, setLoading] = useState(liveMode);
   const [error, setError] = useState('');
   const [report, setReport] = useState<Report | null>(null);
@@ -120,6 +127,7 @@ export function ReportsView({ link }: { link: (path: string) => string }) {
         <h1>Executive status reports</h1>
         <p className="report-description">Portfolio health calculated from saved projects and task completion.</p>
       </div></header>
+      <ModuleTabs />
       {!liveMode ? <p className="report-notice" role="status">Live reporting is not enabled. Set VITE_USE_LIVE_API=true and sign in with your local API account.</p>
         : loading ? <p className="report-notice" role="status">Loading portfolio report…</p>
         : error && <div className="report-notice report-error" role="alert">
@@ -139,14 +147,12 @@ export function ReportsView({ link }: { link: (path: string) => string }) {
         <div><h2>Live portfolio</h2>{report && <p>Updated {formatDate(report.generatedAt)}</p>}</div>
         <div className="pmo-action-group">
           <button type="button" className="pmo-control quiet" disabled={loading} onClick={() => refreshReport(current => current + 1)}>Refresh live portfolio</button>
-          <button type="button" className="pmo-control primary" disabled={!report || publishing} onClick={startPublication}>Submit snapshot for review</button>
+          <button type="button" className="pmo-control primary" disabled={!report || publishing || !canSubmit} onClick={startPublication}>Submit snapshot for review</button>
         </div>
       </div>}
-      {report && (report.projects.length === 0 ? <section className="work-empty">
-        <span className="record-icon material-symbols-outlined" aria-hidden="true">monitoring</span>
-        <div><h2>No projects to report yet</h2><p>Approved projects will appear in the live portfolio.</p></div>
-        <a className="pmo-control quiet" href={link('/projects')}>View projects and requests</a>
-      </section> : <>
+      {report && (report.projects.length === 0 ? <EmptyState icon="monitoring" title="No projects to report yet" description="Approved projects will appear in the live portfolio.">
+          <a className="pmo-control quiet" href={link('/projects')}>View projects and requests</a>
+        </EmptyState> : <>
         <div className="report-metrics">{metrics.map(metric => <article key={metric.label} className="report-metric">
           <span>{metric.label}</span><strong>{metric.value}</strong><small>{metric.note}</small>
         </article>)}</div>
@@ -177,7 +183,13 @@ export function ReportsView({ link }: { link: (path: string) => string }) {
             onChange={value => setPublicationId(String(value))} />
           <div className="work-actions"><span className="record-state" data-state="APPROVED">Approved</span>
             <span>Captured {formatDate(selected.snapshot.generatedAt)} · Approved {formatDate(selected.reviewedAt)}</span>
-            <button type="button" className="pmo-control" onClick={() => download(selected.snapshot)}>Download CSV</button>
+            {(Boolean(userId && selected.makerId === userId) || permissions?.some(key => ['reports.release', 'reports.review.view'].includes(key))) &&
+              <a className="pmo-control quiet" href={link('/reports/approvals/' + encodeURIComponent(selected.id))}>View approval</a>}
+            <button type="button" className="pmo-control" onClick={async () => {
+              setNotice(null);
+              try { await requireTransferAccess('reports.export'); download(selected.snapshot); }
+              catch (failure) { setNotice({ text: (failure as Error).message, error: true }); }
+            }}>Download CSV</button>
           </div>
           <PortfolioSnapshot data={selected.snapshot} title="Selected approved snapshot" />
         </>}

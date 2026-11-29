@@ -1,90 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
-import api from '../../api/axiosConfig';
 import { reviewArea, reviewPath } from '../../utils/reviewNavigation';
-
-interface Profile {
-  id: string;
-  role: string;
-}
-
-interface Review {
-  id: string;
-  makerId: string;
-  status: string;
-  summary: string;
-  kind: string;
-  proposed?: { snapshot?: unknown } | null;
-}
+import { useWorkRequests } from './useWorkRequests';
 
 type ReviewScope = 'CHECK' | 'MINE';
-
-interface Queue {
-  title: string;
-  items: Review[];
-  empty: string;
-  scope: ReviewScope;
-}
 
 function label(value: string) {
   return value.toLowerCase().replaceAll('_', ' ').replace(/^./, char => char.toUpperCase());
 }
 
-function canReview(item: Review, current: Profile) {
-  return item.status === 'PENDING' && item.makerId !== current.id &&
-    ['ADMIN', 'PMO', 'PROJECT_MANAGER'].includes(current.role) &&
-    (!['admin', 'claims'].includes(reviewArea(item.kind)) || current.role === 'ADMIN') &&
-    (item.kind !== 'REPORT_PUBLISH' || (current.role !== 'PROJECT_MANAGER' && Boolean(item.proposed?.snapshot)));
-}
-
-export function MyWork({ resolveLink }: { resolveLink: (path: string, scope: ReviewScope) => string }) {
-  const [requests, setRequests] = useState<Review[]>([]);
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const activeLoad = useRef<AbortController | null>(null);
-
-  async function load() {
-    activeLoad.current?.abort();
-    const controller = new AbortController();
-    activeLoad.current = controller;
-    const { signal } = controller;
-    setLoading(true);
-    setError('');
-
-    try {
-      const [account, reviews] = await Promise.all([
-        api.get<{ data: Profile }>('/profile', { signal }),
-        api.get<{ data: Review[] }>('/reviews', { signal }),
-      ]);
-      if (signal.aborted) return;
-      setProfile(account.data.data);
-      setRequests(reviews.data.data);
-    } catch {
-      if (!signal.aborted) setError('Could not load your work. Use Refresh to try again.');
-    } finally {
-      if (!signal.aborted) setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    void load();
-    return () => activeLoad.current?.abort();
-  }, []);
-
-  const queues: Queue[] = [
-    {
-      title: 'Needs my review',
-      items: profile?.id ? requests.filter(item => canReview(item, profile)) : [],
-      empty: 'No requests need your review.',
-      scope: 'CHECK',
-    },
-    {
-      title: 'My requests',
-      items: profile?.id ? requests.filter(item => item.makerId === profile.id) : [],
-      empty: 'Your submitted requests will appear here.',
-      scope: 'MINE',
-    },
-  ];
+export function MyWork({ userId, resolveLink }: { userId?: string; resolveLink: (path: string, scope: ReviewScope) => string }) {
+  const { checking, returned, waiting, completed, loading, error, refresh } = useWorkRequests(userId);
+  const queues = [
+    { title: 'Needs my review', items: checking, empty: 'No requests need your review.', scope: 'CHECK' },
+    { title: 'Returned to me', items: returned, empty: 'No requests have been sent back to you.', scope: 'MINE' },
+    { title: 'Waiting for approval', items: waiting, empty: 'You have no pending requests.', scope: 'MINE' },
+    { title: 'My requests', items: completed, empty: 'Completed requests will appear here.', scope: 'MINE' },
+  ] as const;
 
   return (
     <main className="operational-page personal-work">
@@ -93,13 +23,13 @@ export function MyWork({ resolveLink }: { resolveLink: (path: string, scope: Rev
           <h1>My work</h1>
           <p>Track what you submitted and find requests you can review.</p>
         </div>
-        <button type="button" className="pmo-control quiet" disabled={loading} onClick={load}>Refresh</button>
+        <button type="button" className="pmo-control quiet" disabled={loading} onClick={refresh}>Refresh</button>
       </header>
       {loading && <p role="status">Loading your work…</p>}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">Could not refresh your requests. Try again.</p>}
       <div className="personal-queues">
         {queues.map(queue => (
-          <section key={queue.scope} className="review-card personal-queue">
+          <section key={queue.title} className="review-card personal-queue">
             <h2>{queue.title}</h2>
             {!loading && !error && queue.items.length === 0 && <p>{queue.empty}</p>}
             <ul className="personal-list">
@@ -109,7 +39,7 @@ export function MyWork({ resolveLink }: { resolveLink: (path: string, scope: Rev
                     <strong>{item.summary}</strong>
                     <span className="record-state" data-state={item.status}>{label(item.status)}</span>
                   </a>
-                  <small>{label(item.kind)}</small>
+                  <small>{label(reviewArea(item.kind))} · {new Date(item.createdAt).toLocaleDateString()}</small>
                 </li>
               ))}
             </ul>

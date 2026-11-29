@@ -1,0 +1,22 @@
+.compact-project-gantt .gantt_container {font-family:inherit;font-size:12px;--dhx-gantt-base-font-size:12px}
+.compact-project-gantt :is(.gantt_grid_scale,.gantt_task_scale,.gantt_scale_cell,.gantt_grid_head_cell){font-size:12px;text-transform:none;font-weight:500}
+.compact-project-gantt :is(.gantt_tree_content,.gantt_cell,.gantt_task_content){font-size:12px}
+.compact-project-gantt .gantt_task_line.plan-work,.compact-project-gantt .gantt_task_line.plan-summary{border-radius:3px;border:0}
+.compact-project-gantt .gantt_task_line.plan-work{background:#4679de}
+.compact-project-gantt .gantt_task_line.plan-summary{background:#079c64}
+.compact-project-gantt .gantt_task_line.plan-milestone .gantt_task_content{background:#c253cf}
+.compact-project-gantt .gantt_task_content{color:white}
+.compact-project-gantt .gantt_tree_content {overflow:hidden;text-overflow:ellipsis}
+
+.chart-panel{min-width:0;background:var(--pmo-surface)}.chart-panel:fullscreen{padding:12px;box-sizing:border-box;overflow:auto}
+.gantt-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.gantt-tools input{max-width:100%;width:17rem;padding:8px;border:1px solid var(--pmo-border);border-radius:6px;color:var(--pmo-text);background:var(--pmo-surface)}
+
+.compact-project-gantt .gantt_task_line.plan-work {background:#30b879;border-radius:4px}
+.compact-project-gantt .gantt_task_line.plan-summary {background:#23985e;height:6px!important;margin-top:4px;border-radius:1px}
+.compact-project-gantt .gantt_task_line.plan-milestone .gantt_task_content {background:var(--pmo-surface);border:2px solid #229e70;box-sizing:border-box}
+.compact-project-gantt .gantt_task_cell.schedule-weekend {background:color-mix(in srgb,var(--pmo-accent) 5%,var(--pmo-surface))}
+.compact-project-gantt .schedule-today {background:var(--pmo-accent);width:2px}
+.compact-project-gantt .gantt_container {border:1px solid var(--pmo-border);border-radius:7px;--dhx-gantt-border-color:var(--pmo-border)}
+.schedule-state {display:inline-flex;align-items:center;gap:5px}.schedule-state:before,.planning-status:before{content:'';width:6px;height:6px;border-radius:50%;background:#40aa79}
+.plan-filter{padding:0 0 8px;max-width:320px}

@@ -1,3 +1,8 @@
+import { EmptyState } from '../../../components/EmptyState';
+import { ModuleTabs } from '../ModuleTabs';
+import { SearchField } from '../../../components/SearchField';
+import { usePortalProfile } from '../../../App';
+import { Icon } from '../../../components/Icon';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
@@ -37,6 +42,8 @@ function describe(failure: unknown) {
 }
 
 export function ProjectWorkspace({ link }: { link: (path: string) => string }) {
+  const { permissions } = usePortalProfile();
+  const can = (key: string) => permissions?.includes(key) ?? true;
   const [projects, setProjects] = useState<Project[]>([]);
   const [requests, setRequests] = useState<ProjectRequest[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -161,53 +168,50 @@ export function ProjectWorkspace({ link }: { link: (path: string) => string }) {
   }
 
   return (
-    <main className="workspace operational-page">
+    <main className="workspace operational-page project-delivery">
       <header className="workspace-header operational-heading">
-        <div><h1>Projects &amp; tasks</h1><p>Plan delivery and track project requests across your workspace.</p></div>
-        <a href={link('/projects/new')} className="create-project-action"><span className="material-symbols-outlined" aria-hidden="true">add</span>Create project</a>
+        <div><h1>Project Delivery</h1></div>
+        {can('projects.create') && <a href={link('/projects/new')} className="create-project-action"><Icon name="add" />Create project</a>}
+
       </header>
+      <ModuleTabs />
       {!liveMode && <p className="notice" role="status">Connect your local API and set VITE_USE_LIVE_API=true to use the persistent workspace.</p>}
       {error && <p className="notice error" role="alert">{error}</p>}
       {success && <p className="notice success" role="status">{success}</p>}
-      {liveMode && <section className="workspace-card requests" aria-labelledby="my-project-requests">
-        <h2 id="my-project-requests">My project requests</h2>
-        {requestsLoading ? <p role="status">Loading your requests…</p>
-          : requestsError ? <p role="alert">Could not load requests. <button type="button" onClick={() => refreshRequests(value => value + 1)}>Retry</button></p>
-          : requests.length === 0 ? <p>You have no project creation requests.</p>
-          : <ul>{requests.map(item => {
-            const updated = item.updatedAt || item.createdAt;
-            return <li key={item.id}><a className="request-row" href={link('/projects/approvals/' + encodeURIComponent(item.id))}>
-              <span className="record-icon material-symbols-outlined" aria-hidden="true">description</span>
-              <strong>{item.proposed?.values?.name || item.summary}</strong>
-              <span className="record-state" data-state={item.status}>{item.status === 'PENDING' ? 'Pending review' : formatLabel(item.status)}</span>
-              {updated && <time dateTime={updated}>Updated {requestDate.format(new Date(updated))}</time>}
-              <span className="material-symbols-outlined row-arrow" aria-hidden="true">chevron_right</span>
-            </a></li>;
-          })}</ul>}
-      </section>}
+      <section className="delivery-snapshot" aria-label="Project delivery summary">
+        {[
+          {label:'Projects',value:projects.length,icon:'folder',tone:'blue'},
+          {label:'On track',value:projects.filter(p=>p.health==='GREEN').length,icon:'task_alt',tone:'green'},
+          {label:'At risk or critical',value:projects.filter(p=>['AMBER','RED'].includes(p.health)).length,icon:'flag',tone:'amber'},
+          {label:'Work items',value:projects.reduce((n,p)=>n+(p._count?.tasks ?? 0),0),icon:'assignment_ind',tone:'violet'},
+        ].map(metric=><article key={metric.label} data-tone={metric.tone}><span className="metric-symbol"><Icon name={metric.icon}/></span>
+          <div><small>{metric.label}</small><strong>{loading || error ? '—' : metric.value}</strong></div></article>)}
+      </section>
       <div className="project-overview"><section className="workspace-card project-list">
-        <div className="section-heading"><h2>Active projects</h2></div>
+        <div className="delivery-toolbar"><h2>Active projects</h2><SearchField aria-label="Search projects" value={query} onChange={event => setQuery(event.target.value)} placeholder="Project or client" /></div>
         {loading ? <div className="loading" role="status">Loading projects…</div>
-          : projects.length === 0 ? !error && <div className="empty-project-landing">
-            <span className="record-icon material-symbols-outlined" aria-hidden="true">folder_open</span>
-            <div><h3>No active projects yet</h3><p>Approved projects will appear here and become available for delivery, RAID and timesheets.</p></div>
-          </div> : <>
+          : projects.length === 0 ? !error && <EmptyState icon="folder_open" title="No active projects yet" description="Projects appear here after approval. Open an approved project to manage its work items and milestones.">
+            {can('projects.create') && <a className="pmo-control primary" href={link('/projects/new')}>Create project</a>}
+            <a className="pmo-control quiet" href={link('/projects/approvals')}>View approvals</a>
+          </EmptyState> : <>
             <div className="filter-toolbar" role="group" aria-label="Project filters">
-              <label>Search projects<input value={query} onChange={event => setQuery(event.target.value)} type="search" placeholder="Project or client" /></label>
+              
               <SmartSelect modelValue={healthFilter} filterLabel="Health" ariaLabel="Project health filter" options={healthOptions} onChange={value => setHealthFilter(String(value))} />
             </div>
             <FilterSummary chips={chips} count={visible.length} total={projects.length} noun="projects"
               onRemove={key => key === 'name' ? setQuery('') : setHealthFilter('')}
               onClear={() => { setQuery(''); setHealthFilter(''); }} />
-            {visible.length === 0 ? <p>No projects match these filters.</p> : <ul className="project-records record-list">
+            {visible.length === 0 ? <EmptyState icon="search" title="No matching projects" description="Try another project name, client, or health status.">
+              <button type="button" className="pmo-control quiet" onClick={() => { setQuery(''); setHealthFilter(''); }}>Clear filters</button>
+            </EmptyState> : <ul className="project-records record-list">
               {visible.map(item => <li key={item.id}>
                 <a className="project-record-link record-row" href={link(projectPath(item.id))}>
-                  <span className="record-icon material-symbols-outlined" aria-hidden="true">folder_open</span>
+                  <Icon name="folder_open" className="record-icon" />
                   <span className="project-identity"><strong>{item.name}</strong>{item.client && <small>{item.client}</small>}</span>
                   <span className="record-state" data-state={item.health}>{healthOptions.find(option => option.value === item.health && item.health)?.label ?? formatLabel(item.status)}</span>
                   <span className="project-target">{item.targetEndDate && <span>Target {requestDate.format(new Date(item.targetEndDate))}</span>}
                     <span>{item._count?.tasks ?? 0} work items</span></span>
-                  <span className="material-symbols-outlined project-arrow" aria-hidden="true">chevron_right</span>
+                  <Icon name="chevron_right" className="project-arrow" />
                 </a>
                 <button type="button" className="project-quick-view" aria-expanded={item.id === selectedId}
                   aria-controls="project-quick-details" disabled={busy} onClick={() => setSelectedId(item.id)}>Quick view</button>
@@ -216,28 +220,28 @@ export function ProjectWorkspace({ link }: { link: (path: string) => string }) {
           </>}
       </section></div>
       {selected && <div id="project-quick-details" className="workspace-layout"><section className="workspace-card project-detail">
-        <a className="project-workspace-link" href={link(projectPath(selected.id))}>Open project workspace →</a>
+        <a className="project-workspace-link" href={link(projectPath(selected.id))}>Open project workspace <Icon name="arrow_forward" /></a>
         <div className="section-heading"><h2>{selected.name}</h2><span>{tasks.length} tasks</span></div>
         <p className="detail-desc">{selected.description || 'Project delivery and milestone tracking.'}</p>
-        <form className="detail-settings" onSubmit={saveProject}>
+        {can('projects.update') && <form className="detail-settings" onSubmit={saveProject}>
           <div><label htmlFor="project-status">Status</label><SmartSelect id="project-status" modelValue={status} ariaLabel="Status"
             disabled={disabled} options={displayOptions(projectStatuses)} onChange={value => setStatus(String(value))} /></div>
           <div><label htmlFor="project-health">Health</label><SmartSelect id="project-health" modelValue={health} ariaLabel="Health"
             disabled={disabled} options={displayOptions(projectHealthOptions)} onChange={value => setHealth(String(value))} /></div>
           <button type="submit" disabled={disabled}>Submit for check</button>
-        </form>
+        </form>}
         <div className="task-header"><h3>Delivery tasks</h3><span>{progress}% complete</span></div>
         <div className="progress-track" aria-label={progress + '% of tasks completed'} role="progressbar"
           aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
           <div className="progress-fill" style={{ width: progress + '%' }} />
         </div>
-        <button type="button" className="premium-add-trigger" onClick={() => setComposeOpen(true)}>
-          <span className="material-symbols-outlined" aria-hidden="true">add_circle</span> Add delivery task
+        <button type="button" className="premium-add-trigger" disabled={!can('tasks.create')} onClick={() => setComposeOpen(true)}>
+          <Icon name="add_circle" /> Add delivery task
         </button>
-        <PremiumComposeDialog open={composeOpen} title="New delivery task" eyebrow="PROJECTS / TASKS"
-          description="Create a deliverable for independent approval. Use the project workspace for stories, priorities and dependencies."
+        <PremiumComposeDialog open={composeOpen && can('tasks.create')} title="New delivery task"
+
           error={error} onClose={() => { if (!busy) setComposeOpen(false); }}>
-          <form className="task-create" onSubmit={createTask}>
+          <form className="task-create compact-task-form" onSubmit={createTask}>
             <label htmlFor="task-title">New task</label><input id="task-title" value={taskTitle} onChange={event => setTaskTitle(event.target.value)}
               placeholder="Task or deliverable name" minLength={2} maxLength={200} required disabled={disabled} />
             <label htmlFor="task-due">Due date (optional)</label>
@@ -250,7 +254,7 @@ export function ProjectWorkspace({ link }: { link: (path: string) => string }) {
             <div className="task-details"><strong>{task.title}</strong>
               <small>{task.dueDate ? 'Due ' + new Date(task.dueDate).toLocaleDateString() : 'No due date'}</small></div>
             <label htmlFor={'task-status-' + task.id}>Status</label>
-            <SmartSelect id={'task-status-' + task.id} modelValue={task.status} ariaLabel="Status" disabled={disabled}
+            <SmartSelect id={'task-status-' + task.id} modelValue={task.status} ariaLabel="Status" disabled={disabled || !can('tasks.update')}
               options={displayOptions(taskStatuses)} onChange={value => propose('/reviews/operations', {
                 kind: 'TASK_UPDATE', targetId: task.id, summary: 'Update task status for ' + task.title, values: { status: value },
               }, 'Task change submitted for independent approval.')} />
@@ -258,6 +262,22 @@ export function ProjectWorkspace({ link }: { link: (path: string) => string }) {
           {tasks.length === 0 && <li className="task-empty">No tasks logged yet. Add a delivery task to measure progress.</li>}
         </ul>}
       </section></div>}
+      {liveMode && <section className="workspace-card requests" aria-labelledby="my-project-requests">
+        <h2 id="my-project-requests">My project requests</h2>
+        {requestsLoading ? <p role="status">Loading your requests…</p>
+          : requestsError ? <p role="alert">Could not load requests. <button type="button" onClick={() => refreshRequests(value => value + 1)}>Retry</button></p>
+          : requests.length === 0 ? <p>You have no project creation requests.</p>
+          : <ul>{requests.map(item => {
+            const updated = item.updatedAt || item.createdAt;
+            return <li key={item.id}><a className="request-row" href={link('/projects/approvals/' + encodeURIComponent(item.id))}>
+              <Icon name="description" className="record-icon" />
+              <strong>{item.proposed?.values?.name || item.summary}</strong>
+              <span className="record-state" data-state={item.status}>{item.status === 'PENDING' ? 'Pending review' : formatLabel(item.status)}</span>
+              {updated && <time dateTime={updated}>Updated {requestDate.format(new Date(updated))}</time>}
+              <Icon name="chevron_right" className="row-arrow" />
+            </a></li>;
+          })}</ul>}
+      </section>}
     </main>
   );
 }

@@ -1,3 +1,5 @@
+import { ModuleTabsContext } from './ModuleTabs';
+import { canViewWorkflow } from '../../workplaceNavigation';
 import type { ReactNode } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { usePortalLink, usePortalProfile } from '../../App';
@@ -15,48 +17,44 @@ import { ReportsView } from './projects/reports/ReportsView';
 import './ModuleWorkspace.css';
 
 const labels: Record<ReviewModule, string> = {
-  admin: 'Administration', projects: 'Projects & Tasks', raid: 'RAID Register', timesheets: 'Timesheets',
+  users: 'Users', parameters: 'Parameters', audit: 'Audit & Security', hr: 'HR Policies', projects: 'Project Delivery', raid: 'RAID Register', timesheets: 'Timesheets',
   leave: 'Leave Tracker', claims: 'Claims', reports: 'Executive Reports',
 };
 
-export function ModuleWorkspace({ module }: { module: ReviewModule | 'hr' }) {
+export function ModuleWorkspace({ module }: { module: ReviewModule }) {
   const link = usePortalLink();
-  const { role, id: userId } = usePortalProfile();
+  const { role, permissions, id: userId } = usePortalProfile();
   const { pathname, search } = useLocation();
   const { requestId } = useParams();
   const navigate = useNavigate();
   const query = new URLSearchParams(search);
   const isAdmin = role === 'ADMIN';
-  const calendarAllowed = ['ADMIN', 'PMO', 'PROJECT_MANAGER'].includes(role ?? '');
+  const calendarAllowed = permissions?.includes('leave.calendar') ?? ['ADMIN', 'PMO', 'PROJECT_MANAGER'].includes(role ?? '');
   const approval = pathname.split('/').includes('approvals');
-  const section = approval ? 'approvals' : module === 'admin' ? pathname.split('/')[2] ?? 'parameters'
-    : module === 'leave' && pathname === '/leave/team' ? 'calendar' : 'overview';
-  const tabs = module === 'admin' ? [
-    { key: 'parameters', label: 'Admin Parameters', to: '/admin/parameters' },
-    { key: 'users', label: 'Users & Roles', to: '/admin/users' },
-    { key: 'audit', label: 'Audit & Security', to: '/admin/audit' },
-  ] : module === 'leave' ? [
-    { key: 'overview', label: 'My leave', to: '/leave' },
-    ...(calendarAllowed ? [{ key: 'calendar', label: 'Team calendar', to: '/leave/team' }] : []),
-    { key: 'approvals', label: 'Approvals', to: '/leave/approvals' },
-  ] : [
-    { key: 'overview', label: 'Overview', to: '/' + module },
-    { key: 'approvals', label: 'Approvals', to: '/' + module + '/approvals' },
+  const section = approval ? 'approvals' : module === 'leave' && pathname === '/leave/team' ? 'calendar' : 'overview';
+  const modulePaths: Partial<Record<ReviewModule, string>> = {hr:'/people/setup',users:'/admin/users',audit:'/admin/audit',parameters:'/admin/parameters'};
+  const home = modulePaths[module] || '/' + module;
+  const base = home + '/approvals';
+  const tabs = [
+    {key:'overview', label:module === 'leave' ? 'My leave' : labels[module], to:home},
+    ...(module === 'leave' && calendarAllowed ? [{key:'calendar',label:'Team calendar',to:'/leave/team'}] : []),
+    {key:'approvals',label:'Approvals',to:base}
   ];
 
+  function changeProject(projectId: string) {
+    if (projectId) query.set('projectId', projectId);
+    else query.delete('projectId');
+    query.delete('create');
+    const next = query.toString();
+    void navigate(pathname + (next ? '?' + next : ''), { replace: true, preventScrollReset: true });
+  }
+
   let content: ReactNode;
-  if ((module === 'admin' || module === 'hr') && !isAdmin) {
-    content = <section className="permission-explainer" role="status">
-      <span className="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span>
-      <h2>{module === 'hr' ? 'HR setup' : 'Parameters'}</h2><p>Administrator access is required to manage these settings.</p>
-    </section>;
-  } else if (module === 'hr') {
-    content = <Parameters key="hr" hr />;
-  } else if (approval) {
-    content = <ReviewCenter key={module} module={module} requestedId={requestId} scopeQuery={query.get('scope') ?? undefined}
-      userId={userId} role={role} link={link} requestLink={id => link('/' + module + '/approvals/' + encodeURIComponent(id) + search)} />;
-  } else if (module === 'admin') {
-    content = section === 'users' ? <UserAdmin /> : section === 'audit' ? <AuditLog reference={query.get('ref') ?? undefined} /> : <Parameters key="admin" />;
+  if (approval) {
+    content = <ReviewCenter key={module} module={module} base={base} requestedId={requestId} scopeQuery={query.get('scope') ?? undefined} statusQuery={query.get('status') ?? undefined} projectContext={query.get('projectId') ?? undefined}
+      userId={userId} role={role} link={link} onReviewed={filters => { void navigate(base + filters, { replace: true }); }} />;
+  } else if (modulePaths[module]) {
+    content = module === 'users' ? <UserAdmin /> : module === 'audit' ? <AuditLog reference={query.get('ref') ?? undefined} /> : <Parameters key={module} hr={module === 'hr'} />;
   } else if (module === 'leave') {
     content = section === 'calendar' ? <TeamAvailability /> : <LeaveTracker request={query.get('request') ?? undefined}
       revise={query.get('revise') ?? undefined} isAdmin={isAdmin} link={link} />;
@@ -70,18 +68,18 @@ export function ModuleWorkspace({ module }: { module: ReviewModule | 'hr' }) {
   } else if (module === 'projects') {
     content = <ProjectWorkspace link={link} />;
   } else if (module === 'raid') {
-    content = <RaidWorkspace requestedProject={query.get('projectId') ?? undefined} link={link} />;
+    content = <RaidWorkspace requestedProject={query.get('projectId') ?? undefined} onProjectChange={changeProject} link={link} />;
   } else if (module === 'timesheets') {
-    content = <TimesheetWorkspace requestedProject={query.get('projectId') ?? undefined} create={query.get('create') === '1'} link={link} />;
+    content = <TimesheetWorkspace requestedProject={query.get('projectId') ?? undefined} create={query.get('create') === '1'} onProjectChange={changeProject} link={link} />;
   } else {
     content = <ReportsView link={link} />;
   }
 
-  return <div className="module-space">
-    {module !== 'hr' && <nav className="module-tabs" aria-label={labels[module] + ' tabs'}>
-      <div className="module-tabs-track">{tabs.map(tab => <a key={tab.to} href={link(tab.to)}
+  const visibleTabs = tabs.filter(tab => canViewWorkflow(tab.to, permissions));
+  const navigation = visibleTabs.length > 0 && <nav className="module-tabs" aria-label={(module === 'hr' ? 'HR Policies' : labels[module]) + ' tabs'}>
+      <div className="module-tabs-track">{visibleTabs.map(tab => <a key={tab.to} href={link(tab.to + (query.has('projectId') && (module === 'raid' || module === 'timesheets')
+        ? '?projectId=' + encodeURIComponent(query.get('projectId')!) : ''))}
         className={section === tab.key ? 'selected' : undefined} aria-current={section === tab.key ? 'page' : undefined}>{tab.label}</a>)}</div>
-    </nav>}
-    {content}
-  </div>;
+    </nav>;
+  return <div className="module-space"><ModuleTabsContext.Provider value={navigation}>{content}</ModuleTabsContext.Provider></div>;
 }

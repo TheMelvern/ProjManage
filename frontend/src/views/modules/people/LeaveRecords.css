@@ -3,7 +3,7 @@
 .ledger-panel-heading h2,.ledger-policy h2{margin:0}
 .ledger-panel-heading p,.ledger-empty p,.ledger-policy p{margin:4px 0 0;color:var(--pmo-muted)}
 .ledger-actions .pmo-control{gap:6px;white-space:nowrap}
-.pmo-control .material-symbols-outlined{font-size:18px}
+.pmo-control .pmo-icon{font-size:18px}
 .ledger-panel{min-width:0;background:var(--pmo-panel);border:1px solid var(--pmo-border);border-radius:20px;margin-block-start:18px}
 .ledger-panel-heading{padding:18px 20px}
 .ledger-panel-heading h2{display:flex;align-items:center;gap:8px}

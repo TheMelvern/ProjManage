@@ -23,11 +23,7 @@ class UpdateTaskDto {
 export class TasksController {
   constructor(private readonly prisma: PrismaService, private readonly projects: ProjectsService) {}
 
-  private assertEditor(req: AuthenticatedRequest) {
-    if (!['ADMIN', 'PMO', 'PROJECT_MANAGER'].includes(req.principal.role)) {
-      throw new ForbiddenException('Task edit permission required');
-    }
-  }
+
 
   @Get()
   async list(@Req() req: AuthenticatedRequest, @Param('projectId') projectId: string) {

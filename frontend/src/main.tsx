@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef } from 'react';
+import api from './api/axiosConfig';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   createHashRouter, Navigate, Outlet, useBlocker, useLocation, useNavigate, useParams,
@@ -40,6 +41,23 @@ function SignupRoute() {
   return <Signup link={usePortalLink()} />;
 }
 
+function LegacyApproval() {
+  const {requestId} = useParams();
+  const [target,setTarget] = useState('');
+  const [failed,setFailed] = useState(false);
+  useEffect(() => {
+    if (!requestId) return;
+    const controller = new AbortController();
+    api.get('/reviews',{params:{module:'admin',id:requestId},signal:controller.signal}).then(({data})=>{
+      const path = data.data[0]?.approvalPath;
+      if (path) setTarget(path); else setFailed(true);
+    }).catch(()=>{if (!controller.signal.aborted) setFailed(true);});
+    return ()=>controller.abort();
+  },[requestId]);
+  if (!requestId || target) return <Navigate replace to={target || '/admin/users/approvals'} />;
+  return <p role="status">{failed ? 'Approval request unavailable.' : 'Opening approval request…'}</p>;
+}
+
 function AccountRoute({ mode }: { mode: Mode }) {
   const link = usePortalLink();
   const navigate = useNavigate();
@@ -49,6 +67,7 @@ function AccountRoute({ mode }: { mode: Mode }) {
 }
 
 function ProjectCreateRoute() {
+  const { permissions, organizationId, id } = usePortalProfile();
   const link = usePortalLink();
   const { search } = useLocation();
   const guard = useRef<(() => boolean) | undefined>(undefined);
@@ -60,7 +79,11 @@ function ProjectCreateRoute() {
     if (blocker.state === 'blocked') blocker.reset();
   }, [blocker]);
 
-  return <ProjectCreate revise={new URLSearchParams(search).get('revise') ?? undefined} link={link} setLeaveGuard={setLeaveGuard} />;
+  if (permissions && !permissions.includes('projects.create')) {
+    return <main className="operational-page"><h1>Create project</h1><p>Your assigned role cannot submit project creation requests.</p></main>;
+  }
+
+  return <ProjectCreate key={search + (id ?? '') + (organizationId ?? '')} draftIdentity={id && organizationId ? organizationId + ':' + id : undefined} revise={new URLSearchParams(search).get('revise') ?? undefined} link={link} setLeaveGuard={setLeaveGuard} />;
 }
 
 function ProjectHubRoute() {
@@ -88,18 +111,20 @@ function DetailRoute({ area }: { area: DetailArea }) {
 }
 
 function WorkplaceRoute() {
-  const { role } = usePortalProfile();
-  return <WorkplaceHome role={role || 'MEMBER'} link={usePortalLink()} />;
+  const { role, id, permissions } = usePortalProfile();
+  return <WorkplaceHome userId={id} permissions={permissions} role={role || 'MEMBER'} link={usePortalLink()} />;
 }
 
 function PortfolioRoute() {
-  const { role } = usePortalProfile();
-  return <PortfolioOverview role={role} link={usePortalLink()} />;
+  const { role, permissions } = usePortalProfile();
+  const canCreateProject = permissions?.includes('projects.create') ?? ['ADMIN', 'PMO', 'PROJECT_MANAGER'].includes(role ?? '');
+  return <PortfolioOverview canCreateProject={canCreateProject} link={usePortalLink()} />;
 }
 
 function MyWorkRoute() {
   const link = usePortalLink();
-  return <MyWork resolveLink={(path, scope) => link(path + '?scope=' + encodeURIComponent(scope))} />;
+  const { id } = usePortalProfile();
+  return <MyWork userId={id} resolveLink={(path, scope) => link(path + '?scope=' + encodeURIComponent(scope))} />;
 }
 
 function DemoRoute() {
@@ -124,6 +149,7 @@ const router = createHashRouter([
     { path: '/verify-email', element: <AccountRoute mode="verify" /> },
     { path: '/resend-verification', element: <AccountRoute mode="resend" /> },
     { path: '/forgot-password', element: <AccountRoute mode="forgot" /> },
+    { path: '/accept-invitation', element: <AccountRoute mode="invite" /> },
     { path: '/reset-password', element: <AccountRoute mode="reset" /> },
   ] },
   { element: <App />, children: [
@@ -135,12 +161,10 @@ const router = createHashRouter([
     { path: '/portfolio', element: <PortfolioRoute /> },
     { path: '/projects/new', element: <ProjectCreateRoute /> },
     { path: '/projects/:id/workspace', element: <ProjectHubRoute /> },
-    { path: '/people/setup', element: <ModuleWorkspace module="hr" /> },
     { path: '/leave/team', element: <ModuleWorkspace module="leave" /> },
-    { path: '/admin/parameters', element: <ModuleWorkspace module="admin" /> },
-    { path: '/admin/users', element: <ModuleWorkspace module="admin" /> },
-    { path: '/admin/audit', element: <ModuleWorkspace module="admin" /> },
-    { path: '/admin/approvals/:requestId?', element: <ModuleWorkspace module="admin" /> },
+    ...([['hr','/people/setup'],['users','/admin/users'],['parameters','/admin/parameters'],['audit','/admin/audit']] as const)
+      .flatMap(([module,path])=>[path,path+'/approvals/:requestId?'].map(route=>({path:route,element:<ModuleWorkspace module={module} />}))),
+    { path: '/admin/approvals/:requestId?', element: <LegacyApproval /> },
     ...(['projects', 'raid', 'timesheets', 'reports'] as const).map(area => ({
       path: '/' + area + '/detail', element: <DetailRoute area={area} />,
     })),

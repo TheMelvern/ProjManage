@@ -1,3 +1,4 @@
+import { Icon } from '../../../components/Icon';
 import { useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
@@ -102,12 +103,12 @@ export function Login({ link, afterSignIn }: Props) {
           <div className="workspace-preview" aria-label="Illustrative portfolio dashboard preview">
             <div className="preview-header">
               <div><small>PORTFOLIO SNAPSHOT</small><strong>Overview</strong></div>
-              <span className="preview-icon material-symbols-outlined" aria-hidden="true">dashboard</span>
+              <Icon name="dashboard" className="preview-icon" />
             </div>
             <div className="preview-metrics">
-              <div><span className="mini-icon material-symbols-outlined" aria-hidden="true">folder_open</span><strong>24</strong><small>Projects</small></div>
-              <div><span className="mini-icon material-symbols-outlined" aria-hidden="true">verified_user</span><strong>92%</strong><small>On track</small></div>
-              <div><span className="mini-icon material-symbols-outlined" aria-hidden="true">task_alt</span><strong>18</strong><small>Completed</small></div>
+              <div><Icon name="folder_open" className="mini-icon" /><strong>24</strong><small>Projects</small></div>
+              <div><Icon name="verified_user" className="mini-icon" /><strong>92%</strong><small>On track</small></div>
+              <div><Icon name="task_alt" className="mini-icon" /><strong>18</strong><small>Completed</small></div>
             </div>
             <div className="preview-trend">
               <div className="trend-label"><span>Delivery momentum</span><span className="trend-pill">Illustrative</span></div>
@@ -115,7 +116,7 @@ export function Login({ link, afterSignIn }: Props) {
             </div>
           </div>
         </div>
-        <div className="story-footer"><span className="material-symbols-outlined" aria-hidden="true">lock</span> Protected by organization access controls</div>
+        <div className="story-footer"><Icon name="lock" /> Protected by organization access controls</div>
       </aside>
 
       <section className="auth-form-card" aria-labelledby="login-heading">
@@ -131,7 +132,7 @@ export function Login({ link, afterSignIn }: Props) {
         {!mfaChallenge ? <form className="auth-form" onSubmit={handleLogin}>
           <label htmlFor="login-email">Work email address</label>
           <div className="input-wrap">
-            <span className="material-symbols-outlined" aria-hidden="true">mail</span>
+            <Icon name="mail" />
             <input id="login-email" value={email} onChange={event => setEmail(event.target.value)} type="email" autoComplete="username"
               placeholder="name@company.com" required />
           </div>
@@ -141,12 +142,12 @@ export function Login({ link, afterSignIn }: Props) {
             <a href={link("/forgot-password")}>Forgot password?</a>
           </div>
           <div className="input-wrap">
-            <span className="material-symbols-outlined" aria-hidden="true">lock_outline</span>
+            <Icon name="lock_outline" />
             <input id="login-password" value={password} onChange={event => setPassword(event.target.value)} type={showPassword ? 'text' : 'password'}
               autoComplete="current-password" placeholder="••••••••" required />
             <button className="password-toggle" type="button" aria-label={showPassword ? 'Hide password' : 'Show password'}
               onClick={() => setShowPassword(!showPassword)}>
-              <span className="material-symbols-outlined" aria-hidden="true">{showPassword ? 'visibility_off' : 'visibility'}</span>
+              <Icon name={showPassword ? 'visibility_off' : 'visibility'} />
             </button>
           </div>
 
@@ -154,19 +155,19 @@ export function Login({ link, afterSignIn }: Props) {
 
           <button type="submit" className="auth-primary" disabled={isLoading}>
             <span>{isLoading ? 'Signing in…' : 'Sign In'}</span>
-            <span className="material-symbols-outlined" aria-hidden="true">{isLoading ? 'hourglass_empty' : 'arrow_forward'}</span>
+            <Icon name={isLoading ? 'hourglass_empty' : 'arrow_forward'} />
           </button>
         </form> : <form className="auth-form" onSubmit={completeMfa}>
           <label htmlFor="mfa-login-code">Authenticator or recovery code</label>
           <div className="input-wrap">
-            <span className="material-symbols-outlined" aria-hidden="true">shield_lock</span>
+            <Icon name="shield_lock" />
             <input id="mfa-login-code" value={mfaCode} onChange={event => setMfaCode(event.target.value)} autoComplete="one-time-code"
               placeholder="6-digit code or recovery code" required maxLength={32} />
           </div>
           <p className="auth-tip">Use your authenticator app or an unused recovery code.</p>
           <button type="submit" className="auth-primary" disabled={isLoading || !mfaCode}>
             <span>{isLoading ? 'Verifying…' : 'Verify and sign in'}</span>
-            <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            <Icon name="arrow_forward" />
           </button>
           <button type="button" className="back-button" onClick={cancelMfa}>Use another account</button>
         </form>}
@@ -174,7 +175,7 @@ export function Login({ link, afterSignIn }: Props) {
         <div className="auth-divider"><span>NEW TO PMO PORTAL?</span></div>
         <p className="auth-linkline">Need workspace access? <a href={link("/signup")}>Create an account</a></p>
         <p className="verify-link"><a href={link("/resend-verification")}>Resend verification email</a></p>
-        <div className="security-footer"><span className="material-symbols-outlined" aria-hidden="true">verified_user</span> Secure sign-in · Organization governed access</div>
+        <div className="security-footer"><Icon name="verified_user" /> Secure sign-in · Organization governed access</div>
       </section>
     </div>
     <footer className="page-footer">© {currentYear} PMO Portal · One connected workspace</footer>

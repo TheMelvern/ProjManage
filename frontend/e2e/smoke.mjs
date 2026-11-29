@@ -67,18 +67,18 @@ try {
   await page.getByRole('heading',{name:'Portfolio Overview'}).waitFor();
   // Profile badge opens management, and sidebar navigation scrolls independently.
   const sidebar = page.getByRole('complementary',{name:'Primary navigation'});
-  async function openModule(group, name) {
-    await sidebar.getByRole('button',{name:group,exact:true}).press('Enter');
-    await sidebar.getByRole('navigation',{name:group+' navigation'}).getByRole('link',{name,exact:true}).click();
+  async function openModule(name) {
+    await sidebar.getByRole('link',{name,exact:true}).click();
   }
   const nav = sidebar.getByRole('navigation',{name:'PMO modules'});
   const navOverflow = await nav.evaluate(el=>getComputedStyle(el).overflowY);
   assert.equal(navOverflow,'auto','Sidebar navigation must scroll within the fixed sidebar');
   const sidebarHeight = await sidebar.evaluate(el=>Math.round(el.getBoundingClientRect().height));
   assert.equal(sidebarHeight,900,'Desktop sidebar must span the viewport height');
-  assert.ok(await sidebar.getByRole('button',{name:'Sign out'}).isVisible());
+  assert.equal(await sidebar.getByRole('button',{name:'Sign out'}).count(),0);
   assert.equal(await page.getByRole('link',{name:'Connected workflows'}).count(),0);
-  await page.getByRole('button',{name:/Manage profile for/}).click();
+  await sidebar.getByRole('button',{name:/Account menu for/}).click();
+  await sidebar.getByRole('button',{name:'Manage profile',exact:true}).click();
   const profileDialog = page.getByRole('dialog',{name:'Profile management'});
   await profileDialog.waitFor();
   await profileDialog.getByText('Department').waitFor();
@@ -86,7 +86,7 @@ try {
   await profileDialog.getByLabel('Full name').fill('PMO Browser Administrator');
   await profileDialog.getByRole('button',{name:'Save changes'}).click();
   await profileDialog.getByText('Profile updated successfully.').waitFor();
-  await page.getByRole('button',{name:/Manage profile for PMO Browser Administrator/}).waitFor();
+  await page.getByRole('button',{name:/Account menu for PMO Browser Administrator/}).waitFor();
   await profileDialog.getByLabel('Full name').fill('PMO Administrator');
   await profileDialog.getByRole('button',{name:'Save changes'}).click();
   await profileDialog.getByText('Profile updated successfully.').waitFor();
@@ -103,6 +103,7 @@ try {
   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark','Theme must persist on reload');
   assert.equal(await page.locator('html').getAttribute('data-accent'),'purple','Accent must persist on reload');
   const accentBackground=await page.locator('.app-sidebar .brand-symbol').evaluate(el=>getComputedStyle(el).backgroundColor);
+  await sidebar.getByRole('button',{name:/Account menu for/}).click();
   await sidebar.getByRole('button',{name:'Sign out'}).click();
   await page.waitForURL('**/#/login',{timeout:15000});
   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark','Dark appearance must carry over to sign-in');
@@ -113,7 +114,8 @@ try {
   await page.getByRole('button',{name:/Sign In/i}).click();
   await page.waitForURL('**/#/portfolio',{timeout:15000});
   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark','Theme must restore after signing back in');
-  await page.getByRole('button',{name:/Manage profile for/}).click();
+  await sidebar.getByRole('button',{name:/Account menu for/}).click();
+  await sidebar.getByRole('button',{name:'Manage profile',exact:true}).click();
   const preferencesDialog=page.getByRole('dialog',{name:'Profile management'});
   await preferencesDialog.getByRole('button',{name:'Appearance',exact:true}).click();
   await preferencesDialog.getByRole('button',{name:'Light'}).click();
@@ -124,7 +126,7 @@ try {
 
   // Shared shell: signout belongs in sidebar; profile and notifications stay in topbar.
   const topbar=page.locator('.app-topbar');
-  assert.equal(await sidebar.getByRole('button',{name:'Sign out'}).count(),1);
+  assert.equal(await sidebar.getByRole('button',{name:'Sign out'}).count(),0);
   assert.equal(await topbar.getByRole('button',{name:'Sign out'}).count(),0);
   assert.equal(await topbar.locator('.profile-badge').count(),1);
   assert.equal(await topbar.locator('.user-label, .profile-role').count(),0);
@@ -139,7 +141,7 @@ try {
   const tableHeader=await page.locator('thead th').first().evaluate(el=>getComputedStyle(el).fontSize);
   assert.equal(tableHeader,'11px','Table headings should share type scale');
 
-  await sidebar.getByRole('link',{name:'Workplace',exact:true}).click();
+  await sidebar.getByRole('link',{name:'Home',exact:true}).click();
   const workplace = page.getByRole('main');
   await workplace.getByRole('heading',{name:'Workplace',exact:true}).waitFor();
   await workplace.getByRole('link',{name:'Explore sample workflow'}).click();
@@ -151,31 +153,57 @@ try {
   const shortcuts = workplace.getByRole('navigation',{name:'Workspace shortcuts'});
   await shortcuts.getByRole('link',{name:'Notifications',exact:true}).waitFor();
   assert.equal(await shortcuts.getByRole('link').count(),5);
-  assert.equal(await sidebar.getByRole('link',{name:'Workplace',exact:true}).getAttribute('aria-current'),'page');
+  assert.equal(await sidebar.getByRole('link',{name:'Home',exact:true}).getAttribute('aria-current'),'page');
+  await sidebar.getByRole('link',{name:'Home',exact:true}).locator('svg[data-variant="filled"]').waitFor();
+  await sidebar.getByRole('link',{name:'Project Delivery',exact:true}).locator('svg[data-variant="outline"]').waitFor();
   await page.screenshot({path:'test-results/desktop-workplace.png',fullPage:true});
   await workplace.getByRole('link',{name:'Open notification inbox'}).click();
   await page.getByRole('heading',{name:'Notification Center'}).waitFor();
-  await sidebar.getByRole('link',{name:'Workplace',exact:true}).click();
-  await workplace.getByRole('link',{name:'Projects & Tasks',exact:true}).click();
-  await page.getByRole('heading',{name:'Projects & tasks'}).waitFor();
-  const projectTabs=page.getByRole('navigation',{name:'Projects & Tasks tabs'});
+  await sidebar.getByRole('link',{name:'Home',exact:true}).click();
+  await workplace.getByRole('link',{name:'Project Delivery',exact:true}).click();
+  await page.getByRole('heading',{name:'Project Delivery'}).waitFor();
+  const projectTabs=page.getByRole('navigation',{name:'Project Delivery tabs'});
   const tabChrome=await projectTabs.evaluate(el=>({display:getComputedStyle(el).display,wrapping:getComputedStyle(el).flexWrap,background:getComputedStyle(el).backgroundColor,height:el.getBoundingClientRect().height}));
   assert.equal(tabChrome.display,'flex','Secondary module navigation must be flex-aligned');
   assert.equal(tabChrome.wrapping,'nowrap','Secondary navigation must stay on one line');
   assert.ok(tabChrome.height<=74,'Secondary navigation should remain compact');
   assert.ok(await projectTabs.locator('.module-tabs-track').isVisible(),'Module navigation must expose its route links');
-  assert.equal(await projectTabs.locator('a[aria-current="page"]').count(),1,'Exactly one contextual tab must be active');
+  assert.equal(await projectTabs.getByRole('link',{name:'Project Delivery'}).getAttribute('aria-current'),'page');
 
-  const projectHeading=await page.getByRole('heading',{name:'Projects & tasks'}).evaluate(el=>getComputedStyle(el).fontSize);
+  const projectHeading=await page.getByRole('heading',{name:'Project Delivery'}).evaluate(el=>getComputedStyle(el).fontSize);
   assert.equal(projectHeading,headingSize,'Operational areas should use the same heading scale');
   await page.getByText('E2E Delivery Project').first().waitFor({timeout:15000});
   await page.getByRole('link',{name:/Create project/}).click();
   await page.getByRole('heading',{name:'Create a project'}).waitFor();
   await page.getByLabel('Project name (required)').fill('Approved Browser Project');
+  await page.getByText('Draft saved in this browser tab').waitFor();
+  await page.reload();
+  assert.equal(await page.getByLabel('Project name (required)').inputValue(),'Approved Browser Project');
+  const nextStep = page.getByRole('button',{name:'Next',exact:true});
+  await page.getByText('Select members and roles',{exact:true}).click();
+  await page.locator('.team-option input:enabled').first().check();
+  await nextStep.click();
   await page.getByRole('radio',{name:/Waterfall/}).check();
+  await page.getByRole('button',{name:'Add task'}).click();
+  await page.getByLabel('Task name',{exact:true}).fill('Discovery');
+  await page.getByLabel('Start date',{exact:true}).fill('2026-12-01');
+  await page.getByLabel('Planned hours',{exact:true}).fill('8.25');
+  await nextStep.click();
   await page.getByRole('button',{name:'Submit project for approval'}).click();
   await page.getByRole('heading',{name:'Project submitted for approval'}).waitFor({timeout:15000});
-  await approve('PROJECT_CREATE','Approved Browser Project');
+  const reviewBrowser=await browser.newPage();
+  try {
+    await reviewBrowser.goto(frontend+'/#/login');
+    await reviewBrowser.getByPlaceholder('name@company.com').fill('checker@pmo.test');
+    await reviewBrowser.getByPlaceholder('••••••••').fill('checker-test-password-123');
+    await reviewBrowser.getByRole('button',{name:/Sign In/i}).click();
+    await reviewBrowser.waitForURL('**/#/portfolio');
+    await reviewBrowser.goto(frontend+'/#/workplace');
+    await reviewBrowser.getByRole('region',{name:'Needs attention'}).getByRole('link',{name:/Approved Browser Project/}).click();
+    await reviewBrowser.getByRole('button',{name:'Approve',exact:true}).click();
+    await reviewBrowser.waitForURL('**/#/projects/approvals?scope=CHECK');
+    await reviewBrowser.getByText('Review marked approved.',{exact:true}).waitFor();
+  } finally { await reviewBrowser.close(); }
   await page.getByRole('button',{name:'Recent notifications'}).click();
   await page.getByRole('dialog',{name:'Recent notifications'}).waitFor();
   await page.getByRole('link',{name:/View details · Notification Center/}).click();
@@ -183,7 +211,7 @@ try {
   await page.getByText('Request approved').first().waitFor({timeout:15000});
   await page.getByRole('button',{name:'Mark all read'}).click();
   await page.getByText('No notifications yet.').count().then(count => assert.equal(count,0));
-  await openModule('Delivery','Projects & Tasks');
+  await openModule('Project Delivery');
   await page.reload();
   await page.getByText('Approved Browser Project').first().waitFor({timeout:15000});
   await page.locator('.project-record-link').filter({hasText:'Approved Browser Project'}).click();
@@ -224,7 +252,7 @@ try {
   await page.getByRole('option',{name:'Quarter'}).click();
   await page.getByRole('button',{name:'Project info'}).click();
   await page.getByRole('button',{name:'Timesheets'}).click();
-  await page.getByRole('link',{name:'← Projects & Tasks'}).click();
+  await page.getByRole('main').getByRole('link',{name:'Project Delivery',exact:true}).click();
   await page.locator('.project-records li').filter({hasText:'Approved Browser Project'}).getByRole('button',{name:'Quick view'}).click();
   await page.getByRole('button',{name:'Add delivery task'}).click();
   await page.getByRole('dialog',{name:'New delivery task'}).waitFor();
@@ -236,7 +264,7 @@ try {
   await page.locator('.project-records li').filter({hasText:'Approved Browser Project'}).getByRole('button',{name:'Quick view'}).click();
   await page.getByText('Approved Browser Task').waitFor({timeout:15000});
 
-  await openModule('Delivery','RAID Register');
+  await openModule('RAID Register');
   await page.getByRole('heading',{name:'RAID Register'}).waitFor();
   await page.getByRole('button',{name:'Add risk'}).click();
   await page.getByRole('dialog',{name:'New risk'}).waitFor();
@@ -247,7 +275,7 @@ try {
   await page.getByRole('button',{name:'Refresh'}).click();
   await page.getByText('Approved Browser Risk').waitFor({timeout:15000});
 
-  await openModule('Delivery','Timesheets');
+  await openModule('Timesheets');
   await page.getByRole('heading',{name:'Timesheets'}).waitFor();
   await page.getByRole('button',{name:/Log time/}).click();
   await page.getByRole('dialog',{name:'New time entry'}).waitFor();
@@ -259,7 +287,7 @@ try {
   await page.reload();
   await page.getByText('Browser approval walkthrough').waitFor({timeout:15000});
 
-  await openModule('Delivery','Executive Reports');
+  await openModule('Executive Reports');
   await page.getByRole('heading',{name:'Executive status reports'}).waitFor();
   await page.getByText('Approved Browser Project').waitFor({timeout:15000});
   await page.getByRole('button',{name:'Submit snapshot for review'}).click();
@@ -275,26 +303,26 @@ try {
   // Each business module owns its own maker-checker approval subtab.
   assert.equal(await sidebar.getByRole('link',{name:'Approval Center'}).count(),0);
   assert.equal(await sidebar.getByRole('link',{name:'Admin Parameters'}).count(),0);
-  assert.equal(await sidebar.getByRole('link',{name:'Users & Roles'}).count(),0);
+  assert.equal(await sidebar.getByRole('link',{name:'Users',exact:true}).count(),0);
   assert.equal(await sidebar.getByRole('link',{name:'Audit & Security'}).count(),0);
-  assert.equal(await sidebar.getByRole('button',{name:'Administration',exact:true}).count(),1);
+  assert.equal(await sidebar.getByText('Administration',{exact:true}).count(),1);
   await page.getByRole('navigation',{name:'Executive Reports tabs'}).getByRole('link',{name:'Approvals'}).click();
   await page.getByRole('heading',{name:'Report approvals'}).waitFor();
   await page.getByText('Publication submitted').count().then(count=>assert.equal(count,0));
-  await openModule('Delivery','RAID Register');
+  await openModule('RAID Register');
   await page.getByRole('navigation',{name:'RAID Register tabs'}).getByRole('link',{name:'Approvals'}).click();
   await page.getByRole('heading',{name:'RAID approvals'}).waitFor();
   await page.getByRole('region',{name:'Approval requests'}).getByText('Approved Browser Risk').first().waitFor({timeout:15000});
-  await openModule('Delivery','Projects & Tasks');
-  await page.getByRole('navigation',{name:'Projects & Tasks tabs'}).getByRole('link',{name:'Approvals'}).click();
+  await openModule('Project Delivery');
+  await page.getByRole('navigation',{name:'Project Delivery tabs'}).getByRole('link',{name:'Approvals'}).click();
   await page.getByRole('heading',{name:'Project approvals'}).waitFor();
   await page.getByRole('region',{name:'Approval requests'}).getByText('Approved Browser Project').first().waitFor({timeout:15000});
-  await openModule('Delivery','Timesheets');
+  await openModule('Timesheets');
   await page.getByRole('navigation',{name:'Timesheets tabs'}).getByRole('link',{name:'Approvals'}).click();
   await page.getByRole('heading',{name:'Timesheet approvals'}).waitFor();
   await page.getByRole('region',{name:'Approval requests'}).getByText('7.5 hours').first().waitFor({timeout:15000});
 
-  await openModule('People','Leave Tracker');
+  await openModule('Leave Tracker');
   await page.getByRole('heading',{name:'Leave tracker'}).waitFor();
   assert.equal(await sidebar.getByRole('link',{name:'Team Calendar'}).count(),0);
   assert.equal(await page.getByRole('navigation',{name:'Leave Tracker tabs'}).getByRole('link',{name:'Team calendar'}).count(),1);
@@ -333,13 +361,13 @@ try {
   await page.getByRole('region',{name:'Approval requests'}).getByText('2026-12-20').first().waitFor({timeout:15000});
 
 
-  await openModule('Administration','Parameters');
-  const adminTabs=page.getByRole('navigation',{name:'Administration tabs'});
-  await adminTabs.getByRole('link',{name:'Admin Parameters',exact:true}).waitFor();
-  assert.equal(await adminTabs.getByRole('link').count(),3);
-  await openModule('People','HR setup');
-  await page.getByRole('heading',{name:'HR setup',exact:true}).waitFor();
-  await openModule('Administration','Parameters');
+  await openModule('Parameters');
+  const adminTabs=page.getByRole('navigation',{name:'Parameters tabs'});
+  await page.getByRole('heading',{name:'Admin Parameters'}).waitFor();
+  await adminTabs.getByRole('link',{name:'Approvals'}).waitFor();
+  await openModule('HR Policies');
+  await page.getByRole('heading',{name:'HR Policies',exact:true}).waitFor();
+  await openModule('Parameters');
   await page.getByRole('heading',{name:'Admin Parameters'}).waitFor();
   await page.getByRole('button',{name:'Propose change to Reporting currency'}).click();
   await page.getByRole('dialog',{name:'Change organization parameter'}).waitFor();
@@ -352,21 +380,61 @@ try {
   await approve('PARAMETER_UPDATE','Browser report currency setting');
   await page.reload();
   await page.getByText('MYR',{exact:true}).first().waitFor({timeout:15000});
-  await adminTabs.getByRole('link',{name:'Users & Roles'}).click();
-  await page.getByRole('heading',{name:'Users & Roles'}).waitFor();
-  await adminTabs.getByRole('link',{name:'Audit & Security'}).click();
+  await openModule('Users');
+  await page.getByRole('heading',{name:'Users',exact:true}).waitFor();
+  const users = page.getByRole('region',{name:'User directory'});
+  await users.waitFor();
+  assert.equal(await page.getByRole('button',{name:'Manage roles',exact:true}).count(),0);
+  assert.equal(await users.getByRole('columnheader',{name:'Role',exact:true}).count(),0);
+  const signInAccessUser = async () => (await request('/auth/login',null,'POST',{
+    email:'role-member@pmo.test',password:'roles-test-password-123'
+  })).accessToken;
+  const beforeAccessChange = await signInAccessUser();
+  const status = async (path, token) => (await fetch(base+path,{
+    headers:{Authorization:'Bearer '+token}
+  })).status;
+  assert.equal(await status('/leave/team',beforeAccessChange),403);
+  await page.getByRole('button',{name:'Edit access for Role Test Member'}).click();
+  const assignment = page.getByRole('dialog',{name:'Edit user access'});
+  const workflow = assignment.getByRole('table',{name:'User permissions'});
+  assert.deepEqual(await workflow.getByRole('columnheader').allTextContents(),['Workflow','View','Create','Edit','Approve','Import','Export']);
+  await workflow.getByRole('switch',{name:'Leave Tracker: View',exact:true}).check();
+  await workflow.getByRole('switch',{name:'Project Delivery: Create',exact:true}).check();
+  assert.equal(await workflow.getByRole('switch',{name:'Project Delivery: Approve',exact:true}).isChecked(),false);
+  assert.equal(await assignment.getByRole('button',{name:'Submit for approval'}).isEnabled(),true);
+  await assignment.getByRole('button',{name:'Submit for approval'}).click();
+  await page.getByText(/Access changes submitted/).waitFor();
+  assert.equal(await status('/leave/team',beforeAccessChange),403);
+  await approve('MEMBERSHIP_UPDATE','Update workflow permissions');
+  assert.equal(await status('/profile',beforeAccessChange),401);
+  const afterAccessChange = await signInAccessUser();
+  assert.equal(await status('/leave/team',afterAccessChange),200);
+  assert.equal(await status('/admin/users',afterAccessChange),403);
+  const accessProfile = await request('/profile',afterAccessChange);
+  assert.ok(accessProfile.permissions.includes('projects.create'));
+  assert.ok(!accessProfile.permissions.includes('projects.check'));
+  await page.getByRole('button',{name:'Refresh',exact:true}).click();
+  await page.getByRole('button',{name:'Edit access for Role Test Member'}).click();
+  assert.equal(await workflow.getByRole('switch',{name:'Leave Tracker: View',exact:true}).isChecked(),true);
+  await assignment.getByRole('button',{name:'Cancel',exact:true}).click();
+
+  await openModule('Audit & Security');
   await page.getByRole('heading',{name:'Audit & Security'}).waitFor();
   assert.equal(await page.getByRole('heading',{name:'Related administration controls'}).count(),0);
-  await openModule('Administration','Admin approvals');
-  await page.getByRole('heading',{name:'Administration approvals'}).waitFor();
+  await page.getByRole('navigation',{name:'Audit & Security tabs'}).getByRole('link',{name:'Approvals'}).click();
+  await page.getByRole('heading',{name:'Audit & Security approvals'}).waitFor();
+  await openModule('Parameters');
+  await adminTabs.getByRole('link',{name:'Approvals'}).click();
   await page.getByRole('region',{name:'Approval requests'}).getByText('Browser report currency setting').first().waitFor({timeout:15000});
-  await adminTabs.getByRole('link',{name:'Admin Parameters'}).click();
+  await adminTabs.getByRole('link',{name:'Approvals'}).waitFor();
+  await openModule('Parameters');
   await page.getByRole('heading',{name:'Admin Parameters'}).waitFor();
   assert.equal(await page.getByRole('heading',{name:'Connected administration workflows'}).count(),0);
 
 
   await mkdir('test-results',{recursive:true});
   await page.screenshot({path:'test-results/desktop-admin.png',fullPage:true});
+  await sidebar.getByRole('button',{name:/Account menu for/}).click();
   await sidebar.getByRole('button',{name:'Sign out'}).click();
   await page.waitForURL('**/#/login',{timeout:15000});
   assert.equal(await page.evaluate(()=>localStorage.getItem('access_token')),null);
@@ -386,9 +454,10 @@ try {
   await mobile.getByRole('button',{name:'Toggle navigation'}).click();
   const mobileNav = mobile.getByRole('complementary',{name:'Primary navigation'}).getByRole('navigation',{name:'PMO modules'});
   assert.equal(await mobileNav.evaluate(el=>getComputedStyle(el).overflowY),'auto');
+  await mobile.getByRole('button',{name:/Account menu for/}).click();
   assert.ok(await mobile.getByRole('button',{name:'Sign out'}).isVisible());
 
-  assert.ok(await mobile.locator('.sidebar-signout').isVisible(),'Sign out should be accessible in mobile navigation');
+  await mobile.getByRole('button',{name:/Account menu for/}).press('Escape');
   assert.equal(await mobile.getByRole('complementary',{name:'Primary navigation'}).getByRole('link',{name:'Notification Center'}).count(),0);
 
   await mobile.getByRole('link',{name:/Leave Tracker/}).click();
@@ -404,7 +473,8 @@ try {
   await mobile.waitForURL('**/#/leave/team');
   await mobileTabs.locator('a[aria-current=page]').getByText('Team calendar', {exact:true}).waitFor();
   assert.equal(await calendarTab.getAttribute('aria-current'),'page');
-  await mobileTabs.getByRole('link',{name:'My leave'}).click();
+  await mobile.getByRole('button',{name:'Toggle navigation'}).click();
+  await mobileNav.getByRole('link',{name:'Leave Tracker',exact:true}).click();
   await mobile.getByRole('heading',{name:'Leave tracker'}).waitFor();
   await mobile.screenshot({path:'test-results/mobile-leave.png',fullPage:true});
   await mobile.getByRole('button',{name:'Request leave'}).click();

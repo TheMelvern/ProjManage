@@ -1,6 +1,9 @@
+import { EmptyState } from '../../../components/EmptyState';
+import { Icon } from '../../../components/Icon';
 import { useState } from 'react';
 import { FilterSummary } from '../../../components/FilterSummary';
 import { SmartSelect } from '../../../components/SmartSelect';
+import { requireTransferAccess } from '../../../api/transferAccess';
 import './LeaveRecords.css';
 
 export interface LeaveRecord {
@@ -25,7 +28,7 @@ interface Props {
   isAdmin?: boolean;
   link: (path: string) => string;
   onRefresh: () => void;
-  onCancel: (record: LeaveRecord) => void;
+  onCancel?: (record: LeaveRecord) => void;
 }
 
 function label(value: string) {
@@ -60,6 +63,7 @@ function download(records: readonly LeaveRecord[]) {
 }
 
 export function LeaveRecords({ records, balances, loaded, loading, recordsError, busy, isAdmin, link, onRefresh, onCancel }: Props) {
+  const [exportError, setExportError] = useState('');
   const [type, setType] = useState('');
   const [status, setStatus] = useState('');
   const filtered = Boolean(type || status);
@@ -77,13 +81,18 @@ export function LeaveRecords({ records, balances, loaded, loading, recordsError,
             <p>Pending requests affect your balance after approval.</p></div>
           <div className="ledger-actions">
             <button type="button" className="pmo-control refresh-ledger" disabled={loading} onClick={onRefresh}>
-              <span className="material-symbols-outlined" aria-hidden="true">refresh</span>{loading ? 'Refreshing\u2026' : 'Refresh'}
+              <Icon name="refresh" />{loading ? 'Refreshing\u2026' : 'Refresh'}
             </button>
-            {visible.length > 0 && <button type="button" className="pmo-control" onClick={() => download(visible)}>
-              <span className="material-symbols-outlined" aria-hidden="true">download</span>Export CSV
+            {visible.length > 0 && <button type="button" className="pmo-control" onClick={async () => {
+              setExportError('');
+              try { await requireTransferAccess('leave.export'); download(visible); }
+              catch (failure) { setExportError((failure as Error).message); }
+            }}>
+              <Icon name="download" />Export CSV
             </button>}
           </div>
         </header>
+        {exportError && <p className="ledger-feedback ledger-alert" role="alert">{exportError}</p>}
         {loading && <p className="ledger-feedback" role="status">{loaded ? 'Refreshing requests\u2026' : 'Loading your requests\u2026'}</p>}
         {recordsError && <p className="ledger-feedback ledger-alert" role="alert">{recordsError}{loaded ? ' Showing your last available requests.' : ' Use Refresh to try again.'}</p>}
         {records.length > 0 && <div className="ledger-filters filter-toolbar" role="group" aria-label="Filter requests">
@@ -104,7 +113,7 @@ export function LeaveRecords({ records, balances, loaded, loading, recordsError,
               <td data-label="Submitted">{formatDate(record.createdAt)}</td>
               <td className="ledger-row-actions">
                 {record.status === 'RETURNED' && <a className="pmo-control quiet" href={link('/leave/approvals/' + encodeURIComponent(record.id))}>View decision</a>}
-                {record.status === 'PENDING' && <button type="button" className="pmo-control quiet" disabled={busy} onClick={() => onCancel(record)}>Cancel pending request</button>}
+                {record.status === 'PENDING' && onCancel && <button type="button" className="pmo-control quiet" disabled={busy} onClick={() => onCancel(record)}>Cancel pending request</button>}
                 {(record.reason || record.checkerId) && <details>
                   <summary>Request details</summary>
                   {record.reason && <p>{record.reason}</p>}
@@ -113,14 +122,10 @@ export function LeaveRecords({ records, balances, loaded, loading, recordsError,
               </td>
             </tr>)}</tbody>
           </table>
-        </div> : loaded && !loading && !recordsError && <div className="ledger-empty">
-          <span className="material-symbols-outlined record-icon" aria-hidden="true">{filtered ? 'filter_list_off' : 'event_note'}</span>
-          <div><h3>{filtered ? 'No requests match these filters' : 'No leave requests yet'}</h3>
-            <p>{filtered ? 'Change the filters to see more requests.' : 'Your requests and their approval status will appear here.'}</p></div>
-        </div>}
+        </div> : loaded && !loading && !recordsError && <EmptyState icon={filtered ? 'filter_list_off' : 'event_note'} title={filtered ? 'No requests match these filters' : 'No leave requests yet'} description={filtered ? 'Change the filters to see more requests.' : 'Your requests and their approval status will appear here.'} />}
       </section>
       <aside className="ledger-policy" aria-labelledby="leave-policy-title">
-        <span className="material-symbols-outlined record-icon" aria-hidden="true">policy</span>
+        <Icon name="policy" className="record-icon" />
         <div><h2 id="leave-policy-title">Organization policy</h2>
           <p>{balances?.note || 'Leave entitlements and holidays follow your organization\u2019s policy.'}</p>
           {isAdmin && <a className="policy-link" href={link('/people/setup')}>Manage leave policy</a>}

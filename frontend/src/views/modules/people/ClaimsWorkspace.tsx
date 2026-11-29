@@ -1,3 +1,7 @@
+import { EmptyState } from '../../../components/EmptyState';
+import { ModuleTabs } from '../ModuleTabs';
+import { usePortalProfile } from '../../../App';
+import { Icon } from '../../../components/Icon';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
@@ -30,6 +34,7 @@ const statusOptions = [{ value: '', label: 'All statuses' },
   ...['PENDING', 'APPROVED', 'RETURNED', 'REJECTED'].map(value => ({ value, label: label(value) }))];
 
 export function ClaimsWorkspace({ request, clearRequest, link }: Props) {
+  const canSubmit = usePortalProfile().permissions?.includes('claims.submit') ?? true;
   const today = new Date().toISOString().slice(0, 10);
   const [data, setData] = useState<ClaimData | null>(null);
   const [status, setStatus] = useState('');
@@ -113,8 +118,9 @@ export function ClaimsWorkspace({ request, clearRequest, link }: Props) {
     <main className="operational-page claims-page">
       <header className="operational-heading">
         <div><h1>Expense claims</h1><p>Submit expenses and track their review.</p></div>
-        <button type="button" className="pmo-control primary" disabled={!policy} onClick={() => setComposeOpen(true)}>New claim</button>
+        <button type="button" className="pmo-control primary" disabled={!policy || !canSubmit} onClick={() => setComposeOpen(true)}>New claim</button>
       </header>
+      <ModuleTabs />
       {message && <p role="status">{message}</p>}
       {loadError && <p role="alert">{loadError}</p>}
       <section className="work-panel claims-ledger">
@@ -129,19 +135,20 @@ export function ClaimsWorkspace({ request, clearRequest, link }: Props) {
           chips={status ? [{ key: 'status', label: 'Status', value: label(status) }] : []}
           count={visible.length} total={claims.length} noun="claims" onRemove={() => setStatus('')} onClear={() => setStatus('')} />}
         {loading ? <p className="work-panel-empty" role="status">Loading claims{'\u2026'}</p>
-          : !loadError && visible.length === 0 ? <p className="work-panel-empty">{status
-            ? 'No claims match this status.' : 'No claims yet. Submit a claim to send it for independent review.'}</p>
+          : !loadError && visible.length === 0 ? <EmptyState icon="receipt_long" title={status ? 'No matching claims' : 'No claims yet'} description={status ? 'Choose a different status to see more claims.' : 'Submit an expense claim for independent review.'}>
+              {status ? <button className="pmo-control quiet" onClick={() => setStatus('')}>Clear filter</button> : canSubmit && policy && <button className="pmo-control primary" onClick={() => setComposeOpen(true)}>New claim</button>}
+            </EmptyState>
           : <ul className="claims-list record-list">{visible.map(claim => <li key={claim.id}>
             <a className="record-row" href={link('/claims/approvals/' + encodeURIComponent(claim.id))}>
               <span><strong>{claim.expense.description}</strong><small>{label(claim.expense.category)} {'\u00b7'} {claim.expense.expenseDate}</small></span>
               <b>{money(claim.expense.amountMinor, claim.expense.currency)}</b>
               <span className="record-state" data-state={claim.status}>{label(claim.status)}</span>
-              <span className="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+              <Icon name="chevron_right" />
             </a>
           </li>)}</ul>}
       </section>
-      {policy && <PremiumComposeDialog open={composeOpen} title="New expense claim"
-        description="An independent administrator reviews the claim before it is approved." error={submitError} onClose={close}
+      {policy && <PremiumComposeDialog open={composeOpen && canSubmit} title="New expense claim"
+        description="An independent checker reviews the claim before it is approved." error={submitError} onClose={close}
         footer={<>
           <button type="button" className="pmo-control quiet" disabled={busy} onClick={close}>Cancel</button>
           <button type="submit" form="claim-form" className="pmo-control primary" disabled={busy}>{busy ? 'Submitting\u2026' : 'Submit for review'}</button>

@@ -1,3 +1,5 @@
+import { recordActivity } from './portal-activity';
+import { capability } from './role-permissions';
 import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, NotFoundException, Param, Post, Req, UseGuards } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { IsDateString, IsIn, IsOptional, IsString, MaxLength, MinLength, IsUUID, IsInt, Min, Max } from 'class-validator';
@@ -59,6 +61,7 @@ export class ClaimsController {
   @Post()
   async submit(@Req() req: AuthenticatedRequest, @Body() body: ClaimDto) {
     const { organizationId, userId } = req.principal;
+    if (!req.principal.permissions.includes(capability.claimsSubmit)) throw new ForbiddenException('Claim submission permission required');
     const description = body.description.trim();
     if (description.length < 3) throw new BadRequestException('Enter an expense description.');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(body.expenseDate) || body.expenseDate > new Date().toISOString().slice(0, 10)) {
@@ -76,11 +79,11 @@ export class ClaimsController {
             amount: (body.amountMinor / 100).toFixed(2) + ' ' + policy.currency,
             currency: policy.currency, description, receiptReference: body.receiptReference?.trim() || '' } }
       });
-      await tx.auditEvent.create({ data: { organizationId, actorId: userId,
-        action: 'REVIEW_SUBMITTED', entityType: created.kind, entityId: created.id } });
+      await recordActivity(tx, { organizationId, actorId: userId,
+        action: 'REVIEW_SUBMITTED', entityType: created.kind, entityId: created.id });
       return created;
     });
-    await notifyReviewers(this.prisma, organizationId, userId, 'Expense claim awaiting review', true, request.kind, request.id);
+    await notifyReviewers(this.prisma, organizationId, userId, 'Expense claim awaiting review', request.kind, request.id);
     return { success: true, data: { id: request.id, status: request.status } };
   }
 }
@@ -179,7 +182,7 @@ export class LeaveController {
 
   @Get('team')
   async team(@Req() req: AuthenticatedRequest) {
-    if (!['ADMIN', 'PMO', 'PROJECT_MANAGER'].includes(req.principal.role)) {
+    if (!req.principal.permissions.includes(capability.leave)) {
       throw new ForbiddenException('Team availability permission required');
     }
     const records = await this.prisma.reviewRequest.findMany({
@@ -202,6 +205,7 @@ export class LeaveController {
 
   @Post(':id/cancel')
   async cancel(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    if (!req.principal.permissions.includes(capability.leaveSubmit)) throw new ForbiddenException('Leave submission permission required');
     const updated = await this.prisma.$transaction(async tx => {
       const existing = await tx.reviewRequest.findFirst({
         where: { id, organizationId: req.principal.organizationId,
@@ -216,10 +220,8 @@ export class LeaveController {
         data: { status: 'CANCELLED', comment: 'Cancelled by applicant', reviewedAt: new Date() }
       });
       if (result.count !== 1) throw new ConflictException('Request has already changed');
-      await tx.auditEvent.create({
-        data: { organizationId: req.principal.organizationId, actorId: req.principal.userId,
-          action: 'REVIEW_CANCELLED', entityType: 'LEAVE_REQUEST', entityId: existing.id }
-      });
+      await recordActivity(tx, { organizationId: req.principal.organizationId, actorId: req.principal.userId,
+          action: 'REVIEW_CANCELLED', entityType: 'LEAVE_REQUEST', entityId: existing.id });
       return existing.id;
     });
     return { success: true, data: { id: updated, status: 'CANCELLED' } };
@@ -227,6 +229,7 @@ export class LeaveController {
 
   @Post()
   async create(@Req() req: AuthenticatedRequest, @Body() body: LeaveDto) {
+    if (!req.principal.permissions.includes(capability.leaveSubmit)) throw new ForbiddenException('Leave submission permission required');
     if (body.revisesRequestId) await assertReturnedRequest(this.prisma, req.principal, body.revisesRequestId, 'LEAVE_REQUEST');
     const start = new Date(body.startDate), end = new Date(body.endDate);
     if (!Number.isFinite(start.valueOf()) || !Number.isFinite(end.valueOf()) || end < start) {
@@ -271,11 +274,11 @@ export class LeaveController {
         payload: { type: body.type, startDate: body.startDate, endDate: body.endDate, reason: body.reason, dayType,
           ...(body.revisesRequestId ? { revisesRequestId: body.revisesRequestId } : {}) } }
     });
-    await this.prisma.auditEvent.create({ data: {
+    await recordActivity(this.prisma, {
       organizationId: req.principal.organizationId, actorId: req.principal.userId,
       action: 'REVIEW_SUBMITTED', entityType: 'LEAVE_REQUEST', entityId: request.id
-    } });
-    await notifyReviewers(this.prisma, req.principal.organizationId, req.principal.userId, request.summary, false, 'LEAVE_REQUEST', request.id);
+    });
+    await notifyReviewers(this.prisma, req.principal.organizationId, req.principal.userId, request.summary, 'LEAVE_REQUEST', request.id);
     return { success: true, data: { id: request.id, status: request.status } };
   }
 }
@@ -284,18 +287,18 @@ export class LeaveController {
 @UseGuards(AuthGuard)
 export class ParametersController {
   constructor(private readonly prisma: PrismaService) {}
-  private assertAdmin(req: AuthenticatedRequest) {
-    if (req.principal.role !== 'ADMIN') throw new ForbiddenException('Administrator role required');
-  }
   @Get()
   async list(@Req() req: AuthenticatedRequest) {
-    this.assertAdmin(req);
-    return { success: true, data: await this.prisma.organizationParameter.findMany({
-      where: { organizationId: req.principal.organizationId }, orderBy: { key: 'asc' } }) };
+    const permissions = req.principal.permissions;
+    if (!permissions.includes('parameters.view') && !permissions.includes('hr.view')) throw new ForbiddenException('Settings access required');
+    const rows = await this.prisma.organizationParameter.findMany({
+      where: { organizationId: req.principal.organizationId }, orderBy: { key: 'asc' } });
+    return { success: true, data: rows.filter(row => permissions.includes(/^(leave|claim)/.test(row.key) ? 'hr.view' : 'parameters.view')) };
   }
   @Post('proposals')
   async propose(@Req() req: AuthenticatedRequest, @Body() body: ParameterDto) {
-    this.assertAdmin(req);
+    const permission = /^(leave|claim)/.test(body.key) ? 'hr.edit' : 'parameters.edit';
+    if (!req.principal.permissions.includes(permission)) throw new ForbiddenException('Settings edit permission required');
     const value = body.value.trim();
     const summary = body.summary?.trim();
     if (!value) throw new BadRequestException('Proposed value is required');
@@ -326,11 +329,11 @@ export class ParametersController {
         kind: 'PARAMETER_UPDATE', entityId: current?.id, summary,
         payload: { key: body.key, value, previousValue: current?.value ?? null } }
     });
-    await this.prisma.auditEvent.create({ data: {
+    await recordActivity(this.prisma, {
       organizationId: req.principal.organizationId, actorId: req.principal.userId,
       action: 'REVIEW_SUBMITTED', entityType: 'PARAMETER_UPDATE', entityId: review.id
-    } });
-    await notifyReviewers(this.prisma, req.principal.organizationId, req.principal.userId, review.summary, true, 'PARAMETER_UPDATE', review.id);
+    });
+    await notifyReviewers(this.prisma, req.principal.organizationId, req.principal.userId, review.summary, 'PARAMETER_UPDATE', review.id, body.key);
     return { success: true, data: { id: review.id, status: review.status } };
   }
 }

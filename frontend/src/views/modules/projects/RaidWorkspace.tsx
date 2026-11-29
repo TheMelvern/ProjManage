@@ -1,3 +1,8 @@
+import { EmptyState } from '../../../components/EmptyState';
+import { ModuleTabs } from '../ModuleTabs';
+import { SearchField } from '../../../components/SearchField';
+import { usePortalProfile } from '../../../App';
+import { Icon } from '../../../components/Icon';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
@@ -32,7 +37,9 @@ function describe(failure: unknown) {
     (failure instanceof Error ? failure.message : 'Operation failed');
 }
 
-export function RaidWorkspace({ requestedProject, link }: { requestedProject?: string; link: (path: string) => string }) {
+export function RaidWorkspace({ requestedProject, onProjectChange, link }: { requestedProject?: string; onProjectChange: (id: string) => void; link: (path: string) => string }) {
+  const { permissions } = usePortalProfile();
+  const can = (key: string) => permissions?.includes(key) ?? true;
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectId, setProjectId] = useState('');
   const [register, setRegister] = useState(emptyRegister);
@@ -145,6 +152,7 @@ export function RaidWorkspace({ requestedProject, link }: { requestedProject?: s
           <a className="pmo-control quiet" href={link('/raid/detail' + (projectId ? '?projectId=' + encodeURIComponent(projectId) : ''))}>Register history</a>
         </div>
       </header>
+      <ModuleTabs />
       {!liveMode && <p role="status" className="notice">This workspace requires local API mode. Set VITE_USE_LIVE_API=true and sign in.</p>}
       {error && <p role="alert" className="notice error">{error}</p>}
       {message && <p role="status" className="notice success">{message}</p>}
@@ -152,7 +160,7 @@ export function RaidWorkspace({ requestedProject, link }: { requestedProject?: s
         <label htmlFor="raid-project">Project</label>
         <SmartSelect id="raid-project" modelValue={projectId} ariaLabel="Project" disabled={loading || busy}
           options={[{ value: '', label: 'Select a project' }, ...projects.map(project => ({ value: project.id, label: project.name }))]}
-          onChange={value => { setFilters(blankFilters); setProjectId(String(value)); }} />
+          onChange={value => { setFilters(blankFilters); setProjectId(String(value)); onProjectChange(String(value)); }} />
         <button type="button" disabled={!projectId || loading || registerLoading} onClick={() => refresh(current => current + 1)}>Refresh</button>
       </div>}
       {projectId ? <section className="register">
@@ -163,11 +171,11 @@ export function RaidWorkspace({ requestedProject, link }: { requestedProject?: s
         </div>
         <div className="premium-add-bar">
           <div><strong>{tab.label} register</strong><p>Capture a new entry for independent review.</p></div>
-          <button type="button" className="premium-add-trigger" onClick={() => setComposeOpen(true)}>
-            <span className="material-symbols-outlined" aria-hidden="true">add_circle</span> Add {singular}
+          <button type="button" className="premium-add-trigger" disabled={!can(tab.key + '.create')} onClick={() => setComposeOpen(true)}>
+            <Icon name="add_circle" /> Add {singular}
           </button>
         </div>
-        <PremiumComposeDialog open={composeOpen} title={'New ' + singular} eyebrow="GOVERNANCE / NEW ENTRY"
+        <PremiumComposeDialog open={composeOpen && can(tab.key + '.create')} title={'New ' + singular} eyebrow="GOVERNANCE / NEW ENTRY"
           description="Document a clear description before routing this item for approval." error={error} onClose={() => { if (!busy) setComposeOpen(false); }}>
           <form className="add-form" onSubmit={addEntry}>
             <label htmlFor="raid-title">New {singular} title</label>
@@ -182,7 +190,7 @@ export function RaidWorkspace({ requestedProject, link }: { requestedProject?: s
         </PremiumComposeDialog>
         {records.length > 0 && <>
           <div className="filter-toolbar raid-filters" role="group" aria-label="RAID entry filters">
-            <label>Search entries<input value={filters.search} onChange={event => filter('search', event.target.value)} type="search" placeholder="Title or description" /></label>
+            <label>Search entries<SearchField value={filters.search} onChange={event => filter('search', event.target.value)} placeholder="Title or description" /></label>
             {tab.key !== 'decisions' && <SmartSelect modelValue={filters.status} filterLabel="Status" ariaLabel="RAID status filter"
               options={[{ value: '', label: 'All statuses' }, ...statusOptions.map(value => ({ value, label: display(value) }))]}
               onChange={value => filter('status', String(value))} />}
@@ -203,18 +211,16 @@ export function RaidWorkspace({ requestedProject, link }: { requestedProject?: s
               {tab.key !== 'decisions' && <>
                 <label htmlFor={'status-' + item.id}>Status</label>
                 <SmartSelect id={'status-' + item.id} modelValue={item.status} ariaLabel="RAID item status"
-                  disabled={busy} options={statusOptions} onChange={value => changeStatus(item, String(value))} />
+                  disabled={busy || !can(tab.key + '.update')} options={statusOptions} onChange={value => changeStatus(item, String(value))} />
               </>}
             </article>;
           })}
           {visible.length === 0 && <p className="empty">{records.length ? 'No entries match these filters.' : 'No ' + tab.key + ' recorded for this project.'}</p>}
         </div>}
       </section> : loading ? <p role="status">Loading projects…</p>
-        : liveMode && !error && projects.length === 0 && <section className="workspace-start">
-          <span className="record-icon material-symbols-outlined" aria-hidden="true">fact_check</span>
-          <div><h2>No active projects yet</h2><p>Once a project is approved, you can track its risks, issues, decisions and actions here.</p></div>
+        : liveMode && !error && projects.length === 0 && <EmptyState icon="fact_check" title="No active projects yet" description="Once a project is approved, you can track its risks, issues, decisions and actions here.">
           <a className="pmo-control" href={link('/projects')}>View projects and requests</a>
-        </section>}
+        </EmptyState>}
     </main>
   );
 }

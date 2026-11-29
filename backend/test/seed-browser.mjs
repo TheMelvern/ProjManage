@@ -13,6 +13,14 @@ try {
     create:{organizationId:org.id,userId:user.id,role:'ADMIN'},
     update:{role:'ADMIN'}
   });
+  const roleMember=await db.user.upsert({where:{email:'role-member@pmo.test'},
+    create:{email:'role-member@pmo.test',name:'Role Test Member',emailVerifiedAt:new Date(),
+      passwordHash:await bcryptjs.hash('roles-test-password-123',12)},update:{}});
+  await db.membership.upsert({
+    where:{organizationId_userId:{organizationId:org.id,userId:roleMember.id}},
+    create:{organizationId:org.id,userId:roleMember.id,role:'MEMBER'},
+    update:{role:'MEMBER'}
+  });
   const project=await db.project.create({data:{
     organizationId:org.id,name:'E2E Delivery Project',client:'Browser test customer',status:'ACTIVE',health:'GREEN'
   }});

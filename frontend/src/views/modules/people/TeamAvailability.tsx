@@ -1,3 +1,6 @@
+import { EmptyState } from '../../../components/EmptyState';
+import { ModuleTabs } from '../ModuleTabs';
+import { Icon } from '../../../components/Icon';
 import { useEffect, useState } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
@@ -81,6 +84,7 @@ export function TeamAvailability() {
       <header className="head operational-heading"><div><h1>Team Leave Calendar</h1>
         <p>Approved absences across the organization, available to authorized project and people managers.</p></div>
       </header>
+      <ModuleTabs />
       {error && <p className="error" role="alert">{error}</p>}
       <section className="metrics calendar-summary" aria-label="Coverage summary">
         <article><small>Approved leave records</small><strong>{records?.length ?? '\u2014'}</strong></article>
@@ -91,8 +95,8 @@ export function TeamAvailability() {
         <div className="calendar-head">
           <h2 aria-live="polite">{view.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</h2>
           <div className="controls">
-            <button type="button" onClick={() => changeMonth(-1)} className="pmo-control" aria-label="Previous month">{'\u2039'}</button>
-            <button type="button" onClick={() => changeMonth(1)} className="pmo-control" aria-label="Next month">{'\u203a'}</button>
+            <button type="button" onClick={() => changeMonth(-1)} className="pmo-control" aria-label="Previous month"><Icon name="chevron_left" /></button>
+            <button type="button" onClick={() => changeMonth(1)} className="pmo-control" aria-label="Next month"><Icon name="chevron_right" /></button>
             <button type="button" className="pmo-control" disabled={loading} onClick={() => setRevision(current => current + 1)}>Refresh</button>
           </div>
         </div>
@@ -114,7 +118,7 @@ export function TeamAvailability() {
         <div className="calendar-head"><h2><span className="agenda-name">Agenda {'\u00b7'} </span>Absences this month</h2>
           {records && <span>{monthly.length} records</span>}
         </div>
-        {records && monthly.length === 0 && !loading && !error && <div className="empty">No approved leave within this month.</div>}
+        {records && monthly.length === 0 && !loading && !error && <EmptyState icon="calendar_month" title="No approved leave this month" />}
         {monthly.length > 0 && <div className="absence-list">{monthly.map(item => <article key={item.id}>
           <span className="avatar">{initials(item.employeeName)}</span>
           <div><strong>{item.employeeName}</strong><small>{item.type} {'\u00b7'} {item.startDate} to {item.endDate}</small></div>

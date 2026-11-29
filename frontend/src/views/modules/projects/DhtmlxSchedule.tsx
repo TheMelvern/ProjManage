@@ -1,0 +1,178 @@
+import { Icon } from '../../../components/Icon';
+import { useEffect, useRef, useState } from 'react';
+import { Gantt, type GanttStatic } from 'dhtmlx-gantt';
+import 'dhtmlx-gantt/codebase/dhtmlxgantt.css';
+import './DhtmlxSchedule.css';
+import type { ScheduleProps } from './ScheduleGrid';
+
+const localDate = (day:string) => new Date(day+'T00:00:00');
+const formatDay = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short'});
+
+function htmlText(text:string) {
+  return text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+}
+
+export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,edit,change,actions}:ScheduleProps) {
+  const container=useRef<HTMLDivElement>(null);
+  const instance=useRef<GanttStatic|null>(null);
+  const panel=useRef<HTMLDivElement>(null);
+  const [query,setQuery]=useState('');
+  const [filterOpen,setFilterOpen]=useState(false);
+  const [scale,setScale]=useState('Auto');
+  const [expanded,setExpanded]=useState(false);
+  const [message,setMessage]=useState('');
+  const live=useRef({tasks,change,query});
+  live.current={tasks,change,query};
+  const writable=Boolean(change);
+  useEffect(()=>{
+    const onFullscreen=()=>setExpanded(document.fullscreenElement===panel.current);
+    document.addEventListener('fullscreenchange',onFullscreen);
+    return ()=>document.removeEventListener('fullscreenchange',onFullscreen);
+  },[]);
+  async function toggleFullscreen(){
+    try {
+      if(document.fullscreenElement===panel.current) await document.exitFullscreen();
+      else await panel.current?.requestFullscreen();
+    } catch {setMessage('Full screen is unavailable in this browser.');}
+  }
+  const editor=useRef(edit);
+  useEffect(()=>{editor.current=edit;},[edit]);
+
+  useEffect(()=>{
+    const host=container.current;
+    if(!host)return;
+    const chart=Gantt.getGanttInstance();
+    instance.current=chart;
+    chart.setSkin(document.documentElement.dataset.theme==='dark'?'dark':'terrace');
+    chart.plugins({marker:true});
+    chart.addMarker({start_date:new Date(),css:'schedule-today',title:'Today'});
+    chart.templates.task_text=()=>'';
+    chart.templates.timeline_cell_class=(_task,date)=>[0,6].includes(date.getDay())?'schedule-weekend':'';
+    chart.config.readonly=!writable;
+    chart.config.smart_rendering=true;
+    chart.config.drag_move=false;
+    chart.config.drag_resize=false;
+    chart.config.drag_progress=false;
+    chart.config.drag_links=writable;
+    chart.config.details_on_dblclick=false;
+    chart.config.show_chart=view==='Gantt';
+    chart.config.show_unscheduled=true;
+    chart.config.row_height=view==='Gantt'?34:40;
+    chart.config.bar_height=15;
+    chart.config.min_column_width=42;
+    chart.config.grid_resize=false;
+    chart.config.show_progress=false;
+    chart.templates.grid_file=chart.templates.grid_folder=()=>'';
+    chart.templates.task_class=(_start,_end,task)=>task.type==='milestone'?'plan-milestone':task.id==='plan-root'?'plan-summary':'plan-work';
+    chart.templates.rightside_text=(_start,_end,task)=>task.id==='plan-end'?'Planned end':'';
+    chart.config.scale_height=46;
+    chart.config.columns=view==='Gantt' ? [
+      {name:'text',label:'Task name',tree:true,width:'*',min_width:115},
+      {name:'state',label:'Status',width:77,template:task=>task.id==='plan-root'?'':('<span class="schedule-state">'+(task.type==='milestone'?'Milestone':'To do')+'</span>')},
+      {name:'range',label:'Date range',width:105},
+    ] : [
+      {name:'text',label:'Task',width:'*',min_width:110},
+      {name:'owner',label:'Assignee',width:110},
+      {name:'hours',label:'Hours',width:48,align:'center'},
+      {name:'start_date',label:'Start date',width:87,align:'center',template:task=>task.unscheduled?'—':chart.date.date_to_str('%Y-%m-%d')(task.start_date!)},
+      {name:'duration',label:'Days',width:44,align:'center'},
+      {name:'range',label:'Date range',width:115},
+    ];
+    chart.config.grid_width=view==='Gantt' ? Math.min(345,Math.max(210,host.clientWidth*0.36)) : Math.min(445,host.clientWidth);
+    for(const column of chart.config.columns){
+      if(!writable)break;
+      if(column.name==='text')column.editor={type:'text',map_to:'rawTitle'};
+      if(column.name==='duration' || column.name==='hours')column.editor={type:'number',map_to:column.name,min:column.name==='duration'?1:0};
+      if(column.name==='start_date')column.editor={type:'date',map_to:'start_date'};
+    }
+    const inline=chart.ext.inlineEditors;
+    inline.attachEvent('onBeforeEditStart',({id,columnName})=>{
+      const task=live.current.tasks[Number(id)-1];
+      return writable && !!task && !(task.milestone && ['duration','hours'].includes(columnName)) && !(columnName==='start_date' && task.predecessor!=null);
+    });
+    inline.attachEvent('onBeforeSave',({id,columnName,newValue})=>{
+      const index=Number(id)-1;
+      const save=live.current.change;
+      if(!save)return false;
+      const value=Number(newValue);
+      if(columnName==='text' && String(newValue).trim() && String(newValue).trim().length<=200)save(index,{title:String(newValue).trim()});
+      else if(columnName==='duration' && Number.isInteger(value) && value>=1 && value<=3650)save(index,{duration:value});
+      else if(columnName==='hours' && value>=0 && value<=100000 && Number.isInteger(value*4))save(index,{plannedHours:value});
+      else if(columnName==='start_date' && newValue instanceof Date && Number.isFinite(newValue.getTime()))save(index,{start:chart.date.date_to_str('%Y-%m-%d')(newValue)});
+      else {setMessage('Enter a valid task name, date, duration or quarter-hour estimate.');return false;}
+      setMessage('');
+      return false; // The draft owns the change and recalculates linked tasks.
+    });
+    chart.attachEvent('onBeforeLinkAdd',(_id,link)=>{
+      const source=Number(link.source)-1,target=Number(link.target)-1;
+      if(!live.current.change || !live.current.tasks[source] || !live.current.tasks[target] || source>=target || String(link.type)!==String(chart.config.links.finish_to_start)){
+        setMessage('Link the finish of an earlier task to the start of a later task.');return false;
+      }
+      live.current.change(target,{predecessor:source});setMessage('');return false;
+    });
+    chart.attachEvent('onBeforeTaskDisplay',(id,task)=>{
+      const filter=live.current.query.trim().toLowerCase();
+      return !filter || id==='plan-root' || [task.rawTitle,task.rawOwner,task.type].some(v=>String(v ?? '').toLowerCase().includes(filter));
+    });
+    chart.attachEvent('onTaskClick',(id,event)=>{
+      if(Number(id)>0 && !(event?.target as Element)?.closest('.gantt_cell') && !document.fullscreenElement)editor.current?.(Number(id)-1);
+      return true;
+    });
+    chart.init(host);
+    const observer=new ResizeObserver(()=>{
+      const width=host.clientWidth;
+      chart.config.grid_width=view==='List'?width:Math.min(365,Math.max(115,width*.4));
+      if(view==='Gantt')chart.config.columns.forEach(c=>{if(c.name==='range' || c.name==='state')c.hide=width<540;});
+      chart.setSizes();
+    });
+    observer.observe(host);
+    return ()=>{observer.disconnect();instance.current=null;chart.destructor();};
+  },[view,writable]);
+  useEffect(()=>{instance.current?.refreshData();},[query]);
+
+  useEffect(()=>{
+    const chart=instance.current;
+    if(!chart)return;
+    const bounds=[start,end,...tasks.flatMap(t=>[t.start,t.end])].filter((d):d is string=>Boolean(d)).sort();
+    const first=localDate(bounds[0] || new Date().toISOString().slice(0,10));
+    const last=bounds.length?localDate(bounds[bounds.length-1]):new Date(first);
+    last.setDate(last.getDate()+1);
+    const days=(last.getTime()-first.getTime())/86400000;
+    first.setDate(first.getDate()-1);
+    last.setDate(last.getDate()+1);
+    const dayCapacity=Math.max(7,Math.floor(((container.current?.clientWidth ?? 900)-(chart.config.grid_width ?? 345))/52));
+    chart.config.start_date=first;
+    chart.config.end_date=new Date(Math.max(last.getTime(),first.getTime()+7*86400000));
+    chart.config.scales=(scale==='Months' || (scale==='Auto' && days>180)) ? [{unit:'year',step:1,format:'%Y'},{unit:'month',step:1,format:'%M'}] :
+      [{unit:'month',step:1,format:'%F, %Y'},(scale==='Weeks' || (scale==='Auto' && days>dayCapacity)) ? {unit:'week',step:1,format:'%j %M'} : {unit:'day',step:1,format:'%j, %D'}];
+    const data=tasks.map((task,i)=>{
+      const dated=Boolean(task.start && task.end);
+      return {id:i+1,rawTitle:task.title,rawOwner:team.find(m=>m.userId===task.assigneeId)?.name || 'Unassigned',type:task.milestone?'milestone':'task',parent:view==='Gantt'?'plan-root':0,text:htmlText(task.title || 'Untitled task'),owner:htmlText(team.find(m=>m.userId===task.assigneeId)?.name || 'Unassigned'),
+        hours:task.plannedHours ?? 0,range:dated?formatDay.format(localDate(task.start))+' – '+formatDay.format(localDate(task.end)):'Unscheduled',
+        start_date:dated?localDate(task.start):undefined,unscheduled:!dated,duration:task.duration ?? (dated?Math.round((Date.parse(task.end)-Date.parse(task.start))/86400000)+1:1)};
+    });
+    const links=tasks.flatMap((t,i)=>t.predecessor!=null && tasks[t.predecessor]?.start && t.start
+      ? [{id:i+1,source:t.predecessor+1,target:i+1,type:String(chart.config.links.finish_to_start ?? '0')}] : []);
+    const rootOpen=!chart.isTaskExists('plan-root') || Boolean(chart.getTask('plan-root').$open);
+    const tree=view==='Gantt' && (tasks.length || end) ? [
+      {id:'plan-root',type:'project',readonly:true,text:htmlText(projectName || 'Project schedule'),open:rootOpen},
+      ...data,
+      ...(end?[{id:'plan-end',parent:'plan-root',type:'milestone',rawTitle:'Planned end',readonly:true,text:'Planned end',start_date:localDate(end),duration:0}]:[]),
+    ] : data;
+    chart.batchUpdate(()=>{chart.clearAll();chart.parse({data:tree,links});});
+  },[tasks,team,start,end,projectName,view,writable,scale]);
+
+  return <div ref={panel} className={view==='Gantt'?'compact-project-gantt chart-panel':'chart-panel'}>
+    <div className="plan-tools">{!expanded && actions}<div className="plan-utilities">
+      {view==='Gantt' && <button type="button" onClick={()=>{const chart=instance.current;if(chart){const now=new Date();if(now<chart.config.start_date! || now>chart.config.end_date!)setMessage('Today is outside the project schedule.');else {chart.showDate(now);setMessage('');}}}}>Today</button>}
+      <button type="button" aria-expanded={filterOpen} onClick={()=>{setFilterOpen(!filterOpen);if(filterOpen)setQuery('');}}><Icon name="tune"/>Filter</button>
+      {view==='Gantt' && <label className="plan-scale"><Icon name="calendar_month"/><select aria-label="Timeline scale" value={scale} onChange={e=>setScale(e.target.value)}>{['Auto','Days','Weeks','Months'].map(unit=><option key={unit}>{unit}</option>)}</select></label>}
+      <button type="button" aria-label={expanded?'Exit full screen':'Full screen'} title={expanded?'Exit full screen':'Full screen'} onClick={toggleFullscreen}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+    </div></div>
+    {filterOpen && <div className="plan-filter"><input autoFocus type="search" aria-label="Filter schedule" placeholder="Find task, assignee or milestone" value={query} onChange={e=>setQuery(e.target.value)}/></div>}
+    {message && <p role="status">{message}</p>}
+    <div ref={container} aria-label={view==='Gantt'?'Project Gantt chart':'Project task list'}
+    style={{width:'100%',height:expanded?'calc(100dvh - 100px)':Math.min(540,Math.max(250,tasks.length*40+95))}}/>
+    {edit && tasks.length>0 && <details className="schedule-edit-list"><summary>Edit a task</summary>{tasks.map((task,i)=>
+      <div key={i}><button type="button" onClick={()=>edit(i)}>{task.title || 'Untitled task'}</button></div>)}</details>}</div>;
+}

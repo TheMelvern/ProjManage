@@ -1,3 +1,6 @@
+import { EmptyState } from '../../../components/EmptyState';
+import { ModuleTabs } from '../ModuleTabs';
+import { SearchField } from '../../../components/SearchField';
 import { useEffect, useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
 import { FilterSummary } from '../../../components/FilterSummary';
@@ -84,6 +87,7 @@ export function AuditLog({ reference }: { reference?: string }) {
       <header className="operational-heading">
         <div><h1>Audit &amp; Security</h1><p>Review approval decisions and administrative changes in your organization.</p></div>
       </header>
+      <ModuleTabs />
       {error && <p className="error" role="alert">{error}</p>}
       <section className="card">
         <div className="head">
@@ -94,7 +98,7 @@ export function AuditLog({ reference }: { reference?: string }) {
           <SmartSelect modelValue={action} filterLabel="Action" ariaLabel="Audit action filter"
             options={[{ value: '', label: 'All actions' }, ...actions.map(value => ({ value, label: humanize(value) }))]}
             onChange={value => updateFilter('action', String(value))} />
-          <label>Search audit events <input value={search} placeholder="Find an event" onChange={event => updateFilter('search', event.target.value)} /></label>
+          <label>Search audit events <SearchField value={search} placeholder="Find an event" onChange={event => updateFilter('search', event.target.value)} /></label>
           <label>From <input type="date" value={from} max={to || undefined} onChange={event => updateFilter('from', event.target.value)} /></label>
           <label>To <input type="date" value={to} min={from || undefined} onChange={event => updateFilter('to', event.target.value)} /></label>
         </div>
@@ -113,7 +117,7 @@ export function AuditLog({ reference }: { reference?: string }) {
                     <td>{record.entityType}</td><td className="mono">{record.entityId.slice(0, 12)}{'\u2026'}</td>
                   </tr>
                 ))}
-                {visible.length === 0 && <tr><td colSpan={5} className="empty">No matching audit events.</td></tr>}
+                {visible.length === 0 && <tr><td colSpan={5} ><EmptyState icon="shield_lock" title="No matching audit events" /></td></tr>}
               </tbody>
             </table>
           </div>

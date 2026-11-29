@@ -170,6 +170,9 @@ try {
   const makerInbox=(await request('GET','/notifications',maker,undefined,200)).data;
   const decisionNotice=makerInbox.items.find(n=>n.kind==='REVIEW_DECISION' && n.body.includes('Create approved integration project'));
   assert.ok(decisionNotice,'Maker must receive an approved-decision notification');
+  assert.ok(makerInbox.items.some(item=>item.kind==='ACTIVITY' && item.title==='Request submitted' && item.body==='New project'));
+  const checkerActivity=(await request('GET','/notifications',checker,undefined,200)).data;
+  assert.ok(checkerActivity.items.some(item=>item.kind==='ACTIVITY' && item.title==='Request approved' && item.body==='New project'));
   assert.equal(decisionNotice.link,'/projects/approvals/'+projectProposal.id);
   const outsiderInbox=(await request('GET','/notifications',outsider,undefined,200)).data;
   assert.ok(!outsiderInbox.items.some(n=>n.id===decisionNotice.id));
