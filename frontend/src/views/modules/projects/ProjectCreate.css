@@ -201,16 +201,30 @@
   grid-template-columns:repeat(2,minmax(0,1fr));
 }
 .setup-studio .project-info-card label:not(.method-card,.team-option) {
+  display:grid;
+  align-content:start;
+  gap:7px;
+  min-width:0;
   font-size:12px;
   font-weight:600;
   color:var(--pmo-text);
 }
 .setup-studio .project-info-card :is(input:not([type=radio],[type=checkbox]),textarea,.date-trigger,.smart-select-trigger) {
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  min-width:0;
+  width:100%;
   min-height:44px;
   padding:9px 11px;
+  border:1px solid var(--pmo-border);
   border-radius:9px;
   background:var(--pmo-surface);
+  color:var(--pmo-text);
+  font:inherit;
   font-size:14px;
+  font-weight:400;
+  line-height:1.35;
 }
 .setup-studio .project-info-card textarea {
   min-height:104px;
@@ -219,15 +233,20 @@
 .setup-studio .project-overview {
   margin-top:16px;
 }
-.field-required,
-.field-optional {
-  margin-left:4px;
-  color:var(--pmo-muted);
-  font-size:10px;
-  font-weight:500;
+.required-asterisk {
+  margin-left:2px;
+  color:#d92d20;
+  font-weight:750;
 }
-.field-required {
-  color:var(--pmo-accent-ink);
+.required-note {
+  margin-left:8px;
+  color:var(--pmo-muted);
+  font-size:11px;
+  white-space:nowrap;
+}
+.required-note>span {
+  color:#d92d20;
+  font-weight:750;
 }
 .team-count {
   margin-left:auto;
@@ -373,4 +392,16 @@
   .team-count {
     margin-left:0;
   }
+}
+
+.setup-studio .project-info-card input::placeholder,
+.setup-studio .project-info-card textarea::placeholder {
+  color:var(--pmo-muted);
+  opacity:.78;
+}
+.setup-studio .project-info-card :is(input:not([type=radio],[type=checkbox]),textarea,.date-trigger,.smart-select-trigger):focus,
+.setup-studio .project-info-card :is(input:not([type=radio],[type=checkbox]),textarea,.date-trigger,.smart-select-trigger):focus-within {
+  border-color:var(--pmo-accent);
+  outline:none;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--pmo-accent) 12%,transparent);
 }

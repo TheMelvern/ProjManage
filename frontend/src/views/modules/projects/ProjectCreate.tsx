@@ -223,7 +223,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
             <div>
               <span className="project-info-kicker">Project setup</span>
               <h2 id="project-info-title">Project information</h2>
-              <p>Define the project identity, delivery window and people who will be involved.</p>
+              <p>Define the project identity, delivery window and people who will be involved. <span className="required-note"><span aria-hidden="true">*</span> Required fields</span></p>
             </div>
             <span className="project-creator">Created by <strong>{profile.name || profile.email || 'Current user'}</strong></span>
           </header>
@@ -234,16 +234,16 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
               <div><h3>Project details</h3><p>Core information used across the portal and reporting.</p></div>
             </header>
             <div className="field-grid project-details-grid">
-              <label className="wide">Project name <span className="field-required">Required</span>
+              <label className="wide">Project name <span className="required-asterisk" aria-hidden="true">*</span>
                 <input value={name} onChange={event => update("name", event.target.value)} required minLength={2} maxLength={140} placeholder="e.g. Customer self-service portal" />
               </label>
-              <label>Client / business unit <span className="field-optional">Optional</span>
+              <label>Client / business unit
                 <input value={client} onChange={event => update("client", event.target.value)} maxLength={140} placeholder="Internal or external customer" />
               </label>
-              <label>Country <span className="field-optional">Optional</span>
+              <label>Country
                 <input autoComplete="country-name" maxLength={100} value={draft.country} onChange={event=>update("country",event.target.value)} placeholder="e.g. Malaysia" />
               </label>
-              <label>Project reference <span className="field-optional">Optional</span>
+              <label>Project reference
                 <input value={reference} onChange={event => update("reference", event.target.value)} maxLength={40} placeholder="Internal reference" />
               </label>
             </div>
@@ -268,7 +268,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
           <div className="project-info-card project-team-card">
             <header className="project-info-card-head">
               <span className="project-info-card-icon"><Icon name="groups"/></span>
-              <div><h3>Project team</h3><p>Add project members and define their responsibilities.</p></div>
+              <div><h3>Project team <span className="required-asterisk" aria-hidden="true">*</span></h3><p>Add at least one member and define their responsibilities.</p></div>
               <span className="team-count">{team.length} {team.length===1?'member':'members'}</span>
             </header>
 
