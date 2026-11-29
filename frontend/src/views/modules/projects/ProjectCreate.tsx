@@ -235,7 +235,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
             </header>
             <div className="project-info-grid">
               <label className="wide">Project name <span className="required-mark">Required</span>
-                <input value={name} onChange={event => update("name", event.target.value)} required minLength={2} maxLength={140} placeholder="e.g. Customer self-service portal" />
+                <input aria-label="Project name (required)" value={name} onChange={event => update("name", event.target.value)} required minLength={2} maxLength={140} placeholder="e.g. Customer self-service portal" />
               </label>
               <label>Client / business unit <span className="optional-mark">Optional</span>
                 <input value={client} onChange={event => update("client", event.target.value)} maxLength={140} placeholder="Internal or external customer" />
