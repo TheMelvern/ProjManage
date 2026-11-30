@@ -275,7 +275,7 @@ try {
   await page.getByRole('button',{name:'+ New work item'}).click();
   await page.getByRole('combobox',{name:'Work item type'}).click();
   await page.getByRole('listbox',{name:'Work item type'}).getByRole('option',{name:'STORY'}).click();
-  await page.getByPlaceholder('As a user, I want…').fill('Approved Browser Story');
+  await page.getByPlaceholder('Task name').fill('Approved Browser Story');
   await page.getByRole('button',{name:'Submit work item for approval'}).click();
   await page.getByText(/Work item submitted for independent approval/).waitFor({timeout:15000});
   await approve('TASK_CREATE','Approved Browser Story');
