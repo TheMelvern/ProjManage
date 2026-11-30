@@ -172,8 +172,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     setDraftSaved(false);
   }
 
-  async function create(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submitWizard() {
     if (submitting.current || !liveMode || name.trim().length < 2 || revisionLoading || (revise && !original)) return;
     setError('');
     if (step === 0 && (!draft.team.length || teamState !== 'ready' || draft.team.some(member=>!members.some(option=>option.id===member.userId && option.status==='ACTIVE')))) {
@@ -233,7 +232,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     <div className="setup-content">
     {error && <p className="alert error" role="alert">{error}</p>}
     {success ? <section className="success-card" role="status"><Icon name="task_alt" /><h2>Project submitted for approval</h2><p>Your project charter is pending independent review. Once approved, its Project Workspace will appear among the project cards.</p><div className="actions"><a href={link(submittedId ? "/projects/approvals/" + encodeURIComponent(submittedId) : "/projects/approvals")}>Track approval</a><a href={link("/projects")}>Back to projects</a></div></section>
-    : <form id="project-charter-form" onSubmit={create} className="charter-wizard">
+    : <form id="project-charter-form" onSubmit={event=>{event.preventDefault();void submitWizard();}} className="charter-wizard">
       <div className="main-fields">
         {step === 0 &&
         <section className="project-composer" aria-labelledby="project-info-title">
@@ -380,7 +379,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     </div>}
 {step>0 && <button type="button" className="pmo-control quiet" disabled={busy} onClick={()=>{setStep(step-1);setError('');}}>Back</button>}
         <button type="button" className="pmo-control primary" disabled={busy || name.trim().length<2 || !liveMode || revisionLoading || Boolean(revise && !original)}
-          onClick={event=>event.currentTarget.form?.requestSubmit()}>
+          onClick={event=>{const form=event.currentTarget.form;if(form?.reportValidity())void submitWizard();}}>
           {busy?'Submitting…':step===2?'Submit project for approval':'Next'}</button></div>
     </form>}
     </div></div>
