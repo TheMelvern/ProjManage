@@ -765,22 +765,12 @@
   font-weight:400;
 }
 .setup-studio .compact-member-picker .member-search {
-  min-height:38px;
+  display:block;
+  max-width:none;
   margin:0 0 8px;
-  padding:0 10px;
-  border:1px solid var(--pmo-border);
-  border-radius:9px;
-  background:var(--pmo-surface-alt);
 }
-.setup-studio .compact-member-picker .member-search input {
-  min-height:36px;
-  padding:0;
-  border:0;
-  background:transparent;
-  box-shadow:none;
-}
-.setup-studio .compact-member-picker .member-search input:focus {
-  box-shadow:none;
+.setup-studio .compact-member-picker .member-search .search-field-shell {
+  width:100%;
 }
 .setup-studio .compact-member-picker .plan-member {
   display:grid;
