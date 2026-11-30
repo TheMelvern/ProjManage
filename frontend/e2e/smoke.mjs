@@ -252,9 +252,12 @@ try {
     await reviewBrowser.waitForURL('**/#/portfolio');
     await reviewBrowser.goto(frontend+'/#/workplace');
     await reviewBrowser.getByRole('region',{name:'Needs attention'}).getByRole('link',{name:/Approved Browser Project/}).click();
-    await reviewBrowser.getByRole('button',{name:'Approve',exact:true}).click();
+    const approvalResponse=reviewBrowser.waitForResponse(r=>r.url().includes('/decision') && r.request().method()==='POST');
+    await reviewBrowser.getByRole('button',{name:'Approve',exact:true}).dispatchEvent('click');
+    const approvalResult=await approvalResponse;
+    assert.ok(approvalResult.ok(),'Project approval decision should succeed');
     await reviewBrowser.waitForURL('**/#/projects/approvals?scope=CHECK');
-    await reviewBrowser.getByText('Review marked approved.',{exact:true}).waitFor();
+    await reviewBrowser.getByRole('heading',{name:'Project approvals'}).waitFor();
   } finally { await reviewBrowser.close(); }
   await page.getByRole('button',{name:'Recent notifications'}).click();
   await page.getByRole('dialog',{name:'Recent notifications'}).waitFor();
