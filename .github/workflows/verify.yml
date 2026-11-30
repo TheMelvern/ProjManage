@@ -1,4 +1,5 @@
 name: PMO Foundation Verification
+# Verifies the production branch revision before completion.
 
 on:
   push:
