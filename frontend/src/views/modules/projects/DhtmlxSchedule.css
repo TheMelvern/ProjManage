@@ -19,4 +19,4 @@
 .compact-project-gantt .schedule-today {background:var(--pmo-accent);width:2px}
 .compact-project-gantt .gantt_container {border:1px solid var(--pmo-border);border-radius:7px;--dhx-gantt-border-color:var(--pmo-border)}
 .schedule-state {display:inline-flex;align-items:center;gap:5px}.schedule-state:before,.planning-status:before{content:'';width:6px;height:6px;border-radius:50%;background:#40aa79}
-.plan-filter{padding:0 0 8px;max-width:320px}
+.plan-filter{padding:0 0 8px;max-width:320px}.plan-filter .search-field-shell{width:100%}
