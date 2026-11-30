@@ -269,16 +269,19 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
                 <details className="member-picker compact-member-picker">
                   <summary aria-label="Add or manage project members" title="Add or manage project members"><Icon name="add"/><span>{team.length ? 'Manage' : 'Add member'}</span><Icon name="expand_more"/></summary>
                   <div className="member-picker-body">
-                    <div className="member-search"><Icon name="search"/><input type="search" aria-label="Find team members" placeholder="Find a name or department" value={memberSearch} onChange={e=>setMemberSearch(e.target.value)}/></div>
+                    <div className="member-picker-head">
+                      <div><strong>Add project members</strong><span>Select people and set their project role.</span></div>
+                    </div>
+                    <div className="member-search"><Icon name="search"/><input type="search" aria-label="Find team members" placeholder="Search people or department" value={memberSearch} onChange={e=>setMemberSearch(e.target.value)}/></div>
                     {teamState === 'loading' && <p role="status">Loading workspace users…</p>}
                     {teamState === 'failed' && <p role="alert">Could not load workspace users. <button type="button" onClick={()=>setRetry(retry+1)}>Retry</button></p>}
                     {teamState==='ready' && !matchingMembers.length && <p>No matching members.</p>}
                     {matchingMembers.map(member=>{
                       const selected = draft.team.some(item=>item.userId===member.id);
-                      return <div key={member.id} className="plan-member"><label className="team-option"><input type="checkbox" checked={selected} disabled={!selected && member.status!=='ACTIVE'}
+                      return <div key={member.id} className={selected ? "plan-member selected" : "plan-member"}><label className="team-option"><input type="checkbox" checked={selected} disabled={!selected && member.status!=='ACTIVE'}
                         onChange={()=>update('team', selected ? draft.team.filter(item=>item.userId!==member.id) : [...draft.team,{userId:member.id,name:member.name,projectRole:"Team member",plannedHours:0}])} />
-                        <i className="member-avatar" aria-hidden="true">{member.name.split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</i><span>{member.name}</span><small>{member.status==='ACTIVE'?member.department:member.status.toLowerCase()}</small></label>
-                        {selected && <label className="plan-role">Project role<input maxLength={80} value={draft.team.find(item=>item.userId===member.id)?.projectRole ?? 'Team member'}
+                        <i className="member-avatar" aria-hidden="true">{member.name.split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</i><span className="member-option-copy"><strong>{member.name}</strong><small>{member.status==='ACTIVE'?(member.department || 'Workspace member'):member.status.toLowerCase()}</small></span></label>
+                        {selected && <label className="plan-role"><span>Role</span><input maxLength={80} aria-label={'Project role for '+member.name} value={draft.team.find(item=>item.userId===member.id)?.projectRole ?? 'Team member'}
                           onChange={event=>update('team', draft.team.map(item=>item.userId===member.id ? {...item,projectRole:event.target.value} : item))} /></label>}
                       </div>;
                     })}
