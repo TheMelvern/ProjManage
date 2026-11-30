@@ -358,8 +358,8 @@ try {
   // Each business module owns its own maker-checker approval subtab.
   assert.equal(await sidebar.getByRole('link',{name:'Approval Center'}).count(),0);
   assert.equal(await sidebar.getByRole('link',{name:'Admin Parameters'}).count(),0);
-  assert.equal(await sidebar.getByRole('link',{name:'Users',exact:true}).count(),0);
-  assert.equal(await sidebar.getByRole('link',{name:'Audit & Security'}).count(),0);
+  assert.equal(await sidebar.getByRole('link',{name:'Users',exact:true}).count(),1);
+  assert.equal(await sidebar.getByRole('link',{name:'Audit & Security'}).count(),1);
   assert.equal(await sidebar.getByText('Administration',{exact:true}).count(),1);
   await page.getByRole('navigation',{name:'Executive Reports tabs'}).getByRole('link',{name:'Approvals'}).click();
   await page.getByRole('heading',{name:'Report approvals'}).waitFor();
