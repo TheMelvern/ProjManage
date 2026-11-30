@@ -4,7 +4,7 @@ import { SmartSelect } from '../../../components/SmartSelect';
 import { SearchField } from '../../../components/SearchField';
 import { TaskPlan, scheduleTasks, durationDays, TeamPlan, totalHours, TimelinePreview, type ProjectSetup, type TeamAllocation, type TimelineItem } from './ProjectPlan';
 import { Icon } from '../../../components/Icon';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
 import { SmartDatePicker } from '../../../components/SmartDatePicker';
