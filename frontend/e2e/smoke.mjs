@@ -225,7 +225,10 @@ try {
     const validationMessage=await page.getByRole('alert').textContent().catch(()=>null);
     throw new Error('Project schedule did not advance to review: '+(validationMessage || 'no validation message rendered'));
   }
+  const submitRequest=page.waitForResponse(r=>r.url().includes('/reviews/operations') && r.request().method()==='POST');
   await page.getByRole('button',{name:'Submit project for approval'}).click();
+  const submitResult=await submitRequest;
+  if (!submitResult.ok()) throw new Error('Project submission HTTP '+submitResult.status());
   await page.getByRole('heading',{name:'Project submitted for approval'}).waitFor({timeout:15000});
   const reviewBrowser=await browser.newPage();
   try {
