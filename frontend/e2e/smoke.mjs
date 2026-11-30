@@ -201,12 +201,13 @@ try {
   await page.getByRole('radio',{name:/Waterfall/}).check();
   await page.getByRole('button',{name:'Add task'}).click();
   await page.getByLabel('Task name',{exact:true}).fill('Discovery');
+  await page.getByLabel('Start date',{exact:true}).fill('2026-12-01');
+  await page.getByLabel('Planned hours',{exact:true}).fill('8.25');
   const taskAssignee=page.getByRole('combobox',{name:'Assignee for task 1'});
   await taskAssignee.click();
   await page.getByRole('option').first().click();
-  await page.getByLabel('Start date',{exact:true}).fill('2026-12-01');
-  await page.getByLabel('Planned hours',{exact:true}).fill('8.25');
-  await page.getByRole('button',{name:'Close task editor'}).click();
+  const closeTaskEditor=page.getByRole('button',{name:'Close task editor'});
+  if (await closeTaskEditor.count()) await closeTaskEditor.click();
   const nextButton=page.getByRole('button',{name:'Next',exact:true});
   if (await nextButton.count()) await nextButton.click();
   await page.getByRole('button',{name:'Submit project for approval'}).click();
