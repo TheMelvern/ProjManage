@@ -208,6 +208,14 @@ try {
     await taskAssignee.click();
     await page.getByRole('option').first().click();
   }
+  await page.waitForFunction(() => {
+    const assignee=document.querySelector('[aria-label="Assignee for task 1"]');
+    const taskName=Array.from(document.querySelectorAll('input')).find(input=>input.previousSibling?.textContent?.includes('Task name') || input.parentElement?.textContent?.includes('Task name'));
+    const planned=Array.from(document.querySelectorAll('input')).find(input=>input.parentElement?.textContent?.includes('Planned hours'));
+    return !!assignee && !assignee.textContent?.includes('Select an option') &&
+      taskName instanceof HTMLInputElement && taskName.value==='Discovery' &&
+      planned instanceof HTMLInputElement && Number(planned.value)===8.25;
+  });
   const invalidCount=await page.locator('#project-charter-form :invalid').count();
   if (invalidCount) {
     const labels=['Task name','Planned hours','Duration (calendar days)','Start date'];
