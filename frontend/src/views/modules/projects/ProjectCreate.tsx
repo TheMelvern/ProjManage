@@ -379,7 +379,8 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
       <button type="button" className="pmo-control quiet" onClick={discardDraft} disabled={busy}>Discard draft</button>
     </div>}
 {step>0 && <button type="button" className="pmo-control quiet" disabled={busy} onClick={()=>{setStep(step-1);setError('');}}>Back</button>}
-        <button type="submit" className="pmo-control primary" disabled={busy || name.trim().length<2 || !liveMode || revisionLoading || Boolean(revise && !original)}>
+        <button type="button" className="pmo-control primary" disabled={busy || name.trim().length<2 || !liveMode || revisionLoading || Boolean(revise && !original)}
+          onClick={event=>event.currentTarget.form?.requestSubmit()}>
           {busy?'Submitting…':step===2?'Submit project for approval':'Next'}</button></div>
     </form>}
     </div></div>
