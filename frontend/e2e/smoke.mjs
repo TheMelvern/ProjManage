@@ -203,7 +203,8 @@ try {
   await page.getByLabel('Task name',{exact:true}).fill('Discovery');
   await page.getByLabel('Start date',{exact:true}).fill('2026-12-01');
   await page.getByLabel('Planned hours',{exact:true}).fill('8.25');
-  await nextStep.click();
+  await page.getByRole('button',{name:'Close task editor'}).click();
+  await page.getByRole('button',{name:'Next',exact:true}).click();
   await page.getByRole('button',{name:'Submit project for approval'}).click();
   await page.getByRole('heading',{name:'Project submitted for approval'}).waitFor({timeout:15000});
   const reviewBrowser=await browser.newPage();
