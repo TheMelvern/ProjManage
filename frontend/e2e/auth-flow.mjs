@@ -69,6 +69,7 @@ try {
   await page.getByPlaceholder('••••••••').fill('browser-unique-password-123');
   await page.getByRole('button',{name:/Sign In/i}).click();
   await page.waitForURL('**/#/portfolio',{timeout:15000});
+  await page.getByRole('button',{name:/Account menu for/}).click();
   await page.getByRole('button',{name:'Sign out'}).click();
   await page.waitForURL('**/#/login',{timeout:15000});
 

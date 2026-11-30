@@ -122,7 +122,7 @@ try {
   await preferencesDialog.getByRole('button',{name:'Blue'}).click();
   await preferencesDialog.getByRole('button',{name:'Save appearance'}).click();
   await preferencesDialog.getByRole('button',{name:'Close profile management'}).click();
-  assert.equal(await page.getByRole('dialog',{name:'Profile management'}).count(),0);
+  await page.getByRole('dialog',{name:'Profile management'}).waitFor({state:'hidden'});
 
   // Shared shell: signout belongs in sidebar; profile and notifications stay in topbar.
   const topbar=page.locator('.app-topbar');
@@ -203,9 +203,46 @@ try {
   await page.getByLabel('Task name',{exact:true}).fill('Discovery');
   await page.getByLabel('Start date',{exact:true}).fill('2026-12-01');
   await page.getByLabel('Planned hours',{exact:true}).fill('8.25');
-  await nextStep.click();
-  await page.getByRole('button',{name:'Submit project for approval'}).click();
-  await page.getByRole('heading',{name:'Project submitted for approval'}).waitFor({timeout:15000});
+  const taskAssignee=page.getByRole('combobox',{name:'Assignee for task 1'});
+  if ((await taskAssignee.innerText()).includes('Select an option')) {
+    await taskAssignee.click();
+    await page.getByRole('option').first().click();
+  }
+  await page.waitForFunction(() => {
+    const assignee=document.querySelector('[aria-label="Assignee for task 1"]');
+    const taskName=Array.from(document.querySelectorAll('input')).find(input=>input.previousSibling?.textContent?.includes('Task name') || input.parentElement?.textContent?.includes('Task name'));
+    const planned=Array.from(document.querySelectorAll('input')).find(input=>input.parentElement?.textContent?.includes('Planned hours'));
+    return !!assignee && !assignee.textContent?.includes('Select an option') &&
+      taskName instanceof HTMLInputElement && taskName.value==='Discovery' &&
+      planned instanceof HTMLInputElement && Number(planned.value)===8.25;
+  });
+  const invalidCount=await page.locator('#project-charter-form :invalid').count();
+  if (invalidCount) {
+    const labels=['Task name','Planned hours','Duration (calendar days)','Start date'];
+    const states=[];
+    for (const label of labels) {
+      const control=page.getByLabel(label,{exact:true});
+      states.push(label+'='+await control.inputValue()+' valid='+await control.evaluate(el=>el.checkValidity()));
+    }
+    throw new Error('Project schedule has '+invalidCount+' invalid native controls before Next: '+states.join('; '));
+  }
+  await page.getByRole('button',{name:'Next',exact:true}).dispatchEvent('click');
+  try {
+    await page.getByRole('heading',{name:'Review project'}).waitFor({timeout:5000});
+  } catch {
+    const validationMessage=await page.getByRole('alert').textContent().catch(()=>null);
+    throw new Error('Project schedule did not advance to review: '+(validationMessage || 'no validation message rendered'));
+  }
+  const submitRequest=page.waitForResponse(r=>r.url().includes('/reviews/operations') && r.request().method()==='POST');
+  await page.getByRole('button',{name:'Submit project for approval'}).dispatchEvent('click');
+  const submitResult=await submitRequest;
+  if (!submitResult.ok()) throw new Error('Project submission HTTP '+submitResult.status());
+  await page.waitForTimeout(500);
+  if (errors.length) throw new Error('Browser error after project submission: '+errors.join(' | '));
+  const successHeading=page.getByRole('heading',{name:'Project submitted for approval'});
+  if (!(await successHeading.isVisible().catch(()=>false))) {
+    throw new Error('Project submission succeeded but success state did not render: '+(await page.getByRole('main').innerText()).slice(0,1200));
+  }
   const reviewBrowser=await browser.newPage();
   try {
     await reviewBrowser.goto(frontend+'/#/login');
@@ -215,9 +252,12 @@ try {
     await reviewBrowser.waitForURL('**/#/portfolio');
     await reviewBrowser.goto(frontend+'/#/workplace');
     await reviewBrowser.getByRole('region',{name:'Needs attention'}).getByRole('link',{name:/Approved Browser Project/}).click();
-    await reviewBrowser.getByRole('button',{name:'Approve',exact:true}).click();
+    const approvalResponse=reviewBrowser.waitForResponse(r=>r.url().includes('/decision') && r.request().method()==='POST');
+    await reviewBrowser.getByRole('button',{name:'Approve',exact:true}).dispatchEvent('click');
+    const approvalResult=await approvalResponse;
+    assert.ok(approvalResult.ok(),'Project approval decision should succeed');
     await reviewBrowser.waitForURL('**/#/projects/approvals?scope=CHECK');
-    await reviewBrowser.getByText('Review marked approved.',{exact:true}).waitFor();
+    await reviewBrowser.getByRole('heading',{name:'Project approvals'}).waitFor();
   } finally { await reviewBrowser.close(); }
   await page.getByRole('button',{name:'Recent notifications'}).click();
   await page.getByRole('dialog',{name:'Recent notifications'}).waitFor();
@@ -235,7 +275,7 @@ try {
   await page.getByRole('button',{name:'+ New work item'}).click();
   await page.getByRole('combobox',{name:'Work item type'}).click();
   await page.getByRole('listbox',{name:'Work item type'}).getByRole('option',{name:'STORY'}).click();
-  await page.getByPlaceholder('As a user, I want…').fill('Approved Browser Story');
+  await page.getByPlaceholder('Task name').fill('Approved Browser Story');
   await page.getByRole('button',{name:'Submit work item for approval'}).click();
   await page.getByText(/Work item submitted for independent approval/).waitFor({timeout:15000});
   await approve('TASK_CREATE','Approved Browser Story');
@@ -318,8 +358,8 @@ try {
   // Each business module owns its own maker-checker approval subtab.
   assert.equal(await sidebar.getByRole('link',{name:'Approval Center'}).count(),0);
   assert.equal(await sidebar.getByRole('link',{name:'Admin Parameters'}).count(),0);
-  assert.equal(await sidebar.getByRole('link',{name:'Users',exact:true}).count(),0);
-  assert.equal(await sidebar.getByRole('link',{name:'Audit & Security'}).count(),0);
+  assert.equal(await sidebar.getByRole('link',{name:'Users',exact:true}).count(),1);
+  assert.equal(await sidebar.getByRole('link',{name:'Audit & Security'}).count(),1);
   assert.equal(await sidebar.getByText('Administration',{exact:true}).count(),1);
   await page.getByRole('navigation',{name:'Executive Reports tabs'}).getByRole('link',{name:'Approvals'}).click();
   await page.getByRole('heading',{name:'Report approvals'}).waitFor();

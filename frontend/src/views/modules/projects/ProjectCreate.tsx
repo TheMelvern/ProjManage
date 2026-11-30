@@ -2,9 +2,9 @@ import { ScheduleGrid } from './ScheduleGrid';
 import { usePortalProfile } from '../../../App';
 import { SmartSelect } from '../../../components/SmartSelect';
 import { SearchField } from '../../../components/SearchField';
-import { TaskPlan, scheduleTasks, durationDays, TeamPlan, totalHours, TimelinePreview, type ProjectSetup, type TeamAllocation, type TimelineItem } from './ProjectPlan';
+import { TaskPlan, scheduleTasks, durationDays, TeamPlan, totalHours, type ProjectSetup, type TeamAllocation, type TimelineItem } from './ProjectPlan';
 import { Icon } from '../../../components/Icon';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
 import { SmartDatePicker } from '../../../components/SmartDatePicker';
@@ -172,15 +172,19 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     setDraftSaved(false);
   }
 
-  async function create(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submitWizard() {
     if (submitting.current || !liveMode || name.trim().length < 2 || revisionLoading || (revise && !original)) return;
     setError('');
     if (step === 0 && (!draft.team.length || teamState !== 'ready' || draft.team.some(member=>!members.some(option=>option.id===member.userId && option.status==='ACTIVE')))) {
       setError('Select at least one active project team member to continue.'); return;
     }
-    if (step >= 1 && draft.timeline.some(item=>!item.title.trim() || !item.start || !item.end || item.end < item.start)) {
-      setEditing(draft.timeline.findIndex(item=>!item.title.trim() || !item.start || !item.end || item.end<item.start));setError('Enter an activity name and valid dates for each timeline row.'); return;
+    if (step >= 1 && draft.timeline.some(item=>!item.title.trim() || !item.start || !item.end || item.end < item.start ||
+      (!item.milestone && (!Number.isFinite(item.plannedHours) || (item.plannedHours ?? 0) < 0 || !Number.isInteger((item.plannedHours ?? 0) * 4))) ||
+      (!item.milestone && (!Number.isInteger(item.duration ?? 0) || (item.duration ?? 0) < 1 || (item.duration ?? 0) > 3650)))) {
+      setEditing(draft.timeline.findIndex(item=>!item.title.trim() || !item.start || !item.end || item.end<item.start ||
+        (!item.milestone && (!Number.isFinite(item.plannedHours) || (item.plannedHours ?? 0) < 0 || !Number.isInteger((item.plannedHours ?? 0) * 4))) ||
+        (!item.milestone && (!Number.isInteger(item.duration ?? 0) || (item.duration ?? 0) < 1 || (item.duration ?? 0) > 3650))));
+      setError('Enter a valid activity name, dates, duration and quarter-hour estimate for each timeline row.'); return;
     }
     if (endDate && startDate && endDate < startDate) {
       setError('Target completion must be after the start date.');
@@ -233,7 +237,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     <div className="setup-content">
     {error && <p className="alert error" role="alert">{error}</p>}
     {success ? <section className="success-card" role="status"><Icon name="task_alt" /><h2>Project submitted for approval</h2><p>Your project charter is pending independent review. Once approved, its Project Workspace will appear among the project cards.</p><div className="actions"><a href={link(submittedId ? "/projects/approvals/" + encodeURIComponent(submittedId) : "/projects/approvals")}>Track approval</a><a href={link("/projects")}>Back to projects</a></div></section>
-    : <form id="project-charter-form" onSubmit={create} className="charter-wizard">
+    : <form id="project-charter-form" onSubmit={event=>{event.preventDefault();void submitWizard();}} className="charter-wizard">
       <div className="main-fields">
         {step === 0 &&
         <section className="project-composer" aria-labelledby="project-info-title">
@@ -370,8 +374,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
           <h3>Project team</h3>
           {draft.team.length ? <TeamPlan team={team}/> : <p>No team members assigned.</p>}
           <h3>{method === 'KANBAN' ? 'Kanban board' : 'Gantt timeline'}</h3>
-          {draft.timeline.length>0 && <TaskPlan items={draft.timeline} team={team}/>}
-          {draft.timeline.length ? <TimelinePreview projectName={name} start={startDate} end={endDate} team={team} method={method} items={draft.timeline}/> : <p>No activities planned.</p>}
+          {draft.timeline.length ? <TaskPlan items={draft.timeline} team={team}/> : <p>No activities planned.</p>}
         </section>}
       </div>
       <div className="charter-actions">    {!success && draftSaved && <div className="project-draft-note">
@@ -379,7 +382,8 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
       <button type="button" className="pmo-control quiet" onClick={discardDraft} disabled={busy}>Discard draft</button>
     </div>}
 {step>0 && <button type="button" className="pmo-control quiet" disabled={busy} onClick={()=>{setStep(step-1);setError('');}}>Back</button>}
-        <button type="submit" className="pmo-control primary" disabled={busy || name.trim().length<2 || !liveMode || revisionLoading || Boolean(revise && !original)}>
+        <button type="button" className="pmo-control primary" disabled={busy || name.trim().length<2 || !liveMode || revisionLoading || Boolean(revise && !original)}
+          onClick={()=>void submitWizard()}>
           {busy?'Submitting…':step===2?'Submit project for approval':'Next'}</button></div>
     </form>}
     </div></div>
