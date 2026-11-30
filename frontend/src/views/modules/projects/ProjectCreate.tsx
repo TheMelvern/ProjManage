@@ -1,6 +1,7 @@
 import { ScheduleGrid } from './ScheduleGrid';
 import { usePortalProfile } from '../../../App';
 import { SmartSelect } from '../../../components/SmartSelect';
+import { SearchField } from '../../../components/SearchField';
 import { TaskPlan, scheduleTasks, durationDays, TeamPlan, totalHours, TimelinePreview, type ProjectSetup, type TeamAllocation, type TimelineItem } from './ProjectPlan';
 import { Icon } from '../../../components/Icon';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -298,7 +299,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
                     <div className="member-picker-head">
                       <div><strong>Add project members</strong><span>Select people and set their project role.</span></div>
                     </div>
-                    <div className="member-search"><Icon name="search"/><input type="search" aria-label="Find team members" placeholder="Search people or department" value={memberSearch} onChange={e=>setMemberSearch(e.target.value)}/></div>
+                    <div className="member-search"><SearchField aria-label="Find team members" placeholder="Search people or department" value={memberSearch} onChange={e=>setMemberSearch(e.target.value)} /></div>
                     {teamState === 'loading' && <p role="status">Loading workspace users…</p>}
                     {teamState === 'failed' && <p role="alert">Could not load workspace users. <button type="button" onClick={()=>setRetry(retry+1)}>Retry</button></p>}
                     {teamState==='ready' && !matchingMembers.length && <p>No matching members.</p>}
