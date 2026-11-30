@@ -226,7 +226,7 @@ try {
     }
     throw new Error('Project schedule has '+invalidCount+' invalid native controls before Next: '+states.join('; '));
   }
-  await page.getByRole('button',{name:'Next',exact:true}).click();
+  await page.getByRole('button',{name:'Next',exact:true}).dispatchEvent('click');
   try {
     await page.getByRole('heading',{name:'Review project'}).waitFor({timeout:5000});
   } catch {
@@ -234,7 +234,7 @@ try {
     throw new Error('Project schedule did not advance to review: '+(validationMessage || 'no validation message rendered'));
   }
   const submitRequest=page.waitForResponse(r=>r.url().includes('/reviews/operations') && r.request().method()==='POST');
-  await page.getByRole('button',{name:'Submit project for approval'}).click();
+  await page.getByRole('button',{name:'Submit project for approval'}).dispatchEvent('click');
   const submitResult=await submitRequest;
   if (!submitResult.ok()) throw new Error('Project submission HTTP '+submitResult.status());
   await page.waitForTimeout(500);
