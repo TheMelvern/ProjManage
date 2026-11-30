@@ -2,7 +2,7 @@ import { ScheduleGrid } from './ScheduleGrid';
 import { usePortalProfile } from '../../../App';
 import { SmartSelect } from '../../../components/SmartSelect';
 import { SearchField } from '../../../components/SearchField';
-import { TaskPlan, scheduleTasks, durationDays, TeamPlan, totalHours, TimelinePreview, type ProjectSetup, type TeamAllocation, type TimelineItem } from './ProjectPlan';
+import { TaskPlan, scheduleTasks, durationDays, TeamPlan, totalHours, type ProjectSetup, type TeamAllocation, type TimelineItem } from './ProjectPlan';
 import { Icon } from '../../../components/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
@@ -374,8 +374,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
           <h3>Project team</h3>
           {draft.team.length ? <TeamPlan team={team}/> : <p>No team members assigned.</p>}
           <h3>{method === 'KANBAN' ? 'Kanban board' : 'Gantt timeline'}</h3>
-          {draft.timeline.length>0 && <TaskPlan items={draft.timeline} team={team}/>}
-          {draft.timeline.length ? <TimelinePreview projectName={name} start={startDate} end={endDate} team={team} method={method} items={draft.timeline}/> : <p>No activities planned.</p>}
+          {draft.timeline.length ? <TaskPlan items={draft.timeline} team={team}/> : <p>No activities planned.</p>}
         </section>}
       </div>
       <div className="charter-actions">    {!success && draftSaved && <div className="project-draft-note">
