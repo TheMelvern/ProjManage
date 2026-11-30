@@ -204,12 +204,17 @@ try {
   await page.getByLabel('Start date',{exact:true}).fill('2026-12-01');
   await page.getByLabel('Planned hours',{exact:true}).fill('8.25');
   const taskAssignee=page.getByRole('combobox',{name:'Assignee for task 1'});
-  await taskAssignee.click();
-  await page.getByRole('option').first().click();
-  const closeTaskEditor=page.getByRole('button',{name:'Close task editor'});
-  if (await closeTaskEditor.count()) await closeTaskEditor.click();
-  const nextButton=page.getByRole('button',{name:'Next',exact:true});
-  if (await nextButton.count()) await nextButton.click();
+  if ((await taskAssignee.innerText()).includes('Select an option')) {
+    await taskAssignee.click();
+    await page.getByRole('option').first().click();
+  }
+  await page.getByRole('button',{name:'Next',exact:true}).click();
+  try {
+    await page.getByRole('heading',{name:'Review project'}).waitFor({timeout:5000});
+  } catch {
+    const validationMessage=await page.getByRole('alert').textContent().catch(()=>null);
+    throw new Error('Project schedule did not advance to review: '+(validationMessage || 'no validation message rendered'));
+  }
   await page.getByRole('button',{name:'Submit project for approval'}).click();
   await page.getByRole('heading',{name:'Project submitted for approval'}).waitFor({timeout:15000});
   const reviewBrowser=await browser.newPage();
