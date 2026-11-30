@@ -209,7 +209,15 @@ try {
     await page.getByRole('option').first().click();
   }
   const invalidCount=await page.locator('#project-charter-form :invalid').count();
-  if (invalidCount) throw new Error('Project schedule has '+invalidCount+' invalid native controls before Next');
+  if (invalidCount) {
+    const labels=['Task name','Planned hours','Duration (calendar days)','Start date'];
+    const states=[];
+    for (const label of labels) {
+      const control=page.getByLabel(label,{exact:true});
+      states.push(label+'='+await control.inputValue()+' valid='+await control.evaluate(el=>el.checkValidity()));
+    }
+    throw new Error('Project schedule has '+invalidCount+' invalid native controls before Next: '+states.join('; '));
+  }
   await page.getByRole('button',{name:'Next',exact:true}).click();
   try {
     await page.getByRole('heading',{name:'Review project'}).waitFor({timeout:5000});
