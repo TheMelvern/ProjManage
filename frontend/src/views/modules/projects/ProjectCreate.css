@@ -606,7 +606,7 @@
   border-radius:0;
   background:transparent;
 }
-.setup-studio .compact-member-picker>summary {
+.setup-studio .compact-member-picker>.member-picker-trigger {
   display:flex;
   align-items:center;
   gap:5px;
@@ -621,8 +621,8 @@
   font-weight:650;
   white-space:nowrap;
 }
-.setup-studio .compact-member-picker>summary::-webkit-details-marker {display:none}
-.setup-studio .compact-member-picker>summary .pmo-icon:last-child {
+.setup-studio .compact-member-picker>.member-picker-trigger::-webkit-details-marker {display:none}
+.setup-studio .compact-member-picker>.member-picker-trigger .pmo-icon:last-child {
   transition:transform .18s ease;
 }
 .setup-studio .compact-member-picker[open]>summary .pmo-icon:last-child {
@@ -713,7 +713,7 @@
   .setup-studio .compact-member-picker {
     width:100%;
   }
-  .setup-studio .compact-member-picker>summary {
+  .setup-studio .compact-member-picker>.member-picker-trigger {
     justify-content:center;
   }
   .setup-studio .compact-member-picker .member-picker-body {
@@ -866,4 +866,95 @@
   .setup-studio .compact-member-picker .plan-role {
     padding-left:51px;
   }
+}
+
+
+/* Project composer aligned to the shared PMO Portal typography system */
+.setup-studio .project-composer,
+.setup-studio .project-composer :is(button,input,textarea) {
+  font-family:var(--pmo-font-body);
+}
+.setup-studio .project-info-kicker {
+  font-size:var(--pmo-type-kicker);
+  font-weight:var(--pmo-weight-extra);
+  letter-spacing:.1em;
+}
+.setup-studio .project-composer-head h2 {
+  font-size:var(--pmo-type-section) !important;
+  font-weight:var(--pmo-weight-bold) !important;
+  line-height:1.3;
+  letter-spacing:-.015em;
+}
+.setup-studio .project-composer-head p,
+.setup-studio .composer-readonly,
+.setup-studio .member-token-placeholder {
+  font-size:var(--pmo-type-body);
+  line-height:var(--pmo-line-body);
+}
+.setup-studio .composer-created-by,
+.setup-studio .project-composer-note,
+.setup-studio .member-picker-head span,
+.setup-studio .member-option-copy small,
+.setup-studio .compact-member-picker .plan-role>span {
+  font-size:var(--pmo-type-caption);
+  line-height:1.4;
+}
+.setup-studio .composer-created-by strong,
+.setup-studio .member-picker-head strong,
+.setup-studio .member-option-copy strong {
+  font-size:var(--pmo-type-label);
+  font-weight:var(--pmo-weight-bold);
+}
+.setup-studio .composer-field,
+.setup-studio .composer-label {
+  font-size:var(--pmo-type-label) !important;
+  font-weight:var(--pmo-weight-bold);
+  line-height:1.4;
+}
+.setup-studio .project-composer :is(input:not([type=radio],[type=checkbox]),textarea) {
+  font-size:var(--pmo-type-body) !important;
+  font-weight:var(--pmo-weight-normal);
+}
+.setup-studio .project-composer :is(.date-trigger,.smart-select-trigger) {
+  font-size:var(--pmo-type-button) !important;
+  font-weight:var(--pmo-weight-bold);
+}
+.setup-studio .member-token {
+  font-size:var(--pmo-type-caption);
+  font-weight:var(--pmo-weight-semibold);
+}
+.setup-studio .compact-member-picker>.member-picker-trigger {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  min-height:32px;
+  padding:5px 8px;
+  border:0;
+  border-radius:6px;
+  cursor:pointer;
+  color:var(--pmo-accent-ink);
+  background:var(--pmo-action-tint);
+  font-family:var(--pmo-font-body);
+  font-size:var(--pmo-type-button) !important;
+  font-weight:var(--pmo-weight-bold);
+  white-space:nowrap;
+}
+.setup-studio .compact-member-picker>.member-picker-trigger:hover {
+  background:var(--pmo-accent-soft);
+}
+.setup-studio .compact-member-picker>.member-picker-trigger:focus-visible {
+  outline:2px solid var(--pmo-accent);
+  outline-offset:2px;
+}
+.setup-studio .compact-member-picker>.member-picker-trigger .pmo-icon:last-child {
+  transition:transform .18s ease;
+}
+.setup-studio .compact-member-picker>.member-picker-trigger[aria-expanded=true] .pmo-icon:last-child {
+  transform:rotate(180deg);
+}
+.setup-studio .compact-member-picker .member-picker-body {
+  font-family:var(--pmo-font-body);
+}
+.setup-studio .compact-member-picker .plan-role input {
+  font-size:var(--pmo-type-label) !important;
 }
