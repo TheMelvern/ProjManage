@@ -127,7 +127,7 @@ export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,ed
       chart.setSizes();
     });
     observer.observe(host);
-    return ()=>{observer.disconnect();instance.current=null;chart.destructor();};
+    return ()=>{observer.disconnect();instance.current=null;try{chart.destructor();}catch{/* The schedule may already be detached during a wizard state transition. */}};
   },[view,writable]);
   useEffect(()=>{instance.current?.refreshData();},[query]);
 
