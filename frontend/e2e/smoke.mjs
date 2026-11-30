@@ -122,7 +122,7 @@ try {
   await preferencesDialog.getByRole('button',{name:'Blue'}).click();
   await preferencesDialog.getByRole('button',{name:'Save appearance'}).click();
   await preferencesDialog.getByRole('button',{name:'Close profile management'}).click();
-  assert.equal(await page.getByRole('dialog',{name:'Profile management'}).count(),0);
+  await page.getByRole('dialog',{name:'Profile management'}).waitFor({state:'hidden'});
 
   // Shared shell: signout belongs in sidebar; profile and notifications stay in topbar.
   const topbar=page.locator('.app-topbar');
