@@ -237,7 +237,12 @@ try {
   await page.getByRole('button',{name:'Submit project for approval'}).click();
   const submitResult=await submitRequest;
   if (!submitResult.ok()) throw new Error('Project submission HTTP '+submitResult.status());
-  await page.getByRole('heading',{name:'Project submitted for approval'}).waitFor({timeout:15000});
+  await page.waitForTimeout(500);
+  if (errors.length) throw new Error('Browser error after project submission: '+errors.join(' | '));
+  const successHeading=page.getByRole('heading',{name:'Project submitted for approval'});
+  if (!(await successHeading.isVisible().catch(()=>false))) {
+    throw new Error('Project submission succeeded but success state did not render: '+(await page.getByRole('main').innerText()).slice(0,1200));
+  }
   const reviewBrowser=await browser.newPage();
   try {
     await reviewBrowser.goto(frontend+'/#/login');
