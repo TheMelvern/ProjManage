@@ -1,4 +1,5 @@
 import { Icon } from '../../../components/Icon';
+import { SearchField } from '../../../components/SearchField';
 import { useEffect, useRef, useState } from 'react';
 import { Gantt, type GanttStatic } from 'dhtmlx-gantt';
 import 'dhtmlx-gantt/codebase/dhtmlxgantt.css';
@@ -169,7 +170,7 @@ export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,ed
       {view==='Gantt' && <label className="plan-scale"><Icon name="calendar_month"/><select aria-label="Timeline scale" value={scale} onChange={e=>setScale(e.target.value)}>{['Auto','Days','Weeks','Months'].map(unit=><option key={unit}>{unit}</option>)}</select></label>}
       <button type="button" aria-label={expanded?'Exit full screen':'Full screen'} title={expanded?'Exit full screen':'Full screen'} onClick={toggleFullscreen}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
     </div></div>
-    {filterOpen && <div className="plan-filter"><input autoFocus type="search" aria-label="Filter schedule" placeholder="Find task, assignee or milestone" value={query} onChange={e=>setQuery(e.target.value)}/></div>}
+    {filterOpen && <div className="plan-filter"><SearchField autoFocus aria-label="Filter schedule" placeholder="Find task, assignee or milestone" value={query} onChange={e=>setQuery(e.target.value)} /></div>}
     {message && <p role="status">{message}</p>}
     <div ref={container} aria-label={view==='Gantt'?'Project Gantt chart':'Project task list'}
     style={{width:'100%',height:expanded?'calc(100dvh - 100px)':Math.min(540,Math.max(250,tasks.length*40+95))}}/>
