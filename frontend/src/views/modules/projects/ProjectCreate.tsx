@@ -178,8 +178,13 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     if (step === 0 && (!draft.team.length || teamState !== 'ready' || draft.team.some(member=>!members.some(option=>option.id===member.userId && option.status==='ACTIVE')))) {
       setError('Select at least one active project team member to continue.'); return;
     }
-    if (step >= 1 && draft.timeline.some(item=>!item.title.trim() || !item.start || !item.end || item.end < item.start)) {
-      setEditing(draft.timeline.findIndex(item=>!item.title.trim() || !item.start || !item.end || item.end<item.start));setError('Enter an activity name and valid dates for each timeline row.'); return;
+    if (step >= 1 && draft.timeline.some(item=>!item.title.trim() || !item.start || !item.end || item.end < item.start ||
+      (!item.milestone && (!Number.isFinite(item.plannedHours) || (item.plannedHours ?? 0) < 0 || !Number.isInteger((item.plannedHours ?? 0) * 4))) ||
+      (!item.milestone && (!Number.isInteger(item.duration ?? 0) || (item.duration ?? 0) < 1 || (item.duration ?? 0) > 3650)))) {
+      setEditing(draft.timeline.findIndex(item=>!item.title.trim() || !item.start || !item.end || item.end<item.start ||
+        (!item.milestone && (!Number.isFinite(item.plannedHours) || (item.plannedHours ?? 0) < 0 || !Number.isInteger((item.plannedHours ?? 0) * 4))) ||
+        (!item.milestone && (!Number.isInteger(item.duration ?? 0) || (item.duration ?? 0) < 1 || (item.duration ?? 0) > 3650))));
+      setError('Enter a valid activity name, dates, duration and quarter-hour estimate for each timeline row.'); return;
     }
     if (endDate && startDate && endDate < startDate) {
       setError('Target completion must be after the start date.');
@@ -379,7 +384,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     </div>}
 {step>0 && <button type="button" className="pmo-control quiet" disabled={busy} onClick={()=>{setStep(step-1);setError('');}}>Back</button>}
         <button type="button" className="pmo-control primary" disabled={busy || name.trim().length<2 || !liveMode || revisionLoading || Boolean(revise && !original)}
-          onClick={event=>{const form=event.currentTarget.form;if(form?.reportValidity())void submitWizard();}}>
+          onClick={()=>void submitWizard()}>
           {busy?'Submitting…':step===2?'Submit project for approval':'Next'}</button></div>
     </form>}
     </div></div>
