@@ -90,7 +90,7 @@ export class ReviewsController {
     if (module && !kinds[module]) throw new BadRequestException('Unknown approval module');
     const ownerPermissions: Record<string,string> = {users:'users.view',parameters:'parameters.view',hr:'hr.view',audit:'audit.view'};
     if (module && ownerPermissions[module] && !req.principal.permissions.includes(ownerPermissions[module])) throw new ForbiddenException('Module access required');
-    if (module && ['admin', ...Object.keys(ownerPermissions)].includes(module) && !req.principal.permissions.includes('adminreviews.view')) throw new ForbiddenException('Admin approvals view permission required');
+    if (module && ['admin', ...Object.keys(ownerPermissions)].includes(module) && req.principal.role !== 'ADMIN' && !req.principal.permissions.includes('adminreviews.view')) throw new ForbiddenException('Admin approvals view permission required');
     const allowedKinds = Object.keys(checkerPermission).filter(kind => kinds.admin.includes(kind)
       ? req.principal.role === 'ADMIN' && req.principal.permissions.includes('adminreviews.approve')
       : req.principal.permissions.includes(checkerPermission[kind]));
