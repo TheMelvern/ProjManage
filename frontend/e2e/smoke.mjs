@@ -208,6 +208,8 @@ try {
     await taskAssignee.click();
     await page.getByRole('option').first().click();
   }
+  const invalidCount=await page.locator('#project-charter-form :invalid').count();
+  if (invalidCount) throw new Error('Project schedule has '+invalidCount+' invalid native controls before Next');
   await page.getByRole('button',{name:'Next',exact:true}).click();
   try {
     await page.getByRole('heading',{name:'Review project'}).waitFor({timeout:5000});
