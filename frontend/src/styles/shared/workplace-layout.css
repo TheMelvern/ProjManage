@@ -652,3 +652,79 @@
   display: inline-grid; place-items: center; width: 21px; height: 21px; flex: none;
   border-radius: 5px; color: white; background: #292929; font-size: 15px;
 }
+
+
+/* Unified PMO Portal search control */
+.app-shell :is(.workspace-search, .search-field-shell) {
+  box-sizing: border-box;
+  min-height: 40px;
+  gap: 8px;
+  padding-inline: 11px;
+  border: 1px solid var(--pmo-border);
+  border-radius: 10px;
+  background: var(--pmo-surface);
+  color: var(--pmo-muted);
+  font-family: var(--pmo-font-body);
+  transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+.app-shell :is(.workspace-search, .search-field-shell) > .pmo-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  color: var(--pmo-muted);
+}
+.app-shell :is(.workspace-search, .search-field-shell) input[type="search"] {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 0;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--pmo-text);
+  font-family: var(--pmo-font-body);
+  font-size: var(--pmo-type-body);
+  font-weight: var(--pmo-weight-normal);
+  line-height: 1.4;
+  appearance: none;
+}
+.app-shell :is(.workspace-search, .search-field-shell) input[type="search"]::placeholder {
+  color: var(--pmo-muted);
+  opacity: .78;
+}
+.app-shell :is(.workspace-search, .search-field-shell):focus-within {
+  border-color: var(--pmo-accent);
+  background: var(--pmo-surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pmo-accent) 12%, transparent);
+}
+.app-shell .workspace-search kbd {
+  flex: none;
+  border-color: var(--pmo-border);
+  background: var(--pmo-surface-alt);
+  color: var(--pmo-muted);
+}
+@media (min-width: 901px) {
+  .app-sidebar .workspace-search {
+    min-height: 40px;
+    margin: 0 10px 8px;
+    padding-inline: 11px;
+    border: 1px solid var(--pmo-border);
+    background: var(--pmo-surface);
+  }
+  .app-sidebar .workspace-search:focus-within {
+    border-color: var(--pmo-accent);
+    background: var(--pmo-surface);
+  }
+}
+@media (max-width: 600px) {
+  .app-shell :is(.workspace-search, .search-field-shell) {
+    min-height: 44px;
+  }
+  .app-shell :is(.workspace-search, .search-field-shell) input[type="search"] {
+    min-height: 42px;
+    font-size: 16px;
+  }
+}
