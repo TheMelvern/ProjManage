@@ -53,6 +53,8 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   const [view,setView] = useState<'List'|'Kanban'|'Gantt'>();
   const [editing,setEditing] = useState<number | null>(null);
   const [memberSearch,setMemberSearch] = useState('');
+  const [memberPickerOpen,setMemberPickerOpen] = useState(false);
+  const memberPickerRef = useRef<HTMLDivElement>(null);
   const [step,setStep] = useState(0);
   const [members,setMembers] = useState<Member[]>([]);
   const [teamState,setTeamState] = useState<'loading'|'ready'|'failed'>('loading');
@@ -65,6 +67,21 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     }).catch(()=>{if(!controller.signal.aborted)setTeamState('failed');});
     return ()=>controller.abort();
   },[retry]);
+  useEffect(()=>{
+    if (!memberPickerOpen) return;
+    function closeOnPointer(event: PointerEvent) {
+      if (!memberPickerRef.current?.contains(event.target as Node)) setMemberPickerOpen(false);
+    }
+    function closeOnKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMemberPickerOpen(false);
+    }
+    document.addEventListener('pointerdown', closeOnPointer);
+    document.addEventListener('keydown', closeOnKey);
+    return ()=>{
+      document.removeEventListener('pointerdown', closeOnPointer);
+      document.removeEventListener('keydown', closeOnKey);
+    };
+  },[memberPickerOpen]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
@@ -242,16 +259,24 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
               </label>
             </div>
 
-            <div className="composer-grid composer-grid-three">
-              <div className="composer-field">
-                <span className="composer-label">Created by</span>
-                <div className="composer-readonly"><i className="member-avatar" aria-hidden="true">{(profile.name || profile.email || 'U').split(/\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase()}</i><span>{profile.name || profile.email || 'Current user'}</span></div>
-              </div>
+            <div className="composer-grid composer-grid-two">
               <label className="composer-field">Priority
                 <SmartSelect ariaLabel="Project priority" modelValue={draft.priority} options={['LOW','MEDIUM','HIGH','CRITICAL'].map(value=>({value,label:value[0]+value.slice(1).toLowerCase()}))} onChange={v=>update('priority',String(v))}/>
               </label>
               <label className="composer-field">Status
                 <SmartSelect ariaLabel="Project status" modelValue={draft.status} options={['PLANNING','ACTIVE','ON_HOLD','COMPLETED','CANCELLED'].map(value=>({value,label:value[0]+value.slice(1).toLowerCase().replace('_',' ')}))} onChange={v=>update('status',String(v))}/>
+              </label>
+            </div>
+
+            <div className="composer-grid composer-grid-three composer-secondary-fields">
+              <label className="composer-field">Client / business unit
+                <input value={client} onChange={event => update("client", event.target.value)} maxLength={140} placeholder="Internal or external customer" />
+              </label>
+              <label className="composer-field">Country
+                <input autoComplete="country-name" maxLength={100} value={draft.country} onChange={event=>update("country",event.target.value)} placeholder="e.g. Malaysia" />
+              </label>
+              <label className="composer-field">Project reference
+                <input value={reference} onChange={event => update("reference", event.target.value)} maxLength={40} placeholder="Internal reference" />
               </label>
             </div>
 
@@ -266,9 +291,10 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
                   </span>)}
                   {!team.length && <span className="member-token-placeholder">Add at least one project member</span>}
                 </div>
-                <details className="member-picker compact-member-picker">
-                  <summary aria-label="Add or manage project members" title="Add or manage project members"><Icon name="add"/><span>{team.length ? 'Manage' : 'Add member'}</span><Icon name="expand_more"/></summary>
-                  <div className="member-picker-body">
+                <div className="member-picker compact-member-picker" ref={memberPickerRef}>
+                  <button type="button" className="member-picker-trigger" aria-label="Add or manage project members" aria-expanded={memberPickerOpen}
+                    onClick={()=>setMemberPickerOpen(open=>!open)}><Icon name="add"/><span>{team.length ? 'Manage' : 'Add member'}</span><Icon name="expand_more"/></button>
+                  {memberPickerOpen && <div className="member-picker-body" role="dialog" aria-label="Add project members">
                     <div className="member-picker-head">
                       <div><strong>Add project members</strong><span>Select people and set their project role.</span></div>
                     </div>
@@ -287,21 +313,9 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
                     })}
                     {teamState==='ready' && draft.team.filter(item=>!members.some(m=>m.id===item.userId)).map(item=><label key={item.userId} className="team-option">
                       <input type="checkbox" checked onChange={()=>update('team',draft.team.filter(m=>m.userId!==item.userId))}/>{item.name} (unavailable)</label>)}
-                  </div>
-                </details>
+                  </div>}
+                </div>
               </div>
-            </div>
-
-            <div className="composer-grid composer-grid-three composer-secondary-fields">
-              <label className="composer-field">Client / business unit
-                <input value={client} onChange={event => update("client", event.target.value)} maxLength={140} placeholder="Internal or external customer" />
-              </label>
-              <label className="composer-field">Country
-                <input autoComplete="country-name" maxLength={100} value={draft.country} onChange={event=>update("country",event.target.value)} placeholder="e.g. Malaysia" />
-              </label>
-              <label className="composer-field">Project reference
-                <input value={reference} onChange={event => update("reference", event.target.value)} maxLength={40} placeholder="Internal reference" />
-              </label>
             </div>
 
             <label className="composer-field composer-span-all">Overview and outcome
