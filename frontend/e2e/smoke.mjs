@@ -197,6 +197,8 @@ try {
   assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'false');
   await memberPickerTrigger.click();
   await page.locator('.team-option input:enabled').first().check();
+  await memberPickerTrigger.click();
+  assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'false');
   await nextStep.click();
   await page.getByRole('radio',{name:/Waterfall/}).check();
   await page.getByRole('button',{name:'Add task'}).click();
