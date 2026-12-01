@@ -312,8 +312,8 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
                       return <div key={member.id} className={selected ? "plan-member selected" : "plan-member"}><label className="team-option"><input type="checkbox" checked={selected} disabled={!selected && member.status!=='ACTIVE'}
                         onChange={()=>update('team', selected ? draft.team.filter(item=>item.userId!==member.id) : [...draft.team,{userId:member.id,name:member.name,projectRole:"Team member",plannedHours:0}])} />
                         <i className="member-avatar" aria-hidden="true">{member.name.split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</i><span className="member-option-copy"><strong>{member.name}</strong><small>{member.status==='ACTIVE'?(member.department || 'Workspace member'):member.status.toLowerCase()}</small></span></label>
-                        {selected && <label className="plan-role"><span>Role</span><input maxLength={80} aria-label={'Project role for '+member.name} value={draft.team.find(item=>item.userId===member.id)?.projectRole ?? 'Team member'}
-                          onChange={event=>update('team', draft.team.map(item=>item.userId===member.id ? {...item,projectRole:event.target.value} : item))} /></label>}
+                        {selected && <label className="plan-role"><span className="plan-role-label"><Icon name="badge"/><span>Project role</span></span><span className="plan-role-control"><input maxLength={80} aria-label={'Project role for '+member.name} value={draft.team.find(item=>item.userId===member.id)?.projectRole ?? 'Team member'}
+                          onChange={event=>update('team', draft.team.map(item=>item.userId===member.id ? {...item,projectRole:event.target.value} : item))} /><Icon name="edit"/></span></label>}
                       </div>;
                     })}
                     {teamState==='ready' && draft.team.filter(item=>!members.some(m=>m.id===item.userId)).map(item=><label key={item.userId} className="team-option">
