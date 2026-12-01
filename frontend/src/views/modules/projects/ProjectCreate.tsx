@@ -298,7 +298,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
                 </div>
                 <div className="member-picker compact-member-picker" ref={memberPickerRef}>
                   <button type="button" className="member-picker-trigger" aria-label="Add or manage project members" aria-expanded={memberPickerOpen}
-                    onClick={()=>setMemberPickerOpen(open=>!open)}><Icon name="add"/><span>{team.length ? 'Manage' : 'Add member'}</span><Icon name="expand_more"/></button>
+                    onClick={()=>setMemberPickerOpen(open=>!open)}><span className="member-picker-trigger-icons"><Icon name="groups"/><Icon name="add"/></span></button>
                   {memberPickerOpen && <div className="member-picker-body" role="dialog" aria-label="Add project members">
                     <div className="member-picker-head">
                       <div><strong>Add project members</strong><span>Select people and set their project role.</span></div>

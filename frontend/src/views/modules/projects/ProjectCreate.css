@@ -599,7 +599,7 @@
   font-weight:400;
 }
 .setup-studio .compact-member-picker {
-  position:relative;
+  position:static;
   flex:none;
   overflow:visible;
   border:0;
@@ -607,19 +607,52 @@
   background:transparent;
 }
 .setup-studio .compact-member-picker>.member-picker-trigger {
-  display:flex;
-  align-items:center;
-  gap:5px;
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:32px;
   min-height:32px;
-  padding:5px 8px;
-  border-radius:6px;
+  padding:0;
+  border:1px solid color-mix(in srgb,var(--pmo-accent) 14%,var(--pmo-border));
+  border-radius:9px;
   cursor:pointer;
   list-style:none;
   color:var(--pmo-accent-ink);
   background:var(--pmo-action-tint);
-  font-size:11px;
-  font-weight:650;
-  white-space:nowrap;
+  box-shadow:0 1px 2px rgb(15 23 42 / 4%);
+  transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+.setup-studio .compact-member-picker>.member-picker-trigger:hover {
+  border-color:color-mix(in srgb,var(--pmo-accent) 28%,var(--pmo-border));
+  background:color-mix(in srgb,var(--pmo-action-tint) 82%,var(--pmo-surface));
+  box-shadow:0 4px 12px rgb(15 23 42 / 8%);
+  transform:translateY(-1px);
+}
+.setup-studio .compact-member-picker>.member-picker-trigger:focus-visible {
+  outline:none;
+  border-color:var(--pmo-accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--pmo-accent) 12%,transparent);
+}
+.setup-studio .member-picker-trigger-icons {
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:21px;
+  height:18px;
+}
+.setup-studio .member-picker-trigger-icons .pmo-icon:first-child {
+  width:17px;
+  height:17px;
+}
+.setup-studio .member-picker-trigger-icons .pmo-icon:last-child {
+  position:absolute;
+  right:-3px;
+  top:-3px;
+  width:10px;
+  height:10px;
+  padding:1px;
+  border-radius:999px;
+  background:var(--pmo-action-tint);
 }
 .setup-studio .compact-member-picker>.member-picker-trigger::-webkit-details-marker {display:none}
 .setup-studio .compact-member-picker>.member-picker-trigger .pmo-icon:last-child {
@@ -631,9 +664,10 @@
 .setup-studio .compact-member-picker .member-picker-body {
   position:absolute;
   top:calc(100% + 8px);
+  left:0;
   right:0;
   z-index:30;
-  width:min(620px,calc(100vw - 64px));
+  width:auto;
   max-height:360px;
   overflow:auto;
   padding:12px;
@@ -738,7 +772,7 @@
 
 /* Refined project member picker */
 .setup-studio .compact-member-picker .member-picker-body {
-  width:min(440px,calc(100vw - 48px));
+  width:auto;
   max-height:420px;
   padding:10px;
   border-radius:14px;
