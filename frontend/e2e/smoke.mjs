@@ -176,7 +176,7 @@ try {
   await page.getByRole('link',{name:/Create project/}).click();
   await page.getByRole('heading',{name:'Create a project'}).waitFor();
   const composer=page.locator('.project-composer');
-  assert.equal(await composer.getByText('Created by',{exact:true}).count(),1,'Created by should appear once');
+  assert.equal(await composer.getByText('Created by',{exact:true}).count(),0,'Create project should not render creator metadata');
   const composerFamily=await composer.evaluate(el=>getComputedStyle(el).fontFamily);
   const bodyFamily=await page.locator('body').evaluate(el=>getComputedStyle(el).fontFamily);
   assert.equal(composerFamily,bodyFamily,'Project composer must use the shared system typeface');
@@ -186,7 +186,17 @@ try {
   const membersTop=await page.getByText('Project members',{exact:false}).first().evaluate(el=>el.getBoundingClientRect().top);
   assert.ok(clientTop<membersTop,'Business metadata should appear before project members');
   await page.getByLabel('Project name').fill('Approved Browser Project');
-  await page.getByText('Draft saved in this browser tab').waitFor();
+  const discardDraft=page.getByRole('button',{name:'Discard draft',exact:true});
+  await discardDraft.waitFor();
+  assert.equal(await page.getByText('Draft saved in this browser tab',{exact:true}).count(),0,'Draft status copy should not be rendered');
+  assert.equal(await page.getByText('Project details stay editable until the request is submitted for approval.',{exact:true}).count(),0,'Redundant project footer copy should not be rendered');
+  const footer=page.locator('.charter-actions');
+  const footerDisplay=await footer.evaluate(el=>getComputedStyle(el).display);
+  assert.equal(footerDisplay,'flex','Project actions should use the aligned footer layout');
+  const discardBox=await discardDraft.boundingBox();
+  const nextBoxBeforeReload=await page.getByRole('button',{name:'Next',exact:true}).boundingBox();
+  assert.ok(discardBox && nextBoxBeforeReload && discardBox.x < nextBoxBeforeReload.x,'Discard draft should sit immediately before the primary action');
+  assert.ok(discardBox && nextBoxBeforeReload && Math.abs(discardBox.y-nextBoxBeforeReload.y)<8,'Footer actions should share the same baseline');
   await page.reload();
   assert.equal(await page.getByLabel('Project name').inputValue(),'Approved Browser Project');
   await page.getByLabel('Client / business unit').fill('E2E Business Unit');
