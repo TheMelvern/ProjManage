@@ -25,6 +25,7 @@ import { PortfolioOverview } from './views/modules/projects/pmoDashboard/Portfol
 import { MyWork } from './views/modules/MyWork';
 import { DemoJourney } from './views/modules/DemoJourney';
 import { WorkplaceHome } from './views/modules/WorkplaceHome';
+import { SystemErrorBoundary } from './components/SystemErrorBoundary';
 
 function PublicLayout() {
   if (localStorage.getItem('access_token')) return <Navigate to="/portfolio" replace />;
@@ -143,7 +144,7 @@ const aliases = {
   '/admin/workflows': '/admin/parameters', '/admin/access': '/admin/users', '/workspace': '/projects',
 };
 const router = createHashRouter([
-  { element: <PublicLayout />, children: [
+  { element: <PublicLayout />, errorElement: <SystemErrorBoundary />, children: [
     { path: '/login', element: <LoginRoute /> },
     { path: '/signup', element: <SignupRoute /> },
     { path: '/verify-email', element: <AccountRoute mode="verify" /> },
@@ -152,7 +153,7 @@ const router = createHashRouter([
     { path: '/accept-invitation', element: <AccountRoute mode="invite" /> },
     { path: '/reset-password', element: <AccountRoute mode="reset" /> },
   ] },
-  { element: <App />, children: [
+  { element: <App />, errorElement: <SystemErrorBoundary />, children: [
     ...Object.entries(aliases).map(([path, to]) => ({ path, element: <Navigate replace to={to} /> })),
     { path: '/notifications', element: <NotificationRoute /> },
     { path: '/workplace', element: <WorkplaceRoute /> },
