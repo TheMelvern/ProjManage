@@ -16,7 +16,27 @@
 .compact-project-gantt .gantt_task_line.plan-summary {background:#23985e;height:6px!important;margin-top:4px;border-radius:1px}
 .compact-project-gantt .gantt_task_line.plan-milestone .gantt_task_content {background:var(--pmo-surface);border:2px solid #229e70;box-sizing:border-box}
 .compact-project-gantt .gantt_task_cell.schedule-weekend {background:color-mix(in srgb,var(--pmo-accent) 5%,var(--pmo-surface))}
-.compact-project-gantt .schedule-today {background:var(--pmo-accent);width:2px}
+.compact-project-gantt .gantt_task {position:relative}
+.compact-project-gantt .schedule-today {
+  position:absolute;
+  bottom:0;
+  z-index:4;
+  width:2px;
+  pointer-events:none;
+  background:var(--pmo-accent);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--pmo-surface) 55%,transparent);
+}
+.compact-project-gantt .schedule-today::before {
+  content:'';
+  position:absolute;
+  top:-3px;
+  left:50%;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--pmo-accent);
+  transform:translateX(-50%);
+}
 .compact-project-gantt .gantt_container {border:1px solid var(--pmo-border);border-radius:7px;--dhx-gantt-border-color:var(--pmo-border)}
 .schedule-state {display:inline-flex;align-items:center;gap:5px}.schedule-state:before,.planning-status:before{content:'';width:6px;height:6px;border-radius:50%;background:#40aa79}
 .plan-filter{padding:0 0 8px;max-width:320px}.plan-filter .search-field-shell{width:100%}
