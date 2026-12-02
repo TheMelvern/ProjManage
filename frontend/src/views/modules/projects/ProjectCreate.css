@@ -901,6 +901,13 @@
   font-weight:var(--pmo-weight-semibold);
   line-height:1.35;
 }
+.setup-studio .compact-member-picker .plan-role-control input:focus,
+.setup-studio .compact-member-picker .plan-role-control input:focus-visible {
+  border:0 !important;
+  outline:none !important;
+  outline-offset:0 !important;
+  box-shadow:none !important;
+}
 @media(max-width:620px) {
   .setup-studio .compact-member-picker .member-picker-body {
     left:12px;
