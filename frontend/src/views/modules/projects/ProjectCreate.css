@@ -19,7 +19,7 @@
 .setup-studio .charter-steps [aria-current] button {background:var(--pmo-accent-soft);color:var(--pmo-accent-ink)}
 .charter-steps svg {width:14px}
 .setup-studio .studio-sheet {padding:0;background:var(--pmo-surface);min-width:0}
-.setup-studio .sheet-head,.setup-studio .task-list-heading,.setup-studio .charter-actions,.setup-studio .project-draft-note,.setup-studio .method-line,.setup-studio .team-option,.setup-studio .member-search,.setup-studio .allocation-total {display:flex;align-items:center;gap:10px}
+.setup-studio .sheet-head,.setup-studio .task-list-heading,.setup-studio .method-line,.setup-studio .team-option,.setup-studio .member-search,.setup-studio .allocation-total {display:flex;align-items:center;gap:10px}
 .setup-studio .sheet-head {border-bottom:1px solid var(--pmo-border);padding:4px 0 14px;margin-bottom:18px}
 .setup-studio .sheet-head h2,.setup-studio .task-list-heading h3 {margin:0}
 .setup-studio .sheet-head>svg {color:var(--pmo-accent-ink)}
@@ -48,16 +48,13 @@
 .setup-studio .plan-member {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(140px,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--pmo-border)}
 .setup-studio .team-option {font-size:14px;cursor:pointer}
 .member-avatar {display:grid;place-items:center;width:30px;height:30px;flex:none;background:var(--pmo-accent-soft);color:var(--pmo-accent-ink);border-radius:50%;font-size:12px;font-weight:600;font-style:normal}
-.setup-studio .charter-actions {margin-top:22px;border-top:1px solid var(--pmo-border);padding:12px 0;justify-content:flex-end;flex-wrap:wrap}
-.setup-studio .project-draft-note {margin-right:auto;font-size:11px;color:var(--pmo-muted)}
-.setup-studio .project-draft-note button {min-height:24px;padding:2px 5px;border:none;background:transparent;font-size:12px;box-shadow:none}
 .setup-studio .review-identity {background:var(--pmo-accent-soft);padding:14px 18px;border-radius:8px}
 .setup-studio .review-identity h3 {margin:0 0 5px;overflow-wrap:anywhere}
 .setup-studio .review-identity span,.setup-studio dt {color:var(--pmo-muted);font-size:13px}
 .setup-studio dl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .setup-studio dd {margin:3px 0;overflow-wrap:anywhere}
 
-@media(max-width:620px){.setup-studio :is(.field-grid,.activity-row,.plan-member,dl){grid-template-columns:1fr}.setup-studio .project-draft-note{width:100%}.setup-studio .team-plan{font-size:12px}}
+@media(max-width:620px){.setup-studio :is(.field-grid,.activity-row,.plan-member,dl){grid-template-columns:1fr}.setup-studio .team-plan{font-size:12px}}
 
 .setup-studio .selected-team {display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0 0 12px}
 .selected-team li {display:inline-flex;align-items:center;gap:5px;padding:2px 4px 2px 9px;border:1px solid var(--pmo-border);border-radius:6px;background:var(--pmo-surface-alt);font-size:12px}
@@ -360,10 +357,6 @@
   background:var(--pmo-action-tint);
   color:var(--pmo-accent-ink);
 }
-.setup-studio .charter-actions {
-  max-width:1120px;
-  margin-inline:auto;
-}
 
 @media(max-width:760px) {
   .setup-studio .project-info-intro {
@@ -431,19 +424,6 @@
   color:var(--pmo-muted);
   font-size:12px;
   line-height:1.45;
-}
-.composer-created-by {
-  display:grid;
-  justify-items:end;
-  gap:2px;
-  flex:none;
-  font-size:11px;
-  color:var(--pmo-muted);
-}
-.composer-created-by strong {
-  color:var(--pmo-text);
-  font-size:12px;
-  font-weight:650;
 }
 .setup-studio .composer-body {
   display:grid;
@@ -672,24 +652,6 @@
 .setup-studio .composer-secondary-fields {
   padding-top:2px;
 }
-.setup-studio .project-composer-note {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:16px;
-  padding:11px 24px;
-  border-top:1px solid var(--pmo-border);
-  color:var(--pmo-muted);
-  background:color-mix(in srgb,var(--pmo-surface-alt) 45%,transparent);
-  font-size:10px;
-}
-.setup-studio .project-composer-note span:first-child {
-  white-space:nowrap;
-}
-.setup-studio .charter-actions {
-  width:min(100%,980px);
-  max-width:none;
-}
 .setup-studio .project-info-step {
   max-width:none;
 }
@@ -699,9 +661,6 @@
     align-items:flex-start;
     flex-direction:column;
     gap:8px;
-  }
-  .composer-created-by {
-    justify-items:start;
   }
   .setup-studio .composer-grid-three {
     grid-template-columns:1fr 1fr;
@@ -746,11 +705,6 @@
   }
   .setup-studio .compact-member-picker .plan-member {
     grid-template-columns:1fr;
-  }
-  .setup-studio .project-composer-note {
-    align-items:flex-start;
-    flex-direction:column;
-    padding-inline:16px;
   }
 }
 
@@ -943,15 +897,12 @@
   font-size:var(--pmo-type-body);
   line-height:var(--pmo-line-body);
 }
-.setup-studio .composer-created-by,
-.setup-studio .project-composer-note,
 .setup-studio .member-picker-head span,
 .setup-studio .member-option-copy small,
 .setup-studio .compact-member-picker .plan-role-label {
   font-size:var(--pmo-type-caption);
   line-height:1.4;
 }
-.setup-studio .composer-created-by strong,
 .setup-studio .member-picker-head strong,
 .setup-studio .member-option-copy strong {
   font-size:var(--pmo-type-label);
@@ -983,4 +934,53 @@
 }
 .setup-studio .compact-member-picker .plan-role input {
   font-size:var(--pmo-type-label) !important;
+}
+
+
+/* Project wizard footer: actions only, aligned to the composer. */
+.setup-studio .charter-actions {
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  width:min(100%,980px);
+  max-width:none;
+  margin:18px auto 0;
+  padding:14px 0 0;
+  border-top:1px solid var(--pmo-border);
+}
+.setup-studio .charter-actions-start,
+.setup-studio .charter-actions-end {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.setup-studio .charter-actions-end {
+  margin-left:auto;
+}
+.setup-studio .charter-actions .pmo-control {
+  min-height:40px;
+}
+.setup-studio .charter-actions .primary {
+  order:0;
+  min-width:92px;
+}
+.setup-studio .charter-actions .quiet {
+  background:var(--pmo-surface);
+}
+@media(max-width:620px) {
+  .setup-studio .charter-actions {
+    align-items:stretch;
+    flex-direction:column;
+    padding-top:12px;
+  }
+  .setup-studio .charter-actions-start,
+  .setup-studio .charter-actions-end {
+    width:100%;
+  }
+  .setup-studio .charter-actions-end {
+    justify-content:flex-end;
+    margin-left:0;
+  }
 }
