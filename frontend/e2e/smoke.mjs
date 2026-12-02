@@ -197,6 +197,8 @@ try {
   await page.getByRole('dialog',{name:'Planned start date'}).getByRole('button',{name:'Today'}).click();
   const nextStep = page.getByRole('button',{name:'Next',exact:true});
   const memberPickerTrigger=page.getByRole('button',{name:'Add or manage project members'});
+  const memberTriggerBox=await memberPickerTrigger.boundingBox();
+  assert.ok(memberTriggerBox && memberTriggerBox.width<=36 && memberTriggerBox.height<=36,'Member action should remain a compact integrated icon control');
   await memberPickerTrigger.click();
   await page.getByRole('dialog',{name:'Add project members'}).waitFor();
   assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'true');
@@ -208,6 +210,12 @@ try {
   const projectRole=page.locator('.plan-role input').first();
   await projectRole.fill('Delivery lead');
   assert.equal(await projectRole.inputValue(),'Delivery lead','Selected member role should remain directly editable');
+  const roleInputFocus=await projectRole.evaluate(el=>({outline:getComputedStyle(el).outlineStyle,shadow:getComputedStyle(el).boxShadow}));
+  assert.equal(roleInputFocus.outline,'none','Role input should not draw a second focus outline');
+  assert.equal(roleInputFocus.shadow,'none','Role input should leave focus treatment to its parent control');
+  const roleControlFocus=await page.locator('.plan-role-control').first().evaluate(el=>({outline:getComputedStyle(el).outlineStyle,width:getComputedStyle(el).outlineWidth}));
+  assert.equal(roleControlFocus.outline,'solid','Role control should expose one system focus surface');
+  assert.equal(roleControlFocus.width,'1px','Role control focus outline should stay subtle');
   await memberPickerTrigger.click();
   assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'false');
   await nextStep.click();
