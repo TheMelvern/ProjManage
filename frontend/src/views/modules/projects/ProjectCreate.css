@@ -831,13 +831,15 @@
   background:var(--pmo-surface);
   box-shadow:0 0 0 3px color-mix(in srgb,var(--pmo-accent) 8%,transparent);
 }
-.setup-studio .compact-member-picker .plan-role-control>.pmo-icon {
-  width:15px;
-  height:15px;
+.setup-studio .compact-member-picker .plan-role-control>.pmo-icon,
+.setup-studio .compact-member-picker .plan-role-control>svg {
+  width:14px;
+  height:14px;
   flex:none;
   color:var(--pmo-muted);
 }
-.setup-studio .compact-member-picker .plan-role:focus-within .plan-role-control>.pmo-icon {
+.setup-studio .compact-member-picker .plan-role:focus-within .plan-role-control>.pmo-icon,
+.setup-studio .compact-member-picker .plan-role:focus-within .plan-role-control>svg {
   color:var(--pmo-accent);
 }
 .setup-studio .compact-member-picker .plan-role-control input {
