@@ -172,12 +172,22 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   }
 
   async function submitWizard() {
-    if (submitting.current || !liveMode || name.trim().length < 2 || revisionLoading || (revise && !original)) return;
+    if (submitting.current || !liveMode || revisionLoading || (revise && !original)) return;
     setError('');
-    if (step === 0 && (!startDate || !client.trim() || !draft.country.trim())) {
-      setError('Complete all required project information before continuing.'); return;
+    if (step === 0) {
+      const missing = [
+        name.trim().length < 2 && 'Project name',
+        !startDate && 'Planned start',
+        !client.trim() && 'Client / business unit',
+        !draft.country.trim() && 'Country',
+        !draft.team.length && 'Project members',
+      ].filter(Boolean) as string[];
+      if (missing.length) {
+        setError('Complete the required fields: ' + missing.join(', ') + '.');
+        return;
+      }
     }
-    if (step === 0 && (!draft.team.length || teamState !== 'ready' || draft.team.some(member=>!members.some(option=>option.id===member.userId && option.status==='ACTIVE')))) {
+    if (step === 0 && (teamState !== 'ready' || draft.team.some(member=>!members.some(option=>option.id===member.userId && option.status==='ACTIVE')))) {
       setError('Select at least one active project team member to continue.'); return;
     }
     if (step >= 1 && draft.timeline.some(item=>!item.title.trim() || !item.start || !item.end || item.end < item.start ||
@@ -237,7 +247,10 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
       <li key={label} aria-current={index===step?'step':undefined}><button type="button" disabled={index>=step || busy}
         onClick={()=>{setError('');setStep(index);}}><span>{index<step ? <Icon name="check"/> : index+1}</span>{label}</button></li>)}</ol>}
     <div className="setup-content">
-    {error && <p className="alert error" role="alert">{error}</p>}
+    {error && <aside className="project-validation" role="alert">
+      <span className="project-validation-mark" aria-hidden="true"><Icon name="warning_amber"/></span>
+      <span className="project-validation-copy"><strong>Action needed</strong><span>{error}</span></span>
+    </aside>}
     {success ? <section className="success-card" role="status"><Icon name="task_alt" /><h2>Project submitted for approval</h2><p>Your project charter is pending independent review. Once approved, its Project Workspace will appear among the project cards.</p><div className="actions"><a href={link(submittedId ? "/projects/approvals/" + encodeURIComponent(submittedId) : "/projects/approvals")}>Track approval</a><a href={link("/projects")}>Back to projects</a></div></section>
     : <form id="project-charter-form" onSubmit={event=>{event.preventDefault();void submitWizard();}} className="charter-wizard">
       <div className="main-fields">
@@ -246,7 +259,6 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
           <header className="project-composer-head">
             <div>
               <h2 id="project-info-title">Project information</h2>
-              <p>Set the core project details before building the workflow and schedule.</p>
             </div>
           </header>
 
@@ -379,7 +391,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
         </div>
         <div className="charter-actions-end">
           {draftSaved && <button type="button" className="pmo-control quiet" onClick={discardDraft} disabled={busy}>Discard draft</button>}
-          <button type="button" className="pmo-control primary" disabled={busy || name.trim().length<2 || !liveMode || revisionLoading || Boolean(revise && !original)}
+          <button type="button" className="pmo-control primary" disabled={busy || !liveMode || revisionLoading || Boolean(revise && !original)}
             onClick={()=>void submitWizard()}>
             {busy?'Submitting…':step===2?'Submit project for approval':'Next'}</button>
         </div>
