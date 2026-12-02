@@ -616,36 +616,35 @@
 .setup-studio .compact-member-picker>.member-picker-trigger {
   display:grid;
   place-items:center;
-  width:40px;
-  height:40px;
-  min-height:40px;
+  width:34px;
+  height:34px;
+  min-height:34px;
   padding:0;
-  border:1px solid transparent;
-  border-radius:10px;
+  border:0;
+  border-radius:9px;
   cursor:pointer;
   color:var(--pmo-accent-ink);
-  background:var(--pmo-action-tint);
+  background:transparent;
   box-shadow:none;
-  transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease;
+  transition:background-color .15s ease,color .15s ease,transform .15s ease;
 }
 .setup-studio .compact-member-picker>.member-picker-trigger:hover {
-  border-color:color-mix(in srgb,var(--pmo-accent) 18%,var(--pmo-border));
-  background:var(--pmo-accent-soft);
-  transform:translateY(-1px);
+  background:color-mix(in srgb,var(--pmo-text) 6%,transparent);
+  transform:none;
 }
 .setup-studio .compact-member-picker>.member-picker-trigger[aria-expanded=true] {
-  border-color:color-mix(in srgb,var(--pmo-accent) 24%,var(--pmo-border));
   background:var(--pmo-accent-soft);
+  color:var(--pmo-accent-ink);
 }
 .setup-studio .compact-member-picker>.member-picker-trigger:focus-visible {
-  outline:none;
-  border-color:var(--pmo-accent);
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--pmo-accent) 12%,transparent);
+  outline:2px solid var(--pmo-accent-ink) !important;
+  outline-offset:1px;
+  box-shadow:none !important;
 }
 .setup-studio .compact-member-picker>.member-picker-trigger .pmo-icon,
 .setup-studio .compact-member-picker>.member-picker-trigger svg {
-  width:19px;
-  height:19px;
+  width:18px;
+  height:18px;
 }
 .setup-studio .compact-member-picker .member-picker-body {
   position:absolute;
@@ -844,51 +843,57 @@
   font-weight:400;
 }
 .setup-studio .compact-member-picker .plan-role {
-  display:block;
+  display:grid;
+  gap:5px;
   min-width:0;
+}
+.setup-studio .compact-member-picker .plan-role-label {
+  color:var(--pmo-muted);
+  font-size:var(--pmo-type-caption);
+  font-weight:var(--pmo-weight-semibold);
+  line-height:1.2;
+}
+.setup-studio .compact-member-picker .plan-role:focus-within .plan-role-label {
+  color:var(--pmo-accent-ink);
 }
 .setup-studio .compact-member-picker .plan-role-control {
   display:flex;
   align-items:center;
-  gap:9px;
-  min-height:44px;
-  padding:6px 10px;
+  gap:8px;
+  min-height:38px;
+  padding:7px 10px;
   border:1px solid var(--pmo-border);
-  border-radius:10px;
+  border-radius:9px;
   background:var(--pmo-surface);
-  transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+  transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease;
+}
+.setup-studio .compact-member-picker .plan-role-control:hover {
+  border-color:color-mix(in srgb,var(--pmo-text) 18%,var(--pmo-border));
 }
 .setup-studio .compact-member-picker .plan-role-control:focus-within {
   border-color:var(--pmo-accent);
+  outline:1px solid var(--pmo-accent);
+  outline-offset:0;
   background:var(--pmo-surface);
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--pmo-accent) 10%,transparent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--pmo-accent) 8%,transparent);
 }
 .setup-studio .compact-member-picker .plan-role-control>.pmo-icon {
-  width:16px;
-  height:16px;
+  width:15px;
+  height:15px;
   flex:none;
+  color:var(--pmo-muted);
+}
+.setup-studio .compact-member-picker .plan-role:focus-within .plan-role-control>.pmo-icon {
   color:var(--pmo-accent);
 }
-.setup-studio .compact-member-picker .plan-role-stack {
-  display:grid;
-  flex:1;
-  min-width:0;
-  gap:1px;
-}
-.setup-studio .compact-member-picker .plan-role-caption {
-  color:var(--pmo-muted);
-  font-size:var(--pmo-type-caption);
-  font-weight:var(--pmo-weight-semibold);
-  line-height:1.15;
-}
-.setup-studio .compact-member-picker .plan-role-stack input {
+.setup-studio .compact-member-picker .plan-role-control input {
   width:100%;
   min-width:0;
   min-height:20px;
   padding:0;
   border:0 !important;
   border-radius:0;
-  outline:0;
+  outline:none !important;
   background:transparent !important;
   box-shadow:none !important;
   color:var(--pmo-text);
@@ -935,7 +940,7 @@
 .setup-studio .project-composer-note,
 .setup-studio .member-picker-head span,
 .setup-studio .member-option-copy small,
-.setup-studio .compact-member-picker .plan-role-caption {
+.setup-studio .compact-member-picker .plan-role-label {
   font-size:var(--pmo-type-caption);
   line-height:1.4;
 }
