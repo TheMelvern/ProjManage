@@ -230,6 +230,7 @@ try {
   await memberPickerTrigger.click();
   await page.locator('.team-option input:enabled').first().check();
   const projectRole=page.locator('.plan-role input').first();
+  assert.equal(await page.locator('.plan-role-control>svg').count(),1,'Project role should reuse the sourced add-member icon');
   await projectRole.fill('Delivery lead');
   assert.equal(await projectRole.inputValue(),'Delivery lead','Selected member role should remain directly editable');
   const roleInputFocus=await projectRole.evaluate(el=>({outline:getComputedStyle(el).outlineStyle,shadow:getComputedStyle(el).boxShadow}));
@@ -242,6 +243,10 @@ try {
   assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'false');
   await nextStep.click();
   await page.getByRole('radio',{name:/Waterfall/}).check();
+  await page.locator('.gantt_container').waitFor();
+  await page.locator('.schedule-today').waitFor({state:'attached'});
+  assert.equal(await page.getByText('Unexpected Application Error!',{exact:true}).count(),0,'Waterfall Gantt should not fall through to the router error page');
+  assert.equal(errors.some(message=>message.includes('addMarker')),false,'Community Gantt must not call the removed marker extension');
   await page.getByRole('button',{name:'Add task'}).click();
   await page.getByLabel('Task name',{exact:true}).fill('Discovery');
   await page.getByLabel('Start date',{exact:true}).fill('2026-12-01');
