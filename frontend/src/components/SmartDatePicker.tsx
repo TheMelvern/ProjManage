@@ -114,7 +114,7 @@ export function SmartDatePicker({ modelValue = '', id, ariaLabel, min, max, disa
       close();
     }}>
       <button id={id} ref={trigger} type="button" className="date-trigger" disabled={disabled}
-        aria-label={ariaLabel || 'Choose date'} aria-expanded={open} aria-haspopup="dialog"
+        aria-label={ariaLabel || 'Choose date'} aria-required={required || undefined} aria-expanded={open} aria-haspopup="dialog"
         onClick={() => {
           if (open) close();
           else {
