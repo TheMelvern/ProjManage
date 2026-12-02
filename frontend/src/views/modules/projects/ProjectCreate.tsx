@@ -175,6 +175,9 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   async function submitWizard() {
     if (submitting.current || !liveMode || name.trim().length < 2 || revisionLoading || (revise && !original)) return;
     setError('');
+    if (step === 0 && (!startDate || !client.trim() || !draft.country.trim())) {
+      setError('Complete all required project information before continuing.'); return;
+    }
     if (step === 0 && (!draft.team.length || teamState !== 'ready' || draft.team.some(member=>!members.some(option=>option.id===member.userId && option.status==='ACTIVE')))) {
       setError('Select at least one active project team member to continue.'); return;
     }
@@ -231,7 +234,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     {revisionLoading && <p role="status">Loading the returned charter…</p>}
     {original && <p className="notice">Revising a returned request. {original.comment && <strong>Checker: {original.comment}</strong>}</p>}
     <div className={success ? undefined : "project-setup-layout"}>
-    {!success && <ol className="charter-steps" aria-label="Project setup steps">{steps.map((label,index)=>
+    {!success && <ol className="charter-steps" aria-label="Project creation steps">{steps.map((label,index)=>
       <li key={label} aria-current={index===step?'step':undefined}><button type="button" disabled={index>=step || busy}
         onClick={()=>{setError('');setStep(index);}}><span>{index<step ? <Icon name="check"/> : index+1}</span>{label}</button></li>)}</ol>}
     <div className="setup-content">
@@ -243,7 +246,6 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
         <section className="project-composer" aria-labelledby="project-info-title">
           <header className="project-composer-head">
             <div>
-              <span className="project-info-kicker">Project setup</span>
               <h2 id="project-info-title">Project information</h2>
               <p>Set the core project details before building the workflow and schedule.</p>
             </div>
@@ -251,13 +253,13 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
           </header>
 
           <div className="composer-body">
-            <label className="composer-field composer-span-all">Project name <span className="required-asterisk" aria-hidden="true">*</span>
+            <label className="composer-field composer-span-all"><span className="composer-label-line">Project name <span className="required-asterisk" aria-hidden="true">*</span></span>
               <input value={name} onChange={event => update("name", event.target.value)} required minLength={2} maxLength={140} placeholder="e.g. Customer self-service portal" />
             </label>
 
             <div className="composer-grid composer-grid-two">
-              <label className="composer-field">Planned start
-                <SmartDatePicker modelValue={startDate} ariaLabel="Planned start date" onChange={value => update("startDate", value)} />
+              <label className="composer-field"><span className="composer-label-line">Planned start <span className="required-asterisk" aria-hidden="true">*</span></span>
+                <SmartDatePicker modelValue={startDate} ariaLabel="Planned start date" required onChange={value => update("startDate", value)} />
               </label>
               <label className="composer-field">Planned end
                 <SmartDatePicker modelValue={endDate} ariaLabel="Planned end date" onChange={value => update("endDate", value)} min={startDate} />
@@ -274,11 +276,11 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
             </div>
 
             <div className="composer-grid composer-grid-three composer-secondary-fields">
-              <label className="composer-field">Client / business unit
-                <input value={client} onChange={event => update("client", event.target.value)} maxLength={140} placeholder="Internal or external customer" />
+              <label className="composer-field"><span className="composer-label-line">Client / business unit <span className="required-asterisk" aria-hidden="true">*</span></span>
+                <input value={client} onChange={event => update("client", event.target.value)} required maxLength={140} placeholder="Internal or external customer" />
               </label>
-              <label className="composer-field">Country
-                <input autoComplete="country-name" maxLength={100} value={draft.country} onChange={event=>update("country",event.target.value)} placeholder="e.g. Malaysia" />
+              <label className="composer-field"><span className="composer-label-line">Country <span className="required-asterisk" aria-hidden="true">*</span></span>
+                <input autoComplete="country-name" required maxLength={100} value={draft.country} onChange={event=>update("country",event.target.value)} placeholder="e.g. Malaysia" />
               </label>
               <label className="composer-field">Project reference
                 <input value={reference} onChange={event => update("reference", event.target.value)} maxLength={40} placeholder="Internal reference" />
@@ -286,7 +288,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
             </div>
 
             <div className="composer-field composer-members">
-              <span className="composer-label">Project members <span className="required-asterisk" aria-hidden="true">*</span></span>
+              <span className="composer-label composer-label-line">Project members <span className="required-asterisk" aria-hidden="true">*</span></span>
               <div className="member-token-field">
                 <div className="member-token-list">
                   {team.map(member=><span className="member-token" key={member.userId}>
@@ -298,7 +300,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
                 </div>
                 <div className="member-picker compact-member-picker" ref={memberPickerRef}>
                   <button type="button" className="member-picker-trigger" aria-label="Add or manage project members" aria-expanded={memberPickerOpen}
-                    onClick={()=>setMemberPickerOpen(open=>!open)}><span className="member-picker-trigger-icons"><Icon name="groups"/><Icon name="add"/></span></button>
+                    onClick={()=>setMemberPickerOpen(open=>!open)}><Icon name="group_add"/></button>
                   {memberPickerOpen && <div className="member-picker-body" role="dialog" aria-label="Add project members">
                     <div className="member-picker-head">
                       <div><strong>Add project members</strong><span>Select people and set their project role.</span></div>
@@ -312,8 +314,8 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
                       return <div key={member.id} className={selected ? "plan-member selected" : "plan-member"}><label className="team-option"><input type="checkbox" checked={selected} disabled={!selected && member.status!=='ACTIVE'}
                         onChange={()=>update('team', selected ? draft.team.filter(item=>item.userId!==member.id) : [...draft.team,{userId:member.id,name:member.name,projectRole:"Team member",plannedHours:0}])} />
                         <i className="member-avatar" aria-hidden="true">{member.name.split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</i><span className="member-option-copy"><strong>{member.name}</strong><small>{member.status==='ACTIVE'?(member.department || 'Workspace member'):member.status.toLowerCase()}</small></span></label>
-                        {selected && <label className="plan-role"><span className="plan-role-label"><Icon name="badge"/><span>Project role</span></span><span className="plan-role-control"><input maxLength={80} aria-label={'Project role for '+member.name} value={draft.team.find(item=>item.userId===member.id)?.projectRole ?? 'Team member'}
-                          onChange={event=>update('team', draft.team.map(item=>item.userId===member.id ? {...item,projectRole:event.target.value} : item))} /><Icon name="edit"/></span></label>}
+                        {selected && <label className="plan-role"><span className="plan-role-control"><Icon name="badge"/><span className="plan-role-stack"><span className="plan-role-caption">Role</span><input maxLength={80} aria-label={'Project role for '+member.name} value={draft.team.find(item=>item.userId===member.id)?.projectRole ?? 'Team member'}
+                          onChange={event=>update('team', draft.team.map(item=>item.userId===member.id ? {...item,projectRole:event.target.value} : item))} /></span></span></label>}
                       </div>;
                     })}
                     {teamState==='ready' && draft.team.filter(item=>!members.some(m=>m.id===item.userId)).map(item=><label key={item.userId} className="team-option">
