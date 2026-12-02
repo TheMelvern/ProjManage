@@ -13,6 +13,33 @@ function htmlText(text:string) {
   return text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 }
 
+function installTodayIndicator(chart:GanttStatic,host:HTMLElement) {
+  let indicator:HTMLDivElement|null=null;
+  const sync=()=>{
+    const timeline=host.querySelector<HTMLElement>('.gantt_task');
+    if(!timeline)return;
+    if(!indicator || !indicator.isConnected){
+      indicator=document.createElement('div');
+      indicator.className='schedule-today';
+      indicator.setAttribute('aria-hidden','true');
+      timeline.appendChild(indicator);
+    }
+    const position=chart.posFromDate(new Date());
+    const scroll=chart.getScrollState();
+    const visibleWidth=scroll.inner_width ?? timeline.clientWidth;
+    if(position == null || position<scroll.x || position>scroll.x+visibleWidth){
+      indicator.hidden=true;
+      return;
+    }
+    indicator.hidden=false;
+    indicator.style.left=(position-scroll.x)+'px';
+    indicator.style.top=(chart.config.scale_height ?? 0)+'px';
+  };
+  chart.attachEvent('onGanttRender',sync);
+  chart.attachEvent('onGanttScroll',sync);
+  return {sync,remove:()=>indicator?.remove()};
+}
+
 export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,edit,change}:ScheduleProps) {
   const container=useRef<HTMLDivElement>(null);
   const instance=useRef<GanttStatic|null>(null);
@@ -45,8 +72,6 @@ export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,ed
     const chart=Gantt.getGanttInstance();
     instance.current=chart;
     chart.setSkin(document.documentElement.dataset.theme==='dark'?'dark':'terrace');
-    chart.plugins({marker:true});
-    chart.addMarker({start_date:new Date(),css:'schedule-today',title:'Today'});
     chart.templates.task_text=()=>'';
     chart.templates.timeline_cell_class=(_task,date)=>[0,6].includes(date.getDay())?'schedule-weekend':'';
     chart.config.readonly=!writable;
@@ -120,14 +145,17 @@ export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,ed
       return true;
     });
     chart.init(host);
+    const today=installTodayIndicator(chart,host);
+    today.sync();
     const observer=new ResizeObserver(()=>{
       const width=host.clientWidth;
       chart.config.grid_width=view==='List'?width:Math.min(365,Math.max(115,width*.4));
       if(view==='Gantt')chart.config.columns.forEach(c=>{if(c.name==='range' || c.name==='state')c.hide=width<540;});
       chart.setSizes();
+      today.sync();
     });
     observer.observe(host);
-    return ()=>{observer.disconnect();instance.current=null;try{chart.destructor();}catch{/* The schedule may already be detached during a wizard state transition. */}};
+    return ()=>{observer.disconnect();today.remove();instance.current=null;try{chart.destructor();}catch{/* The schedule may already be detached during a wizard state transition. */}};
   },[view,writable]);
   useEffect(()=>{instance.current?.refreshData();},[query]);
 
