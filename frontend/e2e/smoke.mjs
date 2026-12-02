@@ -181,10 +181,21 @@ try {
   const bodyFamily=await page.locator('body').evaluate(el=>getComputedStyle(el).fontFamily);
   assert.equal(composerFamily,bodyFamily,'Project composer must use the shared system typeface');
   assert.equal(await composer.getByText('Project setup',{exact:true}).count(),0,'Project setup wording should not be rendered');
+  assert.equal(await composer.getByText('Set the core project details before building the workflow and schedule.',{exact:true}).count(),0,'Project information should not render redundant helper copy');
   assert.equal(await composer.locator('.composer-label-line .required-asterisk').count(),5,'Project information should expose five required markers');
   const clientTop=await page.getByLabel('Client / business unit').evaluate(el=>el.getBoundingClientRect().top);
   const membersTop=await page.getByText('Project members',{exact:false}).first().evaluate(el=>el.getBoundingClientRect().top);
   assert.ok(clientTop<membersTop,'Business metadata should appear before project members');
+  const initialNext=page.getByRole('button',{name:'Next',exact:true});
+  assert.equal(await initialNext.isEnabled(),true,'Next should stay actionable so validation can explain missing required fields');
+  await initialNext.click();
+  const validation=page.locator('.project-validation');
+  await validation.waitFor();
+  assert.match((await validation.textContent()) || '',/Action needed.*Project name.*Planned start.*Client \/ business unit.*Country.*Project members/s,'Validation prompt should identify missing required project information');
+  const validationStyle=await validation.evaluate(el=>({display:getComputedStyle(el).display,borderInlineStartWidth:getComputedStyle(el).borderInlineStartWidth,borderRadius:getComputedStyle(el).borderRadius}));
+  assert.equal(validationStyle.display,'flex','Validation prompt should use the shared compact feedback layout');
+  assert.equal(validationStyle.borderInlineStartWidth,'3px','Validation prompt should use the portal semantic error edge');
+  assert.equal(validationStyle.borderRadius,'12px','Validation prompt should use the standard feedback radius');
   await page.getByLabel('Project name').fill('Approved Browser Project');
   const discardDraft=page.getByRole('button',{name:'Discard draft',exact:true});
   await discardDraft.waitFor();
@@ -196,6 +207,7 @@ try {
   const discardBox=await discardDraft.boundingBox();
   const nextBoxBeforeReload=await page.getByRole('button',{name:'Next',exact:true}).boundingBox();
   assert.ok(discardBox && nextBoxBeforeReload && discardBox.x < nextBoxBeforeReload.x,'Discard draft should sit immediately before the primary action');
+  assert.ok(discardBox && nextBoxBeforeReload && nextBoxBeforeReload.x-(discardBox.x+discardBox.width)>=12,'Footer actions should keep visible spacing between secondary and primary actions');
   assert.ok(discardBox && nextBoxBeforeReload && Math.abs(discardBox.y-nextBoxBeforeReload.y)<8,'Footer actions should share the same baseline');
   await page.reload();
   assert.equal(await page.getByLabel('Project name').inputValue(),'Approved Browser Project');
@@ -208,7 +220,7 @@ try {
   const nextStep = page.getByRole('button',{name:'Next',exact:true});
   const memberPickerTrigger=page.getByRole('button',{name:'Add or manage project members'});
   const memberTriggerBox=await memberPickerTrigger.boundingBox();
-  assert.ok(memberTriggerBox && memberTriggerBox.width<=36 && memberTriggerBox.height<=36,'Member action should remain a compact integrated icon control');
+  assert.ok(memberTriggerBox && memberTriggerBox.width<=30 && memberTriggerBox.height<=30,'Member action should remain a small integrated icon control');
   await memberPickerTrigger.click();
   await page.getByRole('dialog',{name:'Add project members'}).waitFor();
   assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'true');
