@@ -1,10 +1,10 @@
 import { ScheduleGrid } from './ScheduleGrid';
-import { usePortalProfile } from '../../../App';
 import { SmartSelect } from '../../../components/SmartSelect';
 import { SearchField } from '../../../components/SearchField';
 import { TaskPlan, scheduleTasks, durationDays, TeamPlan, totalHours, type ProjectSetup, type TeamAllocation, type TimelineItem } from './ProjectPlan';
 import { Icon } from '../../../components/Icon';
 import { useEffect, useRef, useState } from 'react';
+import { UserPlus } from 'lucide-react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
 import { SmartDatePicker } from '../../../components/SmartDatePicker';
@@ -50,7 +50,6 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   const [draft, setDraft] = useState(() => draftKey ? restoreDraft(draftKey) : blank);
   const [draftSaved, setDraftSaved] = useState(draft !== blank);
   const { name, client, reference, description, method, startDate, endDate } = draft;
-  const profile = usePortalProfile();
   const [view,setView] = useState<'List'|'Kanban'|'Gantt'>();
   const [editing,setEditing] = useState<number | null>(null);
   const [memberSearch,setMemberSearch] = useState('');
@@ -249,7 +248,6 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
               <h2 id="project-info-title">Project information</h2>
               <p>Set the core project details before building the workflow and schedule.</p>
             </div>
-            <div className="composer-created-by"><span>Created by</span><strong>{profile.name || profile.email || 'Current user'}</strong></div>
           </header>
 
           <div className="composer-body">
@@ -300,7 +298,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
                 </div>
                 <div className="member-picker compact-member-picker" ref={memberPickerRef}>
                   <button type="button" className="member-picker-trigger" aria-label="Add or manage project members" aria-expanded={memberPickerOpen}
-                    onClick={()=>setMemberPickerOpen(open=>!open)}><Icon name="group_add"/></button>
+                    onClick={()=>setMemberPickerOpen(open=>!open)}><UserPlus aria-hidden="true" strokeWidth={1.9}/></button>
                   {memberPickerOpen && <div className="member-picker-body" role="dialog" aria-label="Add project members">
                     <div className="member-picker-head">
                       <div><strong>Add project members</strong><span>Select people and set their project role.</span></div>
@@ -330,10 +328,6 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
             </label>
           </div>
 
-          <footer className="project-composer-note">
-            <span><span className="required-asterisk" aria-hidden="true">*</span> Required information</span>
-            <span>Project details stay editable until the request is submitted for approval.</span>
-          </footer>
         </section>}
         {step === 1 && <>
         <section className="studio-sheet planning-board"><header className="planning-identity"><div className="planning-symbol"><Icon name="delivery"/></div>
@@ -379,14 +373,17 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
           {draft.timeline.length ? <TaskPlan items={draft.timeline} team={team}/> : <p>No activities planned.</p>}
         </section>}
       </div>
-      <div className="charter-actions">    {!success && draftSaved && <div className="project-draft-note">
-      <span>Draft saved in this browser tab</span>
-      <button type="button" className="pmo-control quiet" onClick={discardDraft} disabled={busy}>Discard draft</button>
-    </div>}
-{step>0 && <button type="button" className="pmo-control quiet" disabled={busy} onClick={()=>{setStep(step-1);setError('');}}>Back</button>}
-        <button type="button" className="pmo-control primary" disabled={busy || name.trim().length<2 || !liveMode || revisionLoading || Boolean(revise && !original)}
-          onClick={()=>void submitWizard()}>
-          {busy?'Submitting…':step===2?'Submit project for approval':'Next'}</button></div>
+      <div className="charter-actions">
+        <div className="charter-actions-start">
+          {step>0 && <button type="button" className="pmo-control quiet" disabled={busy} onClick={()=>{setStep(step-1);setError('');}}>Back</button>}
+        </div>
+        <div className="charter-actions-end">
+          {draftSaved && <button type="button" className="pmo-control quiet" onClick={discardDraft} disabled={busy}>Discard draft</button>}
+          <button type="button" className="pmo-control primary" disabled={busy || name.trim().length<2 || !liveMode || revisionLoading || Boolean(revise && !original)}
+            onClick={()=>void submitWizard()}>
+            {busy?'Submitting…':step===2?'Submit project for approval':'Next'}</button>
+        </div>
+      </div>
     </form>}
     </div></div>
   </main>
