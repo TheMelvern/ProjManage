@@ -248,7 +248,7 @@ try {
   assert.equal(await page.getByText('Unexpected Application Error!',{exact:true}).count(),0,'Waterfall Gantt should not fall through to the router error page');
   assert.equal(errors.some(message=>message.includes('addMarker')),false,'Community Gantt must not call the removed marker extension');
   await page.getByRole('button',{name:'Add task'}).click();
-  await page.getByLabel('Task name',{exact:true}).fill('Discovery');
+  await page.getByRole('textbox',{name:'Task name',exact:true}).fill('Discovery');
   await page.getByLabel('Start date',{exact:true}).fill('2026-12-01');
   await page.getByLabel('Planned hours',{exact:true}).fill('8.25');
   const taskAssignee=page.getByRole('combobox',{name:'Assignee for task 1'});
