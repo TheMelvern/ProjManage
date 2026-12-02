@@ -180,6 +180,8 @@ try {
   const composerFamily=await composer.evaluate(el=>getComputedStyle(el).fontFamily);
   const bodyFamily=await page.locator('body').evaluate(el=>getComputedStyle(el).fontFamily);
   assert.equal(composerFamily,bodyFamily,'Project composer must use the shared system typeface');
+  assert.equal(await composer.getByText('Project setup',{exact:true}).count(),0,'Project setup wording should not be rendered');
+  assert.equal(await composer.locator('.composer-label-line .required-asterisk').count(),5,'Project information should expose five required markers');
   const clientTop=await page.getByLabel('Client / business unit').evaluate(el=>el.getBoundingClientRect().top);
   const membersTop=await page.getByText('Project members',{exact:false}).first().evaluate(el=>el.getBoundingClientRect().top);
   assert.ok(clientTop<membersTop,'Business metadata should appear before project members');
@@ -187,6 +189,12 @@ try {
   await page.getByText('Draft saved in this browser tab').waitFor();
   await page.reload();
   assert.equal(await page.getByLabel('Project name').inputValue(),'Approved Browser Project');
+  await page.getByLabel('Client / business unit').fill('E2E Business Unit');
+  await page.getByLabel('Country').fill('Malaysia');
+  const plannedStart=page.getByRole('button',{name:'Planned start date'});
+  assert.equal(await plannedStart.getAttribute('aria-required'),'true','Planned start should expose its required state');
+  await plannedStart.click();
+  await page.getByRole('dialog',{name:'Planned start date'}).getByRole('button',{name:'Today'}).click();
   const nextStep = page.getByRole('button',{name:'Next',exact:true});
   const memberPickerTrigger=page.getByRole('button',{name:'Add or manage project members'});
   await memberPickerTrigger.click();
@@ -197,6 +205,9 @@ try {
   assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'false');
   await memberPickerTrigger.click();
   await page.locator('.team-option input:enabled').first().check();
+  const projectRole=page.locator('.plan-role input').first();
+  await projectRole.fill('Delivery lead');
+  assert.equal(await projectRole.inputValue(),'Delivery lead','Selected member role should remain directly editable');
   await memberPickerTrigger.click();
   assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'false');
   await nextStep.click();
