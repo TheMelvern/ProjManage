@@ -1,0 +1,36 @@
+:root {
+  --pmo-action-radius: 8px;
+}
+.portal-action, .app-shell .app-content button.portal-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: var(--pmo-control-size, 44px);
+  min-width: var(--pmo-control-size, 44px);
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--action-border, var(--pmo-border));
+  border-radius: var(--pmo-action-radius);
+  background: var(--action-fill, var(--pmo-surface));
+  color: var(--action-ink, var(--pmo-accent-ink));
+  font-family: var(--pmo-font-body);
+  font-size: var(--pmo-type-button);
+  font-weight: var(--pmo-weight-semibold, 600);
+  line-height: 1.25;
+  box-shadow: none;
+  cursor: pointer;
+}
+.portal-action[data-variant=primary] {
+  --action-fill: var(--pmo-accent);
+  --action-ink: var(--pmo-on-accent);
+  --action-border: var(--pmo-accent);
+}
+.portal-action[data-variant=danger] {
+  --action-ink: var(--pmo-danger);
+}
+.app-shell .app-content button.portal-action:hover:not(:disabled), .app-shell .app-content button.portal-action[aria-pressed=true] {
+  background: color-mix(in srgb,var(--action-fill, var(--pmo-surface)) 92%,var(--action-ink, var(--pmo-accent-ink)));
+}
+button.portal-action:focus-visible { outline: 2px solid var(--pmo-accent); outline-offset: 2px; }
+.portal-action:disabled, .app-shell .app-content button.portal-action:disabled { opacity: .55; cursor: not-allowed; }

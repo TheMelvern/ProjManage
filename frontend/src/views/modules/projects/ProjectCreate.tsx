@@ -1,3 +1,4 @@
+import { ActionButton } from '../../../components/ActionButton';
 import { AgileBacklog, AgileCharter, type AgileItem } from './AgileBacklog';
 import { ScheduleGrid } from './ScheduleGrid';
 import { SmartSelect } from '../../../components/SmartSelect';
@@ -238,7 +239,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     changeTasks([...draft.timeline,{title:'',milestone,start:startDate,end:startDate,duration:milestone?0:1,plannedHours:0,assigneeId:team.length===1?team[0].userId:''}]);
   }
   const workActions=<div className="work-split">
-    <button type="button" className="work-primary" aria-label="Add task" onClick={()=>addWork(false)}><Icon name="add"/>Add work</button>
+    <ActionButton variant="primary" className="work-primary" aria-label="Add task" onClick={()=>addWork(false)}><Icon name="add"/>Add work</ActionButton>
     <details><summary aria-label="More work types" title="More work types"><Icon name="expand_more"/></summary>
       <button type="button" onClick={e=>{e.currentTarget.closest('details')?.removeAttribute('open');addWork(true);}}>Add milestone</button></details></div>;
 
@@ -321,7 +322,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     <div className="setup-content">
     {error && <ErrorPromptDialog title={error.title ?? 'Action needed'} message={error.message} items={error.items}
       onDismiss={()=>setError(null)} actions={
-        <button type="button" className="pmo-control primary" onClick={()=>setError(null)}>Close</button>
+        <ActionButton variant="primary" onClick={()=>setError(null)}>Close</ActionButton>
       } />}
     {success ? <section className="success-card" role="status"><Icon name="task_alt" /><h2>Project submitted for approval</h2><p>Your project charter is pending independent review. Once approved, its Project Workspace will appear among the project cards.</p><div className="actions"><a href={link(submittedId ? "/projects/approvals/" + encodeURIComponent(submittedId) : "/projects/approvals")}>Track approval</a><a href={link("/projects")}>Back to projects</a></div></section>
     : <form id="project-charter-form" noValidate onSubmit={event=>{
@@ -408,7 +409,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
                     </div>
                     <div className="member-search"><SearchField aria-label="Find team members" placeholder="Search people or department" value={memberSearch} onChange={e=>setMemberSearch(e.target.value)} /></div>
                     {teamState === 'loading' && <p role="status">Loading workspace users…</p>}
-                    {teamState === 'failed' && <p role="alert">Could not load workspace users. <button type="button" onClick={()=>setRetry(retry+1)}>Retry</button></p>}
+                    {teamState === 'failed' && <p role="alert">Could not load workspace users. <ActionButton onClick={()=>setRetry(retry+1)}>Retry</ActionButton></p>}
                     {teamState==='ready' && !matchingMembers.length && <p>No matching members.</p>}
                     {matchingMembers.map(member=>{
                       const selected = draft.team.some(item=>item.userId===member.id);
@@ -456,8 +457,8 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
             return <PremiumComposeDialog key={index} open placement="end" className="schedule-task-editor"
               title="Edit work item" eyebrow="" onClose={()=>setEditing(null)}
               footer={<>
-                <button type="button" className="pmo-control quiet schedule-remove-task" onClick={()=>removeTask(index)}>Remove</button>
-                <button type="button" className="pmo-control primary" onClick={()=>finishTaskEditor(index)}>Done</button>
+                <ActionButton variant="danger" className="schedule-remove-task" onClick={()=>removeTask(index)}>Remove</ActionButton>
+                <ActionButton variant="primary" onClick={()=>finishTaskEditor(index)}>Done</ActionButton>
               </>}>
             <div className="schedule-editor-fields">
             <div className="schedule-picker schedule-editor-wide">
@@ -513,12 +514,12 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
       </div>
       <div className="charter-actions">
         <div className="charter-actions-start">
-          {step>0 && <button type="button" className="pmo-control quiet" disabled={busy} onClick={()=>{setStep(step-1);setError(null);}}>Back</button>}
+          {step>0 && <ActionButton disabled={busy} onClick={()=>{setStep(step-1);setError(null);}}>Back</ActionButton>}
         </div>
         <div className="charter-actions-end">
-          {draftSaved && <button type="button" className="pmo-control quiet" onClick={discardDraft} disabled={busy}>Discard draft</button>}
-          <button type="submit" className="pmo-control primary" disabled={busy || !liveMode || revisionLoading || Boolean(revise && !original)}>
-            {busy?'Submitting…':step===2?'Submit project for approval':'Next'}</button>
+          {draftSaved && <ActionButton onClick={discardDraft} disabled={busy}>Discard draft</ActionButton>}
+          <ActionButton variant="primary" type="submit" disabled={busy || !liveMode || revisionLoading || Boolean(revise && !original)}>
+            {busy?'Submitting…':step===2?'Submit project for approval':'Next'}</ActionButton>
         </div>
       </div>
     </form>}

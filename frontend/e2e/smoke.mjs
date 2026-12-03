@@ -295,6 +295,20 @@ try {
   const scheduleControls=page.locator('.schedule-controls');
   const agilePlan=page.getByRole('region',{name:'Agile planning'});
   await agilePlan.getByRole('columnheader',{name:'Epic ID'}).waitFor();
+  await page.mouse.move(0,0);
+  const actionStyle = button => button.evaluate(el => {
+    const style = getComputedStyle(el);
+    return ['height','padding','borderRadius','fontSize','fontWeight','lineHeight','boxShadow']
+      .map(key=>style[key]);
+  });
+  const nextAction = page.getByRole('button',{name:'Next',exact:true});
+  const sharedStyle = await actionStyle(nextAction);
+  for (const label of ['Back','Discard draft','Add epic','Add story']) {
+    assert.deepEqual(await actionStyle(page.getByRole('button',{name:label,exact:true})),sharedStyle,
+      label+' should match the Next button dimensions and typography');
+  }
+  assert.equal(await agilePlan.getByRole('button',{name:'Add story'}).evaluate(el=>getComputedStyle(el).backgroundColor),
+    await nextAction.evaluate(el=>getComputedStyle(el).backgroundColor));
   await agilePlan.getByRole('columnheader',{name:'Summary'}).waitFor();
   await agilePlan.getByRole('button',{name:'Team',exact:true}).click();
   await agilePlan.getByRole('columnheader',{name:'Team member'}).waitFor();

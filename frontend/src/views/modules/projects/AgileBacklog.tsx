@@ -1,3 +1,4 @@
+import { ActionButton } from '../../../components/ActionButton';
 import { useId, useState, type ReactNode } from 'react';
 import { SearchField } from '../../../components/SearchField';
 import { FieldError, fieldErrorProps } from '../../../components/FieldError';
@@ -73,8 +74,8 @@ export function AgileBacklog({items, start, edit, actions, teamView, initiallyTi
     <div className="agile-filters"><SearchField aria-label="Search epics and stories" placeholder="Search" value={query} onChange={e=>setQuery(e.target.value)}/>
       <SmartSelect ariaLabel="Filter by priority" modelValue={priority} options={[{value:'',label:'Priority'},...priorities.map(value=>({value,label:priorityLabel(value)}))]} onChange={v=>setPriority(String(v))}/>
       {view==='timeline' && lastSprint>8 && <div className="agile-paging">
-        <button type="button" className="pmo-control quiet" disabled={firstSprint===1} onClick={()=>setFirstSprint(firstSprint-8)}>Previous sprints</button>
-        <button type="button" className="pmo-control quiet" disabled={firstSprint+8>lastSprint} onClick={()=>setFirstSprint(firstSprint+8)}>Next sprints</button></div>}
+        <ActionButton disabled={firstSprint===1} onClick={()=>setFirstSprint(firstSprint-8)}>Previous sprints</ActionButton>
+        <ActionButton disabled={firstSprint+8>lastSprint} onClick={()=>setFirstSprint(firstSprint+8)}>Next sprints</ActionButton></div>}
     </div>
     {view==='timeline' ? <div className="agile-scroll" tabIndex={0} role="region" aria-label="Epic and sprint timeline">
       <table className="agile-matrix"><thead><tr><th scope="col">Epic ID</th><th scope="col">Summary</th>{sprints.map(n=>
@@ -133,12 +134,12 @@ export function AgileCharter({items,start,onChange,teamView}:{teamView:ReactNode
   const nameError = invalid && (draft?.title.trim().length ?? 0)<2 ? 'Enter a title with at least 2 characters.' : undefined;
   const sprintError = invalid && draft?.sprintNumber != null && (!Number.isInteger(draft.sprintNumber) || draft.sprintNumber<1 || draft.sprintNumber>999) ? 'Enter a whole sprint number from 1 to 999.' : undefined;
   return <><AgileBacklog initiallyTimeline teamView={teamView} items={items} start={start} edit={open} actions={<div className="agile-actions">
-    <button type="button" className="pmo-control quiet" onClick={()=>add('EPIC')}>Add epic</button>
-    <button type="button" className="pmo-control primary" onClick={()=>add('STORY')}>Add story</button></div>}/>
+    <ActionButton onClick={()=>add('EPIC')}>Add epic</ActionButton>
+    <ActionButton variant="primary" onClick={()=>add('STORY')}>Add story</ActionButton></div>}/>
     {draft && <PremiumComposeDialog open placement="end" title={(existing?'Edit ':'Add ')+(story?'story':'epic')} eyebrow="" onClose={()=>setDraft(null)}
-      footer={<>{existing && <button type="button" className="pmo-control quiet" onClick={()=>{
+      footer={<>{existing && <ActionButton variant="danger" onClick={()=>{
         onChange(items.filter(item=>item.id!==draft.id).map(item=>item.parentId===draft.id ? {...item,parentId:null} : item));setDraft(null);
-      }}>Remove {story?'story':'epic'}</button>}<button type="button" className="pmo-control primary" onClick={save}>Save {story?'story':'epic'}</button></>}>
+      }}>Remove {story?'story':'epic'}</ActionButton>}<ActionButton variant="primary" onClick={save}>Save {story?'story':'epic'}</ActionButton></>}>
       <div className="field-grid agile-fields" onKeyDown={e=>{if(e.key==='Enter' && e.target instanceof HTMLInputElement){e.preventDefault();save();}}}>
         <label className="wide">{story?'Story title':'Epic title'}<input value={draft.title} maxLength={200}
           {...fieldErrorProps(fieldId+'-title',nameError)} onChange={e=>update({title:e.target.value})}/><FieldError fieldId={fieldId+'-title'} message={nameError}/></label>

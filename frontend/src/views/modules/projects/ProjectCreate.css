@@ -107,9 +107,10 @@
 @media(max-width:480px) {
   .schedule-editor-fields {grid-template-columns:minmax(0,1fr);gap:12px}
 }
-.work-split{position:relative;color:var(--pmo-on-accent);background:var(--pmo-accent);border-radius:6px}
-.work-split .work-primary,.work-split summary{display:inline-flex;align-items:center;gap:5px;min-height:34px;background:transparent;color:inherit;border:0;font:inherit;font-size:13px;padding:5px 10px;cursor:pointer}
-.work-split summary{padding:5px;border-left:1px solid #ffffff55}.work-split summary svg,.work-primary svg{width:15px;height:15px}
+.work-split{position:relative;color:var(--pmo-on-accent);background:var(--pmo-accent);border-radius:var(--pmo-action-radius)}
+.work-split summary{display:inline-flex;align-items:center;gap:5px;min-height:34px;background:transparent;color:inherit;border:0;font:inherit;font-size:13px;padding:5px 10px;cursor:pointer}
+.app-shell .app-content .work-split .portal-action {border-start-end-radius:0;border-end-end-radius:0}
+.work-split summary{min-height:var(--pmo-control-size);padding:5px;border-left:1px solid #ffffff55}.work-split summary svg,.work-primary svg{width:15px;height:15px}
 .work-split details>button{position:absolute;inset-inline-end:0;top:calc(100% + 3px);width:max-content;padding:8px 14px;z-index:8;border:1px solid var(--pmo-border);border-radius:6px;background:var(--pmo-surface);color:var(--pmo-text);cursor:pointer}
 
 
@@ -944,16 +945,6 @@
 .setup-studio .charter-actions-end {
   gap:14px;
   margin-left:auto;
-}
-.setup-studio .charter-actions .pmo-control {
-  min-height:40px;
-}
-.setup-studio .charter-actions .primary {
-  order:0;
-  min-width:92px;
-}
-.setup-studio .charter-actions .quiet {
-  background:var(--pmo-surface);
 }
 @media(max-width:620px) {
   .setup-studio .charter-actions {

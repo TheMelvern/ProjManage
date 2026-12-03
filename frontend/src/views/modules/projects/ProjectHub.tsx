@@ -1,3 +1,4 @@
+import { ActionButton } from '../../../components/ActionButton';
 import { AgileBacklog, StoryEstimate, type AgileItem } from './AgileBacklog';
 import {TeamPlan, type TeamAllocation} from './ProjectPlan';
 import { deliveryMethodLabel } from './deliveryMethod';
@@ -347,29 +348,29 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
         <div className="section-title"><div>
           <h2>{view === 'backlog' ? 'Work item backlog' : 'Waterfall delivery phases'}</h2>
           <p className="hint">Epics, stories, tasks, bugs and milestones use one approved work-item register.</p>
-        </div><button type="button" className="primary" disabled={!can('tasks.create')} onClick={() => setShowCreate(current => !current)}>{showCreate ? 'Close creation' : '+ New work item'}</button></div>
+        </div><ActionButton variant="primary" disabled={!can('tasks.create')} onClick={() => setShowCreate(current => !current)}>{showCreate ? 'Close creation' : '+ New work item'}</ActionButton></div>
         <PremiumComposeDialog open={showCreate && can('tasks.create')} title="Create a work item" eyebrow="PROJECTS / NEW WORK"
           description="Describe the outcome, set delivery details, and submit it for independent approval." error={error}
           onClose={() => { if (!busy) setShowCreate(false); }}>
           <form className="item-form" onSubmit={createItem}>
             <WorkFields agile={agile} draft={draft} tasks={tasks} update={(key, value) => setDraft(current => changeWorkField(current,key,value,agile))} />
-            <button className="primary" disabled={busy || draft.title.trim().length < 2} type="submit">{busy ? 'Submitting…' : 'Submit work item for approval'}</button>
+            <ActionButton variant="primary" disabled={busy || draft.title.trim().length < 2} type="submit">{busy ? 'Submitting…' : 'Submit work item for approval'}</ActionButton>
           </form>
         </PremiumComposeDialog>
         {view === 'backlog' ? <div className="backlog">
-          <div className="work-actions"><button type="button" className="pmo-control quiet" aria-pressed={onlyOverdue}
-            onClick={() => patchQuery({ work: onlyOverdue ? undefined : 'overdue' })}>Overdue only</button></div>
+          <div className="work-actions"><ActionButton aria-pressed={onlyOverdue}
+            onClick={() => patchQuery({ work: onlyOverdue ? undefined : 'overdue' })}>Overdue only</ActionButton></div>
           {agile && storyTitle !== null && <PremiumComposeDialog open title="Add story" eyebrow="" error={error}
             onClose={()=>{if (!busy) setStoryTitle(null);}}>
             <form className="item-form" onSubmit={submitStory}>
               <div className="field-grid task-composer"><label className="wide">Story title
                 <input autoFocus required minLength={2} maxLength={200} value={storyTitle} onChange={e=>setStoryTitle(e.target.value)}/>
               </label></div>
-              <button className="pmo-control primary" disabled={busy || storyTitle.trim().length<2} type="submit">Submit story for approval</button>
+              <ActionButton variant="primary" disabled={busy || storyTitle.trim().length<2} type="submit">Submit story for approval</ActionButton>
             </form>
           </PremiumComposeDialog>}
-          {agile && <AgileBacklog actions={<button type="button" className="pmo-control primary" disabled={!can('tasks.create')}
-            onClick={()=>{setError('');setNotice('');setStoryTitle('');}}>Add story</button>} items={agileItems} start={project.startDate} edit={item=>{const task=tasks.find(task=>task.id===item.id);if(task) openDetails(task);}}/>}
+          {agile && <AgileBacklog actions={<ActionButton variant="primary" disabled={!can('tasks.create')}
+            onClick={()=>{setError('');setNotice('');setStoryTitle('');}}>Add story</ActionButton>} items={agileItems} start={project.startDate} edit={item=>{const task=tasks.find(task=>task.id===item.id);if(task) openDetails(task);}}/>}
           {visible.filter(task=>!agile || (task.itemType!=='EPIC' && task.itemType!=='STORY')).map(task => workRow(task, (task.phase || 'Unassigned phase') + ' · ' + (task.priority || 'MEDIUM') + ' priority · ' + date(task.dueDate)))}
           {!agile && visible.length === 0 && <div className="empty">{onlyOverdue ? 'No overdue work items.' : 'No approved work items yet. Create an epic, story or task to start the backlog.'}</div>}
         </div> : <div className="phases">
@@ -384,8 +385,8 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
       {selected && <PremiumComposeDialog open title={selected.title}
         eyebrow={pretty(selected.itemType || 'TASK') + ' · ' + pretty(selected.priority || 'MEDIUM')}
         error={error} onClose={() => { if (!busy) setSelected(null); }} footer={<>
-          <button type="button" className="pmo-control" disabled={busy} onClick={() => setSelected(null)}>Cancel</button>
-          <button type="button" className="pmo-control primary" disabled={busy || !can('tasks.update') || detail.title.trim().length < 2} onClick={saveDetails}>{busy ? 'Submitting…' : 'Submit changes for approval'}</button>
+          <ActionButton disabled={busy} onClick={() => setSelected(null)}>Cancel</ActionButton>
+          <ActionButton variant="primary" disabled={busy || !can('tasks.update') || detail.title.trim().length < 2} onClick={saveDetails}>{busy ? 'Submitting…' : 'Submit changes for approval'}</ActionButton>
         </>}>
         {notice && <p role="status" className="alert">{notice}</p>}
         <div className="work-item-fields">

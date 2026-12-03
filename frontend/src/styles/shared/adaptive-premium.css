@@ -240,13 +240,13 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text);transition:bac
 .app-shell .app-content :is(a:not([aria-current=page],.pmo-control),.nav-link,.panel-link,.report-detail-link,.back,.back-link){
  color:var(--pmo-accent-ink);
 }
-.app-shell .app-content :is(.premium-add-trigger,button.primary,button[type=submit]:not(.secondary):not(.cancel-action),.create-project-action,.action-primary,.primary-action){
+.app-shell .app-content :is(.premium-add-trigger,button.primary,button[type=submit]:not(.portal-action):not(.secondary):not(.cancel-action),.create-project-action,.action-primary,.primary-action){
  background:var(--pmo-accent)!important;color:var(--pmo-on-accent)!important;
  border:1px solid transparent!important;border-radius:13px!important;
  box-shadow:0 5px 15px rgba(var(--pmo-accent-rgb),.13);
  font-family:'Inter',sans-serif;font-weight:700;
 }
-.app-shell .app-content :is(.premium-add-trigger,button.primary,button[type=submit]:not(.secondary)):hover:not(:disabled){
+.app-shell .app-content :is(.premium-add-trigger,button.primary,button[type=submit]:not(.portal-action):not(.secondary)):hover:not(:disabled){
  filter:brightness(.97);transform:translateY(-1px);
  box-shadow:0 10px 24px rgba(var(--pmo-accent-rgb),.19);
 }

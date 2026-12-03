@@ -119,7 +119,7 @@
     grid-column:1;
     flex-direction:column;
   }
-  .error-prompt-actions .pmo-control {
+  .error-prompt-actions :is(.pmo-control,.portal-action) {
     width:100%;
   }
 }

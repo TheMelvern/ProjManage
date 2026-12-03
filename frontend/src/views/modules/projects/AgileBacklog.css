@@ -21,7 +21,6 @@
 .agile-filters .search-field-shell { width: min(270px,100%); }
 .agile-filters .smart-select { width: 125px; }
 .agile-paging { margin-inline-start: auto; }
-.agile-tools .pmo-control { min-height: 32px; padding: 4px 10px; font-size: var(--pmo-type-caption); }
 .agile-scroll { max-width: 100%; overflow: auto; border-radius: 4px; }
 .agile-matrix { --id-width: 96px; --summary-width: 166px; table-layout: fixed; border-collapse: separate; border-spacing: 0; width: 100%; min-width: calc(var(--id-width) + var(--summary-width) + 8 * 134px); font-size: var(--pmo-type-caption); }
 .agile-matrix :is(th,td) { box-sizing: border-box; text-align: left; vertical-align: middle; padding: 6px 8px; border: 0; border-inline-end: 1px solid var(--pmo-border); }
