@@ -441,9 +441,10 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
           </div>
           <span className="planning-status" aria-label={'Delivery method: '+deliveryMethodLabel(method)}>{deliveryMethodLabel(method)}</span>
           </header>
-          {agile && <AgileCharter items={draft.backlog} start={startDate} onChange={items=>update('backlog',items)}/>}
-          {agile && includeTimeline && <h3>Previously scheduled work</h3>}
-          {includeTimeline && <ScheduleGrid views={<nav className="schedule-views" aria-label="Schedule views">
+          {agile && <AgileCharter teamView={<TeamPlan team={team} hours={false}/>} items={draft.backlog} start={startDate} onChange={items=>update('backlog',items)}/>}
+          {agile && includeTimeline && draft.timeline.length>0 && <details className="agile-legacy"><summary>Previously scheduled work ({draft.timeline.length})</summary>
+            <ScheduleGrid projectName={name} tasks={draft.timeline} team={team} view="List" edit={openTaskEditor}/></details>}
+          {!agile && <ScheduleGrid views={<nav className="schedule-views" aria-label="Schedule views">
             <button type="button" aria-pressed={!showList} onClick={()=>setShowList(false)}>{methodView==='Sprints'?'Sprint timeline':'Gantt'}</button>
             <button type="button" aria-pressed={showList} onClick={()=>setShowList(true)}>List</button>
           </nav>} actions={workActions} projectName={name} tasks={draft.timeline} team={team}

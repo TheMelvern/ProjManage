@@ -12,10 +12,43 @@
 .agile-description summary { cursor: pointer; }
 .agile-description p { white-space: pre-wrap; overflow-wrap: anywhere; font-weight: normal; padding: 6px 0; }
 .agile-title:hover { text-decoration: underline; }
-.agile-scroll { overflow: auto; }
-.agile-matrix { width: 100%; border-collapse: collapse; }
-.agile-matrix th, .agile-matrix td { padding: 10px 12px; min-width: 145px; text-align: left; vertical-align: top; border: 1px solid var(--pmo-border); }
-.agile-card { padding: 6px 8px; margin: 2px 0; border-inline-start: 3px solid var(--pmo-accent); background: var(--pmo-surface); }
+.agile-plan { gap: 0; }
+.agile-tools { border-bottom: 1px solid var(--pmo-border); gap: 6px; }
+.agile-tabs { display: flex; align-self: stretch; }
+.agile-tabs button { border: 0; border-bottom: 2px solid transparent; background: transparent; padding: 10px 14px; color: var(--pmo-muted); font: inherit; cursor: pointer; }
+.agile-tabs button[aria-pressed=true] { color: var(--pmo-accent-ink); border-bottom-color: var(--pmo-accent); font-weight: 600; }
+.agile-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 0; }
+.agile-filters .search-field-shell { width: min(270px,100%); }
+.agile-filters .smart-select { width: 125px; }
+.agile-paging { margin-inline-start: auto; }
+.agile-tools .pmo-control { min-height: 32px; padding: 4px 10px; font-size: var(--pmo-type-caption); }
+.agile-scroll { max-width: 100%; overflow: auto; border-radius: 4px; }
+.agile-matrix { --id-width: 96px; --summary-width: 166px; table-layout: fixed; border-collapse: separate; border-spacing: 0; width: 100%; min-width: calc(var(--id-width) + var(--summary-width) + 8 * 134px); font-size: var(--pmo-type-caption); }
+.agile-matrix :is(th,td) { box-sizing: border-box; text-align: left; vertical-align: middle; padding: 6px 8px; border: 0; border-inline-end: 1px solid var(--pmo-border); }
+.agile-matrix thead th { font-weight: 600; background: var(--pmo-surface-alt); border-bottom: 1px solid var(--pmo-border); }
+.agile-matrix thead small { font-size: .85em; }
+.agile-matrix tr > :nth-child(-n+2) { position: sticky; z-index: 1; }
+.agile-matrix tr > :first-child { left: 0; width: var(--id-width); }
+.agile-matrix tr > :nth-child(2) { left: var(--id-width); width: var(--summary-width); }
+.agile-matrix tbody :is(th,td) { background: var(--pmo-surface); font-weight: normal; height: 39px; }
+.agile-matrix tbody td:nth-child(n+3) { padding: 3px; }
+.agile-matrix .agile-title { color: inherit; }
+.agile-lane:empty { height: 18px; border: 1px dashed var(--pmo-border); border-radius: 2px; background: var(--pmo-surface-alt); }
+.agile-card { display: flex; align-items: center; gap: 4px; justify-content: space-between; background: #235ad0; color: white; padding: 3px 6px; border-radius: 3px; min-height: 20px; margin-block: 2px; }
+.agile-card[data-priority=LOW] { background: #08745d; }
+.agile-card[data-priority=HIGH] { background: #713eb1; }
+.agile-card[data-priority=CRITICAL] { background: #b62e46; }
+.agile-card .agile-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.agile-plan .agile-matrix .agile-card small { flex: none; color: #fff; font-size: .85em; }
+.agile-group + .agile-group { margin-top: 8px; }
+.agile-legacy { margin-block-start: 12px; color: var(--pmo-muted); }
+.agile-legacy summary { cursor: pointer; }
+@media (max-width: 640px) {
+  .agile-matrix { --id-width: 72px; --summary-width: 102px; }
+  .agile-filters { flex-wrap: nowrap; }
+  .agile-filters .search-field-shell { min-width: 0; flex: 1; }
+  .agile-filters:has(.agile-paging) { flex-wrap: wrap; }
+}
 .agile-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
 .agile-fields label { display: grid; gap: 6px; align-content: start; }
 .agile-fields .wide { grid-column: 1/-1; }
