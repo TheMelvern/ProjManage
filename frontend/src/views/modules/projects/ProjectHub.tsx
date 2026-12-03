@@ -75,7 +75,7 @@ function WorkFields({ draft, tasks, selected, update, agile }: {
   return <div className="field-grid task-composer">
     <label className="wide">Title<input value={draft.title} onChange={event => update('title', event.target.value)}
       required minLength={2} maxLength={200} placeholder="Task name" /></label>
-    <label className="wide">Description<textarea value={draft.description} onChange={event => update('description', event.target.value)}
+    <label className="wide">{agileStory ? 'User story and acceptance criteria' : 'Description'}<textarea value={draft.description} onChange={event => update('description', event.target.value)}
       maxLength={1500} rows={selected ? 4 : 3} placeholder={selected ? undefined : 'Requirements, acceptance criteria, context'} /></label>
 
     <label>{selected ? 'Type' : 'Work type'}<SmartSelect modelValue={draft.itemType} ariaLabel={selected ? 'Detail work type' : 'Work item type'}
@@ -111,6 +111,7 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [storyTitle,setStoryTitle] = useState<string|null>(null);
   const [showCreate, setShowCreate] = useState(create);
   const [draft, setDraft] = useState(empty);
   const [selected, setSelected] = useState<Task | null>(null);
@@ -195,6 +196,14 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
       submitting.current = false;
       setBusy(false);
     }
+  }
+
+  async function submitStory(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const title = storyTitle?.trim();
+    if (!title || title.length < 2) return;
+    if (await propose('TASK_CREATE','Create story '+title,{itemType:'STORY',title},
+      'Story submitted for independent approval.')) setStoryTitle(null);
   }
 
   async function createItem(event: FormEvent<HTMLFormElement>) {
@@ -350,7 +359,17 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
         {view === 'backlog' ? <div className="backlog">
           <div className="work-actions"><button type="button" className="pmo-control quiet" aria-pressed={onlyOverdue}
             onClick={() => patchQuery({ work: onlyOverdue ? undefined : 'overdue' })}>Overdue only</button></div>
-          {agile && <AgileBacklog items={agileItems} start={project.startDate} edit={item=>{const task=tasks.find(task=>task.id===item.id);if(task) openDetails(task);}}/>}
+          {agile && storyTitle !== null && <PremiumComposeDialog open title="Add story" eyebrow="" error={error}
+            onClose={()=>{if (!busy) setStoryTitle(null);}}>
+            <form className="item-form" onSubmit={submitStory}>
+              <div className="field-grid task-composer"><label className="wide">Story title
+                <input autoFocus required minLength={2} maxLength={200} value={storyTitle} onChange={e=>setStoryTitle(e.target.value)}/>
+              </label></div>
+              <button className="pmo-control primary" disabled={busy || storyTitle.trim().length<2} type="submit">Submit story for approval</button>
+            </form>
+          </PremiumComposeDialog>}
+          {agile && <AgileBacklog actions={<button type="button" className="pmo-control primary" disabled={!can('tasks.create')}
+            onClick={()=>{setError('');setNotice('');setStoryTitle('');}}>Add story</button>} items={agileItems} start={project.startDate} edit={item=>{const task=tasks.find(task=>task.id===item.id);if(task) openDetails(task);}}/>}
           {visible.filter(task=>!agile || (task.itemType!=='EPIC' && task.itemType!=='STORY')).map(task => workRow(task, (task.phase || 'Unassigned phase') + ' · ' + (task.priority || 'MEDIUM') + ' priority · ' + date(task.dueDate)))}
           {!agile && visible.length === 0 && <div className="empty">{onlyOverdue ? 'No overdue work items.' : 'No approved work items yet. Create an epic, story or task to start the backlog.'}</div>}
         </div> : <div className="phases">
