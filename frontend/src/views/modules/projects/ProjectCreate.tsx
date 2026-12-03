@@ -1,6 +1,7 @@
 import { ScheduleGrid } from './ScheduleGrid';
 import { SmartSelect } from '../../../components/SmartSelect';
 import { SearchField } from '../../../components/SearchField';
+import { ErrorPromptDialog } from '../../../components/ErrorPromptDialog';
 import { TaskPlan, scheduleTasks, durationDays, TeamPlan, totalHours, type ProjectSetup, type TeamAllocation, type TimelineItem } from './ProjectPlan';
 import { Icon } from '../../../components/Icon';
 import { useEffect, useRef, useState } from 'react';
@@ -13,6 +14,7 @@ import './ProjectCreate.css';
 const liveMode = import.meta.env.VITE_USE_LIVE_API === 'true';
 const steps = ['Project info', 'Workflow & schedule', 'Review'];
 interface Member { id:string; name:string; department?:string; status:string }
+interface ProjectError { message: string; items?: string[]; title?: string }
 const blank = { team: [] as TeamAllocation[], timeline: [] as TimelineItem[], priority:'MEDIUM', status:'PLANNING', name: '', country: '', client: '', reference: '', description: '', method: 'KANBAN', startDate: '', endDate: '' };
 interface Revision {
   id: string;
@@ -37,8 +39,8 @@ function restoreDraft(key: string) {
   try {
     const cached = JSON.parse(sessionStorage.getItem(key) ?? 'null') as Record<string, unknown> | null;
     if (cached && Object.entries(blank).every(([key,value])=>(['country','priority','status'].includes(key) && cached[key] === undefined) || typeof value !== 'string' || typeof cached[key] === 'string')) {
-      const team = Array.isArray(cached.team) ? cached.team.filter(item=>item && typeof item.userId==='string' && typeof item.name==='string' && Number.isFinite(item.plannedHours)) : [];
-      const timeline = Array.isArray(cached.timeline) ? cached.timeline.filter(item=>item && ['title','start','end'].every(key=>typeof item[key]==='string')) : [];
+      const team = Array.isArray(cached.team) ? cached.team.filter((item): item is TeamAllocation=>item && typeof item.userId==='string' && typeof item.name==='string' && Number.isFinite(item.plannedHours)) : [];
+      const timeline = Array.isArray(cached.timeline) ? cached.timeline.filter((item): item is TimelineItem=>item && ['title','start','end'].every(key=>typeof item[key]==='string')) : [];
       return {...blank,...cached,team,timeline};
     }
   } catch { /* The form still works when browser storage is unavailable. */ }
@@ -83,7 +85,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     };
   },[memberPickerOpen]);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<ProjectError | null>(null);
   const [success, setSuccess] = useState(false);
   const [submittedId, setSubmittedId] = useState('');
   const [original, setOriginal] = useState<Revision | null>(null);
@@ -96,7 +98,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     const { signal } = controller;
     setRevisionLoading(true);
     setOriginal(null);
-    setError('');
+    setError(null);
     async function loadRevision() {
       try {
         const { data } = await api.get<{ data: Revision[] }>('/reviews', { params: { module: 'projects', id: revise }, signal });
@@ -115,7 +117,10 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
           startDate: values.startDate?.slice(0, 10) || '', endDate: values.targetEndDate?.slice(0, 10) || '',
         });
       } catch (failure) {
-        if (!signal.aborted) setError(failure instanceof Error ? failure.message : 'The returned charter could not be loaded.');
+        if (!signal.aborted) setError({
+          title: 'Couldn’t load the returned charter',
+          message: failure instanceof Error ? failure.message : 'Go back to projects and try opening the request again.',
+        });
       } finally {
         if (!signal.aborted) setRevisionLoading(false);
       }
@@ -173,7 +178,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
 
   async function submitWizard() {
     if (submitting.current || !liveMode || revisionLoading || (revise && !original)) return;
-    setError('');
+    setError(null);
     if (step === 0) {
       const missing = [
         name.trim().length < 2 && 'Project name',
@@ -181,29 +186,40 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
         !client.trim() && 'Client / business unit',
         !draft.country.trim() && 'Country',
         !draft.team.length && 'Project members',
-      ].filter(Boolean) as string[];
+      ].filter((field): field is string => typeof field === 'string');
       if (missing.length) {
-        setError('Complete the required fields: ' + missing.join(', ') + '.');
+        setError({ message: 'Complete these required fields to continue.', items: missing });
         return;
       }
     }
     if (step === 0 && (teamState !== 'ready' || draft.team.some(member=>!members.some(option=>option.id===member.userId && option.status==='ACTIVE')))) {
-      setError('Select at least one active project team member to continue.'); return;
-    }
-    if (step >= 1 && draft.timeline.some(item=>!item.title.trim() || !item.start || !item.end || item.end < item.start ||
-      (!item.milestone && (!Number.isFinite(item.plannedHours) || (item.plannedHours ?? 0) < 0 || !Number.isInteger((item.plannedHours ?? 0) * 4))) ||
-      (!item.milestone && (!Number.isInteger(item.duration ?? 0) || (item.duration ?? 0) < 1 || (item.duration ?? 0) > 3650)))) {
-      setEditing(draft.timeline.findIndex(item=>!item.title.trim() || !item.start || !item.end || item.end<item.start ||
-        (!item.milestone && (!Number.isFinite(item.plannedHours) || (item.plannedHours ?? 0) < 0 || !Number.isInteger((item.plannedHours ?? 0) * 4))) ||
-        (!item.milestone && (!Number.isInteger(item.duration ?? 0) || (item.duration ?? 0) < 1 || (item.duration ?? 0) > 3650))));
-      setError('Enter a valid activity name, dates, duration and quarter-hour estimate for each timeline row.'); return;
-    }
-    if (endDate && startDate && endDate < startDate) {
-      setError('Target completion must be after the start date.');
+      setError({ message: teamState === 'ready'
+        ? 'Remove unavailable members and select at least one active project team member.'
+        : 'Wait for the team list to load, or open Add project members to retry.' });
       return;
     }
-    if (step >= 1 && draft.timeline.some(task=>!team.some(member=>member.userId===task.assigneeId))) {
-      setEditing(draft.timeline.findIndex(task=>!team.some(m=>m.userId===task.assigneeId)));setError('Choose a project team member for each task.'); return;
+    if (endDate && startDate && endDate < startDate) {
+      setError({ message: 'Planned end must be on or after planned start.' });
+      return;
+    }
+    if (step >= 1) {
+      const invalidActivity = draft.timeline.findIndex(item => {
+        if (!item.title.trim() || !item.start || !item.end || item.end < item.start) return true;
+        if (item.milestone) return false;
+        const hours = item.plannedHours ?? NaN;
+        const duration = item.duration ?? 0;
+        return hours < 0 || hours > 100000 || !Number.isInteger(hours * 4) ||
+          duration < 1 || duration > 3650 || !Number.isInteger(duration);
+      });
+      const unassignedActivity = draft.timeline.findIndex(task => !team.some(member => member.userId === task.assigneeId));
+      if (invalidActivity >= 0 || unassignedActivity >= 0) {
+        setStep(1);
+        setEditing(invalidActivity >= 0 ? invalidActivity : unassignedActivity);
+        setError({ message: invalidActivity >= 0
+          ? 'Enter a valid activity name, dates, duration and quarter-hour estimate for each timeline row.'
+          : 'Choose a project team member for each task.' });
+        return;
+      }
     }
     if (step < steps.length - 1) { setStep(step + 1); return; }
     submitting.current = true;
@@ -229,8 +245,11 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
       }
     } catch (failure) {
       const message = isAxiosError<{ message?: string | string[] }>(failure) ? failure.response?.data?.message : undefined;
-      setError((Array.isArray(message) ? message.join(', ') : message) ||
-        (failure instanceof Error ? failure.message : 'Could not submit the project charter.'));
+      setError({
+        title: 'Couldn’t submit the project',
+        message: typeof message === 'string' && message ? message : 'Check the project details and try again.',
+        items: Array.isArray(message) ? [...new Set(message)] : undefined,
+      });
     } finally {
       submitting.current = false;
       setBusy(false);
@@ -245,14 +264,14 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     <div className={success ? undefined : "project-setup-layout"}>
     {!success && <ol className="charter-steps" aria-label="Project creation steps">{steps.map((label,index)=>
       <li key={label} aria-current={index===step?'step':undefined}><button type="button" disabled={index>=step || busy}
-        onClick={()=>{setError('');setStep(index);}}><span>{index<step ? <Icon name="check"/> : index+1}</span>{label}</button></li>)}</ol>}
+        onClick={()=>{setError(null);setStep(index);}}><span>{index<step ? <Icon name="check"/> : index+1}</span>{label}</button></li>)}</ol>}
     <div className="setup-content">
-    {error && <aside className="project-validation" role="alert">
-      <span className="project-validation-mark" aria-hidden="true"><Icon name="warning_amber"/></span>
-      <span className="project-validation-copy"><strong>Action needed</strong><span>{error}</span></span>
-    </aside>}
+    {error && <ErrorPromptDialog title={error.title ?? 'Action needed'} message={error.message} items={error.items}
+      onDismiss={()=>setError(null)} actions={
+        <button type="button" className="pmo-control primary" onClick={()=>setError(null)}>Close</button>
+      } />}
     {success ? <section className="success-card" role="status"><Icon name="task_alt" /><h2>Project submitted for approval</h2><p>Your project charter is pending independent review. Once approved, its Project Workspace will appear among the project cards.</p><div className="actions"><a href={link(submittedId ? "/projects/approvals/" + encodeURIComponent(submittedId) : "/projects/approvals")}>Track approval</a><a href={link("/projects")}>Back to projects</a></div></section>
-    : <form id="project-charter-form" onSubmit={event=>{event.preventDefault();void submitWizard();}} className="charter-wizard">
+    : <form id="project-charter-form" noValidate onSubmit={event=>{event.preventDefault();void submitWizard();}} className="charter-wizard">
       <div className="main-fields">
         {step === 0 &&
         <section className="project-composer" aria-labelledby="project-info-title">
@@ -387,12 +406,11 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
       </div>
       <div className="charter-actions">
         <div className="charter-actions-start">
-          {step>0 && <button type="button" className="pmo-control quiet" disabled={busy} onClick={()=>{setStep(step-1);setError('');}}>Back</button>}
+          {step>0 && <button type="button" className="pmo-control quiet" disabled={busy} onClick={()=>{setStep(step-1);setError(null);}}>Back</button>}
         </div>
         <div className="charter-actions-end">
           {draftSaved && <button type="button" className="pmo-control quiet" onClick={discardDraft} disabled={busy}>Discard draft</button>}
-          <button type="button" className="pmo-control primary" disabled={busy || !liveMode || revisionLoading || Boolean(revise && !original)}
-            onClick={()=>void submitWizard()}>
+          <button type="submit" className="pmo-control primary" disabled={busy || !liveMode || revisionLoading || Boolean(revise && !original)}>
             {busy?'Submitting…':step===2?'Submit project for approval':'Next'}</button>
         </div>
       </div>

@@ -938,50 +938,6 @@
 }
 
 
-/* Project validation follows the shared PMO feedback language. */
-.setup-studio .project-validation {
-  display:flex;
-  align-items:flex-start;
-  gap:10px;
-  width:min(100%,980px);
-  box-sizing:border-box;
-  margin:0 auto 12px;
-  padding:11px 14px;
-  border:1px solid var(--pmo-border);
-  border-inline-start:3px solid var(--pmo-danger);
-  border-radius:12px;
-  background:var(--pmo-surface-alt);
-  color:var(--pmo-text);
-}
-.setup-studio .project-validation-mark {
-  display:grid;
-  place-items:center;
-  flex:none;
-  width:22px;
-  height:22px;
-  color:var(--pmo-danger);
-}
-.setup-studio .project-validation-mark .pmo-icon,
-.setup-studio .project-validation-mark svg {
-  width:17px;
-  height:17px;
-}
-.setup-studio .project-validation-copy {
-  display:grid;
-  min-width:0;
-  gap:2px;
-}
-.setup-studio .project-validation-copy strong {
-  color:var(--pmo-text);
-  font-size:var(--pmo-type-label);
-  font-weight:var(--pmo-weight-bold);
-}
-.setup-studio .project-validation-copy>span {
-  color:var(--pmo-muted);
-  font-size:var(--pmo-type-body);
-  line-height:var(--pmo-line-body);
-}
-
 /* Project wizard footer: actions only, aligned to the composer. */
 .setup-studio .charter-actions {
   box-sizing:border-box;

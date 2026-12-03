@@ -1,7 +1,7 @@
-import { useEffect, useId } from 'react';
+import { useEffect } from 'react';
 import { isRouteErrorResponse, useRouteError } from 'react-router';
+import { ErrorPromptDialog } from './ErrorPromptDialog';
 import { Icon } from './Icon';
-import './SystemErrorBoundary.css';
 
 function describeRouteError(error: unknown) {
   if (isRouteErrorResponse(error)) {
@@ -14,7 +14,6 @@ function describeRouteError(error: unknown) {
 
 export function SystemErrorBoundary() {
   const error = useRouteError();
-  const heading = useId();
   const details = describeRouteError(error);
 
   useEffect(() => {
@@ -28,23 +27,18 @@ export function SystemErrorBoundary() {
   };
 
   return (
-    <main className="system-error-screen">
-      <section className="system-error-dialog" role="alertdialog" aria-modal="true" aria-labelledby={heading}>
-        <div className="system-error-icon" aria-hidden="true"><Icon name="warning_amber" /></div>
-        <div className="system-error-copy">
-          <p className="system-error-eyebrow">PMO PORTAL</p>
-          <h1 id={heading}>We couldn’t load this page</h1>
-          <p>Something interrupted this part of the workspace. Try again, or return to the workspace and continue from there.</p>
-        </div>
-        <div className="system-error-actions">
+    <main>
+      <ErrorPromptDialog pageHeading title="We couldn’t load this page"
+        message="Something interrupted this part of the workspace. Try again, or return to the workspace and continue from there."
+        actions={<>
           <button type="button" className="pmo-control primary" onClick={reload}><Icon name="refresh" />Try again</button>
           <button type="button" className="pmo-control quiet" onClick={returnToWorkspace}>Return to workspace</button>
-        </div>
-        {import.meta.env.DEV && <details className="system-error-details">
+        </>}>
+        {import.meta.env.DEV && <details className="error-prompt-details">
           <summary>Technical details</summary>
           <code>{details}</code>
         </details>}
-      </section>
+      </ErrorPromptDialog>
     </main>
   );
 }

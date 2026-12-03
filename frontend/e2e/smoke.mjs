@@ -189,14 +189,31 @@ try {
   const initialNext=page.getByRole('button',{name:'Next',exact:true});
   assert.equal(await initialNext.isEnabled(),true,'Next should stay actionable so validation can explain missing required fields');
   await initialNext.click();
-  const validation=page.locator('.project-validation');
+  const validation=page.getByRole('alertdialog',{name:'Action needed'});
   await validation.waitFor();
-  assert.match((await validation.textContent()) || '',/Action needed.*Project name.*Planned start.*Client \/ business unit.*Country.*Project members/s,'Validation prompt should identify missing required project information');
-  const validationStyle=await validation.evaluate(el=>({display:getComputedStyle(el).display,borderInlineStartWidth:getComputedStyle(el).borderInlineStartWidth,borderRadius:getComputedStyle(el).borderRadius}));
-  assert.equal(validationStyle.display,'flex','Validation prompt should use the shared compact feedback layout');
-  assert.equal(validationStyle.borderInlineStartWidth,'3px','Validation prompt should use the portal semantic error edge');
-  assert.equal(validationStyle.borderRadius,'12px','Validation prompt should use the standard feedback radius');
+  assert.deepEqual(await validation.getByRole('listitem').allTextContents(),[
+    'Project name','Planned start','Client / business unit','Country','Project members',
+  ],'Validation should list the missing project information');
+  assert.equal(await validation.evaluate(el=>el.matches(':modal')),true,'Validation should block interaction with the form while open');
+  const closeValidation=validation.getByRole('button',{name:'Close'});
+  assert.equal(await closeValidation.evaluate(el=>el===document.activeElement),true,'The alert action should receive focus');
+  await page.keyboard.press('Escape');
+  await validation.waitFor({state:'hidden'});
+  assert.equal(await initialNext.evaluate(el=>el===document.activeElement),true,'Dismissal should return focus to the invoking button');
   await page.getByLabel('Project name').fill('Approved Browser Project');
+  await page.setViewportSize({width:375,height:667});
+  await page.getByLabel('Project name').press('Enter');
+  await validation.waitFor();
+  assert.deepEqual(await validation.getByRole('listitem').allTextContents(),[
+    'Planned start','Client / business unit','Country','Project members',
+  ],'Keyboard submission should use the same prompt and omit completed fields');
+  const mobilePrompt=await validation.boundingBox();
+  assert.ok(mobilePrompt && mobilePrompt.x>=0 && mobilePrompt.y>=0 && mobilePrompt.x+mobilePrompt.width<=375 &&
+    mobilePrompt.y+mobilePrompt.height<=667,'The error prompt should fit the mobile viewport');
+  await closeValidation.click();
+  await validation.waitFor({state:'hidden'});
+  assert.equal(await page.getByLabel('Project name').inputValue(),'Approved Browser Project');
+  await page.setViewportSize({width:1440,height:900});
   const discardDraft=page.getByRole('button',{name:'Discard draft',exact:true});
   await discardDraft.waitFor();
   assert.equal(await page.getByText('Draft saved in this browser tab',{exact:true}).count(),0,'Draft status copy should not be rendered');
@@ -221,6 +238,8 @@ try {
   const memberPickerTrigger=page.getByRole('button',{name:'Add or manage project members'});
   const memberTriggerBox=await memberPickerTrigger.boundingBox();
   assert.ok(memberTriggerBox && memberTriggerBox.width<=30 && memberTriggerBox.height<=30,'Member action should remain a small integrated icon control');
+  const memberIcon=await memberPickerTrigger.locator('svg').boundingBox();
+  assert.ok(memberIcon && memberIcon.width<=15 && memberIcon.height<=15,'Add Member should use the compact icon size');
   await memberPickerTrigger.click();
   await page.getByRole('dialog',{name:'Add project members'}).waitFor();
   assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'true');
@@ -274,15 +293,21 @@ try {
     }
     throw new Error('Project schedule has '+invalidCount+' invalid native controls before Next: '+states.join('; '));
   }
-  await page.getByRole('button',{name:'Next',exact:true}).dispatchEvent('click');
+  await page.getByRole('button',{name:'Next',exact:true}).click();
   try {
     await page.getByRole('heading',{name:'Review project'}).waitFor({timeout:5000});
   } catch {
-    const validationMessage=await page.getByRole('alert').textContent().catch(()=>null);
+    const validationMessage=await page.getByRole('alertdialog').textContent({timeout:1000}).catch(()=>null);
     throw new Error('Project schedule did not advance to review: '+(validationMessage || 'no validation message rendered'));
   }
+  const submitProject=page.getByRole('button',{name:'Submit project for approval'});
+  await page.route('**/reviews/operations',route=>route.fulfill({status:400,json:{message:['Review the project details.']}}),{times:1});
+  await submitProject.click();
+  const failedSubmission=page.getByRole('alertdialog',{name:'Couldn’t submit the project'});
+  await failedSubmission.getByRole('listitem').getByText('Review the project details.').waitFor();
+  await failedSubmission.getByRole('button',{name:'Close'}).click();
   const submitRequest=page.waitForResponse(r=>r.url().includes('/reviews/operations') && r.request().method()==='POST');
-  await page.getByRole('button',{name:'Submit project for approval'}).dispatchEvent('click');
+  await submitProject.click();
   const submitResult=await submitRequest;
   if (!submitResult.ok()) throw new Error('Project submission HTTP '+submitResult.status());
   await page.waitForTimeout(500);
