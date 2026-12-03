@@ -1,0 +1,135 @@
+.schedule-workspace {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.schedule-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 0;
+  min-width: 0;
+}
+
+.schedule-controls-views {
+  margin-inline-end: auto;
+}
+
+.schedule-controls-actions,
+.schedule-utilities {
+  margin-inline-start: auto;
+}
+
+.schedule-controls-views ~ .schedule-utilities,
+.schedule-utilities + .schedule-controls-actions {
+  margin-inline-start: 0;
+}
+
+.schedule-utilities {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.schedule-utilities > button,
+.schedule-utilities > select,
+.schedule-task-picker > summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: auto;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--pmo-text);
+  font: inherit;
+  font-size: var(--pmo-type-label);
+  cursor: pointer;
+}
+
+.schedule-utilities :is(button, summary):hover,
+.schedule-utilities button[aria-expanded=true],
+.schedule-task-picker[open] > summary {
+  background: var(--pmo-surface-alt);
+}
+
+.schedule-utilities > select {
+  padding-inline-end: 6px;
+}
+
+.schedule-utilities :is(.pmo-icon, svg) {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.schedule-task-picker {
+  position: relative;
+}
+
+.schedule-task-picker > summary::-webkit-details-marker {
+  display: none;
+}
+
+.schedule-task-options {
+  position: absolute;
+  z-index: 12;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-end: 0;
+  width: min(220px, calc(100vw - 32px));
+  max-height: 210px;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--pmo-border);
+  border-radius: 8px;
+  background: var(--pmo-panel);
+  box-shadow: var(--pmo-shadow);
+}
+
+.schedule-task-options button {
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--pmo-text);
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.chart-panel:fullscreen :is(.schedule-controls-views, .schedule-controls-actions, .schedule-task-picker) {
+  display: none;
+}
+
+@container (max-width: 620px) {
+  .schedule-controls:has(.schedule-controls-views) .schedule-utilities {
+    order: 1;
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
+
+  .schedule-controls-views ~ .schedule-utilities + .schedule-controls-actions {
+    margin-inline-start: auto;
+  }
+
+  .schedule-utilities {
+    position: relative;
+  }
+
+  .schedule-task-picker {
+    position: static;
+  }
+}
+
+@container (max-width: 380px) {
+  .schedule-task-picker .schedule-tool-label {
+    display: none;
+  }
+}

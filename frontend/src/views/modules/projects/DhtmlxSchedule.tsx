@@ -5,12 +5,17 @@ import { Gantt, type GanttStatic } from 'dhtmlx-gantt';
 import 'dhtmlx-gantt/codebase/dhtmlxgantt.css';
 import './DhtmlxSchedule.css';
 import type { ScheduleProps } from './ScheduleGrid';
+import { ScheduleToolbar } from './ScheduleToolbar';
 
 const localDate = (day:string) => new Date(day+'T00:00:00');
 const formatDay = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short'});
 
 function htmlText(text:string) {
   return text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+}
+
+function gridWidth(view: ScheduleProps['view'], width: number) {
+  return view === 'Gantt' ? Math.min(300,Math.max(112,width*.36)) : width;
 }
 
 function installTodayIndicator(chart:GanttStatic,host:HTMLElement) {
@@ -40,7 +45,7 @@ function installTodayIndicator(chart:GanttStatic,host:HTMLElement) {
   return {sync,remove:()=>indicator?.remove()};
 }
 
-export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,edit,change}:ScheduleProps) {
+export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,edit,change,views,actions}:ScheduleProps) {
   const container=useRef<HTMLDivElement>(null);
   const instance=useRef<GanttStatic|null>(null);
   const panel=useRef<HTMLDivElement>(null);
@@ -52,6 +57,11 @@ export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,ed
   const live=useRef({tasks,change,query});
   live.current={tasks,change,query};
   const writable=Boolean(change);
+  const isGantt=view==='Gantt';
+  const rowHeight=isGantt?34:40;
+  const scaleHeight=46;
+  const rowCount=tasks.length+(isGantt && (tasks.length || end) ? 1+Number(Boolean(end)) : 0);
+  const chartHeight=rowCount ? Math.min(520,scaleHeight+rowCount*rowHeight+18) : 174;
   useEffect(()=>{
     const onFullscreen=()=>setExpanded(document.fullscreenElement===panel.current);
     document.addEventListener('fullscreenchange',onFullscreen);
@@ -83,18 +93,16 @@ export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,ed
     chart.config.details_on_dblclick=false;
     chart.config.show_chart=view==='Gantt';
     chart.config.show_unscheduled=true;
-    chart.config.row_height=view==='Gantt'?34:40;
-    chart.config.bar_height=15;
+    chart.config.row_height=rowHeight;
+    chart.config.bar_height=12;
     chart.config.min_column_width=42;
     chart.config.grid_resize=false;
     chart.config.show_progress=false;
     chart.templates.grid_file=chart.templates.grid_folder=()=>'';
     chart.templates.task_class=(_start,_end,task)=>task.type==='milestone'?'plan-milestone':task.id==='plan-root'?'plan-summary':'plan-work';
-    chart.templates.rightside_text=(_start,_end,task)=>task.id==='plan-end'?'Planned end':'';
-    chart.config.scale_height=46;
-    chart.config.columns=view==='Gantt' ? [
+    chart.config.scale_height=scaleHeight;
+    const columns:GanttStatic['config']['columns']=view==='Gantt' ? [
       {name:'text',label:'Task name',tree:true,width:'*',min_width:115},
-      {name:'state',label:'Status',width:77,template:task=>task.id==='plan-root'?'':('<span class="schedule-state">'+(task.type==='milestone'?'Milestone':'To do')+'</span>')},
       {name:'range',label:'Date range',width:105},
     ] : [
       {name:'text',label:'Task',width:'*',min_width:110},
@@ -104,8 +112,10 @@ export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,ed
       {name:'duration',label:'Days',width:44,align:'center'},
       {name:'range',label:'Date range',width:115},
     ];
-    chart.config.grid_width=view==='Gantt' ? Math.min(345,Math.max(210,host.clientWidth*0.36)) : Math.min(445,host.clientWidth);
-    for(const column of chart.config.columns){
+    let compact=view==='Gantt' && host.clientWidth<540;
+    chart.config.columns=compact ? columns.filter(column=>column.name!=='range') : columns;
+    chart.config.grid_width=gridWidth(view,host.clientWidth);
+    for(const column of columns){
       if(!writable)break;
       if(column.name==='text')column.editor={type:'text',map_to:'rawTitle'};
       if(column.name==='duration' || column.name==='hours')column.editor={type:'number',map_to:column.name,min:column.name==='duration'?1:0};
@@ -149,14 +159,18 @@ export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,ed
     today.sync();
     const observer=new ResizeObserver(()=>{
       const width=host.clientWidth;
-      chart.config.grid_width=view==='List'?width:Math.min(365,Math.max(115,width*.4));
-      if(view==='Gantt')chart.config.columns.forEach(c=>{if(c.name==='range' || c.name==='state')c.hide=width<540;});
-      chart.setSizes();
+      chart.config.grid_width=gridWidth(view,width);
+      const nextCompact=view==='Gantt' && width<540;
+      if(compact!==nextCompact){
+        compact=nextCompact;
+        chart.config.columns=compact ? columns.filter(column=>column.name!=='range') : columns;
+        chart.render();
+      } else chart.setSizes();
       today.sync();
     });
     observer.observe(host);
     return ()=>{observer.disconnect();today.remove();instance.current=null;try{chart.destructor();}catch{/* The schedule may already be detached during a wizard state transition. */}};
-  },[view,writable]);
+  },[view,writable,rowHeight,scaleHeight]);
   useEffect(()=>{instance.current?.refreshData();},[query]);
 
   useEffect(()=>{
@@ -191,17 +205,24 @@ export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,ed
     chart.batchUpdate(()=>{chart.clearAll();chart.parse({data:tree,links});});
   },[tasks,team,start,end,projectName,view,writable,scale]);
 
-  return <div ref={panel} className={view==='Gantt'?'compact-project-gantt chart-panel':'chart-panel'}>
-    <div className="plan-tools"><div className="plan-utilities">
-      {view==='Gantt' && <button type="button" onClick={()=>{const chart=instance.current;if(chart){const now=new Date();if(now<chart.config.start_date! || now>chart.config.end_date!)setMessage('Today is outside the project schedule.');else {chart.showDate(now);setMessage('');}}}}>Today</button>}
+  return <div ref={panel} className={isGantt?'compact-project-gantt chart-panel':'chart-panel'}>
+    <ScheduleToolbar views={views} actions={actions}>
+      {isGantt && <button type="button" onClick={()=>{const chart=instance.current;if(chart){const now=new Date();if(now<chart.config.start_date! || now>chart.config.end_date!)setMessage('Today is outside the project schedule.');else {chart.showDate(now);setMessage('');}}}}>Today</button>}
       <button type="button" aria-expanded={filterOpen} onClick={()=>{setFilterOpen(!filterOpen);if(filterOpen)setQuery('');}}><Icon name="tune"/>Filter</button>
-      {view==='Gantt' && <label className="plan-scale"><Icon name="calendar_month"/><select aria-label="Timeline scale" value={scale} onChange={e=>setScale(e.target.value)}>{['Auto','Days','Weeks','Months'].map(unit=><option key={unit}>{unit}</option>)}</select></label>}
+      {isGantt && <select aria-label="Timeline scale" value={scale} onChange={e=>setScale(e.target.value)}>{['Auto','Days','Weeks','Months'].map(unit=><option key={unit}>{unit}</option>)}</select>}
+      {edit && tasks.length>0 && <details className="schedule-task-picker">
+        <summary aria-label="Edit task"><Icon name="edit"/><span className="schedule-tool-label">Edit task</span></summary>
+        <div className="schedule-task-options">{tasks.map((task,i)=>
+          <button type="button" key={i} onClick={event=>{
+            event.currentTarget.closest('details')?.removeAttribute('open');
+            edit(i);
+          }}>{task.title || 'Untitled task'}</button>)}</div>
+      </details>}
       <button type="button" aria-label={expanded?'Exit full screen':'Full screen'} title={expanded?'Exit full screen':'Full screen'} onClick={toggleFullscreen}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
-    </div></div>
+    </ScheduleToolbar>
     {filterOpen && <div className="plan-filter"><SearchField autoFocus aria-label="Filter schedule" placeholder="Find task, assignee or milestone" value={query} onChange={e=>setQuery(e.target.value)} /></div>}
-    {message && <p role="status">{message}</p>}
-    <div ref={container} aria-label={view==='Gantt'?'Project Gantt chart':'Project task list'}
-    style={{width:'100%',height:expanded?'calc(100dvh - 100px)':Math.min(540,Math.max(250,tasks.length*40+95))}}/>
-    {edit && tasks.length>0 && <details className="schedule-edit-list"><summary>Edit a task</summary>{tasks.map((task,i)=>
-      <div key={i}><button type="button" onClick={()=>edit(i)}>{task.title || 'Untitled task'}</button></div>)}</details>}</div>;
+    {message && <p className="schedule-message" role="status">{message}</p>}
+    <div ref={container} aria-label={isGantt?'Project Gantt chart':'Project task list'}
+      style={{width:'100%',height:expanded?'calc(100dvh - 100px)':chartHeight}}/>
+  </div>;
 }

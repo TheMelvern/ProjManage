@@ -1,10 +1,12 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import type { TeamAllocation, TimelineItem } from './ProjectPlan';
+import { ScheduleToolbar } from './ScheduleToolbar';
 
 export interface ScheduleProps {
   tasks: TimelineItem[];
   team: TeamAllocation[];
   actions?: ReactNode;
+  views?: ReactNode;
   projectName?: string;
   start?: string;
   end?: string;
@@ -17,6 +19,10 @@ const Board = lazy(() => import('./SvarSchedule'));
 const Chart = lazy(() => import('./DhtmlxSchedule'));
 
 export function ScheduleGrid(props: ScheduleProps) {
-  const Schedule = props.view === 'Kanban' ? Board : Chart;
-  return <>{props.actions && <div className="plan-tools">{props.actions}</div>}<Suspense fallback={<p role="status">Loading schedule…</p>}><Schedule {...props}/></Suspense></>;
+  const toolbar = <ScheduleToolbar views={props.views} actions={props.actions} />;
+  return <div className="schedule-workspace">
+    <Suspense fallback={<>{toolbar}<p role="status">Loading schedule…</p></>}>
+      {props.view === 'Kanban' ? <>{toolbar}<Board {...props} /></> : <Chart {...props} />}
+    </Suspense>
+  </div>;
 }

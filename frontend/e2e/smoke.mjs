@@ -290,8 +290,25 @@ try {
   await page.locator('.schedule-today').waitFor({state:'attached'});
   assert.equal(await page.getByText('Unexpected Application Error!',{exact:true}).count(),0,'Waterfall Gantt should not fall through to the router error page');
   assert.equal(errors.some(message=>message.includes('addMarker')),false,'Community Gantt must not call the removed marker extension');
+  const scheduleViews=page.getByRole('navigation',{name:'Schedule views'});
+  const scheduleTools=page.getByRole('group',{name:'Schedule tools'});
+  const scheduleControls=page.locator('.schedule-controls');
+  const gantt=page.locator('.compact-project-gantt .gantt_container');
+  const bounds=await Promise.all([scheduleControls.boundingBox(),gantt.boundingBox()]);
+  assert.ok(bounds[0] && bounds[1] && Math.abs(bounds[1].y-bounds[0].y-bounds[0].height)<=12,
+    'The Gantt chart should begin immediately below its controls');
+  assert.equal(await gantt.getByText('Status',{exact:true}).count(),0,'The timeline should omit the placeholder task status column');
+  assert.ok(await scheduleControls.getByRole('button',{name:'Add task'}).isVisible(),'Add work should share the schedule toolbar');
+  await scheduleViews.getByRole('button',{name:'Kanban',exact:true}).click();
+  await page.locator('.portal-svar').waitFor();
+  assert.equal(await page.getByRole('radio',{name:/Waterfall/}).isChecked(),true,'Changing the view should preserve the delivery method');
+  await scheduleViews.getByRole('button',{name:'List',exact:true}).click();
+  await scheduleTools.getByRole('button',{name:'Filter',exact:true}).waitFor();
+  await scheduleViews.getByRole('button',{name:'Gantt',exact:true}).click();
+  await gantt.waitFor();
   await page.getByRole('button',{name:'Add task'}).click();
   const taskTitle=page.getByRole('textbox',{name:'Task name',exact:true});
+  assert.equal(await taskTitle.evaluate(el=>el===document.activeElement),true,'Add work should open and focus its editor');
   await page.getByRole('button',{name:'Next',exact:true}).click();
   assert.equal(await taskTitle.getAttribute('aria-invalid'),'true');
   await page.getByText('Enter a task name.',{exact:true}).waitFor();
@@ -313,6 +330,30 @@ try {
       taskName instanceof HTMLInputElement && taskName.value==='Discovery' &&
       planned instanceof HTMLInputElement && Number(planned.value)===8.25;
   });
+  await page.getByRole('button',{name:'Close task editor'}).click();
+  const filterToggle=scheduleTools.getByRole('button',{name:'Filter',exact:true});
+  await filterToggle.click();
+  const scheduleFilter=page.getByRole('searchbox',{name:'Filter schedule'});
+  await scheduleFilter.fill('No matching schedule tasks');
+  await gantt.getByText('Discovery',{exact:true}).waitFor({state:'hidden'});
+  await filterToggle.click();
+  await gantt.getByText('Discovery',{exact:true}).waitFor();
+  await scheduleTools.getByLabel('Timeline scale').selectOption('Weeks');
+  await scheduleTools.getByLabel('Timeline scale').selectOption('Auto');
+  await scheduleControls.scrollIntoViewIfNeeded();
+  await page.screenshot({path:'test-results/project-schedule-desktop.png',animations:'disabled'});
+  await page.setViewportSize({width:375,height:760});
+  await gantt.getByText('Date range',{exact:true}).waitFor({state:'hidden'});
+  const mobileBounds=await Promise.all([scheduleControls.boundingBox(),gantt.boundingBox()]);
+  assert.ok(mobileBounds.every(box=>box && box.x>=0 && box.x+box.width<=375),
+    'Schedule controls and timeline should fit the mobile viewport');
+  await scheduleControls.scrollIntoViewIfNeeded();
+  await page.screenshot({path:'test-results/project-schedule-mobile.png',animations:'disabled'});
+  await page.setViewportSize({width:1440,height:900});
+  await gantt.getByText('Date range',{exact:true}).waitFor();
+  await scheduleTools.locator('summary[aria-label="Edit task"]').click();
+  await scheduleTools.getByRole('button',{name:'Discovery',exact:true}).click();
+  assert.equal(await taskTitle.evaluate(el=>el===document.activeElement),true,'Edit task should open and focus the selected editor');
   const invalidCount=await page.locator('#project-charter-form :invalid').count();
   if (invalidCount) {
     const labels=['Task name','Planned hours','Duration (calendar days)','Start date'];

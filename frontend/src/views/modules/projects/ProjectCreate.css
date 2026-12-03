@@ -64,9 +64,8 @@
 .setup-studio .info-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
 .info-members{margin:14px 0}.info-members strong,.info-members summary{font-size:13px}.info-members details{border:1px solid var(--pmo-border);border-radius:7px;padding:9px 12px}.info-members summary{cursor:pointer}.info-members .member-search{margin-top:12px}
 .studio-sheet>.field-grid+.field-grid{margin-top:14px}
-.schedule-heading,.schedule-toolbar,.schedule-views,.chart-axis div{display:flex;align-items:center;gap:12px}.schedule-heading{margin-top:16px}.schedule-heading h3{margin:0}.schedule-heading span{background:var(--pmo-surface-alt);border-radius:6px;padding:3px 8px;text-transform:capitalize}
-.schedule-views{border-bottom:1px solid var(--pmo-border);margin:12px 0}.schedule-views button,.schedule-table button{border:0;background:transparent;color:inherit;cursor:pointer;padding:8px}
-.schedule-views [aria-pressed=true]{color:var(--pmo-accent-ink);border-bottom:2px solid var(--pmo-accent);background:var(--pmo-accent-soft)}
+.schedule-heading,.schedule-toolbar,.chart-axis div{display:flex;align-items:center;gap:12px}.schedule-heading{margin-top:16px}.schedule-heading h3{margin:0}.schedule-heading span{background:var(--pmo-surface-alt);border-radius:6px;padding:3px 8px;text-transform:capitalize}
+.schedule-table button{border:0;background:transparent;color:inherit;cursor:pointer;padding:8px}
 .schedule-toolbar{justify-content:space-between;margin:12px 0;font-size:12px}.schedule-scroll{overflow:auto;border:1px solid var(--pmo-border);border-radius:7px}.schedule-scroll p{padding:12px}
 .schedule-table{width:100%;border-collapse:collapse;font-size:12px}.schedule-table.with-chart{min-width:680px}.schedule-table :is(td,th){text-align:left;padding:8px;border:1px solid var(--pmo-border)}.schedule-table th{background:var(--pmo-surface-alt)}.schedule-table td small,.schedule-board small{display:block;color:var(--pmo-muted)}.schedule-table td button{padding:0;font-weight:600}
 .chart-axis{width:48%}.chart-axis div{justify-content:space-between;font-size:10px}.chart-track{position:relative;background:repeating-linear-gradient(to right,transparent 0 calc(14.285% - 1px),var(--pmo-border) calc(14.285% - 1px) 14.285%)}.schedule-table .chart-bar{position:absolute;top:40%;height:9px;border-radius:4px;background:var(--pmo-accent)}
@@ -79,25 +78,54 @@
 .svar-card-content {padding:8px;overflow-wrap:anywhere}
 .svar-card-content small {display:block;color:var(--pmo-muted);margin-top:4px}
 .portal-svar .svar-task-action {border:0;padding:0;background:none;color:inherit;text-align:start;font:inherit;font-weight:600;cursor:pointer}
-.unscheduled-row,.schedule-edit-list {padding:8px 12px;border-top:1px solid var(--pmo-border);font-size:13px}
-.unscheduled-row {display:flex;justify-content:space-between}
+.unscheduled-row {display:flex;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--pmo-border);font-size:13px}
 
 .schedule-picker {display:grid;align-content:start;gap:5px;min-width:0;font-size:13px;font-weight:500}
 
-.planning-identity,.planning-symbol,.planning-status,.planning-board .schedule-views button,.plan-tools,.plan-utilities,.work-split,.work-split summary,.plan-scale {display:flex;align-items:center}
-.planning-identity{gap:10px;flex-wrap:wrap}.planning-symbol{width:35px;height:35px;justify-content:center;border-radius:8px;color:white;background:var(--pmo-accent)}
-.planning-title{min-width:0}.planning-title small{font-size:11px;color:var(--pmo-muted)}.planning-title h2{margin:2px 0;font-size:18px;overflow-wrap:anywhere}
-.planning-status{gap:5px;font-size:12px;text-transform:capitalize;color:var(--pmo-text);background:var(--pmo-surface-alt);border-radius:5px;padding:3px 7px}
-.setup-studio .planning-identity .method-line{margin:0 0 0 auto}.planning-identity #delivery-method{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.planning-board .schedule-views{gap:2px;margin:16px 0 0}.planning-board .schedule-views button{gap:6px;font-size:13px;font-weight:500;padding:8px 12px}.planning-board .schedule-views svg{width:15px;height:15px}
-.plan-tools{gap:8px;justify-content:space-between;flex-wrap:wrap;padding:12px 0}
+.planning-identity,.planning-title,.planning-board .schedule-views,.work-split,.work-split summary {
+  display:flex;
+  align-items:center;
+}
+.planning-identity {
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px 20px;
+  padding:2px 0 10px;
+  border-bottom:1px solid var(--pmo-border);
+}
+.planning-title {min-width:0;flex-wrap:wrap;gap:6px 10px}
+.planning-title h2 {margin:0;overflow-wrap:anywhere}
+.planning-status {
+  padding:2px 7px;
+  border-radius:5px;
+  background:var(--pmo-surface-alt);
+  color:var(--pmo-muted);
+  font-size:var(--pmo-type-caption);
+  text-transform:capitalize;
+}
+.setup-studio .planning-identity .method-line {margin:0;justify-content:flex-start;gap:8px}
+.planning-identity #delivery-method {font-size:var(--pmo-type-caption);color:var(--pmo-muted)}
+.setup-studio .planning-identity .method-grid {padding:2px}
+.setup-studio .planning-identity .method-card {padding:4px 9px;font-size:var(--pmo-type-label)}
+.planning-board .schedule-views {gap:2px}
+.planning-board .schedule-views button {
+  border:0;
+  border-radius:6px;
+  padding:5px 9px;
+  min-height:34px;
+  background:transparent;
+  color:var(--pmo-text);
+  cursor:pointer;
+  font:inherit;
+  font-size:var(--pmo-type-label);
+}
+.planning-board .schedule-views button:hover {background:var(--pmo-surface-alt)}
+.planning-board .schedule-views [aria-pressed=true] {color:var(--pmo-accent-ink);background:var(--pmo-accent-soft)}
+.setup-studio .charter-wizard:has(.planning-board) .charter-actions {width:100%}
 .work-split{position:relative;color:var(--pmo-on-accent);background:var(--pmo-accent);border-radius:6px}
-.work-split .work-primary,.work-split summary{display:inline-flex;align-items:center;gap:5px;min-height:32px;background:transparent;color:inherit;border:0;font:inherit;font-size:13px;padding:5px 10px;cursor:pointer}
+.work-split .work-primary,.work-split summary{display:inline-flex;align-items:center;gap:5px;min-height:34px;background:transparent;color:inherit;border:0;font:inherit;font-size:13px;padding:5px 10px;cursor:pointer}
 .work-split summary{padding:5px;border-left:1px solid #ffffff55}.work-split summary svg,.work-primary svg{width:15px;height:15px}
-.work-split details>button{position:absolute;left:0;top:calc(100% + 3px);width:max-content;padding:8px 14px;z-index:8;border:1px solid var(--pmo-border);border-radius:6px;background:var(--pmo-surface);color:var(--pmo-text);cursor:pointer}
-.plan-utilities{gap:0;margin-left:auto}.plan-utilities>button,.plan-utilities .plan-scale{display:inline-flex;align-items:center;gap:6px;background:transparent;color:var(--pmo-text);border:0;border-left:1px solid var(--pmo-border);padding:4px 10px;min-height:30px;font:inherit;font-size:12px;cursor:pointer}
-.plan-utilities svg,.plan-scale .pmo-icon{width:15px;height:15px}.plan-utilities select{width:auto;color:inherit;background:transparent;border:0;font:inherit}
-@media(max-width:600px){.setup-studio .planning-identity .method-line{margin:0}.plan-utilities>button,.plan-utilities .plan-scale{padding-inline:6px}}
+.work-split details>button{position:absolute;inset-inline-end:0;top:calc(100% + 3px);width:max-content;padding:8px 14px;z-index:8;border:1px solid var(--pmo-border);border-radius:6px;background:var(--pmo-surface);color:var(--pmo-text);cursor:pointer}
 
 
 /* Project information — premium grouped setup */

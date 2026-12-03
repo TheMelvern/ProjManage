@@ -72,6 +72,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   const [draftSaved, setDraftSaved] = useState(draft !== blank);
   const { name, client, reference, description, method, startDate, endDate } = draft;
   const [view,setView] = useState<'List'|'Kanban'|'Gantt'>();
+  const scheduleView = view ?? (method === 'KANBAN' ? 'Kanban' : 'Gantt');
   const [editing,setEditing] = useState<number | null>(null);
   const [memberSearch,setMemberSearch] = useState('');
   const [memberPickerOpen,setMemberPickerOpen] = useState(false);
@@ -208,10 +209,22 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   function editTask(index: number, change: Partial<TimelineItem>) {
     changeTasks(draft.timeline.map((task,i)=>i===index ? {...task,...change} : task));
   }
+  function openTaskEditor(index: number) {
+    const id = fieldId('taskName-' + index);
+    const editor = document.getElementById(id);
+    if (editor) {
+      const section = editor.closest('details');
+      if (section) section.open = true;
+      editor.focus();
+    } else {
+      pendingFieldFocus.current = id;
+    }
+    setEditing(index);
+  }
 
   const matchingMembers = members.filter(member=>(member.name+' '+(member.department || '')).toLowerCase().includes(memberSearch.trim().toLowerCase()));
   function addWork(milestone:boolean) {
-    setEditing(draft.timeline.length);
+    openTaskEditor(draft.timeline.length);
     changeTasks([...draft.timeline,{title:'',milestone,start:startDate,end:startDate,duration:milestone?0:1,plannedHours:0,assigneeId:team.length===1?team[0].userId:''}]);
   }
   const workActions=<div className="work-split">
@@ -401,19 +414,23 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
 
         </section>}
         {step === 1 && <>
-        <section className="studio-sheet planning-board"><header className="planning-identity"><div className="planning-symbol"><Icon name="delivery"/></div>
-          <div className="planning-title"><small>Project Delivery / Workflow &amp; schedule</small><h2>{name}</h2></div>
-          <span className="planning-status">{draft.status.replace('_',' ').toLowerCase()}</span>
+        <section className="studio-sheet planning-board" aria-labelledby="schedule-project-title"><header className="planning-identity">
+          <div className="planning-title">
+            <h2 id="schedule-project-title">{name}</h2>
+            <span className="planning-status">{draft.status.replace('_',' ').toLowerCase()}</span>
+          </div>
           <div className="method-line"><span id="delivery-method">Delivery method</span>
           <div className="method-grid" role="radiogroup" aria-labelledby="delivery-method">
             {deliveryOptions.map(option => <label key={option.value} className={method === option.value ? "method-card picked" : "method-card"}>
               <input type="radio" name="delivery-method" checked={method === option.value} value={option.value} aria-label={option.label} onChange={() => {update("method", option.value);setView(undefined);}} />
-              <Icon name={option.value==='KANBAN'?'delivery':'calendar_month'}/>{option.value==='KANBAN'?'Kanban':'Waterfall'}
+              {option.value==='KANBAN'?'Kanban':'Waterfall'}
             </label>)}
           </div></div>
           </header>
-          <nav className="schedule-views" aria-label="Schedule views">{(['List','Kanban','Gantt'] as const).map(tab=><button type="button" key={tab} aria-pressed={(view ?? (method==='KANBAN'?'Kanban':'Gantt'))===tab} onClick={()=>setView(tab)}><Icon name={tab==='List'?'description':tab==='Kanban'?'delivery':'calendar_month'}/>{tab}</button>)}</nav>
-          <ScheduleGrid actions={workActions} projectName={name} tasks={draft.timeline} team={team} start={startDate} end={endDate} view={view ?? (method==='KANBAN'?'Kanban':'Gantt')} edit={setEditing} change={editTask}/>
+          <ScheduleGrid views={<nav className="schedule-views" aria-label="Schedule views">
+            {(['List','Kanban','Gantt'] as const).map(tab=><button type="button" key={tab} aria-pressed={scheduleView===tab} onClick={()=>setView(tab)}>{tab}</button>)}
+          </nav>} actions={workActions} projectName={name} tasks={draft.timeline} team={team}
+            start={startDate} end={endDate} view={scheduleView} edit={openTaskEditor} change={editTask}/>
           {draft.timeline.map((item,index)=>{
             if (editing !== index) return null;
             const issues = validatedTask === index ? taskFieldErrors(item, team) : undefined;
