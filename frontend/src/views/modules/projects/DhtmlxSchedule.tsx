@@ -26,7 +26,7 @@ function installTodayIndicator(chart:GanttStatic,host:HTMLElement) {
     }
     const position=chart.posFromDate(new Date());
     const scroll=chart.getScrollState();
-    const visibleWidth=scroll.inner_width ?? timeline.clientWidth;
+    const visibleWidth=timeline.clientWidth;
     if(position == null || position<scroll.x || position>scroll.x+visibleWidth){
       indicator.hidden=true;
       return;
