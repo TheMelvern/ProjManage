@@ -1,3 +1,4 @@
+import { AgileBacklog } from '../projects/AgileBacklog';
 import { TaskPlan, TeamPlan, TimelinePreview, type ProjectSetup } from '../projects/ProjectPlan';
 import { deliveryMethodLabel } from '../projects/deliveryMethod';
 import { EmptyState } from '../../../components/EmptyState';
@@ -76,6 +77,9 @@ const labelKind = (value: unknown) => String(value || '').replaceAll('_', ' ').t
 const timeLabel = (value?: string) => value ? new Date(value).toLocaleString() : 'Date unavailable';
 
 function valueLabel(key: string, value: unknown) {
+  if (value == null && key === 'storyPoints') return 'Unestimated';
+  if (value == null && key === 'sprintNumber') return 'Backlog';
+  if (key === 'sprintNumber' && typeof value === 'number') return 'Sprint '+value;
   if (value == null || value === '') return '—';
   if (key === 'deliveryMethod' && (value === 'KANBAN' || value === 'WATERFALL')) return deliveryMethodLabel(value);
   const text = String(value);
@@ -289,8 +293,9 @@ export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuer
           <dt>{fields[key] || labelKind(key.replace(/([a-z])([A-Z])/g, '$1 $2'))}</dt><dd>{valueLabel(key, value)}</dd>
         </div>)}</dl>)}
         {selectedKind === 'PROJECT_CREATE' && selected.proposed?.setup && <section>
-          {selected.proposed.setup.team.length>0 && <><h3>Project team and planned hours</h3><TeamPlan team={selected.proposed.setup.team}/></>}
+          {selected.proposed.setup.team.length>0 && <><h3>Project team</h3><TeamPlan team={selected.proposed.setup.team} hours={selected.proposed.values?.deliveryMethod==='WATERFALL' || selected.proposed.setup.timeline.length>0}/></>}
           {selected.proposed.setup.timeline.length>0 && <TaskPlan items={selected.proposed.setup.timeline} team={selected.proposed.setup.team}/>}
+          {selected.proposed.setup.backlog && selected.proposed.values?.deliveryMethod!=='WATERFALL' && <AgileBacklog items={selected.proposed.setup.backlog} start={String(selected.proposed.values?.startDate || '')}/>}
           <TimelinePreview projectName={String(selected.proposed.values?.name || 'Project schedule')} start={String(selected.proposed.values?.startDate || '').slice(0,10)} end={String(selected.proposed.values?.targetEndDate || '').slice(0,10)} team={selected.proposed.setup.team} method={selected.proposed.values?.deliveryMethod ?? "KANBAN"} items={selected.proposed.setup.timeline}/></section>}
         {selectedKind === 'REPORT_PUBLISH' && (selected.proposed?.snapshot
           ? <PortfolioSnapshot data={selected.proposed.snapshot} title="Frozen executive snapshot" />

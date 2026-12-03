@@ -1,4 +1,4 @@
-import { projectSetup } from './project-setup';
+import { checkAgileWorkChange, planningNumber, projectSetup } from './project-setup';
 import { recordActivity } from './portal-activity';
 import { makerPermission } from './role-permissions';
 import { BadRequestException, Body, Controller, ForbiddenException, NotFoundException, Post, Req, UseGuards } from '@nestjs/common';
@@ -27,8 +27,8 @@ class OperationDto {
 
 const writable: Record<Kind, string[]> = {
   PROJECT_CREATE: ['status','priority','name','country','client','description','startDate','targetEndDate','deliveryMethod'],
-  TASK_CREATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId'],
-  TASK_UPDATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','status'],
+  TASK_CREATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','storyPoints','sprintNumber'],
+  TASK_UPDATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','storyPoints','sprintNumber','status'],
   RISK_CREATE: ['title','description','severity','ownerName','mitigation','targetDate'],
   RISK_UPDATE: ['title','description','severity','ownerName','mitigation','targetDate','status'],
   ISSUE_CREATE: ['title','description','severity','ownerName','resolution','targetDate'],
@@ -54,6 +54,10 @@ function validateValues(kind: Kind, values: Record<string, unknown>): Record<str
   }
   const checked: Record<string, string | number | null> = {};
   for (const [key, value] of Object.entries(values)) {
+    if (key === 'storyPoints' || key === 'sprintNumber') {
+      checked[key] = planningNumber(key, value);
+      continue;
+    }
     if (value === null) {
       if (!['dueDate','targetDate','startDate','targetEndDate','phase','description','parentId','dependsOnId','client','ownerName','resolution','mitigation'].includes(key)) {
         throw new BadRequestException('This field cannot be null');
@@ -115,7 +119,7 @@ export class OperationProposalsController {
       await assertReturnedRequest(this.prisma, req.principal, input.revisesRequestId, kind);
     }
     if (input.setup && kind !== 'PROJECT_CREATE') throw new BadRequestException('Project setup is only available for a new project');
-    const setup = input.setup ? await projectSetup(this.prisma, req.principal.organizationId, input.setup) : undefined;
+    const setup = input.setup ? await projectSetup(this.prisma, req.principal.organizationId, input.setup, input.values.deliveryMethod) : undefined;
     const values = validateValues(kind, input.values);
     if (kind === 'PROJECT_CREATE') {
       if (typeof values.name !== 'string') throw new BadRequestException('Project name is required');
@@ -126,6 +130,8 @@ export class OperationProposalsController {
           where: { id: input.projectId, organizationId: req.principal.organizationId }
         });
         if (!project) throw new NotFoundException('Project not found');
+        if (kind === 'TASK_CREATE' || kind === 'TASK_UPDATE')
+          await checkAgileWorkChange(this.prisma,project,values,kind === 'TASK_UPDATE' ? input.targetId : undefined);
       }
     }
     if (kind === 'TASK_CREATE' || kind === 'TASK_UPDATE') {

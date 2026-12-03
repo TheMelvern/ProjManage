@@ -1,8 +1,9 @@
+import type { AgileItem } from './AgileBacklog';
 import { ScheduleGrid } from './ScheduleGrid';
 import { deliveryScheduleView } from './deliveryMethod';
 export interface TeamAllocation { userId: string; name: string; projectRole?: string; plannedHours: number }
 export interface TimelineItem { milestone?: boolean; title: string; start: string; end: string; assigneeId?: string; plannedHours?: number; duration?: number; predecessor?: number | null }
-export interface ProjectSetup { team: TeamAllocation[]; timeline: TimelineItem[] }
+export interface ProjectSetup { backlog?: AgileItem[]; team: TeamAllocation[]; timeline: TimelineItem[] }
 
 const dayMs = 86400000;
 export function durationDays(item: TimelineItem) {
@@ -35,9 +36,9 @@ export function totalHours(team: TeamAllocation[]) {
   return team.reduce((sum, member) => sum + member.plannedHours, 0);
 }
 
-export function TeamPlan({ team }: { team: TeamAllocation[] }) {
-  return <table className="team-plan"><thead><tr><th>Team member</th><th>Project role</th><th>Planned hours</th></tr></thead>
-    <tbody>{team.map(member => <tr key={member.userId}><td>{member.name}</td><td>{member.projectRole || "Team member"}</td><td>{member.plannedHours}</td></tr>)}</tbody><tfoot><tr><th colSpan={2}>Total planned time</th><td>{totalHours(team)} h</td></tr></tfoot>
+export function TeamPlan({ team, hours=true }: { team: TeamAllocation[]; hours?: boolean }) {
+  return <table className="team-plan"><thead><tr><th>Team member</th><th>Project role</th>{hours && <th>Planned hours</th>}</tr></thead>
+    <tbody>{team.map(member => <tr key={member.userId}><td>{member.name}</td><td>{member.projectRole || "Team member"}</td>{hours && <td>{member.plannedHours}</td>}</tr>)}</tbody>{hours && <tfoot><tr><th colSpan={2}>Total planned time</th><td>{totalHours(team)} h</td></tr></tfoot>}
   </table>;
 }
 

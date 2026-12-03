@@ -1,5 +1,5 @@
 import {randomUUID} from 'crypto';
-import { projectSetup } from './project-setup';
+import { checkAgileWorkChange, projectSetup } from './project-setup';
 import { recordActivity } from './portal-activity';
 import { canChangeMembershipStatus, capability, checkerPermission, lockRoleAssignments, lookupRole, membershipPermissions, permissionOverride, reviewViewPermission, unassignedRole } from './role-permissions';
 import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, NotFoundException, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
@@ -191,9 +191,9 @@ export class ReviewsController {
       if (body.decision === 'APPROVED') {
         if (review.kind === 'PROJECT_CREATE') {
           const values = (payload.values || {}) as Prisma.JsonObject;
-          const setup = payload.setup ? await projectSetup(tx, review.organizationId, payload.setup) : undefined;
+          const setup = payload.setup ? await projectSetup(tx, review.organizationId, payload.setup, values.deliveryMethod) : undefined;
           const taskIds = setup?.timeline.map(()=>randomUUID()) ?? [];
-          await tx.project.create({ data: {
+          const project = await tx.project.create({ data: {
             ...(setup ? {teamPlan: setup.team, tasks: {create:setup.timeline.map((item,index) => ({
               id:taskIds[index], assigneeId:item.assigneeId, plannedHours:item.plannedHours, durationDays:item.duration,
               dependsOnId:item.predecessor==null ? undefined : taskIds[item.predecessor],
@@ -208,6 +208,12 @@ export class ReviewsController {
             startDate: typeof values.startDate === 'string' ? new Date(values.startDate) : undefined,
             targetEndDate: typeof values.targetEndDate === 'string' ? new Date(values.targetEndDate) : undefined
           } });
+          if (setup?.backlog.length) {
+            const ids = new Map(setup.backlog.map(item => [item.id, randomUUID()]));
+            await tx.task.createMany({data: setup.backlog.map(item => ({
+              ...item, id:ids.get(item.id), projectId:project.id, parentId:item.parentId ? ids.get(item.parentId) : null
+            }))});
+          }
         } else if (['TASK_CREATE', 'TASK_UPDATE', 'RISK_CREATE', 'RISK_UPDATE',
           'ISSUE_CREATE', 'ISSUE_UPDATE', 'ACTION_CREATE', 'ACTION_UPDATE',
           'DECISION_CREATE', 'TIMESHEET_CREATE', 'REPORT_PUBLISH'].includes(review.kind)) {
@@ -221,6 +227,10 @@ export class ReviewsController {
           }
           const str = (key: string) => typeof values[key] === 'string' ? String(values[key]) : undefined;
           const date = (key: string) => str(key) ? new Date(str(key)!) : undefined;
+          const storyPlan = {
+            storyPoints: values.storyPoints as number | null | undefined,
+            sprintNumber: values.sprintNumber as number | null | undefined,
+          };
           const targetId = String(payload.targetId || '');
           const version = String(payload.previousUpdatedAt || '');
           const assertVersion = (record: { updatedAt: Date } | null) => {
@@ -228,6 +238,7 @@ export class ReviewsController {
               throw new ConflictException('Source record changed. Re-submit your proposal');
           };
           if (review.kind === 'TASK_CREATE' || review.kind === 'TASK_UPDATE') {
+            await checkAgileWorkChange(tx,project!,values,review.kind === 'TASK_UPDATE' ? targetId : undefined);
             // Recheck relationships at approval time, not just when proposed.
             const refs = [str('parentId'), str('dependsOnId')].filter((v): v is string => !!v);
             if (refs.length) {
@@ -253,7 +264,7 @@ export class ReviewsController {
             }
           }
           if (review.kind === 'TASK_CREATE') {
-            await tx.task.create({ data: { projectId, title: str('title')!,
+            await tx.task.create({ data: { projectId, ...storyPlan, title: str('title')!,
               description: str('description'), dueDate: date('dueDate'), startDate: date('startDate'),
               itemType: str('itemType') || 'TASK', priority: str('priority') || 'MEDIUM', phase: str('phase'),
               parentId: str('parentId'), dependsOnId: str('dependsOnId') } });
@@ -263,6 +274,7 @@ export class ReviewsController {
             await tx.task.update({ where: { id: targetId }, data: {
               title: str('title'), description: values.description === null ? null : str('description'),
               dueDate: values.dueDate === null ? null : date('dueDate'), startDate: values.startDate === null ? null : date('startDate'),
+              ...(str('itemType') && str('itemType') !== 'STORY' ? {storyPoints:null,sprintNumber:null} : storyPlan),
               itemType: str('itemType'), priority: str('priority'), phase: values.phase === null ? null : str('phase'),
               parentId: values.parentId === null ? null : str('parentId'),
               dependsOnId: values.dependsOnId === null ? null : str('dependsOnId'), status: str('status') as any

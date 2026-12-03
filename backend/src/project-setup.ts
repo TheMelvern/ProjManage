@@ -15,8 +15,64 @@ function day(value: unknown) {
   return value;
 }
 
-export async function projectSetup(db: Pick<Prisma.TransactionClient,'membership'>, organizationId: string, input: unknown) {
+export function planningNumber(key: string, value: unknown) {
+  if (value == null) return null;
+  const sprint = key === 'sprintNumber';
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < (sprint ? 1 : 0) || value > (sprint ? 999 : 100))
+    invalid(sprint ? 'Enter a sprint number from 1 to 999' : 'Enter a story point estimate from 0 to 100');
+  return value;
+}
+
+export async function checkAgileWorkChange(db: Pick<Prisma.TransactionClient,'task'>, project: {id:string;deliveryMethod:string},
+  values: Record<string,unknown>, targetId?: string) {
+  const hasEstimate = values.storyPoints != null || values.sprintNumber != null;
+  const changesHierarchy = 'itemType' in values || 'parentId' in values;
+  if (!hasEstimate && !changesHierarchy) return;
+  const agile = project.deliveryMethod !== 'WATERFALL';
+  if (!agile && !hasEstimate) return;
+  const current = targetId ? await db.task.findFirst({where:{id:targetId,projectId:project.id},select:{itemType:true,parentId:true}}) : null;
+  const type = values.itemType ?? current?.itemType;
+  if (hasEstimate && (!agile || type !== 'STORY')) invalid('Only Agile stories have story points and a sprint');
+  if (!agile || !changesHierarchy) return;
+  const parentId = 'parentId' in values ? values.parentId : current?.parentId;
+  if (type === 'EPIC' && parentId) invalid('An epic cannot have a parent');
+  if (type === 'STORY' && typeof parentId === 'string') {
+    const epic = await db.task.findFirst({where:{id:parentId,projectId:project.id,itemType:'EPIC'},select:{id:true}});
+    if (!epic) invalid('Choose an epic from this project for the story');
+  }
+  if (targetId && current?.itemType === 'EPIC' && type !== 'EPIC' &&
+      await db.task.count({where:{projectId:project.id,parentId:targetId,itemType:'STORY'}}))
+    invalid('Move this epic’s stories before changing its type');
+}
+
+function agileBacklog(input: unknown) {
+  if (input === undefined) return [];
+  if (!Array.isArray(input) || input.length > 200) invalid('A charter can contain up to 200 Agile work items');
+  const ids = new Set<string>();
+  const items = input.map(value => {
+    const item = object(value);
+    const {id, title, description, itemType, parentId, priority} = item;
+    if (typeof id !== 'string' || !isUUID(id) || ids.has(id)) invalid('Invalid or duplicate backlog item');
+    ids.add(id);
+    if (itemType !== 'EPIC' && itemType !== 'STORY') invalid('Choose an epic or story');
+    if (typeof title !== 'string' || title.trim().length < 2 || title.trim().length > 200) invalid('Enter a title of 2 to 200 characters');
+    if (typeof description !== 'string' || description.length > 1500) invalid('Enter a description of up to 1500 characters');
+    if (parentId != null && (typeof parentId !== 'string' || !isUUID(parentId))) invalid('Choose a valid epic');
+    if (typeof priority !== 'string' || !['LOW','MEDIUM','HIGH','CRITICAL'].includes(priority)) invalid('Choose a valid priority');
+    const storyPoints = planningNumber('storyPoints', item.storyPoints);
+    const sprintNumber = planningNumber('sprintNumber', item.sprintNumber);
+    if (itemType === 'EPIC' && (parentId || storyPoints !== null || sprintNumber !== null)) invalid('Only stories can have an epic, points or sprint');
+    return {id,title:title.trim(),description:description.trim(),itemType,parentId:parentId ?? null,priority,storyPoints,sprintNumber};
+  });
+  const epics = new Set(items.filter(item => item.itemType === 'EPIC').map(item => item.id));
+  if (items.some(item => item.parentId && !epics.has(item.parentId))) invalid('Choose an epic in this charter');
+  return items;
+}
+
+export async function projectSetup(db: Pick<Prisma.TransactionClient,'membership'>, organizationId: string, input: unknown, method: unknown) {
   const setup = object(input);
+  const backlog = agileBacklog(setup.backlog);
+  if (backlog.length && method === 'WATERFALL') invalid('Agile backlog items require Agile delivery');
   if (!Array.isArray(setup.team) || !Array.isArray(setup.timeline) || setup.team.length > 2000 || setup.timeline.length > 200)
     invalid('Invalid project team or timeline');
   const team = setup.team.map(value => {
@@ -51,5 +107,5 @@ export async function projectSetup(db: Pick<Prisma.TransactionClient,'membership
     }
     return {title:item.title.trim(),start,end};
   });
-  return {team:team.map(m=>({...m,name:names.get(m.userId)!,plannedHours:timeline.some(t=>t.assigneeId) ? timeline.reduce((sum,t)=>sum+(t.assigneeId===m.userId ? t.plannedHours ?? 0 : 0),0) : m.plannedHours})), timeline};
+  return {team:team.map(m=>({...m,name:names.get(m.userId)!,plannedHours:timeline.some(t=>t.assigneeId) ? timeline.reduce((sum,t)=>sum+(t.assigneeId===m.userId ? t.plannedHours ?? 0 : 0),0) : m.plannedHours})), timeline, backlog};
 }

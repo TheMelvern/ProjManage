@@ -1,3 +1,4 @@
+import { AgileBacklog, AgileCharter, type AgileItem } from './AgileBacklog';
 import { ScheduleGrid } from './ScheduleGrid';
 import { SmartSelect } from '../../../components/SmartSelect';
 import { SearchField } from '../../../components/SearchField';
@@ -17,7 +18,7 @@ const liveMode = import.meta.env.VITE_USE_LIVE_API === 'true';
 const steps = ['Project info', 'Workflow & schedule', 'Review'];
 interface Member { id:string; name:string; department?:string; status:string }
 interface ProjectError { message: string; items?: string[]; title?: string }
-const blank = { team: [] as TeamAllocation[], timeline: [] as TimelineItem[], priority:'MEDIUM', status:'PLANNING', name: '', country: '', client: '', reference: '', description: '', method: 'KANBAN', startDate: '', endDate: '' };
+const blank = { backlog: [] as AgileItem[], legacyTimeline:false, team: [] as TeamAllocation[], timeline: [] as TimelineItem[], priority:'MEDIUM', status:'PLANNING', name: '', country: '', client: '', reference: '', description: '', method: 'KANBAN', startDate: '', endDate: '' };
 interface Revision {
   id: string;
   kind: string;
@@ -38,7 +39,9 @@ function restoreDraft(key: string) {
     if (cached && Object.entries(blank).every(([key,value])=>(['country','priority','status'].includes(key) && cached[key] === undefined) || typeof value !== 'string' || typeof cached[key] === 'string')) {
       const team = Array.isArray(cached.team) ? cached.team.filter((item): item is TeamAllocation=>item && typeof item.userId==='string' && typeof item.name==='string' && Number.isFinite(item.plannedHours)) : [];
       const timeline = Array.isArray(cached.timeline) ? cached.timeline.filter((item): item is TimelineItem=>item && ['title','start','end'].every(key=>typeof item[key]==='string')) : [];
-      return {...blank,...cached,team,timeline};
+      const backlog = Array.isArray(cached.backlog) ? cached.backlog as AgileItem[] : [];
+      const legacyTimeline = cached.legacyTimeline === true || (!cached.backlog && cached.method !== 'WATERFALL' && timeline.length > 0);
+      return {...blank,...cached,team,timeline,backlog,legacyTimeline};
     }
   } catch { /* The form still works when browser storage is unavailable. */ }
   return blank;
@@ -69,6 +72,8 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   const [draftSaved, setDraftSaved] = useState(draft !== blank);
   const { name, client, reference, description, method, startDate, endDate } = draft;
   const [showList,setShowList] = useState(false);
+  const agile = method !== 'WATERFALL';
+  const includeTimeline = !agile || draft.legacyTimeline;
   const methodView = deliveryScheduleView(method);
   const scheduleView = showList ? 'List' : methodView;
   const [editing,setEditing] = useState<number | null>(null);
@@ -138,6 +143,8 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
         const match = description.match(/^Reference: ([^\n]+)(?:\n|$)/);
         setOriginal(request);
         setDraft({
+          backlog:request.proposed?.setup?.backlog ?? [],
+          legacyTimeline:values.deliveryMethod !== 'WATERFALL' && Boolean(request.proposed?.setup?.timeline.length),
           team:request.proposed?.setup?.team ?? [], timeline:request.proposed?.setup?.timeline ?? [],
           priority:values.priority || 'MEDIUM', status:values.status || 'PLANNING', country: values.country || '', name: values.name || '', client: values.client || '', reference: match?.[1] || '',
           description: description.slice(match?.[0].length ?? 0), method: values.deliveryMethod || 'KANBAN',
@@ -157,10 +164,10 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   }, [revise]);
 
   useEffect(() => {
-    const dirty = [name, draft.country, client, reference, description].some(value => value.trim()) || startDate || endDate || method !== 'KANBAN' || draft.team.length || draft.timeline.length;
+    const dirty = [name, draft.country, client, reference, description].some(value => value.trim()) || startDate || endDate || method !== 'KANBAN' || draft.team.length || draft.timeline.length || draft.backlog.length;
     setLeaveGuard(() => !submitting.current && (success || !dirty || draftSaved || window.confirm('Discard your unsaved project draft?')));
     return () => setLeaveGuard(undefined);
-  }, [name, draft.country, client, reference, description, startDate, endDate, method, draft.team, draft.timeline, success, draftSaved, setLeaveGuard]);
+  }, [name, draft.country, client, reference, description, startDate, endDate, method, draft.team, draft.timeline, draft.backlog, success, draftSaved, setLeaveGuard]);
 
   function update<K extends keyof typeof blank>(field: K, value: typeof blank[K]) {
     const next = { ...draft, [field]: value };
@@ -177,7 +184,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     }
   }
 
-  const team = draft.team.map(member=>({...member,plannedHours:draft.timeline.reduce((hours,task)=>hours+(task.assigneeId===member.userId ? task.plannedHours || 0 : 0),0)}));
+  const team = draft.team.map(member=>({...member,plannedHours:!includeTimeline ? 0 : draft.timeline.reduce((hours,task)=>hours+(task.assigneeId===member.userId ? task.plannedHours || 0 : 0),0)}));
   const infoProblems = {
     name: name.trim().length < 2 ? 'Enter a project name with at least 2 characters.' : undefined,
     startDate: !startDate ? 'Select a planned start date.' : undefined,
@@ -256,7 +263,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
       setStep(0);
       return;
     }
-    if (step >= 1) {
+    if (step >= 1 && includeTimeline) {
       const invalidFields = draft.timeline.map(item => firstInvalidField(taskFieldErrors(item, team)));
       const invalidActivity = invalidFields.findIndex(Boolean);
       if (invalidActivity >= 0) {
@@ -273,7 +280,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     try {
       const result = await api.post<{ data?: { id: string } }>('/reviews/operations', {
         kind: 'PROJECT_CREATE',
-        setup:{team:team.map(({userId,plannedHours,projectRole})=>({userId,plannedHours,projectRole})),timeline:draft.timeline},
+        setup:{team:team.map(({userId,plannedHours,projectRole})=>({userId,plannedHours,projectRole})),timeline:includeTimeline ? draft.timeline : [], ...(agile ? {backlog:draft.backlog} : {})},
         ...(original ? { revisesRequestId: original.id } : {}),
         summary: 'Create project ' + name.trim(),
         values: {
@@ -434,11 +441,13 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
           </div>
           <span className="planning-status" aria-label={'Delivery method: '+deliveryMethodLabel(method)}>{deliveryMethodLabel(method)}</span>
           </header>
-          <ScheduleGrid views={<nav className="schedule-views" aria-label="Schedule views">
+          {agile && <AgileCharter items={draft.backlog} start={startDate} onChange={items=>update('backlog',items)}/>}
+          {agile && includeTimeline && <h3>Previously scheduled work</h3>}
+          {includeTimeline && <ScheduleGrid views={<nav className="schedule-views" aria-label="Schedule views">
             <button type="button" aria-pressed={!showList} onClick={()=>setShowList(false)}>{methodView==='Sprints'?'Sprint timeline':'Gantt'}</button>
             <button type="button" aria-pressed={showList} onClick={()=>setShowList(true)}>List</button>
           </nav>} actions={workActions} projectName={name} tasks={draft.timeline} team={team}
-            start={startDate} end={endDate} view={scheduleView} edit={openTaskEditor} change={editTask}/>
+            start={startDate} end={endDate} view={scheduleView} edit={openTaskEditor} change={editTask}/>}
           {draft.timeline.map((item,index)=>{
             if (editing !== index) return null;
             const issues = validatedTask === index ? taskFieldErrors(item, team) : undefined;
@@ -490,14 +499,15 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
         </section>
         </>}
         {step === 2 && <section className="studio-sheet charter-review"><header className="sheet-head"><Icon name="fact_check"/><h2>Review project</h2></header>
-          <div className="review-identity"><h3>{name}</h3><span>{team.length} team members · {draft.timeline.length} tasks · {totalHours(team)} h planned</span></div>
+          <div className="review-identity"><h3>{name}</h3><span>{team.length} team members · {agile ? draft.backlog.filter(item=>item.itemType==='STORY').length+' stories' : draft.timeline.length+' tasks · '+totalHours(team)+' h planned'}</span></div>
           <dl>{[['Priority',draft.priority],['Status',draft.status.replace('_',' ')],['Client / business unit',client],['Country',draft.country],['Project reference',reference],['Overview and outcome',description],
             ['Delivery method',deliveryMethodLabel(method)],['Planned start',startDate],['Target completion',endDate]]
             .filter(([,value])=>value).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
           <h3>Project team</h3>
-          {draft.team.length ? <TeamPlan team={team}/> : <p>No team members assigned.</p>}
-          <h3>Scheduled work</h3>
-          {draft.timeline.length ? <TaskPlan items={draft.timeline} team={team}/> : <p>No activities planned.</p>}
+          {draft.team.length ? <TeamPlan team={team} hours={includeTimeline}/> : <p>No team members assigned.</p>}
+          {agile && <AgileBacklog items={draft.backlog} start={startDate}/>}
+          {includeTimeline && <><h3>Scheduled work</h3>
+          {draft.timeline.length ? <TaskPlan items={draft.timeline} team={team}/> : <p>No activities planned.</p>}</>}
         </section>}
       </div>
       <div className="charter-actions">

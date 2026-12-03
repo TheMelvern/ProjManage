@@ -123,6 +123,8 @@ model Task {
   assigneeId String?
   plannedHours Float?
   durationDays Int?
+  storyPoints Int?
+  sprintNumber Int?
   id          String     @id @default(uuid())
   projectId   String
   title       String

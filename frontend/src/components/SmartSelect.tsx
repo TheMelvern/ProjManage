@@ -133,7 +133,7 @@ export function SmartSelect({
           {normalized.map((option, index) => (
             <div id={optionId(index)} key={option.value} role="option" aria-selected={modelValue === option.value}
               className={index === active ? 'active' : undefined} onPointerMove={() => setActiveIndex(index)} onPointerDown={event => event.preventDefault()}
-              onClick={() => choose(option.value)}>
+              onClick={event => { event.preventDefault(); choose(option.value); }}>
               <span>{option.label}</span>
             </div>
           ))}

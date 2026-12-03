@@ -1,0 +1,26 @@
+.agile-plan { display: grid; gap: 12px; min-width: 0; color: var(--pmo-text); }
+.agile-tools, .agile-actions, .agile-group header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.agile-tools, .agile-group header { justify-content: space-between; }
+.agile-group, .agile-scroll { border: 1px solid var(--pmo-border); border-radius: 10px; overflow: hidden; }
+.agile-group header, .agile-group li, .agile-group p, .agile-empty { padding: 12px 16px; margin: 0; }
+.agile-group header, .agile-matrix th { background: var(--pmo-surface-alt, var(--pmo-surface)); }
+.agile-plan h3, .agile-group ul { padding: 0; margin: 0; }
+.agile-plan small, .agile-group li span, .agile-group p, .agile-empty { color: var(--pmo-muted); font-size: var(--pmo-type-caption); }
+.agile-group li { display: grid; align-items: baseline; gap: 12px; grid-template-columns: minmax(0,1fr) repeat(3,minmax(76px,auto)); border-top: 1px solid var(--pmo-border); }
+.agile-plan small { display: block; font-weight: normal; }
+.agile-plan .agile-title { color: var(--pmo-accent-ink); font: inherit; text-align: start; background: transparent; border: 0; padding: 0; cursor: pointer; overflow-wrap: anywhere; }
+.agile-description summary { cursor: pointer; }
+.agile-description p { white-space: pre-wrap; overflow-wrap: anywhere; font-weight: normal; padding: 6px 0; }
+.agile-title:hover { text-decoration: underline; }
+.agile-scroll { overflow: auto; }
+.agile-matrix { width: 100%; border-collapse: collapse; }
+.agile-matrix th, .agile-matrix td { padding: 10px 12px; min-width: 145px; text-align: left; vertical-align: top; border: 1px solid var(--pmo-border); }
+.agile-card { padding: 6px 8px; margin: 2px 0; border-inline-start: 3px solid var(--pmo-accent); background: var(--pmo-surface); }
+.agile-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.agile-fields label { display: grid; gap: 6px; align-content: start; }
+.agile-fields .wide { grid-column: 1/-1; }
+@media (max-width: 640px) {
+  .agile-group li { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+  .agile-group li > div { grid-column: 1/-1; }
+  .agile-fields { grid-template-columns: 1fr; }
+}

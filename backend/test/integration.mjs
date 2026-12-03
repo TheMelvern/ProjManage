@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { PrismaClient } from '@prisma/client';
 import bcryptjs from 'bcryptjs';
@@ -189,6 +190,32 @@ try {
   assert.ok(project,'Project not effective after approval');
   await request('GET','/projects/'+project.id,outsider,undefined,404);
   await request('POST','/projects/'+project.id+'/tasks',maker,{title:'Bypass task'},403);
+
+  // Charter approval materializes real epics and stories, including an unsized backlog story.
+  const epic = {id:randomUUID(), itemType:'EPIC', title:'Customer onboarding', description:'', priority:'HIGH'};
+  const story = {id:randomUUID(), itemType:'STORY', title:'Verify an email address', parentId:epic.id,
+    description:'A customer can activate an account.', priority:'HIGH', storyPoints:5, sprintNumber:2};
+  const unsized = {...story,id:randomUUID(), title:'Recover an account', storyPoints:null, sprintNumber:null};
+  const charter = {kind:'PROJECT_CREATE', values:{name:'Agile charter '+suffix, deliveryMethod:'KANBAN'},
+    summary:'Create Agile charter',setup:{team:[],timeline:[],backlog:[story,epic,unsized]}};
+  for (const invalid of [{...story,parentId:randomUUID()},{...story,storyPoints:-1},{...story,sprintNumber:1.5}]) {
+    await request('POST','/reviews/operations',maker,{...charter, setup:{...charter.setup,backlog:[epic,invalid]}},400);
+  }
+  const agileReview = (await request('POST','/reviews/operations',maker,charter,201)).data;
+  await approve(checker,agileReview.id);
+  const agileProject = (await request('GET','/projects',maker,undefined,200)).data.find(p=>p.name===charter.values.name);
+  const agileTasks = (await request('GET','/projects/'+agileProject.id+'/tasks',maker,undefined,200)).data;
+  const approvedStory = agileTasks.find(task=>task.title===story.title);
+  assert.equal(approvedStory.parentId,agileTasks.find(task=>task.itemType==='EPIC').id);
+  assert.equal(approvedStory.storyPoints,5);
+  assert.equal(approvedStory.sprintNumber,2);
+  assert.equal(approvedStory.plannedHours,null);
+  assert.equal(agileTasks.find(task=>task.title===unsized.title).storyPoints,null);
+  const replan = await proposal(maker,'TASK_UPDATE',agileProject.id,{sprintNumber:null,storyPoints:0},'Move story to backlog',approvedStory.id);
+  await approve(checker,replan.id);
+  const replanned = (await request('GET','/projects/'+agileProject.id+'/tasks',maker,undefined,200)).data.find(task=>task.id===approvedStory.id);
+  assert.equal(replanned.sprintNumber,null);
+  assert.equal(replanned.storyPoints,0);
 
   // Project status and health changes are approved independently.
   await request('PATCH','/projects/'+project.id,maker,{status:'ACTIVE'},403);
