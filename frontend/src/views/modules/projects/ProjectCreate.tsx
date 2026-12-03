@@ -3,6 +3,8 @@ import { SmartSelect } from '../../../components/SmartSelect';
 import { SearchField } from '../../../components/SearchField';
 import { ErrorPromptDialog } from '../../../components/ErrorPromptDialog';
 import { FieldError, fieldErrorProps } from '../../../components/FieldError';
+import { PremiumComposeDialog } from '../../../components/PremiumComposeDialog';
+import { deliveryMethodLabel, deliveryMethods, deliveryScheduleView } from './deliveryMethod';
 import { TaskPlan, scheduleTasks, durationDays, TeamPlan, totalHours, type ProjectSetup, type TeamAllocation, type TimelineItem } from './ProjectPlan';
 import { Icon } from '../../../components/Icon';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
@@ -30,11 +32,6 @@ interface Props {
   link: (path: string) => string;
   setLeaveGuard: (guard: (() => boolean) | undefined) => void;
 }
-const deliveryOptions = [
-  { value: 'KANBAN', label: 'Agile \u00b7 Kanban', description: 'Manage work across status columns.' },
-  { value: 'WATERFALL', label: 'Waterfall \u00b7 Phases', description: 'Organize deliverables into phases and milestones.' },
-];
-
 function restoreDraft(key: string) {
   try {
     const cached = JSON.parse(sessionStorage.getItem(key) ?? 'null') as Record<string, unknown> | null;
@@ -71,8 +68,9 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   const [draft, setDraft] = useState(() => draftKey ? restoreDraft(draftKey) : blank);
   const [draftSaved, setDraftSaved] = useState(draft !== blank);
   const { name, client, reference, description, method, startDate, endDate } = draft;
-  const [view,setView] = useState<'List'|'Kanban'|'Gantt'>();
-  const scheduleView = view ?? (method === 'KANBAN' ? 'Kanban' : 'Gantt');
+  const [showList,setShowList] = useState(false);
+  const methodView = deliveryScheduleView(method);
+  const scheduleView = showList ? 'List' : methodView;
   const [editing,setEditing] = useState<number | null>(null);
   const [memberSearch,setMemberSearch] = useState('');
   const [memberPickerOpen,setMemberPickerOpen] = useState(false);
@@ -196,8 +194,6 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   function focusField(field: string) {
     const control = document.getElementById(fieldId(field));
     if (control?.getAttribute('aria-invalid') === 'true' && !control.matches(':disabled')) {
-      const editor = control.closest('details');
-      if (editor) editor.open = true;
       control.focus();
     } else {
       pendingFieldFocus.current = fieldId(field);
@@ -210,16 +206,23 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     changeTasks(draft.timeline.map((task,i)=>i===index ? {...task,...change} : task));
   }
   function openTaskEditor(index: number) {
-    const id = fieldId('taskName-' + index);
-    const editor = document.getElementById(id);
-    if (editor) {
-      const section = editor.closest('details');
-      if (section) section.open = true;
-      editor.focus();
-    } else {
-      pendingFieldFocus.current = id;
-    }
+    pendingFieldFocus.current = fieldId('taskName-' + index);
     setEditing(index);
+  }
+  function finishTaskEditor(index: number) {
+    const invalidField = firstInvalidField(taskFieldErrors(draft.timeline[index],team));
+    if (invalidField) {
+      focusField(invalidField+'-'+index);
+      setValidatedTask(index);
+      return;
+    }
+    setEditing(null);
+  }
+  function removeTask(index: number) {
+    setEditing(null);
+    setValidatedTask(null);
+    changeTasks(draft.timeline.filter((_,i)=>i!==index).map(task=>({...task,
+      predecessor:task.predecessor===index ? null : task.predecessor!=null && task.predecessor>index ? task.predecessor-1 : task.predecessor})));
   }
 
   const matchingMembers = members.filter(member=>(member.name+' '+(member.department || '')).toLowerCase().includes(memberSearch.trim().toLowerCase()));
@@ -236,6 +239,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     if (!draftKey) return;
     try { sessionStorage.removeItem(draftKey); } catch { /* No stored draft to clear. */ }
     setStep(0);
+    setShowList(false);
     setShowInfoErrors(false);
     setValidatedTask(null);
     setDraft(blank);
@@ -313,7 +317,11 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
         <button type="button" className="pmo-control primary" onClick={()=>setError(null)}>Close</button>
       } />}
     {success ? <section className="success-card" role="status"><Icon name="task_alt" /><h2>Project submitted for approval</h2><p>Your project charter is pending independent review. Once approved, its Project Workspace will appear among the project cards.</p><div className="actions"><a href={link(submittedId ? "/projects/approvals/" + encodeURIComponent(submittedId) : "/projects/approvals")}>Track approval</a><a href={link("/projects")}>Back to projects</a></div></section>
-    : <form id="project-charter-form" noValidate onSubmit={event=>{event.preventDefault();void submitWizard();}} className="charter-wizard">
+    : <form id="project-charter-form" noValidate onSubmit={event=>{
+      event.preventDefault();
+      if (step===1 && editing!==null) finishTaskEditor(editing);
+      else void submitWizard();
+    }} className="charter-wizard">
       <div className="main-fields">
         {step === 0 &&
         <section className="project-composer" aria-labelledby="project-info-title">
@@ -343,13 +351,18 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
               </div>
             </div>
 
-            <div className="composer-grid composer-grid-two">
+            <div className="composer-grid composer-grid-three">
               <label className="composer-field">Priority
                 <SmartSelect ariaLabel="Project priority" modelValue={draft.priority} options={['LOW','MEDIUM','HIGH','CRITICAL'].map(value=>({value,label:value[0]+value.slice(1).toLowerCase()}))} onChange={v=>update('priority',String(v))}/>
               </label>
               <label className="composer-field">Status
                 <SmartSelect ariaLabel="Project status" modelValue={draft.status} options={['PLANNING','ACTIVE','ON_HOLD','COMPLETED','CANCELLED'].map(value=>({value,label:value[0]+value.slice(1).toLowerCase().replace('_',' ')}))} onChange={v=>update('status',String(v))}/>
               </label>
+              <div className="composer-field">
+                <label htmlFor={fieldId('method')}>Delivery method</label>
+                <SmartSelect id={fieldId('method')} ariaLabel="Delivery method" modelValue={method} options={deliveryMethods}
+                  onChange={value=>{update('method',String(value));setShowList(false);}} />
+              </div>
             </div>
 
             <div className="composer-grid composer-grid-three composer-secondary-fields">
@@ -419,31 +432,34 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
             <h2 id="schedule-project-title">{name}</h2>
             <span className="planning-status">{draft.status.replace('_',' ').toLowerCase()}</span>
           </div>
-          <div className="method-line"><span id="delivery-method">Delivery method</span>
-          <div className="method-grid" role="radiogroup" aria-labelledby="delivery-method">
-            {deliveryOptions.map(option => <label key={option.value} className={method === option.value ? "method-card picked" : "method-card"}>
-              <input type="radio" name="delivery-method" checked={method === option.value} value={option.value} aria-label={option.label} onChange={() => {update("method", option.value);setView(undefined);}} />
-              {option.value==='KANBAN'?'Kanban':'Waterfall'}
-            </label>)}
-          </div></div>
+          <span className="planning-status" aria-label={'Delivery method: '+deliveryMethodLabel(method)}>{deliveryMethodLabel(method)}</span>
           </header>
           <ScheduleGrid views={<nav className="schedule-views" aria-label="Schedule views">
-            {(['List','Kanban','Gantt'] as const).map(tab=><button type="button" key={tab} aria-pressed={scheduleView===tab} onClick={()=>setView(tab)}>{tab}</button>)}
+            <button type="button" aria-pressed={!showList} onClick={()=>setShowList(false)}>{methodView==='Sprints'?'Sprint timeline':'Gantt'}</button>
+            <button type="button" aria-pressed={showList} onClick={()=>setShowList(true)}>List</button>
           </nav>} actions={workActions} projectName={name} tasks={draft.timeline} team={team}
             start={startDate} end={endDate} view={scheduleView} edit={openTaskEditor} change={editTask}/>
           {draft.timeline.map((item,index)=>{
             if (editing !== index) return null;
             const issues = validatedTask === index ? taskFieldErrors(item, team) : undefined;
             const taskId = (field: string) => fieldId(field + '-' + index);
-            return <details open key={index} className="studio-task">
-            <summary><Icon name="chevron_right"/><strong>{item.title || 'Untitled task'}</strong><small>{item.plannedHours || 0} h</small></summary><div className="activity-row">
-            <label>Item type<SmartSelect ariaLabel="Schedule item type" modelValue={item.milestone?'Milestone':'Task'} options={['Task','Milestone']}
-              onChange={v=>editTask(index,{milestone:v==='Milestone',duration:v==='Milestone'?0:1,plannedHours:v==='Milestone'?0:item.plannedHours})}/></label>
-            <div className="schedule-picker">
+            return <PremiumComposeDialog key={index} open placement="end" className="schedule-task-editor"
+              title="Edit work item" eyebrow="" onClose={()=>setEditing(null)}
+              footer={<>
+                <button type="button" className="pmo-control quiet schedule-remove-task" onClick={()=>removeTask(index)}>Remove</button>
+                <button type="button" className="pmo-control primary" onClick={()=>finishTaskEditor(index)}>Done</button>
+              </>}>
+            <div className="schedule-editor-fields">
+            <div className="schedule-picker schedule-editor-wide">
               <label htmlFor={taskId('taskName')}>Task name</label>
               <input {...fieldErrorProps(taskId('taskName'), issues?.taskName)} required maxLength={200} value={item.title} onChange={e=>editTask(index,{title:e.target.value})}/>
               <FieldError fieldId={taskId('taskName')} message={issues?.taskName} />
             </div>
+            <label>Item type<SmartSelect ariaLabel="Schedule item type" modelValue={item.milestone?'Milestone':'Task'} options={['Task','Milestone']}
+              onChange={value=>{
+                const milestone=value==='Milestone';
+                editTask(index,{milestone,duration:milestone?0:1,plannedHours:milestone?0:item.plannedHours});
+              }}/></label>
             <div className="schedule-picker">
               <span>Assignee</span>
               <SmartSelect {...fieldErrorProps(taskId('assignee'), issues?.assignee)} ariaLabel={'Assignee for task '+(index+1)} modelValue={team.some(m=>m.userId===item.assigneeId)?item.assigneeId || '':''}
@@ -469,20 +485,18 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
               <FieldError fieldId={taskId('taskStart')} message={issues?.taskStart} />
             </div>
             <label>Finish date<output>{item.end || '—'}</output></label>
-            <button type="button" className="pmo-control quiet" onClick={()=>{setEditing(null);setValidatedTask(null);changeTasks(draft.timeline.filter((_,i)=>i!==index).map(task=>({...task,
-              predecessor:task.predecessor===index ? null : task.predecessor!=null && task.predecessor>index ? task.predecessor-1 : task.predecessor})));}} aria-label={'Remove task '+(index+1)}><Icon name="delete"/>Remove</button></div></details>;
+            </div></PremiumComposeDialog>;
           })}
-          {editing!==null && <button type="button" className="pmo-control quiet" onClick={()=>setEditing(null)}>Close task editor</button>}
         </section>
         </>}
         {step === 2 && <section className="studio-sheet charter-review"><header className="sheet-head"><Icon name="fact_check"/><h2>Review project</h2></header>
           <div className="review-identity"><h3>{name}</h3><span>{team.length} team members · {draft.timeline.length} tasks · {totalHours(team)} h planned</span></div>
           <dl>{[['Priority',draft.priority],['Status',draft.status.replace('_',' ')],['Client / business unit',client],['Country',draft.country],['Project reference',reference],['Overview and outcome',description],
-            ['Delivery method',deliveryOptions.find(option=>option.value===method)?.label],['Planned start',startDate],['Target completion',endDate]]
+            ['Delivery method',deliveryMethodLabel(method)],['Planned start',startDate],['Target completion',endDate]]
             .filter(([,value])=>value).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
           <h3>Project team</h3>
           {draft.team.length ? <TeamPlan team={team}/> : <p>No team members assigned.</p>}
-          <h3>{method === 'KANBAN' ? 'Kanban board' : 'Gantt timeline'}</h3>
+          <h3>Scheduled work</h3>
           {draft.timeline.length ? <TaskPlan items={draft.timeline} team={team}/> : <p>No activities planned.</p>}
         </section>}
       </div>

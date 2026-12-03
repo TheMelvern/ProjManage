@@ -1,4 +1,5 @@
 import { ScheduleGrid } from './ScheduleGrid';
+import { deliveryScheduleView } from './deliveryMethod';
 export interface TeamAllocation { userId: string; name: string; projectRole?: string; plannedHours: number }
 export interface TimelineItem { milestone?: boolean; title: string; start: string; end: string; assigneeId?: string; plannedHours?: number; duration?: number; predecessor?: number | null }
 export interface ProjectSetup { team: TeamAllocation[]; timeline: TimelineItem[] }
@@ -41,5 +42,5 @@ export function TeamPlan({ team }: { team: TeamAllocation[] }) {
 }
 
 export function TimelinePreview({items, method, team,projectName,start,end}:{projectName?:string;start?:string;end?:string;items:TimelineItem[]; method:unknown; team:TeamAllocation[]}) {
-  return items.length ? <ScheduleGrid projectName={projectName} start={start} end={end} tasks={items} team={team} view={method==='KANBAN'?'Kanban':'Gantt'}/> : null;
+  return items.length ? <ScheduleGrid projectName={projectName} start={start} end={end} tasks={items} team={team} view={deliveryScheduleView(method)}/> : null;
 }

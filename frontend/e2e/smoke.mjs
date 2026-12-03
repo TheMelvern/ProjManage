@@ -284,53 +284,81 @@ try {
   assert.equal(roleControlFocus.width,'1px','Role control focus outline should stay subtle');
   await memberPickerTrigger.click();
   assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'false');
+  const deliveryMethod=page.getByRole('combobox',{name:'Delivery method',exact:true});
+  await deliveryMethod.click();
+  assert.deepEqual(await page.getByRole('option').allTextContents(),['Agile','Waterfall']);
+  await page.getByRole('option',{name:'Agile',exact:true}).click();
   await nextStep.click();
-  await page.getByRole('radio',{name:/Waterfall/}).check();
+  const scheduleViews=page.getByRole('navigation',{name:'Schedule views'});
+  const scheduleTools=page.getByRole('group',{name:'Schedule tools'});
+  const scheduleControls=page.locator('.schedule-controls');
+  const sprintChart=page.locator('.sprint-chart');
+  await sprintChart.getByText('Sprint 1',{exact:true}).waitFor();
+  assert.equal(await scheduleViews.getByRole('button',{name:'Kanban',exact:true}).count(),0);
+  assert.equal(await scheduleViews.getByRole('button',{name:'Gantt',exact:true}).count(),0);
+  assert.equal(await scheduleViews.getByRole('button',{name:'Sprint timeline',exact:true}).getAttribute('aria-pressed'),'true');
+  await scheduleControls.getByRole('button',{name:'Add task'}).click();
+  const taskEditor=page.getByRole('dialog',{name:'Edit work item'});
+  const taskTitle=taskEditor.getByRole('textbox',{name:'Task name',exact:true});
+  const taskDone=taskEditor.getByRole('button',{name:'Done',exact:true});
+  assert.equal(await taskTitle.evaluate(el=>el===document.activeElement),true,'Add work should open and focus the task editor');
+  await taskDone.click();
+  await taskEditor.getByText('Enter a task name.',{exact:true}).waitFor();
+  assert.equal(await taskTitle.getAttribute('aria-invalid'),'true');
+  assert.equal(await taskTitle.evaluate(el=>el===document.activeElement),true,'An invalid task should focus its first invalid field');
+  await taskTitle.fill('Discovery');
+  assert.equal(await taskTitle.getAttribute('aria-invalid'),null);
+  await taskEditor.getByLabel('Start date',{exact:true}).fill('2026-12-01');
+  await taskEditor.getByLabel('Duration (calendar days)',{exact:true}).fill('16');
+  await taskEditor.getByLabel('Planned hours',{exact:true}).fill('8.25');
+  const taskAssignee=taskEditor.getByRole('combobox',{name:'Assignee for task 1'});
+  if ((await taskAssignee.innerText()).includes('Select an option')) {
+    await taskAssignee.click();
+    await page.getByRole('option').first().click();
+  }
+  const assignedName=await taskAssignee.locator('.smart-value').innerText();
+  await taskDone.click();
+  await taskEditor.waitFor({state:'hidden'});
+  await sprintChart.getByText('Sprint 2',{exact:true}).waitFor();
+  await sprintChart.locator('.plan-work .gantt_task_content').getByText(assignedName,{exact:true}).waitFor();
+  await page.screenshot({path:'test-results/project-sprint-timeline.png',animations:'disabled'});
+
+  await scheduleViews.getByRole('button',{name:'List',exact:true}).click();
+  const scheduleList=page.getByRole('table',{name:'Scheduled work'});
+  const discoveryRow=scheduleList.getByRole('row').filter({hasText:'Discovery'});
+  await discoveryRow.getByRole('cell',{name:assignedName,exact:true}).waitFor();
+  assert.deepEqual(await scheduleList.getByRole('columnheader').allTextContents(),['Work item','Assignee','Dates','Estimate']);
+  const listFilter=scheduleTools.getByRole('searchbox',{name:'Filter schedule'});
+  await listFilter.fill('nonexistent work item');
+  await page.getByText('No work matches your search.',{exact:true}).waitFor();
+  await listFilter.clear();
+  await discoveryRow.getByRole('button',{name:'Discovery',exact:true}).click();
+  assert.equal(await taskTitle.inputValue(),'Discovery');
+  await taskDone.click();
+  await page.screenshot({path:'test-results/project-schedule-list.png',animations:'disabled'});
+  await page.setViewportSize({width:375,height:760});
+  const listBox=await scheduleList.boundingBox();
+  assert.ok(listBox && listBox.x>=0 && listBox.x+listBox.width<=375,'The work list should reflow without horizontal overflow');
+  await scheduleList.scrollIntoViewIfNeeded();
+  await page.screenshot({path:'test-results/project-schedule-list-mobile.png',animations:'disabled'});
+  await page.setViewportSize({width:1440,height:900});
+  await page.getByRole('button',{name:'Back',exact:true}).click();
+  assert.equal(await deliveryMethod.locator('.smart-value').innerText(),'Agile');
+  await deliveryMethod.click();
+  await page.getByRole('option',{name:'Waterfall',exact:true}).click();
+  await nextStep.click();
   await page.locator('.gantt_container').waitFor();
   await page.locator('.schedule-today').waitFor({state:'attached'});
   assert.equal(await page.getByText('Unexpected Application Error!',{exact:true}).count(),0,'Waterfall Gantt should not fall through to the router error page');
   assert.equal(errors.some(message=>message.includes('addMarker')),false,'Community Gantt must not call the removed marker extension');
-  const scheduleViews=page.getByRole('navigation',{name:'Schedule views'});
-  const scheduleTools=page.getByRole('group',{name:'Schedule tools'});
-  const scheduleControls=page.locator('.schedule-controls');
+  assert.equal(await scheduleViews.getByRole('button',{name:'Sprint timeline',exact:true}).count(),0);
+  assert.equal(await scheduleViews.getByRole('button',{name:'Gantt',exact:true}).getAttribute('aria-pressed'),'true');
   const gantt=page.locator('.compact-project-gantt .gantt_container');
   const bounds=await Promise.all([scheduleControls.boundingBox(),gantt.boundingBox()]);
   assert.ok(bounds[0] && bounds[1] && Math.abs(bounds[1].y-bounds[0].y-bounds[0].height)<=12,
     'The Gantt chart should begin immediately below its controls');
   assert.equal(await gantt.getByText('Status',{exact:true}).count(),0,'The timeline should omit the placeholder task status column');
   assert.ok(await scheduleControls.getByRole('button',{name:'Add task'}).isVisible(),'Add work should share the schedule toolbar');
-  await scheduleViews.getByRole('button',{name:'Kanban',exact:true}).click();
-  await page.locator('.portal-svar').waitFor();
-  assert.equal(await page.getByRole('radio',{name:/Waterfall/}).isChecked(),true,'Changing the view should preserve the delivery method');
-  await scheduleViews.getByRole('button',{name:'List',exact:true}).click();
-  await scheduleTools.getByRole('button',{name:'Filter',exact:true}).waitFor();
-  await scheduleViews.getByRole('button',{name:'Gantt',exact:true}).click();
-  await gantt.waitFor();
-  await page.getByRole('button',{name:'Add task'}).click();
-  const taskTitle=page.getByRole('textbox',{name:'Task name',exact:true});
-  assert.equal(await taskTitle.evaluate(el=>el===document.activeElement),true,'Add work should open and focus its editor');
-  await page.getByRole('button',{name:'Next',exact:true}).click();
-  assert.equal(await taskTitle.getAttribute('aria-invalid'),'true');
-  await page.getByText('Enter a task name.',{exact:true}).waitFor();
-  assert.equal(await taskTitle.evaluate(el=>el===document.activeElement),true,'An invalid task should open and focus its editor');
-  await taskTitle.fill('Discovery');
-  assert.equal(await taskTitle.getAttribute('aria-invalid'),null);
-  await page.getByLabel('Start date',{exact:true}).fill('2026-12-01');
-  await page.getByLabel('Planned hours',{exact:true}).fill('8.25');
-  const taskAssignee=page.getByRole('combobox',{name:'Assignee for task 1'});
-  if ((await taskAssignee.innerText()).includes('Select an option')) {
-    await taskAssignee.click();
-    await page.getByRole('option').first().click();
-  }
-  await page.waitForFunction(() => {
-    const assignee=document.querySelector('[aria-label="Assignee for task 1"]');
-    const taskName=Array.from(document.querySelectorAll('input')).find(input=>input.previousSibling?.textContent?.includes('Task name') || input.parentElement?.textContent?.includes('Task name'));
-    const planned=Array.from(document.querySelectorAll('input')).find(input=>input.parentElement?.textContent?.includes('Planned hours'));
-    return !!assignee && !assignee.textContent?.includes('Select an option') &&
-      taskName instanceof HTMLInputElement && taskName.value==='Discovery' &&
-      planned instanceof HTMLInputElement && Number(planned.value)===8.25;
-  });
-  await page.getByRole('button',{name:'Close task editor'}).click();
   const filterToggle=scheduleTools.getByRole('button',{name:'Filter',exact:true});
   await filterToggle.click();
   const scheduleFilter=page.getByRole('searchbox',{name:'Filter schedule'});
@@ -364,6 +392,7 @@ try {
     }
     throw new Error('Project schedule has '+invalidCount+' invalid native controls before Next: '+states.join('; '));
   }
+  await taskDone.click();
   await page.getByRole('button',{name:'Next',exact:true}).click();
   try {
     await page.getByRole('heading',{name:'Review project'}).waitFor({timeout:5000});

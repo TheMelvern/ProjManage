@@ -41,3 +41,25 @@
 }
 .plan-filter{padding:0 0 8px;max-width:320px}.plan-filter .search-field-shell{width:100%}
 .schedule-message {margin:0 0 8px;color:var(--pmo-muted);font-size:var(--pmo-type-label)}
+
+.sprint-scale-label {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  gap:2px;
+  height:100%;
+  padding-inline-start:9px;
+  line-height:1.2;
+}
+.sprint-scale-label strong {font-weight:var(--pmo-weight-semibold);color:var(--pmo-text)}
+.sprint-scale-label small {color:var(--pmo-muted);font-size:var(--pmo-type-caption)}
+.sprint-chart .gantt_task_line.plan-work {background:var(--pmo-accent)}
+.sprint-chart .plan-work .gantt_task_content {
+  text-align:start;
+  padding-inline:6px;
+  color:var(--pmo-on-accent);
+  font-size:var(--pmo-type-caption);
+  text-overflow:ellipsis;
+  overflow:hidden;
+}

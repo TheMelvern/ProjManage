@@ -1,4 +1,5 @@
 import {TeamPlan, type TeamAllocation} from './ProjectPlan';
+import { deliveryMethodLabel } from './deliveryMethod';
 import { usePortalProfile } from '../../../App';
 import { Icon } from '../../../components/Icon';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -254,7 +255,7 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
       <div className="work-actions"><a className="pmo-control quiet" href={link('/projects/approvals?scope=MINE')}>Track submitted changes</a></div></>}
     {loading ? <p role="status">Loading project workspace…</p> : project && <>
       <section className="insights">
-        <article><small>Delivery method</small><strong>{project.deliveryMethod === 'WATERFALL' ? 'Waterfall' : 'Kanban / Agile'}</strong></article>
+        <article><small>Delivery method</small><strong>{deliveryMethodLabel(project.deliveryMethod)}</strong></article>
         <article><small>Work items</small><strong>{tasks.length}</strong></article>
         <article><small>Completed</small><strong>{progress}%</strong><progress aria-label="Tasks completed" value={progress} max={100}/></article>
         <article><small>Approved time</small><strong>{hours.toFixed(1)} h</strong></article>
@@ -266,7 +267,7 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
         <div className="information">{[
           ['Project name', project.name], ['Client / business unit', project.client || 'Not specified'],
           ['Status', project.status], ['Health', project.health], ['Planned start', date(project.startDate)],
-          ['Priority', pretty(project.priority || 'MEDIUM')], ['Country', project.country || '—'], ['Target completion', date(project.targetEndDate)], ['Delivery approach', project.deliveryMethod || 'KANBAN'],
+          ['Priority', pretty(project.priority || 'MEDIUM')], ['Country', project.country || '—'], ['Target completion', date(project.targetEndDate)], ['Delivery approach', deliveryMethodLabel(project.deliveryMethod)],
         ].map(([label, value]) => <div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
         {Boolean(project.teamPlan?.length) && <><h3>Project team</h3><TeamPlan team={project.teamPlan!} /></>}
         <div className="overview"><h3>Overview</h3><p>{project.description || 'No project overview has been provided.'}</p></div>

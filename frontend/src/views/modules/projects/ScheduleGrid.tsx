@@ -10,19 +10,19 @@ export interface ScheduleProps {
   projectName?: string;
   start?: string;
   end?: string;
-  view: 'List' | 'Kanban' | 'Gantt';
+  view: 'List' | 'Sprints' | 'Gantt';
   change?: (index:number,change:Partial<TimelineItem>)=>void;
   edit?: (index: number) => void;
 }
 
-const Board = lazy(() => import('./SvarSchedule'));
+const List = lazy(() => import('./ScheduleList'));
 const Chart = lazy(() => import('./DhtmlxSchedule'));
 
 export function ScheduleGrid(props: ScheduleProps) {
   const toolbar = <ScheduleToolbar views={props.views} actions={props.actions} />;
   return <div className="schedule-workspace">
     <Suspense fallback={<>{toolbar}<p role="status">Loading schedule…</p></>}>
-      {props.view === 'Kanban' ? <>{toolbar}<Board {...props} /></> : <Chart {...props} />}
+      {props.view === 'List' ? <List {...props} /> : <Chart key={props.view} {...props} />}
     </Suspense>
   </div>;
 }

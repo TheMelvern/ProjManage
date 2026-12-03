@@ -1,4 +1,5 @@
 import { TaskPlan, TeamPlan, TimelinePreview, type ProjectSetup } from '../projects/ProjectPlan';
+import { deliveryMethodLabel } from '../projects/deliveryMethod';
 import { EmptyState } from '../../../components/EmptyState';
 import { ModuleTabs } from '../ModuleTabs';
 import { Icon } from '../../../components/Icon';
@@ -76,8 +77,7 @@ const timeLabel = (value?: string) => value ? new Date(value).toLocaleString() :
 
 function valueLabel(key: string, value: unknown) {
   if (value == null || value === '') return '—';
-  if (key === 'deliveryMethod' && value === 'KANBAN') return 'Agile · Kanban';
-  if (key === 'deliveryMethod' && value === 'WATERFALL') return 'Waterfall · Phases';
+  if (key === 'deliveryMethod' && (value === 'KANBAN' || value === 'WATERFALL')) return deliveryMethodLabel(value);
   const text = String(value);
   return /date$/i.test(key) && /^\d{4}-\d{2}-\d{2}/.test(text) ? text.slice(0, 10) : text;
 }

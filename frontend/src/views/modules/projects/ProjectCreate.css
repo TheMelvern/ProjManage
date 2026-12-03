@@ -19,30 +19,18 @@
 .setup-studio .charter-steps [aria-current] button {background:var(--pmo-accent-soft);color:var(--pmo-accent-ink)}
 .charter-steps svg {width:14px}
 .setup-studio .studio-sheet {padding:0;background:var(--pmo-surface);min-width:0}
-.setup-studio .sheet-head,.setup-studio .task-list-heading,.setup-studio .method-line,.setup-studio .team-option,.setup-studio .member-search,.setup-studio .allocation-total {display:flex;align-items:center;gap:10px}
+.setup-studio .sheet-head,.setup-studio .task-list-heading,.setup-studio .team-option,.setup-studio .member-search,.setup-studio .allocation-total {display:flex;align-items:center;gap:10px}
 .setup-studio .sheet-head {border-bottom:1px solid var(--pmo-border);padding:4px 0 14px;margin-bottom:18px}
 .setup-studio .sheet-head h2,.setup-studio .task-list-heading h3 {margin:0}
 .setup-studio .sheet-head>svg {color:var(--pmo-accent-ink)}
-.setup-studio :is(.sheet-head small,.task-list-heading span,.studio-task summary small) {margin-left:auto;color:var(--pmo-muted);font-size:12px}
-.setup-studio .field-grid,.setup-studio .activity-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
-.setup-studio .wide,.setup-studio .activity-row label:first-child {grid-column:1/-1}
-.setup-studio .studio-sheet label:not(.method-card,.team-option) {display:grid;align-content:start;gap:5px;min-width:0;font-size:13px;font-weight:500}
+.setup-studio :is(.sheet-head small,.task-list-heading span) {margin-left:auto;color:var(--pmo-muted);font-size:12px}
+.setup-studio .field-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.setup-studio .wide {grid-column:1/-1}
+.setup-studio .studio-sheet label:not(.team-option) {display:grid;align-content:start;gap:5px;min-width:0;font-size:13px;font-weight:500}
 .setup-studio .stacked {margin-top:16px}
 .setup-studio .studio-sheet :is(input:not([type=radio],[type=checkbox]),textarea,.date-trigger,.smart-select-trigger) {box-sizing:border-box;min-width:0;width:100%;font:inherit;font-size:14px;font-weight:400;padding:8px 10px;border-radius:7px;border:1px solid var(--pmo-border);background:var(--pmo-surface);color:var(--pmo-text);min-height:36px}
 .setup-studio textarea {resize:vertical}
-.setup-studio .method-line {justify-content:space-between;flex-wrap:wrap;margin-bottom:18px;font-size:13px}
-.setup-studio .method-grid {display:inline-flex;gap:3px;padding:3px;border-radius:8px;background:var(--pmo-surface-alt);border:1px solid var(--pmo-border)}
-.setup-studio label.method-card {position:relative;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;margin:0;min-height:0;background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;box-shadow:none}
-.setup-studio label.method-card.picked {background:var(--pmo-surface);border-color:var(--pmo-border);color:var(--pmo-accent-ink);box-shadow:0 1px 3px #0001}
-.setup-studio .method-card input {position:absolute;opacity:0;width:1px;height:1px}
-.setup-studio .method-card:has(:focus-visible) {outline:2px solid var(--pmo-accent)}
 .setup-studio .task-list-heading {border-top:1px solid var(--pmo-border);margin-top:22px;padding:16px 0 8px}
-.setup-studio .studio-task {border:1px solid var(--pmo-border);border-radius:8px;margin:8px 0}
-.setup-studio .studio-task summary {cursor:pointer;display:flex;align-items:center;gap:7px;padding:10px 12px;background:var(--pmo-surface-alt);border-radius:7px}
-.studio-task summary strong {overflow-wrap:anywhere;font-size:14px}
-.studio-task[open] summary>svg {transform:rotate(90deg)}
-.setup-studio .activity-row {padding:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.setup-studio .activity-row button {justify-self:start;align-self:end}
 .setup-studio .allocation-total {justify-content:space-between;font-size:13px;padding:12px 0;border-bottom:1px solid var(--pmo-border)}
 .setup-studio .member-search {max-width:360px;margin-bottom:12px}
 .setup-studio .plan-member {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(140px,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--pmo-border)}
@@ -54,7 +42,7 @@
 .setup-studio dl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .setup-studio dd {margin:3px 0;overflow-wrap:anywhere}
 
-@media(max-width:620px){.setup-studio :is(.field-grid,.activity-row,.plan-member,dl){grid-template-columns:1fr}.setup-studio .team-plan{font-size:12px}}
+@media(max-width:620px){.setup-studio :is(.field-grid,.plan-member,dl){grid-template-columns:1fr}.setup-studio .team-plan{font-size:12px}}
 
 .setup-studio .selected-team {display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0 0 12px}
 .selected-team li {display:inline-flex;align-items:center;gap:5px;padding:2px 4px 2px 9px;border:1px solid var(--pmo-border);border-radius:6px;background:var(--pmo-surface-alt);font-size:12px}
@@ -72,12 +60,6 @@
 .schedule-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.schedule-board section{padding:9px;background:var(--pmo-surface-alt);border-radius:8px;min-height:100px}.schedule-board h4{margin:0 0 8px}.schedule-board h4 small{display:inline}.schedule-board button{display:block;text-align:left;width:100%;border:1px solid var(--pmo-border);background:var(--pmo-surface);color:inherit;border-radius:6px;padding:8px;cursor:pointer;overflow-wrap:anywhere}
 @media(max-width:620px){.setup-studio .info-trio{grid-template-columns:1fr}.schedule-board{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-.portal-svar {min-width:0;border:1px solid var(--pmo-border);border-radius:9px;overflow:hidden}
-.portal-svar.board-view {height:320px}
-.portal-svar.board-view>div,.svar-chart>div {height:100%}
-.svar-card-content {padding:8px;overflow-wrap:anywhere}
-.svar-card-content small {display:block;color:var(--pmo-muted);margin-top:4px}
-.portal-svar .svar-task-action {border:0;padding:0;background:none;color:inherit;text-align:start;font:inherit;font-weight:600;cursor:pointer}
 .unscheduled-row {display:flex;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--pmo-border);font-size:13px}
 
 .schedule-picker {display:grid;align-content:start;gap:5px;min-width:0;font-size:13px;font-weight:500}
@@ -103,10 +85,6 @@
   font-size:var(--pmo-type-caption);
   text-transform:capitalize;
 }
-.setup-studio .planning-identity .method-line {margin:0;justify-content:flex-start;gap:8px}
-.planning-identity #delivery-method {font-size:var(--pmo-type-caption);color:var(--pmo-muted)}
-.setup-studio .planning-identity .method-grid {padding:2px}
-.setup-studio .planning-identity .method-card {padding:4px 9px;font-size:var(--pmo-type-label)}
 .planning-board .schedule-views {gap:2px}
 .planning-board .schedule-views button {
   border:0;
@@ -122,6 +100,13 @@
 .planning-board .schedule-views button:hover {background:var(--pmo-surface-alt)}
 .planning-board .schedule-views [aria-pressed=true] {color:var(--pmo-accent-ink);background:var(--pmo-accent-soft)}
 .setup-studio .charter-wizard:has(.planning-board) .charter-actions {width:100%}
+.premium-compose-overlay[data-placement="end"] .schedule-task-editor {width:min(100%,36rem)}
+.schedule-editor-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.schedule-editor-wide {grid-column:1/-1}
+.schedule-task-editor .schedule-remove-task {margin-inline-end:auto;color:var(--pmo-danger)}
+@media(max-width:480px) {
+  .schedule-editor-fields {grid-template-columns:minmax(0,1fr);gap:12px}
+}
 .work-split{position:relative;color:var(--pmo-on-accent);background:var(--pmo-accent);border-radius:6px}
 .work-split .work-primary,.work-split summary{display:inline-flex;align-items:center;gap:5px;min-height:34px;background:transparent;color:inherit;border:0;font:inherit;font-size:13px;padding:5px 10px;cursor:pointer}
 .work-split summary{padding:5px;border-left:1px solid #ffffff55}.work-split summary svg,.work-primary svg{width:15px;height:15px}
