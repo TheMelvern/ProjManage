@@ -187,32 +187,55 @@ try {
   const membersTop=await page.getByText('Project members',{exact:false}).first().evaluate(el=>el.getBoundingClientRect().top);
   assert.ok(clientTop<membersTop,'Business metadata should appear before project members');
   const initialNext=page.getByRole('button',{name:'Next',exact:true});
+  const projectName=page.getByRole('textbox',{name:'Project name',exact:true});
+  const plannedStart=page.getByRole('button',{name:'Planned start date'});
+  const priority=page.getByRole('combobox',{name:'Project priority'});
+  const html=page.locator('html');
+  const appearance=await html.evaluate(el=>({accent:el.dataset.accent,theme:el.dataset.theme}));
+  async function focusRing(control) {
+    return control.evaluate(el=>{
+      const style=getComputedStyle(el);
+      return [style.outlineStyle,style.outlineWidth,style.outlineColor,style.outlineOffset,style.boxShadow];
+    });
+  }
+  const outlines=[];
+  for (const [accent,theme] of [['blue','light'],['purple','dark']]) {
+    await html.evaluate((el,values)=>{el.dataset.accent=values.accent;el.dataset.theme=values.theme;},{accent,theme});
+    await priority.click();
+    const dropdownRing=await focusRing(priority);
+    assert.deepEqual(dropdownRing.slice(0,2),['solid','1px']);
+    outlines.push(dropdownRing[2]);
+    await priority.press('Escape');
+    await projectName.focus();
+    assert.deepEqual(await focusRing(projectName),dropdownRing,'Text input should use the dropdown focus ring');
+    await plannedStart.click();
+    assert.deepEqual(await focusRing(plannedStart),dropdownRing,'Open calendar should keep the same focus ring');
+    await page.keyboard.press('Escape');
+  }
+  assert.notEqual(outlines[0],outlines[1],'The focus ring should change with appearance');
+  await html.evaluate((el,values)=>{el.dataset.accent=values.accent;el.dataset.theme=values.theme;},appearance);
   assert.equal(await initialNext.isEnabled(),true,'Next should stay actionable so validation can explain missing required fields');
   await initialNext.click();
-  const validation=page.getByRole('alertdialog',{name:'Action needed'});
-  await validation.waitFor();
-  assert.deepEqual(await validation.getByRole('listitem').allTextContents(),[
-    'Project name','Planned start','Client / business unit','Country','Project members',
-  ],'Validation should list the missing project information');
-  assert.equal(await validation.evaluate(el=>el.matches(':modal')),true,'Validation should block interaction with the form while open');
-  const closeValidation=validation.getByRole('button',{name:'Close'});
-  assert.equal(await closeValidation.evaluate(el=>el===document.activeElement),true,'The alert action should receive focus');
-  await page.keyboard.press('Escape');
-  await validation.waitFor({state:'hidden'});
-  assert.equal(await initialNext.evaluate(el=>el===document.activeElement),true,'Dismissal should return focus to the invoking button');
-  await page.getByLabel('Project name').fill('Approved Browser Project');
+  const inlineErrors=composer.locator('.pmo-field-error');
+  assert.deepEqual(await inlineErrors.allTextContents(),[
+    'Enter a project name with at least 2 characters.','Select a planned start date.',
+    'Enter a client or business unit.','Enter a country.','Add at least one project member.',
+  ]);
+  for (const field of [projectName,plannedStart,page.getByLabel('Client / business unit'),
+    page.getByLabel('Country'),page.getByRole('button',{name:'Add or manage project members'})]) {
+    assert.equal(await field.getAttribute('aria-invalid'),'true');
+    assert.ok(await field.evaluate(el=>document.getElementById(el.getAttribute('aria-describedby'))?.classList.contains('pmo-field-error')));
+  }
+  assert.equal(await page.getByRole('alertdialog').count(),0,'Correctable fields should keep the form available');
+  assert.equal(await projectName.evaluate(el=>el===document.activeElement),true,'Focus should move to the first invalid field');
+  await projectName.fill('Approved Browser Project');
+  assert.equal(await projectName.getAttribute('aria-invalid'),null,'Correcting a field should clear its error');
   await page.setViewportSize({width:375,height:667});
-  await page.getByLabel('Project name').press('Enter');
-  await validation.waitFor();
-  assert.deepEqual(await validation.getByRole('listitem').allTextContents(),[
-    'Planned start','Client / business unit','Country','Project members',
-  ],'Keyboard submission should use the same prompt and omit completed fields');
-  const mobilePrompt=await validation.boundingBox();
-  assert.ok(mobilePrompt && mobilePrompt.x>=0 && mobilePrompt.y>=0 && mobilePrompt.x+mobilePrompt.width<=375 &&
-    mobilePrompt.y+mobilePrompt.height<=667,'The error prompt should fit the mobile viewport');
-  await closeValidation.click();
-  await validation.waitFor({state:'hidden'});
-  assert.equal(await page.getByLabel('Project name').inputValue(),'Approved Browser Project');
+  await projectName.press('Enter');
+  assert.equal(await plannedStart.evaluate(el=>el===document.activeElement),true,'Keyboard submission should focus the next invalid field');
+  assert.equal(await inlineErrors.count(),4);
+  assert.equal(await projectName.inputValue(),'Approved Browser Project');
+  await page.screenshot({path:'test-results/mobile-project-validation.png',animations:'disabled'});
   await page.setViewportSize({width:1440,height:900});
   const discardDraft=page.getByRole('button',{name:'Discard draft',exact:true});
   await discardDraft.waitFor();
@@ -230,7 +253,6 @@ try {
   assert.equal(await page.getByLabel('Project name').inputValue(),'Approved Browser Project');
   await page.getByLabel('Client / business unit').fill('E2E Business Unit');
   await page.getByLabel('Country').fill('Malaysia');
-  const plannedStart=page.getByRole('button',{name:'Planned start date'});
   assert.equal(await plannedStart.getAttribute('aria-required'),'true','Planned start should expose its required state');
   await plannedStart.click();
   await page.getByRole('dialog',{name:'Planned start date'}).getByRole('button',{name:'Today'}).click();
@@ -239,7 +261,9 @@ try {
   const memberTriggerBox=await memberPickerTrigger.boundingBox();
   assert.ok(memberTriggerBox && memberTriggerBox.width<=30 && memberTriggerBox.height<=30,'Member action should remain a small integrated icon control');
   const memberIcon=await memberPickerTrigger.locator('svg').boundingBox();
-  assert.ok(memberIcon && memberIcon.width<=15 && memberIcon.height<=15,'Add Member should use the compact icon size');
+  assert.ok(memberIcon && memberIcon.width===18 && memberIcon.height===18,'Add Member should use the reference glyph in the compact button');
+  const memberIconPath=await memberPickerTrigger.locator('svg path').getAttribute('d');
+  assert.match(memberIconPath,/M19 14\.8v6\.4m-3\.2-3\.2h6\.4/,'The plus should sit at the lower right of the person glyph');
   await memberPickerTrigger.click();
   await page.getByRole('dialog',{name:'Add project members'}).waitFor();
   assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'true');
@@ -249,7 +273,7 @@ try {
   await memberPickerTrigger.click();
   await page.locator('.team-option input:enabled').first().check();
   const projectRole=page.locator('.plan-role input').first();
-  assert.equal(await page.locator('.plan-role-control>svg').count(),1,'Project role should reuse the sourced add-member icon');
+  assert.equal(await page.locator('.plan-role-control svg path').getAttribute('d'),memberIconPath,'Project role should reuse the Add Member glyph');
   await projectRole.fill('Delivery lead');
   assert.equal(await projectRole.inputValue(),'Delivery lead','Selected member role should remain directly editable');
   const roleInputFocus=await projectRole.evaluate(el=>({outline:getComputedStyle(el).outlineStyle,shadow:getComputedStyle(el).boxShadow}));
@@ -267,7 +291,13 @@ try {
   assert.equal(await page.getByText('Unexpected Application Error!',{exact:true}).count(),0,'Waterfall Gantt should not fall through to the router error page');
   assert.equal(errors.some(message=>message.includes('addMarker')),false,'Community Gantt must not call the removed marker extension');
   await page.getByRole('button',{name:'Add task'}).click();
-  await page.getByRole('textbox',{name:'Task name',exact:true}).fill('Discovery');
+  const taskTitle=page.getByRole('textbox',{name:'Task name',exact:true});
+  await page.getByRole('button',{name:'Next',exact:true}).click();
+  assert.equal(await taskTitle.getAttribute('aria-invalid'),'true');
+  await page.getByText('Enter a task name.',{exact:true}).waitFor();
+  assert.equal(await taskTitle.evaluate(el=>el===document.activeElement),true,'An invalid task should open and focus its editor');
+  await taskTitle.fill('Discovery');
+  assert.equal(await taskTitle.getAttribute('aria-invalid'),null);
   await page.getByLabel('Start date',{exact:true}).fill('2026-12-01');
   await page.getByLabel('Planned hours',{exact:true}).fill('8.25');
   const taskAssignee=page.getByRole('combobox',{name:'Assignee for task 1'});
@@ -305,7 +335,13 @@ try {
   await submitProject.click();
   const failedSubmission=page.getByRole('alertdialog',{name:'Couldn’t submit the project'});
   await failedSubmission.getByRole('listitem').getByText('Review the project details.').waitFor();
-  await failedSubmission.getByRole('button',{name:'Close'}).click();
+  assert.deepEqual(await failedSubmission.evaluate(el=>{
+    const style=getComputedStyle(el,'::backdrop');
+    return [style.backgroundColor,style.backdropFilter];
+  }),['rgba(8, 12, 20, 0.28)','blur(6px)'],'The submission modal should dim and blur the underlying page');
+  await page.screenshot({path:'test-results/project-error-modal.png'});
+  await page.keyboard.press('Escape');
+  await failedSubmission.waitFor({state:'hidden'});
   const submitRequest=page.waitForResponse(r=>r.url().includes('/reviews/operations') && r.request().method()==='POST');
   await submitProject.click();
   const submitResult=await submitRequest;

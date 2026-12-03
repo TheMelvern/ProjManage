@@ -564,11 +564,6 @@
 .smart-select .smart-trigger .smart-chevron, .app-shell .app-content .smart-trigger .smart-chevron { inline-size:15px; block-size:15px; flex:none; color:var(--pmo-muted); }
 .smart-trigger[aria-expanded=true] .smart-chevron { transform:rotate(180deg); }
 .smart-select .smart-trigger:disabled { opacity:.55; cursor:not-allowed; }
-.smart-select .smart-trigger[aria-expanded=true],
-.app-shell .app-content .smart-select .smart-trigger[aria-expanded=true] {
-  border-color:#4245ed; outline:1px solid #4245ed !important; outline-offset:0;
-  box-shadow:0 0 0 3px rgb(66 69 237 / 8%);
-}
 .smart-select .smart-menu,
 .app-shell .app-content .smart-select .smart-menu {
   position:absolute; inset-block-start:calc(100% + 5px); inset-inline:0; min-inline-size:min(100%,140px);

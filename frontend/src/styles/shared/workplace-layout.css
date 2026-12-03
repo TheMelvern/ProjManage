@@ -45,12 +45,6 @@
   color: var(--pmo-text);
   font-weight: var(--pmo-weight-normal);
 }
-.app-shell .app-content :is(.workspace-search, .search-field-shell):focus-within,
-.app-shell .app-content input[type="search"]:focus {
-  outline: none !important;
-  border-color: var(--pmo-accent-ink);
-  box-shadow: none;
-}
 .workspace-search .search-icon { font-size: 16px; flex: none; }
 .app-shell .app-content .app-topbar .workspace-search input {
   min-width: 0;
@@ -424,12 +418,6 @@
 .app-shell .app-content .module-tabs-track a:focus-visible,
 .app-shell .sidebar-panel a:focus-visible,
 .app-shell .app-content .portfolio-filter:focus-visible { outline-offset:-2px; }
-/* Wrapped searches draw the focus treatment on the border around the whole field. */
-.app-shell .app-content :is(.workspace-search, .search-field-shell) input[type="search"]:focus {
-  outline: none !important;
-  box-shadow: none;
-  border-color: transparent;
-}
 
 .claims-ledger { border:1px solid var(--pmo-border); border-radius:18px; background:var(--pmo-panel); }
 .claims-list { padding:0 16px; margin:0; list-style:none; }
@@ -694,11 +682,6 @@
 .app-shell :is(.workspace-search, .search-field-shell) input[type="search"]::placeholder {
   color: var(--pmo-muted);
   opacity: .78;
-}
-.app-shell :is(.workspace-search, .search-field-shell):focus-within {
-  border-color: var(--pmo-accent);
-  background: var(--pmo-surface);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pmo-accent) 12%, transparent);
 }
 .app-shell .workspace-search kbd {
   flex: none;

@@ -2,10 +2,10 @@ import { ScheduleGrid } from './ScheduleGrid';
 import { SmartSelect } from '../../../components/SmartSelect';
 import { SearchField } from '../../../components/SearchField';
 import { ErrorPromptDialog } from '../../../components/ErrorPromptDialog';
+import { FieldError, fieldErrorProps } from '../../../components/FieldError';
 import { TaskPlan, scheduleTasks, durationDays, TeamPlan, totalHours, type ProjectSetup, type TeamAllocation, type TimelineItem } from './ProjectPlan';
 import { Icon } from '../../../components/Icon';
-import { useEffect, useRef, useState } from 'react';
-import { UserPlus } from 'lucide-react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
 import { SmartDatePicker } from '../../../components/SmartDatePicker';
@@ -47,6 +47,25 @@ function restoreDraft(key: string) {
   return blank;
 }
 
+function taskFieldErrors(item: TimelineItem, team: readonly TeamAllocation[]) {
+  const hours = item.plannedHours ?? NaN;
+  const duration = durationDays(item);
+  return {
+    taskName: !item.title.trim() ? 'Enter a task name.' : undefined,
+    assignee: !team.some(member => member.userId === item.assigneeId) ? 'Select a project team member.' : undefined,
+    hours: !item.milestone && (hours < 0 || hours > 100000 || !Number.isInteger(hours * 4))
+      ? 'Enter 0 to 100,000 hours in quarter-hour increments.' : undefined,
+    duration: !item.milestone && (duration < 1 || duration > 3650 || !Number.isInteger(duration))
+      ? 'Enter a whole number from 1 to 3,650 days.' : undefined,
+    taskStart: !Number.isFinite(Date.parse(item.start)) || (item.end ? item.end < item.start : item.milestone || (duration >= 1 && duration <= 3650))
+      ? 'Enter a valid start date.' : undefined,
+  };
+}
+
+function firstInvalidField(errors: Record<string, string | undefined>) {
+  return Object.entries(errors).find(([, message]) => message)?.[0];
+}
+
 export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Props) {
   const draftKey = !revise && draftIdentity ? 'pmo:project-draft:' + draftIdentity : '';
   const [draft, setDraft] = useState(() => draftKey ? restoreDraft(draftKey) : blank);
@@ -58,6 +77,15 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   const [memberPickerOpen,setMemberPickerOpen] = useState(false);
   const memberPickerRef = useRef<HTMLDivElement>(null);
   const [step,setStep] = useState(0);
+  const formId = useId();
+  const [showInfoErrors, setShowInfoErrors] = useState(false);
+  const [validatedTask, setValidatedTask] = useState<number | null>(null);
+  const pendingFieldFocus = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (!pendingFieldFocus.current) return;
+    document.getElementById(pendingFieldFocus.current)?.focus();
+    pendingFieldFocus.current = null;
+  });
   const [members,setMembers] = useState<Member[]>([]);
   const [teamState,setTeamState] = useState<'loading'|'ready'|'failed'>('loading');
   const [retry,setRetry] = useState(0);
@@ -151,6 +179,29 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   }
 
   const team = draft.team.map(member=>({...member,plannedHours:draft.timeline.reduce((hours,task)=>hours+(task.assigneeId===member.userId ? task.plannedHours || 0 : 0),0)}));
+  const infoProblems = {
+    name: name.trim().length < 2 ? 'Enter a project name with at least 2 characters.' : undefined,
+    startDate: !startDate ? 'Select a planned start date.' : undefined,
+    endDate: endDate && startDate && endDate < startDate ? 'Select an end date on or after the planned start.' : undefined,
+    client: !client.trim() ? 'Enter a client or business unit.' : undefined,
+    country: !draft.country.trim() ? 'Enter a country.' : undefined,
+    team: !draft.team.length ? 'Add at least one project member.' :
+      teamState !== 'ready' ? 'Open Add project members to check whether the team list has loaded.' :
+      draft.team.some(member => !members.some(option => option.id === member.userId && option.status === 'ACTIVE'))
+        ? 'Remove unavailable members and select at least one active team member.' : undefined,
+  };
+  const infoErrors = showInfoErrors ? infoProblems : undefined;
+  const fieldId = (field: string) => formId + '-' + field;
+  function focusField(field: string) {
+    const control = document.getElementById(fieldId(field));
+    if (control?.getAttribute('aria-invalid') === 'true' && !control.matches(':disabled')) {
+      const editor = control.closest('details');
+      if (editor) editor.open = true;
+      control.focus();
+    } else {
+      pendingFieldFocus.current = fieldId(field);
+    }
+  }
   function changeTasks(tasks: TimelineItem[]) {
     update('timeline',scheduleTasks(tasks,startDate));
   }
@@ -172,6 +223,8 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     if (!draftKey) return;
     try { sessionStorage.removeItem(draftKey); } catch { /* No stored draft to clear. */ }
     setStep(0);
+    setShowInfoErrors(false);
+    setValidatedTask(null);
     setDraft(blank);
     setDraftSaved(false);
   }
@@ -179,45 +232,21 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   async function submitWizard() {
     if (submitting.current || !liveMode || revisionLoading || (revise && !original)) return;
     setError(null);
-    if (step === 0) {
-      const missing = [
-        name.trim().length < 2 && 'Project name',
-        !startDate && 'Planned start',
-        !client.trim() && 'Client / business unit',
-        !draft.country.trim() && 'Country',
-        !draft.team.length && 'Project members',
-      ].filter((field): field is string => typeof field === 'string');
-      if (missing.length) {
-        setError({ message: 'Complete these required fields to continue.', items: missing });
-        return;
-      }
-    }
-    if (step === 0 && (teamState !== 'ready' || draft.team.some(member=>!members.some(option=>option.id===member.userId && option.status==='ACTIVE')))) {
-      setError({ message: teamState === 'ready'
-        ? 'Remove unavailable members and select at least one active project team member.'
-        : 'Wait for the team list to load, or open Add project members to retry.' });
-      return;
-    }
-    if (endDate && startDate && endDate < startDate) {
-      setError({ message: 'Planned end must be on or after planned start.' });
+    const invalidInfo = firstInvalidField(infoProblems);
+    if (invalidInfo) {
+      focusField(invalidInfo);
+      setShowInfoErrors(true);
+      setStep(0);
       return;
     }
     if (step >= 1) {
-      const invalidActivity = draft.timeline.findIndex(item => {
-        if (!item.title.trim() || !item.start || !item.end || item.end < item.start) return true;
-        if (item.milestone) return false;
-        const hours = item.plannedHours ?? NaN;
-        const duration = item.duration ?? 0;
-        return hours < 0 || hours > 100000 || !Number.isInteger(hours * 4) ||
-          duration < 1 || duration > 3650 || !Number.isInteger(duration);
-      });
-      const unassignedActivity = draft.timeline.findIndex(task => !team.some(member => member.userId === task.assigneeId));
-      if (invalidActivity >= 0 || unassignedActivity >= 0) {
+      const invalidFields = draft.timeline.map(item => firstInvalidField(taskFieldErrors(item, team)));
+      const invalidActivity = invalidFields.findIndex(Boolean);
+      if (invalidActivity >= 0) {
+        focusField(invalidFields[invalidActivity] + '-' + invalidActivity);
         setStep(1);
-        setEditing(invalidActivity >= 0 ? invalidActivity : unassignedActivity);
-        setError({ message: invalidActivity >= 0
-          ? 'Enter a valid activity name, dates, duration and quarter-hour estimate for each timeline row.'
-          : 'Choose a project team member for each task.' });
+        setEditing(invalidActivity);
+        setValidatedTask(invalidActivity);
         return;
       }
     }
@@ -282,17 +311,23 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
           </header>
 
           <div className="composer-body">
-            <label className="composer-field composer-span-all"><span className="composer-label-line">Project name <span className="required-asterisk" aria-hidden="true">*</span></span>
-              <input value={name} onChange={event => update("name", event.target.value)} required minLength={2} maxLength={140} placeholder="e.g. Customer self-service portal" />
-            </label>
+            <div className="composer-field composer-span-all">
+              <label className="composer-label-line" htmlFor={fieldId('name')}>Project name <span className="required-asterisk" aria-hidden="true">*</span></label>
+              <input {...fieldErrorProps(fieldId('name'), infoErrors?.name)} value={name} onChange={event => update("name", event.target.value)} required minLength={2} maxLength={140} placeholder="e.g. Customer self-service portal" />
+              <FieldError fieldId={fieldId('name')} message={infoErrors?.name} />
+            </div>
 
             <div className="composer-grid composer-grid-two">
-              <label className="composer-field"><span className="composer-label-line">Planned start <span className="required-asterisk" aria-hidden="true">*</span></span>
-                <SmartDatePicker modelValue={startDate} ariaLabel="Planned start date" required onChange={value => update("startDate", value)} />
-              </label>
-              <label className="composer-field">Planned end
-                <SmartDatePicker modelValue={endDate} ariaLabel="Planned end date" onChange={value => update("endDate", value)} min={startDate} />
-              </label>
+              <div className="composer-field">
+                <label className="composer-label-line" htmlFor={fieldId('startDate')}>Planned start <span className="required-asterisk" aria-hidden="true">*</span></label>
+                <SmartDatePicker {...fieldErrorProps(fieldId('startDate'), infoErrors?.startDate)} modelValue={startDate} ariaLabel="Planned start date" required onChange={value => update("startDate", value)} />
+                <FieldError fieldId={fieldId('startDate')} message={infoErrors?.startDate} />
+              </div>
+              <div className="composer-field">
+                <label htmlFor={fieldId('endDate')}>Planned end</label>
+                <SmartDatePicker {...fieldErrorProps(fieldId('endDate'), infoErrors?.endDate)} modelValue={endDate} ariaLabel="Planned end date" onChange={value => update("endDate", value)} min={startDate} />
+                <FieldError fieldId={fieldId('endDate')} message={infoErrors?.endDate} />
+              </div>
             </div>
 
             <div className="composer-grid composer-grid-two">
@@ -305,12 +340,16 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
             </div>
 
             <div className="composer-grid composer-grid-three composer-secondary-fields">
-              <label className="composer-field"><span className="composer-label-line">Client / business unit <span className="required-asterisk" aria-hidden="true">*</span></span>
-                <input value={client} onChange={event => update("client", event.target.value)} required maxLength={140} placeholder="Internal or external customer" />
-              </label>
-              <label className="composer-field"><span className="composer-label-line">Country <span className="required-asterisk" aria-hidden="true">*</span></span>
-                <input autoComplete="country-name" required maxLength={100} value={draft.country} onChange={event=>update("country",event.target.value)} placeholder="e.g. Malaysia" />
-              </label>
+              <div className="composer-field">
+                <label className="composer-label-line" htmlFor={fieldId('client')}>Client / business unit <span className="required-asterisk" aria-hidden="true">*</span></label>
+                <input {...fieldErrorProps(fieldId('client'), infoErrors?.client)} value={client} onChange={event => update("client", event.target.value)} required maxLength={140} placeholder="Internal or external customer" />
+                <FieldError fieldId={fieldId('client')} message={infoErrors?.client} />
+              </div>
+              <div className="composer-field">
+                <label className="composer-label-line" htmlFor={fieldId('country')}>Country <span className="required-asterisk" aria-hidden="true">*</span></label>
+                <input {...fieldErrorProps(fieldId('country'), infoErrors?.country)} autoComplete="country-name" required maxLength={100} value={draft.country} onChange={event=>update("country",event.target.value)} placeholder="e.g. Malaysia" />
+                <FieldError fieldId={fieldId('country')} message={infoErrors?.country} />
+              </div>
               <label className="composer-field">Project reference
                 <input value={reference} onChange={event => update("reference", event.target.value)} maxLength={40} placeholder="Internal reference" />
               </label>
@@ -318,18 +357,18 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
 
             <div className="composer-field composer-members">
               <span className="composer-label composer-label-line">Project members <span className="required-asterisk" aria-hidden="true">*</span></span>
-              <div className="member-token-field">
+              <div className="member-token-field" data-field-invalid={infoErrors?.team ? '' : undefined}>
                 <div className="member-token-list">
                   {team.map(member=><span className="member-token" key={member.userId}>
                     <i className="member-avatar" aria-hidden="true">{member.name.split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</i>
                     <span>{member.name}</span>
                     <button type="button" aria-label={'Remove '+member.name+' from project team'} onClick={()=>update('team',draft.team.filter(item=>item.userId!==member.userId))}><Icon name="close"/></button>
                   </span>)}
-                  {!team.length && <span className="member-token-placeholder">Add at least one project member</span>}
+                  {!team.length && !infoErrors?.team && <span className="member-token-placeholder">Add at least one project member</span>}
                 </div>
                 <div className="member-picker compact-member-picker" ref={memberPickerRef}>
-                  <button type="button" className="member-picker-trigger" aria-label="Add or manage project members" aria-expanded={memberPickerOpen}
-                    onClick={()=>setMemberPickerOpen(open=>!open)}><UserPlus aria-hidden="true" strokeWidth={1.9}/></button>
+                  <button {...fieldErrorProps(fieldId('team'), infoErrors?.team)} data-field-focus type="button" className="member-picker-trigger" aria-label="Add or manage project members" aria-expanded={memberPickerOpen}
+                    onClick={()=>setMemberPickerOpen(open=>!open)}><Icon name="person_add" /></button>
                   {memberPickerOpen && <div className="member-picker-body" role="dialog" aria-label="Add project members">
                     <div className="member-picker-head">
                       <div><strong>Add project members</strong><span>Select people and set their project role.</span></div>
@@ -343,7 +382,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
                       return <div key={member.id} className={selected ? "plan-member selected" : "plan-member"}><label className="team-option"><input type="checkbox" checked={selected} disabled={!selected && member.status!=='ACTIVE'}
                         onChange={()=>update('team', selected ? draft.team.filter(item=>item.userId!==member.id) : [...draft.team,{userId:member.id,name:member.name,projectRole:"Team member",plannedHours:0}])} />
                         <i className="member-avatar" aria-hidden="true">{member.name.split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</i><span className="member-option-copy"><strong>{member.name}</strong><small>{member.status==='ACTIVE'?(member.department || 'Workspace member'):member.status.toLowerCase()}</small></span></label>
-                        {selected && <label className="plan-role"><span className="plan-role-label">Role</span><span className="plan-role-control"><UserPlus aria-hidden="true" strokeWidth={1.9}/><input maxLength={80} aria-label={'Project role for '+member.name} value={draft.team.find(item=>item.userId===member.id)?.projectRole ?? 'Team member'}
+                        {selected && <label className="plan-role"><span className="plan-role-label">Role</span><span className="plan-role-control" data-field-focus><Icon name="person_add" /><input maxLength={80} aria-label={'Project role for '+member.name} value={draft.team.find(item=>item.userId===member.id)?.projectRole ?? 'Team member'}
                           onChange={event=>update('team', draft.team.map(item=>item.userId===member.id ? {...item,projectRole:event.target.value} : item))} /></span></label>}
                       </div>;
                     })}
@@ -352,6 +391,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
                   </div>}
                 </div>
               </div>
+              <FieldError fieldId={fieldId('team')} message={infoErrors?.team} />
             </div>
 
             <label className="composer-field composer-span-all">Overview and outcome
@@ -374,22 +414,47 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
           </header>
           <nav className="schedule-views" aria-label="Schedule views">{(['List','Kanban','Gantt'] as const).map(tab=><button type="button" key={tab} aria-pressed={(view ?? (method==='KANBAN'?'Kanban':'Gantt'))===tab} onClick={()=>setView(tab)}><Icon name={tab==='List'?'description':tab==='Kanban'?'delivery':'calendar_month'}/>{tab}</button>)}</nav>
           <ScheduleGrid actions={workActions} projectName={name} tasks={draft.timeline} team={team} start={startDate} end={endDate} view={view ?? (method==='KANBAN'?'Kanban':'Gantt')} edit={setEditing} change={editTask}/>
-          {draft.timeline.map((item,index)=>editing===index && <details open key={index} className="studio-task" onInvalidCapture={event=>{event.currentTarget.open=true;}}>
+          {draft.timeline.map((item,index)=>{
+            if (editing !== index) return null;
+            const issues = validatedTask === index ? taskFieldErrors(item, team) : undefined;
+            const taskId = (field: string) => fieldId(field + '-' + index);
+            return <details open key={index} className="studio-task">
             <summary><Icon name="chevron_right"/><strong>{item.title || 'Untitled task'}</strong><small>{item.plannedHours || 0} h</small></summary><div className="activity-row">
             <label>Item type<SmartSelect ariaLabel="Schedule item type" modelValue={item.milestone?'Milestone':'Task'} options={['Task','Milestone']}
               onChange={v=>editTask(index,{milestone:v==='Milestone',duration:v==='Milestone'?0:1,plannedHours:v==='Milestone'?0:item.plannedHours})}/></label>
-            <label>Task name<input required maxLength={200} value={item.title} onChange={e=>editTask(index,{title:e.target.value})}/></label>
-            <div className="schedule-picker"><span>Assignee</span><SmartSelect ariaLabel={'Assignee for task '+(index+1)} modelValue={team.some(m=>m.userId===item.assigneeId)?item.assigneeId || '':''}
-              options={team.map(m=>({value:m.userId,label:m.name}))} onChange={id=>editTask(index,{assigneeId:String(id)})}/></div>
-            <label>Planned hours<input disabled={item.milestone} type="number" min="0" max="100000" step=".25" required value={item.plannedHours ?? 0} onChange={e=>editTask(index,{plannedHours:Number(e.target.value)})}/></label>
-            <label>Duration (calendar days)<input disabled={item.milestone} type="number" min={item.milestone?0:1} max="3650" required value={durationDays(item)} onChange={e=>editTask(index,{duration:Number(e.target.value)})}/></label>
+            <div className="schedule-picker">
+              <label htmlFor={taskId('taskName')}>Task name</label>
+              <input {...fieldErrorProps(taskId('taskName'), issues?.taskName)} required maxLength={200} value={item.title} onChange={e=>editTask(index,{title:e.target.value})}/>
+              <FieldError fieldId={taskId('taskName')} message={issues?.taskName} />
+            </div>
+            <div className="schedule-picker">
+              <span>Assignee</span>
+              <SmartSelect {...fieldErrorProps(taskId('assignee'), issues?.assignee)} ariaLabel={'Assignee for task '+(index+1)} modelValue={team.some(m=>m.userId===item.assigneeId)?item.assigneeId || '':''}
+                options={team.map(m=>({value:m.userId,label:m.name}))} onChange={id=>editTask(index,{assigneeId:String(id)})}/>
+              <FieldError fieldId={taskId('assignee')} message={issues?.assignee} />
+            </div>
+            <div className="schedule-picker">
+              <label htmlFor={taskId('hours')}>Planned hours</label>
+              <input {...fieldErrorProps(taskId('hours'), issues?.hours)} disabled={item.milestone} type="number" min="0" max="100000" step=".25" required value={item.plannedHours ?? 0} onChange={e=>editTask(index,{plannedHours:Number(e.target.value)})}/>
+              <FieldError fieldId={taskId('hours')} message={issues?.hours} />
+            </div>
+            <div className="schedule-picker">
+              <label htmlFor={taskId('duration')}>Duration (calendar days)</label>
+              <input {...fieldErrorProps(taskId('duration'), issues?.duration)} disabled={item.milestone} type="number" min={item.milestone?0:1} max="3650" required value={durationDays(item)} onChange={e=>editTask(index,{duration:Number(e.target.value)})}/>
+              <FieldError fieldId={taskId('duration')} message={issues?.duration} />
+            </div>
             <div className="schedule-picker"><span>Predecessor</span><SmartSelect ariaLabel={'Predecessor for task '+(index+1)} modelValue={String(item.predecessor ?? '')}
               options={[{value:'',label:'None'},...draft.timeline.slice(0,index).map((task,i)=>({value:String(i),label:task.title || 'Task '+(i+1)}))]}
               onChange={value=>editTask(index,{predecessor:value===''?null:Number(value)})}/></div>
-            <label>Start date<input type="date" required disabled={item.predecessor!=null} value={item.start} onChange={e=>editTask(index,{start:e.target.value})}/></label>
+            <div className="schedule-picker">
+              <label htmlFor={taskId('taskStart')}>Start date</label>
+              <input {...fieldErrorProps(taskId('taskStart'), issues?.taskStart)} type="date" required disabled={item.predecessor!=null} value={item.start} onChange={e=>editTask(index,{start:e.target.value})}/>
+              <FieldError fieldId={taskId('taskStart')} message={issues?.taskStart} />
+            </div>
             <label>Finish date<output>{item.end || '—'}</output></label>
-            <button type="button" className="pmo-control quiet" onClick={()=>{setEditing(null);changeTasks(draft.timeline.filter((_,i)=>i!==index).map(task=>({...task,
-              predecessor:task.predecessor===index ? null : task.predecessor!=null && task.predecessor>index ? task.predecessor-1 : task.predecessor})));}} aria-label={'Remove task '+(index+1)}><Icon name="delete"/>Remove</button></div></details>)}
+            <button type="button" className="pmo-control quiet" onClick={()=>{setEditing(null);setValidatedTask(null);changeTasks(draft.timeline.filter((_,i)=>i!==index).map(task=>({...task,
+              predecessor:task.predecessor===index ? null : task.predecessor!=null && task.predecessor>index ? task.predecessor-1 : task.predecessor})));}} aria-label={'Remove task '+(index+1)}><Icon name="delete"/>Remove</button></div></details>;
+          })}
           {editing!==null && <button type="button" className="pmo-control quiet" onClick={()=>setEditing(null)}>Close task editor</button>}
         </section>
         </>}

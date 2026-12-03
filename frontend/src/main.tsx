@@ -11,6 +11,7 @@ import './styles/shared/typography.css';
 import './styles/shared/adaptive-premium.css';
 import './styles/shared/product-design.css';
 import './styles/shared/workplace-layout.css';
+import './styles/shared/field-controls.css';
 import { App, usePortalLink, usePortalProfile } from './App';
 import { initializeAppearance } from './utils/appearance';
 import { ModuleWorkspace } from './views/modules/ModuleWorkspace';

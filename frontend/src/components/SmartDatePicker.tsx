@@ -10,6 +10,8 @@ interface Props {
   max?: string;
   disabled?: boolean;
   required?: boolean;
+  'aria-invalid'?: boolean;
+  'aria-describedby'?: string;
   onChange: (value: string) => void;
 }
 
@@ -39,7 +41,7 @@ function calendarCells(view: Date) {
   });
 }
 
-export function SmartDatePicker({ modelValue = '', id, ariaLabel, min, max, disabled, required, onChange }: Props) {
+export function SmartDatePicker({ modelValue = '', id, ariaLabel, min, max, disabled, required, onChange, 'aria-invalid': invalid, 'aria-describedby': describedBy }: Props) {
   const today = iso(new Date());
   const [open, setOpen] = useState(false);
   const [view, setView] = useState(() => parse(modelValue || today));
@@ -115,6 +117,7 @@ export function SmartDatePicker({ modelValue = '', id, ariaLabel, min, max, disa
     }}>
       <button id={id} ref={trigger} type="button" className="date-trigger" disabled={disabled}
         aria-label={ariaLabel || 'Choose date'} aria-required={required || undefined} aria-expanded={open} aria-haspopup="dialog"
+        aria-invalid={invalid} aria-describedby={describedBy}
         onClick={() => {
           if (open) close();
           else {

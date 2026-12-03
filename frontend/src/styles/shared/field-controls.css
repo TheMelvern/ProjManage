@@ -1,0 +1,32 @@
+/* The dropdown ring is shared by native, picker, and wrapped fields. */
+#app :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit],[type=reset]),select,textarea,.smart-trigger,.date-trigger):not(:disabled):not(:where([data-field-focus] *, .workspace-search *, .search-field-shell *, .input-wrap *)):focus,
+#app :is(.smart-trigger,.date-trigger):not(:disabled)[aria-expanded=true],
+#app :is([data-field-focus],.workspace-search,.search-field-shell,.input-wrap):focus-within {
+  border-color: var(--pmo-field-focus-border, var(--pmo-accent));
+  outline: 1px solid var(--pmo-accent) !important;
+  outline-offset: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pmo-accent) 8%, transparent);
+}
+
+#app :is([data-field-focus],.workspace-search,.search-field-shell,.input-wrap) :is(input,select,textarea):focus {
+  outline: none !important;
+  box-shadow: none;
+}
+
+#app :is(input,select,textarea,.smart-trigger,.date-trigger)[aria-invalid=true] {
+  --pmo-field-focus-border: var(--pmo-danger);
+  border-color: var(--pmo-danger);
+}
+
+#app [data-field-invalid] {
+  border-color: var(--pmo-danger);
+}
+
+.pmo-field-error {
+  display: block;
+  margin: 0;
+  color: var(--pmo-danger);
+  font-size: var(--pmo-type-caption, 12px);
+  font-weight: var(--pmo-weight-semibold, 600);
+  line-height: var(--pmo-line-body, 1.5);
+}

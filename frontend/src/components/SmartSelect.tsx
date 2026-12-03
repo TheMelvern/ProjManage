@@ -12,12 +12,15 @@ interface Props {
   filterLabel?: string;
   disabled?: boolean;
   placeholder?: string;
+  'aria-invalid'?: boolean;
+  'aria-describedby'?: string;
   onChange: (value: SelectValue) => void;
 }
 
 export function SmartSelect({
   modelValue = '', options, id, ariaLabel, filterLabel, disabled,
   placeholder = 'Select an option', onChange,
+  'aria-invalid': invalid, 'aria-describedby': describedBy,
 }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -114,6 +117,7 @@ export function SmartSelect({
       <button id={id} ref={trigger} type="button" className="smart-trigger" disabled={disabled}
         role="combobox" aria-haspopup="listbox" aria-expanded={open}
         aria-controls={open ? listId : undefined} aria-label={ariaLabel}
+        aria-invalid={invalid} aria-describedby={describedBy}
         aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
         onClick={() => { if (open) setExpanded(false); else show(); }} onKeyDown={handleKey}>
         {filterLabel && <span className="smart-filter-label" aria-hidden="true">{filterLabel}</span>}

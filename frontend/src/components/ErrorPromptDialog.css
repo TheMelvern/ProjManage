@@ -1,6 +1,6 @@
 .error-prompt-dialog::backdrop {
-  background:color-mix(in srgb,var(--pmo-canvas,#f5f5f7) 88%,transparent);
-  backdrop-filter:blur(8px);
+  background:rgb(8 12 20 / 28%);
+  backdrop-filter:blur(6px);
 }
 .error-prompt-dialog[open] {
   display:grid;
@@ -122,7 +122,4 @@
   .error-prompt-actions .pmo-control {
     width:100%;
   }
-}
-@media(prefers-reduced-motion:reduce) {
-  .error-prompt-dialog::backdrop {backdrop-filter:none}
 }

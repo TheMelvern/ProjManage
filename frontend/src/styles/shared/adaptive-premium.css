@@ -155,7 +155,6 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text);transition:bac
 .app-shell-login :is(.auth-eyebrow,.password-row a,.auth-linkline a,.verify-link a){color:var(--pmo-accent)}
 .app-shell-login .input-wrap{background:var(--pmo-input);border-color:var(--pmo-border);border-radius:13px}
 .app-shell-login .input-wrap input{color:var(--pmo-text)}
-.app-shell-login .input-wrap:focus-within{border-color:var(--pmo-accent);box-shadow:0 0 0 3px rgba(var(--pmo-accent-rgb),.14)}
 .app-shell-login .auth-primary{background:var(--pmo-accent);color:var(--pmo-on-accent);border-radius:13px}
 .app-shell-login .auth-primary:hover:not(:disabled){background:var(--pmo-accent);box-shadow:0 9px 24px rgba(var(--pmo-accent-rgb),.22)}
 .app-shell-login .page-footer{color:var(--pmo-muted)}

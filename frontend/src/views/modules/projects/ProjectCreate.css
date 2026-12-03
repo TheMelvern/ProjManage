@@ -387,12 +387,6 @@
   color:var(--pmo-muted);
   opacity:.78;
 }
-.setup-studio .project-info-card :is(input:not([type=radio],[type=checkbox]),textarea,.date-trigger,.smart-select-trigger):focus,
-.setup-studio .project-info-card :is(input:not([type=radio],[type=checkbox]),textarea,.date-trigger,.smart-select-trigger):focus-within {
-  border-color:var(--pmo-accent);
-  outline:none;
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--pmo-accent) 12%,transparent);
-}
 
 
 /* Compact project composer */
@@ -493,12 +487,6 @@
 .setup-studio .project-composer textarea::placeholder {
   color:var(--pmo-muted);
   opacity:.78;
-}
-.setup-studio .project-composer :is(input:not([type=radio],[type=checkbox]),textarea,.date-trigger,.smart-select-trigger):focus,
-.setup-studio .project-composer :is(.date-trigger,.smart-select-trigger):focus-within {
-  border-color:var(--pmo-accent);
-  outline:none;
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--pmo-accent) 11%,transparent);
 }
 .setup-studio .composer-readonly {
   display:flex;
@@ -603,7 +591,7 @@
   border:0;
   border-radius:9px;
   cursor:pointer;
-  color:var(--pmo-accent-ink);
+  color:var(--pmo-muted);
   background:transparent;
   box-shadow:none;
   transition:background-color .15s ease,color .15s ease,transform .15s ease;
@@ -616,15 +604,10 @@
   background:var(--pmo-accent-soft);
   color:var(--pmo-accent-ink);
 }
-.setup-studio .compact-member-picker>.member-picker-trigger:focus-visible {
-  outline:2px solid var(--pmo-accent-ink) !important;
-  outline-offset:1px;
-  box-shadow:none !important;
-}
 .setup-studio .compact-member-picker>.member-picker-trigger .pmo-icon,
 .setup-studio .compact-member-picker>.member-picker-trigger svg {
-  width:15px;
-  height:15px;
+  width:18px;
+  height:18px;
 }
 .setup-studio .compact-member-picker .member-picker-body {
   position:absolute;
@@ -824,13 +807,6 @@
 .setup-studio .compact-member-picker .plan-role-control:hover {
   border-color:color-mix(in srgb,var(--pmo-text) 18%,var(--pmo-border));
 }
-.setup-studio .compact-member-picker .plan-role-control:focus-within {
-  border-color:var(--pmo-accent);
-  outline:1px solid var(--pmo-accent);
-  outline-offset:0;
-  background:var(--pmo-surface);
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--pmo-accent) 8%,transparent);
-}
 .setup-studio .compact-member-picker .plan-role-control>.pmo-icon,
 .setup-studio .compact-member-picker .plan-role-control>svg {
   width:14px;
@@ -856,13 +832,6 @@
   font-size:var(--pmo-type-label);
   font-weight:var(--pmo-weight-semibold);
   line-height:1.35;
-}
-.setup-studio .compact-member-picker .plan-role-control input:focus,
-.setup-studio .compact-member-picker .plan-role-control input:focus-visible {
-  border:0 !important;
-  outline:none !important;
-  outline-offset:0 !important;
-  box-shadow:none !important;
 }
 @media(max-width:620px) {
   .setup-studio .compact-member-picker .member-picker-body {
