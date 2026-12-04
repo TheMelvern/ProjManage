@@ -14,7 +14,7 @@ import type { Snapshot } from '../../../utils/portfolioSnapshot';
 import './ReviewCenter.css';
 
 const kindGroups={
-  projects:['PROJECT_CREATE','PROJECT_UPDATE','TASK_CREATE','TASK_UPDATE'],
+  projects:['PROJECT_CREATE','PROJECT_UPDATE','TASK_CREATE','TASK_UPDATE','SPRINT_CREATE','SPRINT_EDIT','SPRINT_START','SPRINT_COMPLETE'],
   raid:['RISK_CREATE','RISK_UPDATE','ISSUE_CREATE','ISSUE_UPDATE','DECISION_CREATE','ACTION_CREATE','ACTION_UPDATE'],
   timesheets:['TIMESHEET_CREATE'],reports:['REPORT_PUBLISH'],leave:['LEAVE_REQUEST'],claims:['CLAIM_REQUEST'],
   users:['REGISTRATION','MEMBERSHIP_UPDATE'],parameters:['PARAMETER_UPDATE'],hr:['PARAMETER_UPDATE'],audit:[] as string[]

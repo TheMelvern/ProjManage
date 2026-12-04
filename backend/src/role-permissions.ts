@@ -92,6 +92,7 @@ export const systemRoles = [
 ];
 
 export const makerPermission = {
+  SPRINT_CREATE:c.taskCreate, SPRINT_EDIT:c.taskUpdate, SPRINT_START:c.taskUpdate, SPRINT_COMPLETE:c.taskUpdate,
   PROJECT_CREATE:c.projectCreate, PROJECT_UPDATE:c.projectUpdate, TASK_CREATE:c.taskCreate, TASK_UPDATE:c.taskUpdate,
   RISK_CREATE:c.riskCreate, RISK_UPDATE:c.riskUpdate, ISSUE_CREATE:c.issueCreate, ISSUE_UPDATE:c.issueUpdate,
   DECISION_CREATE:c.decisionCreate, ACTION_CREATE:c.actionCreate, ACTION_UPDATE:c.actionUpdate,
@@ -99,6 +100,7 @@ export const makerPermission = {
 };
 
 export const checkerPermission: Record<string, string> = {
+  SPRINT_CREATE:c.taskCheck, SPRINT_EDIT:c.taskCheck, SPRINT_START:c.taskCheck, SPRINT_COMPLETE:c.taskCheck,
   PROJECT_CREATE:c.projectCheck, PROJECT_UPDATE:c.projectCheck, TASK_CREATE:c.taskCheck, TASK_UPDATE:c.taskCheck,
   RISK_CREATE:c.raidCheck, RISK_UPDATE:c.raidCheck, ISSUE_CREATE:c.raidCheck, ISSUE_UPDATE:c.raidCheck,
   DECISION_CREATE:c.raidCheck, ACTION_CREATE:c.raidCheck, ACTION_UPDATE:c.raidCheck,

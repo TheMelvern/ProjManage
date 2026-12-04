@@ -1,3 +1,4 @@
+import { validateSprint } from './project-sprints';
 import { checkAgileWorkChange, planningNumber, projectSetup } from './project-setup';
 import { recordActivity } from './portal-activity';
 import { makerPermission } from './role-permissions';
@@ -10,7 +11,7 @@ import { assertReturnedRequest } from './returned-request';
 import { notifyReviewers } from './review-notifications';
 
 const kinds = [
-  'PROJECT_CREATE','TASK_CREATE','TASK_UPDATE','RISK_CREATE','RISK_UPDATE',
+  'SPRINT_CREATE','SPRINT_EDIT','SPRINT_START','SPRINT_COMPLETE','PROJECT_CREATE','TASK_CREATE','TASK_UPDATE','RISK_CREATE','RISK_UPDATE',
   'ISSUE_CREATE','ISSUE_UPDATE','DECISION_CREATE','ACTION_CREATE','ACTION_UPDATE',
   'TIMESHEET_CREATE','REPORT_PUBLISH'
 ] as const;
@@ -26,6 +27,7 @@ class OperationDto {
 }
 
 const writable: Record<Kind, string[]> = {
+  SPRINT_CREATE: ['name','startDate','dueDate'], SPRINT_EDIT:['name','sprintNumber','startDate','dueDate'], SPRINT_START:['sprintNumber'], SPRINT_COMPLETE:['sprintNumber'],
   PROJECT_CREATE: ['status','priority','name','country','client','description','startDate','targetEndDate','deliveryMethod'],
   TASK_CREATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','storyPoints','sprintNumber'],
   TASK_UPDATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','storyPoints','sprintNumber','status'],
@@ -121,6 +123,7 @@ export class OperationProposalsController {
     if (input.setup && kind !== 'PROJECT_CREATE') throw new BadRequestException('Project setup is only available for a new project');
     const setup = input.setup ? await projectSetup(this.prisma, req.principal.organizationId, input.setup, input.values.deliveryMethod) : undefined;
     const values = validateValues(kind, input.values);
+    let previousSprint: string | undefined;
     if (kind === 'PROJECT_CREATE') {
       if (typeof values.name !== 'string') throw new BadRequestException('Project name is required');
     } else {
@@ -130,6 +133,8 @@ export class OperationProposalsController {
           where: { id: input.projectId, organizationId: req.principal.organizationId }
         });
         if (!project) throw new NotFoundException('Project not found');
+        if (kind.startsWith('SPRINT_') || values.sprintNumber!=null)
+          previousSprint = await validateSprint(this.prisma,project,kind,values);
         if (kind === 'TASK_CREATE' || kind === 'TASK_UPDATE')
           await checkAgileWorkChange(this.prisma,project,values,kind === 'TASK_UPDATE' ? input.targetId : undefined);
       }
@@ -207,7 +212,7 @@ export class OperationProposalsController {
         kind, entityId: input.targetId || input.projectId || null,
         summary: input.summary.trim(),
         payload: { projectId: input.projectId || null, targetId: input.targetId || null,
-          ...(setup ? { setup } : {}), values: values as Prisma.InputJsonValue, snapshot, previousUpdatedAt: previousUpdatedAt || null,
+          ...(setup ? { setup } : {}), ...(previousSprint ? {previousSprint} : {}), values: values as Prisma.InputJsonValue, snapshot, previousUpdatedAt: previousUpdatedAt || null,
           ...(input.revisesRequestId ? { revisesRequestId: input.revisesRequestId } : {}) }
       }
     });

@@ -1,3 +1,4 @@
+import { SprintBacklog, type Sprint, type PendingReview } from './SprintBacklog';
 import { ActionButton } from '../../../components/ActionButton';
 import { AgileBacklog, StoryEstimate, type AgileItem } from './AgileBacklog';
 import {TeamPlan, type TeamAllocation} from './ProjectPlan';
@@ -24,6 +25,8 @@ const empty = { itemType: 'STORY', priority: 'MEDIUM', title: '', description: '
 type Draft = typeof empty;
 type Task = Pick<Draft, 'title' | 'status'> & Partial<Omit<Draft,'storyPoints'|'sprintNumber'>> & { storyPoints?:number|null; sprintNumber?:number|null; id: string; assigneeId?: string; plannedHours?: number; durationDays?: number };
 interface Project {
+  sprints:Sprint[];
+  tasks:Task[];
   teamPlan?:TeamAllocation[];
   id: string; name: string; status: string; health: string;
   description?: string; deliveryMethod?: string; priority?: string; country?: string; client?: string; startDate?: string; targetEndDate?: string;
@@ -65,7 +68,8 @@ function changeWorkField(draft: Draft, key: keyof Draft, value: string, agile: b
   return {...draft,[key]:value};
 }
 
-function WorkFields({ draft, tasks, selected, update, agile }: {
+function WorkFields({ draft, tasks, selected, update, agile, sprints }: {
+  sprints:Sprint[];
   agile: boolean;
   draft: Draft; tasks: Task[]; selected?: string; update: (key: keyof Draft, value: string) => void;
 }) {
@@ -83,7 +87,7 @@ function WorkFields({ draft, tasks, selected, update, agile }: {
       options={types} onChange={value => update('itemType', String(value))} /></label>
     <label>Priority<SmartSelect modelValue={draft.priority} ariaLabel={selected ? 'Detail priority' : 'Work priority'}
       options={priorities} onChange={value => update('priority', String(value))} /></label>
-    {agileStory && <StoryEstimate points={draft.storyPoints} sprint={draft.sprintNumber}
+    {agileStory && <StoryEstimate sprintOptions={[{value:'',label:'Backlog'},...sprints.filter(s=>s.status!=='COMPLETED'||String(s.number)===draft.sprintNumber).map(s=>({value:String(s.number),label:s.name}))]} points={draft.storyPoints} sprint={draft.sprintNumber}
       setPoints={value=>update('storyPoints',value)} setSprint={value=>update('sprintNumber',value)}/>}
     {!agileWork && <label>{selected ? 'Phase' : 'Phase / stage'}<input value={draft.phase} onChange={event => update('phase', event.target.value)}
       maxLength={100} placeholder={selected ? undefined : 'e.g. Design, Build, Test'} /></label>}
@@ -112,6 +116,9 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [pending,setPending]=useState<PendingReview[]>([]);
+  const [refresh,setRefresh]=useState(0);
+  const [storySprint,setStorySprint]=useState<number|null>(null);
   const [storyTitle,setStoryTitle] = useState<string|null>(null);
   const [showCreate, setShowCreate] = useState(create);
   const [draft, setDraft] = useState(empty);
@@ -127,7 +134,7 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
   const progress = progressItems.length ? Math.round(100 * progressItems.filter(task=>task.status==='DONE').length/progressItems.length) : 0;
   const phases = [...new Set(tasks.map(task => task.phase || 'Unassigned'))];
   const visible = onlyOverdue ? tasks.filter(task => task.dueDate && stamp(task.dueDate) < Date.now() && task.status !== 'DONE') : tasks;
-  const agileItems: AgileItem[] = visible.flatMap(task => task.itemType === 'EPIC' || task.itemType === 'STORY' ? [{
+  const agileItems: AgileItem[] = tasks.flatMap(task => task.itemType === 'EPIC' || task.itemType === 'STORY' ? [{
     id:task.id, title:task.title, itemType:task.itemType, description:task.description || '', priority:task.priority || 'MEDIUM',
     parentId:task.parentId ?? null, storyPoints:task.storyPoints ?? null, sprintNumber:task.sprintNumber ?? null, status:task.status
   }] : []);
@@ -150,25 +157,29 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
     const controller = new AbortController();
     const { signal } = controller;
     const path = '/projects/' + encodeURIComponent(projectId);
-    setProject(null);
-    setTasks([]);
-    setEntries([]);
-    setSelected(null);
-    setLoading(true);
+
     setError('');
     void Promise.all([
       api.get<{ data: Project }>(path, { signal }),
-      api.get<{ data: Task[] }>(path + '/tasks', { signal }),
       api.get<{ data: Entry[] }>(path + '/timesheets', { signal }),
-    ]).then(([record, work, time]) => {
+    ]).then(async ([record, time]) => {
+      const reviews = record.data.data.deliveryMethod==='WATERFALL' ? [] :
+        (await api.get<{data:PendingReview[]}>('/reviews',{params:{module:'projects',pendingProject:projectId},signal})).data.data;
       if (signal.aborted) return;
+      setPending(reviews);
       setProject(record.data.data);
-      setTasks(work.data.data);
+      setTasks(record.data.data.tasks);
       setEntries(time.data.data);
     }).catch(failure => { if (!signal.aborted) setError(describe(failure)); })
       .finally(() => { if (!signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [projectId]);
+  }, [projectId,refresh]);
+
+  useEffect(()=>{
+    const reload=()=>setRefresh(value=>value+1);
+    window.addEventListener('focus',reload);
+    return ()=>window.removeEventListener('focus',reload);
+  },[]);
 
   useEffect(() => { if (create) setShowCreate(true); }, [create, projectId]);
 
@@ -189,6 +200,7 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
     try {
       await api.post('/reviews/operations', { kind, projectId, summary, values, ...(targetId ? { targetId } : {}) });
       setNotice(message);
+      setRefresh(value=>value+1);
       return true;
     } catch (failure) {
       setError(describe(failure));
@@ -203,7 +215,7 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
     event.preventDefault();
     const title = storyTitle?.trim();
     if (!title || title.length < 2) return;
-    if (await propose('TASK_CREATE','Create story '+title,{itemType:'STORY',title},
+    if (await propose('TASK_CREATE','Create story '+title,{itemType:'STORY',title,sprintNumber:storySprint},
       'Story submitted for independent approval.')) setStoryTitle(null);
   }
 
@@ -353,14 +365,14 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
           description="Describe the outcome, set delivery details, and submit it for independent approval." error={error}
           onClose={() => { if (!busy) setShowCreate(false); }}>
           <form className="item-form" onSubmit={createItem}>
-            <WorkFields agile={agile} draft={draft} tasks={tasks} update={(key, value) => setDraft(current => changeWorkField(current,key,value,agile))} />
+            <WorkFields sprints={project.sprints} agile={agile} draft={draft} tasks={tasks} update={(key, value) => setDraft(current => changeWorkField(current,key,value,agile))} />
             <ActionButton variant="primary" disabled={busy || draft.title.trim().length < 2} type="submit">{busy ? 'Submitting…' : 'Submit work item for approval'}</ActionButton>
           </form>
         </PremiumComposeDialog>
         {view === 'backlog' ? <div className="backlog">
           <div className="work-actions"><ActionButton aria-pressed={onlyOverdue}
             onClick={() => patchQuery({ work: onlyOverdue ? undefined : 'overdue' })}>Overdue only</ActionButton></div>
-          {agile && storyTitle !== null && <PremiumComposeDialog open title="Add story" eyebrow="" error={error}
+          {agile && storyTitle !== null && <PremiumComposeDialog open title="Add story" eyebrow={project.sprints.find(s=>s.number===storySprint)?.name ?? 'Backlog'} error={error}
             onClose={()=>{if (!busy) setStoryTitle(null);}}>
             <form className="item-form" onSubmit={submitStory}>
               <div className="field-grid task-composer"><label className="wide">Story title
@@ -369,8 +381,12 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
               <ActionButton variant="primary" disabled={busy || storyTitle.trim().length<2} type="submit">Submit story for approval</ActionButton>
             </form>
           </PremiumComposeDialog>}
-          {agile && <AgileBacklog actions={<ActionButton variant="primary" disabled={!can('tasks.create')}
-            onClick={()=>{setError('');setNotice('');setStoryTitle('');}}>Add story</ActionButton>} items={agileItems} start={project.startDate} edit={item=>{const task=tasks.find(task=>task.id===item.id);if(task) openDetails(task);}}/>}
+          {agile && <AgileBacklog items={onlyOverdue ? agileItems.filter(item=>visible.some(task=>task.id===item.id)) : agileItems} records={project.sprints} start={project.startDate}
+            edit={item=>{const task=tasks.find(task=>task.id===item.id);if(task)openDetails(task);}}
+            sprintView={<SprintBacklog visibleIds={onlyOverdue ? new Set(visible.map(task=>task.id)) : undefined} sprints={project.sprints} items={agileItems} pending={pending} busy={busy} error={error} link={link}
+              canCreate={can('tasks.create')} canUpdate={can('tasks.update')} propose={propose}
+              edit={item=>{const task=tasks.find(task=>task.id===item.id);if(task)openDetails(task);}}
+              addStory={number=>{setError('');setNotice('');setStorySprint(number);setStoryTitle('');}}/>}/>}
           {visible.filter(task=>!agile || (task.itemType!=='EPIC' && task.itemType!=='STORY')).map(task => workRow(task, (task.phase || 'Unassigned phase') + ' · ' + (task.priority || 'MEDIUM') + ' priority · ' + date(task.dueDate)))}
           {!agile && visible.length === 0 && <div className="empty">{onlyOverdue ? 'No overdue work items.' : 'No approved work items yet. Create an epic, story or task to start the backlog.'}</div>}
         </div> : <div className="phases">
@@ -392,7 +408,7 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
         <div className="work-item-fields">
           {selected.assigneeId && <dl><dt>Assignee</dt><dd>{project.teamPlan?.find(member=>member.userId===selected.assigneeId)?.name}</dd>
             <dt>Planned hours</dt><dd>{selected.plannedHours} h</dd><dt>Planned duration</dt><dd>{selected.durationDays} calendar days</dd></dl>}
-          <WorkFields agile={agile} draft={detail} tasks={tasks} selected={selected.id} update={(key, value) => setDetail(current => changeWorkField(current,key,value,agile))} />
+          <WorkFields sprints={project.sprints} agile={agile} draft={detail} tasks={tasks} selected={selected.id} update={(key, value) => setDetail(current => changeWorkField(current,key,value,agile))} />
           {tasks.some(task => task.parentId === selected.id) && <div className="related-items"><strong>{selected.itemType==='EPIC' && agile ? 'Stories' : 'Subtasks'}</strong>
             {tasks.filter(task => task.parentId === selected.id).map(task => <button key={task.id} type="button" onClick={() => openDetails(task)}>
               {task.title} · {pretty(task.status)}</button>)}

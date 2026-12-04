@@ -38,10 +38,10 @@ function estimate(items: AgileItem[]) {
   return total + ' pts' + (unsized ? ' · ' + unsized + ' unestimated' : '') + delivered;
 }
 
-export function AgileBacklog({items, start, edit, actions, teamView, initiallyTimeline=false}: {
-  items: AgileItem[]; start?: string; edit?: (item: AgileItem) => void; actions?: ReactNode; teamView?: ReactNode; initiallyTimeline?: boolean;
+export function AgileBacklog({items, start, edit, actions, teamView, sprintView, records, initiallyTimeline=false}: {
+  items: AgileItem[]; start?: string; edit?: (item: AgileItem) => void; actions?: ReactNode; teamView?: ReactNode; sprintView?:ReactNode; records?:{number:number;name:string;startDate?:string|null}[]; initiallyTimeline?: boolean;
 }) {
-  const [view,setView] = useState(initiallyTimeline ? 'timeline' : 'epics');
+  const [view,setView] = useState(sprintView ? 'backlog' : initiallyTimeline ? 'timeline' : 'epics');
   const [query,setQuery] = useState('');
   const [priority,setPriority] = useState('');
   const [collapsed,setCollapsed] = useState<ReadonlySet<string>>(new Set());
@@ -52,8 +52,8 @@ export function AgileBacklog({items, start, edit, actions, teamView, initiallyTi
   const groups = epics.map(epic => ({epic, stories:stories.filter(story => story.parentId === epic.id)}));
   const standalone = stories.filter(story => !epics.some(epic => epic.id === story.parentId));
   const rows = [...groups,...(standalone.length ? [{epic:null,stories:standalone}] : [])];
-  const sprints = Array.from({length:8},(_,i)=>firstSprint+i);
-  const lastSprint = Math.max(8,...stories.map(story=>story.sprintNumber ?? 0));
+  const sprints = records ? records.slice(firstSprint-1,firstSprint+7).map(s=>s.number) : Array.from({length:8},(_,i)=>firstSprint+i);
+  const lastSprint = records?.length ?? Math.max(8,...stories.map(story=>story.sprintNumber ?? 0));
   const search = query.trim().toLowerCase();
   const epicKey = (item: AgileItem) => item.id.slice(0,8).toUpperCase();
   const filtered = rows.map(group=>{
@@ -68,11 +68,12 @@ export function AgileBacklog({items, start, edit, actions, teamView, initiallyTi
   }
   return <section className="agile-plan" aria-label="Agile planning">
     <div className="agile-tools"><nav className="agile-tabs" aria-label="Agile views">
+      {sprintView && <button type="button" aria-pressed={view==='backlog'} onClick={()=>setView('backlog')}>Sprints</button>}
       <button type="button" aria-pressed={view==='epics'} onClick={()=>setView('epics')}>Epics</button>
       <button type="button" aria-pressed={view==='timeline'} onClick={()=>setView('timeline')}>Timeline</button>
       {teamView && <button type="button" aria-pressed={view==='team'} onClick={()=>setView('team')}>Team</button>}
     </nav>{view==='team' && actions}</div>
-    {view==='team' ? teamView : <>
+    {view==='backlog' ? sprintView : view==='team' ? teamView : <>
     <div className="agile-filters"><SearchField aria-label="Search epics and stories" placeholder="Search" value={query} onChange={e=>setQuery(e.target.value)}/>
       <SmartSelect ariaLabel="Filter by priority" modelValue={priority} options={[{value:'',label:'Priority'},...priorities.map(value=>({value,label:priorityLabel(value)}))]} onChange={v=>setPriority(String(v))}/>
       {view==='timeline' && lastSprint>8 && <div className="agile-paging">
@@ -82,7 +83,7 @@ export function AgileBacklog({items, start, edit, actions, teamView, initiallyTi
     </div>
     {view==='timeline' ? <div className="agile-scroll" tabIndex={0} role="region" aria-label="Epic and sprint timeline">
       <table className="agile-matrix"><thead><tr><th scope="col">Epic ID</th><th scope="col">Summary</th>{sprints.map(n=>
-        <th key={n} scope="col" title={estimate(stories.filter(story=>story.sprintNumber===n))}>Sprint {n}<small>{sprintDates(start,n)}</small></th>)}</tr></thead>
+        <th key={n} scope="col" title={estimate(stories.filter(story=>story.sprintNumber===n))}>{records?.find(s=>s.number===n)?.name ?? 'Sprint '+n}<small>{records ? sprintDates(records.find(s=>s.number===n)?.startDate ?? '',1) : sprintDates(start,n)}</small></th>)}</tr></thead>
         <tbody>{filtered.map(group=><tr key={group.epic?.id ?? 'standalone'}><td>{group.epic ? epicKey(group.epic) : '—'}</td>
           <th scope="row">{group.epic ? title(group.epic) : 'No epic'}</th>
           {sprints.map(n=><td key={n}><div className="agile-lane">{group.stories.filter(story=>story.sprintNumber===n).map(story=>
@@ -126,15 +127,16 @@ export function AgileBacklog({items, start, edit, actions, teamView, initiallyTi
   </section>;
 }
 
-export function StoryEstimate({points,sprint,setPoints,setSprint,sprintId,sprintError}:{
-  sprintId?: string; sprintError?: string; points:string; sprint:string; setPoints:(value:string)=>void; setSprint:(value:string)=>void;
+export function StoryEstimate({points,sprint,setPoints,setSprint,sprintId,sprintError,sprintOptions}:{
+  sprintOptions?:{value:string;label:string}[]; sprintId?: string; sprintError?: string; points:string; sprint:string; setPoints:(value:string)=>void; setSprint:(value:string)=>void;
 }) {
   const estimates = [...new Set([0,1,2,3,5,8,13,21,34,55,89,...(points ? [Number(points)] : [])])].sort((a,b)=>a-b);
   return <><label>Story points<SmartSelect ariaLabel="Story points" modelValue={points}
     options={[{value:'',label:'Unestimated'},...estimates.map(value=>({value:String(value),label:String(value)}))]}
     onChange={value=>setPoints(String(value))}/></label>
+    {sprintOptions ? <label>Sprint<SmartSelect ariaLabel="Story sprint" modelValue={sprint} options={sprintOptions} onChange={v=>setSprint(String(v))}/></label> :
     <label>Sprint number<input {...(sprintId ? fieldErrorProps(sprintId,sprintError) : {})} type="number" min={1} max={999} step={1} placeholder="Backlog" value={sprint}
-      onChange={e=>setSprint(e.target.value)}/>{sprintId && <FieldError fieldId={sprintId} message={sprintError}/>}</label></>;
+      onChange={e=>setSprint(e.target.value)}/>{sprintId && <FieldError fieldId={sprintId} message={sprintError}/>}</label>}</>;
 }
 
 export function AgileCharter({items,start,onChange,teamView}:{teamView:ReactNode;items:AgileItem[];start:string;onChange:(items:AgileItem[])=>void}) {

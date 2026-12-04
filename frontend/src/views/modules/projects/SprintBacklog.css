@@ -1,0 +1,12 @@
+.sprint-backlog { display:grid; gap:12px; min-width:0; }
+.sprint-tools, .sprint-group header { display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; padding:10px 12px; }
+.sprint-group { border:1px solid var(--pmo-border); border-radius:8px; overflow:hidden; }
+.sprint-group header { background:var(--pmo-surface-alt); }
+.sprint-group h3 { margin:0; }
+.sprint-story { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:9px 12px; border-top:1px solid var(--pmo-border); }
+.sprint-story button { flex:1; min-width:8em; }
+.sprint-story span,.sprint-group small { color:var(--pmo-muted); font-size:var(--pmo-type-caption); }
+.sprint-group footer { padding:6px 12px; }
+.sprint-pending { display:block; padding:6px 12px; color:var(--pmo-accent-ink); }
+.sprint-completion-note { display:block; padding:6px 12px; }
+.sprint-actions { display:flex; gap:8px; flex-wrap:wrap; }

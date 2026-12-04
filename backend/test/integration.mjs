@@ -135,7 +135,7 @@ try {
   assert.ok(adminQueue.some(r=>r.id===signup.data.id));
   assert.ok(adminQueue.every(r=>['REGISTRATION','PARAMETER_UPDATE','MEMBERSHIP_UPDATE'].includes(r.kind)));
   const projectQueue=(await request('GET','/reviews?module=projects',maker,undefined,200)).data;
-  assert.ok(projectQueue.every(r=>['PROJECT_CREATE','PROJECT_UPDATE','TASK_CREATE','TASK_UPDATE'].includes(r.kind)));
+  assert.ok(projectQueue.every(r=>['PROJECT_CREATE','PROJECT_UPDATE','TASK_CREATE','TASK_UPDATE','SPRINT_CREATE','SPRINT_EDIT','SPRINT_START','SPRINT_COMPLETE'].includes(r.kind)));
   await request('GET','/reviews?module=admin',member,undefined,403);
   const queue=await request('GET','/reviews',maker,undefined,200);
   assert.ok(queue.data.some(r=>r.id===signup.data.id));
@@ -216,6 +216,28 @@ try {
   const replanned = (await request('GET','/projects/'+agileProject.id+'/tasks',maker,undefined,200)).data.find(task=>task.id===approvedStory.id);
   assert.equal(replanned.sprintNumber,null);
   assert.equal(replanned.storyPoints,0);
+  const sprintOp = (kind,values) => ({kind,projectId:agileProject.id,summary:'Manage integration sprint',values});
+  await request('POST','/reviews/operations',maker,sprintOp('SPRINT_CREATE',{name:'Bad dates',startDate:'2026-12-20',dueDate:'2026-12-04'}),400);
+  await request('POST','/reviews/operations',maker,sprintOp('SPRINT_COMPLETE',{sprintNumber:2}),409);
+  await request('POST','/reviews/operations',maker,sprintOp('TASK_CREATE',{title:'Invalid sprint story',itemType:'STORY',sprintNumber:99}),400);
+  const editSprint=await proposal(maker,'SPRINT_EDIT',agileProject.id,{sprintNumber:2,name:'Verification sprint',startDate:'2026-12-04',dueDate:'2026-12-17'},'Schedule verification sprint');
+  const staleEdit=await proposal(maker,'SPRINT_EDIT',agileProject.id,{sprintNumber:2,name:'Old schedule'},'Edit prior sprint schedule');
+  await approve(checker,editSprint.id);
+  await request('POST','/reviews/'+staleEdit.id+'/decision',checker,{decision:'APPROVED'},409);
+  const scheduled=(await request('GET','/projects/'+agileProject.id,maker,undefined,200)).data.sprints[0];
+  assert.equal(scheduled.name,'Verification sprint');
+  assert.equal(scheduled.endDate.slice(0,10),'2026-12-17');
+  const startSprint=await proposal(maker,'SPRINT_START',agileProject.id,{sprintNumber:2},'Start integration sprint');
+  const myPending=(await request('GET','/reviews?module=projects&pendingProject='+agileProject.id,maker,undefined,200)).data;
+  assert.ok(myPending.some(r=>r.id===startSprint.id));
+  assert.ok(myPending.every(r=>r.status==='PENDING' && r.proposed.projectId===agileProject.id));
+  assert.equal((await request('GET','/reviews?module=projects&pendingProject='+agileProject.id,outsider,undefined,200)).data.length,0);
+  await approve(checker,startSprint.id);
+  assert.equal((await request('GET','/projects/'+agileProject.id,maker,undefined,200)).data.sprints[0].status,'ACTIVE');
+  await request('POST','/reviews/operations',maker,sprintOp('SPRINT_START',{sprintNumber:2}),409);
+  const complete=await proposal(maker,'SPRINT_COMPLETE',agileProject.id,{sprintNumber:2},'Complete integration sprint');
+  await approve(checker,complete.id);
+  await request('POST','/reviews/operations',maker,sprintOp('TASK_CREATE',{title:'Closed sprint story',itemType:'STORY',sprintNumber:2}),400);
 
   // Project status and health changes are approved independently.
   await request('PATCH','/projects/'+project.id,maker,{status:'ACTIVE'},403);
@@ -451,7 +473,7 @@ try {
   const updatedOutsider=await login(outsiderUser.email,'changed-password-123456');
   assert.equal((await request('GET','/profile',updatedOutsider,undefined,200)).data.id,outsiderUser.id);
   const approvalGroups={
-    projects:['PROJECT_CREATE','PROJECT_UPDATE','TASK_CREATE','TASK_UPDATE'],
+    projects:['PROJECT_CREATE','PROJECT_UPDATE','TASK_CREATE','TASK_UPDATE','SPRINT_CREATE','SPRINT_EDIT','SPRINT_START','SPRINT_COMPLETE'],
     raid:['RISK_CREATE','RISK_UPDATE','ISSUE_CREATE','ISSUE_UPDATE','DECISION_CREATE','ACTION_CREATE','ACTION_UPDATE'],
     timesheets:['TIMESHEET_CREATE'],leave:['LEAVE_REQUEST'],claims:['CLAIM_REQUEST'],
     reports:['REPORT_PUBLISH'],admin:['REGISTRATION','PARAMETER_UPDATE','MEMBERSHIP_UPDATE']

@@ -97,6 +97,7 @@ model Project {
   priority String @default("MEDIUM")
   country String?
   teamPlan Json?
+  sprints Sprint[]
   id             String         @id @default(uuid())
   organizationId String
   name           String
@@ -119,12 +120,26 @@ model Project {
   @@index([organizationId, status])
 }
 
+model Sprint {
+  projectId String
+  number Int
+  name String
+  status String @default("PLANNED")
+  startDate DateTime? @db.Date
+  endDate DateTime? @db.Date
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stories Task[]
+  @@id([projectId, number])
+}
+
 model Task {
   assigneeId String?
   plannedHours Float?
   durationDays Int?
   storyPoints Int?
   sprintNumber Int?
+  sprint Sprint? @relation(fields: [projectId, sprintNumber], references: [projectId, number], onDelete: NoAction, onUpdate: NoAction)
+  @@index([projectId,sprintNumber])
   id          String     @id @default(uuid())
   projectId   String
   title       String

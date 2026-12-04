@@ -24,7 +24,7 @@ export class ProjectsService {
   async findOne(organizationId: string, id: string) {
     const project = await this.prisma.project.findFirst({
       where: { id, organizationId },
-      include: { tasks: { orderBy: { createdAt: 'asc' } } }
+      include: { sprints:{orderBy:{number:'asc'}}, tasks: { orderBy: { createdAt: 'asc' } } }
     });
     if (!project) throw new NotFoundException('Project not found');
     return { success: true, data: project };

@@ -1,4 +1,5 @@
 import {randomUUID} from 'crypto';
+import { applySprint, numberedSprint, validateSprint } from './project-sprints';
 import { checkAgileWorkChange, projectSetup } from './project-setup';
 import { recordActivity } from './portal-activity';
 import { canChangeMembershipStatus, capability, checkerPermission, lockRoleAssignments, lookupRole, membershipPermissions, permissionOverride, reviewViewPermission, unassignedRole } from './role-permissions';
@@ -39,7 +40,7 @@ class DecisionDto {
 function safeRequest(r: { payload: unknown; [key: string]: unknown }) {
   const { payload, ...safe } = r;
   return { ...safe, proposed: ['PROJECT_UPDATE', 'PARAMETER_UPDATE', 'LEAVE_REQUEST', 'CLAIM_REQUEST', 'MEMBERSHIP_UPDATE',
-    'PROJECT_CREATE','TASK_CREATE','TASK_UPDATE','RISK_CREATE','RISK_UPDATE','ISSUE_CREATE','ISSUE_UPDATE',
+    'SPRINT_CREATE','SPRINT_EDIT','SPRINT_START','SPRINT_COMPLETE','PROJECT_CREATE','TASK_CREATE','TASK_UPDATE','RISK_CREATE','RISK_UPDATE','ISSUE_CREATE','ISSUE_UPDATE',
     'ACTION_CREATE','ACTION_UPDATE','DECISION_CREATE','TIMESHEET_CREATE','REPORT_PUBLISH'].includes(String(safe.kind)) ? payload : undefined };
 }
 
@@ -79,9 +80,9 @@ export class ReviewsController {
     private readonly emailTokens: EmailTokenService) {}
 
   @Get()
-  async list(@Req() req: AuthenticatedRequest, @Query('module') module?: string, @Query('id') id?: string) {
+  async list(@Req() req: AuthenticatedRequest, @Query('module') module?: string, @Query('id') id?: string, @Query('pendingProject') pendingProject?: string) {
     const kinds: Record<string,string[]> = {
-      projects:['PROJECT_CREATE','PROJECT_UPDATE','TASK_CREATE','TASK_UPDATE'],
+      projects:['PROJECT_CREATE','PROJECT_UPDATE','TASK_CREATE','TASK_UPDATE','SPRINT_CREATE','SPRINT_EDIT','SPRINT_START','SPRINT_COMPLETE'],
       raid:['RISK_CREATE','RISK_UPDATE','ISSUE_CREATE','ISSUE_UPDATE','DECISION_CREATE','ACTION_CREATE','ACTION_UPDATE'],
       timesheets:['TIMESHEET_CREATE'], reports:['REPORT_PUBLISH'], leave:['LEAVE_REQUEST'], claims:['CLAIM_REQUEST'],
       users:['REGISTRATION','MEMBERSHIP_UPDATE'], parameters:['PARAMETER_UPDATE'], hr:['PARAMETER_UPDATE'], audit:[],
@@ -102,13 +103,14 @@ export class ReviewsController {
       where: {
         organizationId: req.principal.organizationId,
         ...(id ? { id } : {}),
+        ...(pendingProject ? {status:'PENDING',payload:{path:['projectId'],equals:pendingProject}} : {}),
         ...(module === 'hr' || module === 'parameters' ? { [module === 'hr' ? 'AND' : 'NOT']: {
           OR: ['leave','claim'].map(prefix => ({payload:{path:['key'],string_starts_with:prefix}}))
         }} : {}),
         ...(module ? { kind: { in: kinds[module] } } : {}),
         OR: [{ makerId: req.principal.userId }, { kind: { in: visibleKinds } }],
       },
-      orderBy: { createdAt: 'desc' }, take: 150
+      orderBy: { createdAt: 'desc' }, take: pendingProject ? undefined : 150
     });
     const ids = [...new Set(requests.flatMap(r => [r.makerId, r.checkerId]).filter((id): id is string => Boolean(id)))];
     const users = await this.prisma.user.findMany({
@@ -209,12 +211,14 @@ export class ReviewsController {
             targetEndDate: typeof values.targetEndDate === 'string' ? new Date(values.targetEndDate) : undefined
           } });
           if (setup?.backlog.length) {
+            const numbers = [...new Set(setup.backlog.flatMap(item=>item.sprintNumber===null ? [] : [item.sprintNumber]))];
+            if (numbers.length) await tx.sprint.createMany({data:numbers.map(number=>numberedSprint(project,number))});
             const ids = new Map(setup.backlog.map(item => [item.id, randomUUID()]));
             await tx.task.createMany({data: setup.backlog.map(item => ({
               ...item, id:ids.get(item.id), projectId:project.id, parentId:item.parentId ? ids.get(item.parentId) : null
             }))});
           }
-        } else if (['TASK_CREATE', 'TASK_UPDATE', 'RISK_CREATE', 'RISK_UPDATE',
+        } else if (['SPRINT_CREATE','SPRINT_EDIT','SPRINT_START','SPRINT_COMPLETE','TASK_CREATE', 'TASK_UPDATE', 'RISK_CREATE', 'RISK_UPDATE',
           'ISSUE_CREATE', 'ISSUE_UPDATE', 'ACTION_CREATE', 'ACTION_UPDATE',
           'DECISION_CREATE', 'TIMESHEET_CREATE', 'REPORT_PUBLISH'].includes(review.kind)) {
           const values = (payload.values || {}) as Prisma.JsonObject;
@@ -237,7 +241,15 @@ export class ReviewsController {
             if (!record || record.updatedAt.toISOString() !== version)
               throw new ConflictException('Source record changed. Re-submit your proposal');
           };
+          if (project && (review.kind.startsWith('SPRINT_') || ['TASK_CREATE','TASK_UPDATE'].includes(review.kind)))
+            await tx.$queryRaw`SELECT id FROM "Project" WHERE id=${project.id} FOR UPDATE`;
           if (review.kind === 'TASK_CREATE' || review.kind === 'TASK_UPDATE') {
+            if (typeof values.sprintNumber==='number') {
+              // Reviews submitted before sprint records existed may reference a new number.
+              const data = numberedSprint(project!,values.sprintNumber);
+              await tx.sprint.createMany({data:[data],skipDuplicates:true});
+              await validateSprint(tx,project!,review.kind,values);
+            }
             await checkAgileWorkChange(tx,project!,values,review.kind === 'TASK_UPDATE' ? targetId : undefined);
             // Recheck relationships at approval time, not just when proposed.
             const refs = [str('parentId'), str('dependsOnId')].filter((v): v is string => !!v);
@@ -263,7 +275,8 @@ export class ReviewsController {
               }
             }
           }
-          if (review.kind === 'TASK_CREATE') {
+          if (review.kind.startsWith('SPRINT_')) await applySprint(tx,project!,review.kind,values,payload.previousSprint);
+          else if (review.kind === 'TASK_CREATE') {
             await tx.task.create({ data: { projectId, ...storyPlan, title: str('title')!,
               description: str('description'), dueDate: date('dueDate'), startDate: date('startDate'),
               itemType: str('itemType') || 'TASK', priority: str('priority') || 'MEDIUM', phase: str('phase'),
