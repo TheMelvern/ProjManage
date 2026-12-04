@@ -79,3 +79,16 @@
   .agile-story-name { padding: 0; }
   .agile-story-row td::before { content: attr(data-label); display: block; font-size: var(--pmo-type-caption); }
 }
+
+.agile-tabs { flex-wrap:wrap; min-width:0; }
+.agile-flow-board { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; min-width:0; }
+.agile-flow-queue { min-width:0; }
+.agile-flow-column { min-width:0; border-radius:8px; padding:8px; background:var(--pmo-surface-alt); }
+.agile-flow-column > header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 4px 8px; }
+.agile-flow-column h3 { font-size:.875rem; margin:0; color:var(--pmo-text); }
+.agile-flow-story { display:grid; gap:6px; min-width:0; border:1px solid var(--pmo-border); border-radius:6px; background:var(--pmo-surface); padding:10px; margin-bottom:6px; overflow-wrap:anywhere; }
+.agile-flow-story-title { display:flex; align-items:flex-start; gap:8px; min-width:0; font-weight:600; }
+.agile-flow-story .smart-select { width:100%; min-width:0; }
+.agile-flow-queue .agile-flow-story { grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); align-items:center; }
+@container sprint-board (max-width:840px) { .agile-flow-board { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@container sprint-board (max-width:540px) { .agile-flow-board { grid-template-columns:minmax(0,1fr); } .agile-flow-queue .agile-flow-story { grid-template-columns:minmax(0,1fr); } }
