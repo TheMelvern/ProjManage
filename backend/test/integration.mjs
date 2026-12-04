@@ -204,6 +204,7 @@ try {
   const agileReview = (await request('POST','/reviews/operations',maker,charter,201)).data;
   await approve(checker,agileReview.id);
   const agileProject = (await request('GET','/projects',maker,undefined,200)).data.find(p=>p.name===charter.values.name);
+  assert.equal(agileProject.planningApproach,'SPRINT','Legacy Agile clients retain sprint-first planning');
   const agileTasks = (await request('GET','/projects/'+agileProject.id+'/tasks',maker,undefined,200)).data;
   const approvedStory = agileTasks.find(task=>task.title===story.title);
   assert.equal(approvedStory.parentId,agileTasks.find(task=>task.itemType==='EPIC').id);
@@ -270,6 +271,36 @@ try {
   const explicitTasks=(await request('GET','/projects/'+explicitProject.id+'/tasks',maker,undefined,200)).data;
   assert.equal(explicitTasks.find(t=>t.title===story.title).sprintNumber,2);
   assert.equal(explicitTasks.find(t=>t.title===unsized.title).sprintNumber,null);
+
+  // All four planning approaches use the same data, with no automatic sprint creation.
+  for(const planningApproach of ['SPRINT','EPIC','FLOW','FLEXIBLE']) {
+    const values={name:'Planning approach '+planningApproach+' '+suffix,deliveryMethod:'KANBAN',planningApproach};
+    const response=(await request('POST','/reviews/operations',maker,{kind:'PROJECT_CREATE',values,summary:'Create planning approach '+planningApproach,setup:{team:[],timeline:[],backlog:[{...unsized,id:randomUUID(),parentId:null}],sprints:[]}},201)).data;
+    await approve(checker,response.id);
+    const created=(await request('GET','/projects',maker,undefined,200)).data.find(p=>p.name===values.name);
+    assert.equal(created.planningApproach,planningApproach);
+    const full=(await request('GET','/projects/'+created.id,maker,undefined,200)).data;
+    assert.equal(full.sprints.length,0);
+    assert.equal(full.tasks.length,1);
+  }
+  for(const values of [
+    {name:'Invalid approach '+suffix,deliveryMethod:'KANBAN',planningApproach:'UNKNOWN'},
+    {name:'Waterfall with Agile approach '+suffix,deliveryMethod:'WATERFALL',planningApproach:'FLOW'}
+  ]) await request('POST','/reviews/operations',maker,{kind:'PROJECT_CREATE',values,summary:'Reject invalid planning approach'},400);
+  const waterfallValues={name:'Waterfall planning '+suffix,deliveryMethod:'WATERFALL'};
+  const waterfallReview=(await request('POST','/reviews/operations',maker,{kind:'PROJECT_CREATE',values:waterfallValues,summary:'Create Waterfall charter'},201)).data;
+  await approve(checker,waterfallReview.id);
+  const waterfallProject=(await request('GET','/projects',maker,undefined,200)).data.find(p=>p.name===waterfallValues.name);
+  assert.equal(waterfallProject.planningApproach,null);
+  await request('POST','/reviews/projects',maker,{projectId:waterfallProject.id,planningApproach:'FLOW',summary:'Reject Waterfall approach'},400);
+  await request('POST','/reviews/projects',maker,{projectId:explicitProject.id,planningApproach:'UNKNOWN',summary:'Reject unknown approach'},400);
+  const approachReview=(await request('POST','/reviews/projects',maker,{projectId:explicitProject.id,planningApproach:'FLOW',summary:'Switch to flow planning'},201)).data;
+  assert.equal((await request('GET','/projects/'+explicitProject.id,maker,undefined,200)).data.planningApproach,'SPRINT');
+  await approve(checker,approachReview.id);
+  const changedApproach=(await request('GET','/projects/'+explicitProject.id,maker,undefined,200)).data;
+  assert.equal(changedApproach.planningApproach,'FLOW');
+  assert.deepEqual(changedApproach.sprints,explicitSprints);
+  assert.deepEqual(changedApproach.tasks.map(t=>t.id).sort(),explicitTasks.map(t=>t.id).sort());
 
   // Project status and health changes are approved independently.
   await request('PATCH','/projects/'+project.id,maker,{status:'ACTIVE'},403);
