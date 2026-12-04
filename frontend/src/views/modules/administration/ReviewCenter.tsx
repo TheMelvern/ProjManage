@@ -1,6 +1,6 @@
 import { CharterBacklogReview, charterSprints } from '../projects/AgileBacklog';
 import { TaskPlan, TeamPlan, TimelinePreview, type ProjectSetup } from '../projects/ProjectPlan';
-import { deliveryMethodLabel } from '../projects/deliveryMethod';
+import { deliveryMethodLabel, normalizePlanningApproach, planningApproachLabel } from '../projects/deliveryMethod';
 import { EmptyState } from '../../../components/EmptyState';
 import { ModuleTabs } from '../ModuleTabs';
 import { Icon } from '../../../components/Icon';
@@ -69,7 +69,7 @@ const scopes = [
 ];
 const fields: Partial<Record<string, string>> = {
   name: 'Project name', client: 'Client / business unit', startDate: 'Planned start', targetEndDate: 'Target completion',
-  country: 'Country', description: 'Overview and outcome', deliveryMethod: 'Delivery method',
+  country: 'Country', description: 'Overview and outcome', deliveryMethod: 'Delivery method', planningApproach:'Planning approach',
   previousRole: 'Current role', newRole: 'Proposed role',
 };
 const ignored = new Set(['snapshot', 'targetId', 'projectId', 'previousUpdatedAt', 'revisesRequestId', 'amountMinor']);
@@ -81,6 +81,7 @@ function valueLabel(key: string, value: unknown) {
   if (value == null && key === 'sprintNumber') return 'Backlog';
   if (key === 'sprintNumber' && typeof value === 'number') return 'Sprint '+value;
   if (value == null || value === '') return '—';
+  if (key === 'planningApproach') return planningApproachLabel(value);
   if (key === 'deliveryMethod' && (value === 'KANBAN' || value === 'WATERFALL')) return deliveryMethodLabel(value);
   const text = String(value);
   return /date$/i.test(key) && /^\d{4}-\d{2}-\d{2}/.test(text) ? text.slice(0, 10) : text;
@@ -295,7 +296,7 @@ export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuer
         {selectedKind === 'PROJECT_CREATE' && selected.proposed?.setup && <section>
           {selected.proposed.setup.team.length>0 && <><h3>Project team</h3><TeamPlan team={selected.proposed.setup.team} hours={selected.proposed.values?.deliveryMethod==='WATERFALL' || selected.proposed.setup.timeline.length>0}/></>}
           {selected.proposed.setup.timeline.length>0 && <TaskPlan items={selected.proposed.setup.timeline} team={selected.proposed.setup.team}/>}
-          {selected.proposed.setup.backlog && selected.proposed.values?.deliveryMethod!=='WATERFALL' && <CharterBacklogReview items={selected.proposed.setup.backlog} start={String(selected.proposed.values?.startDate || '')} sprints={selected.proposed.setup.sprints?.map(sprint=>({...sprint,status:'PLANNED'})) ?? charterSprints(selected.proposed.setup.backlog,String(selected.proposed.values?.startDate || ''))}/>}
+          {selected.proposed.setup.backlog && selected.proposed.values?.deliveryMethod!=='WATERFALL' && <CharterBacklogReview approach={normalizePlanningApproach(selected.proposed.values?.planningApproach)} items={selected.proposed.setup.backlog} start={String(selected.proposed.values?.startDate || '')} sprints={selected.proposed.setup.sprints?.map(sprint=>({...sprint,status:'PLANNED'})) ?? charterSprints(selected.proposed.setup.backlog,String(selected.proposed.values?.startDate || ''))}/>}
           <TimelinePreview projectName={String(selected.proposed.values?.name || 'Project schedule')} start={String(selected.proposed.values?.startDate || '').slice(0,10)} end={String(selected.proposed.values?.targetEndDate || '').slice(0,10)} team={selected.proposed.setup.team} method={selected.proposed.values?.deliveryMethod ?? "KANBAN"} items={selected.proposed.setup.timeline}/></section>}
         {selectedKind === 'REPORT_PUBLISH' && (selected.proposed?.snapshot
           ? <PortfolioSnapshot data={selected.proposed.snapshot} title="Frozen executive snapshot" />

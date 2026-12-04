@@ -149,7 +149,7 @@ export class ReviewsController {
         summary: input.summary.trim(),
         payload: { status: input.status, health: input.health, name: input.name,
           client: input.client, description: input.description,
-          ...(input.planningApproach === undefined ? {} : {planningApproach:input.planningApproach}),
+          ...(input.planningApproach === undefined ? {} : {projectId:project.id,planningApproach:input.planningApproach}),
           previousStatus: project.status, previousHealth: project.health,
           previousUpdatedAt: project.updatedAt.toISOString() }
       }
