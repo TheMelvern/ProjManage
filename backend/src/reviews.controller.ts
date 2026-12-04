@@ -1,3 +1,4 @@
+import { planningApproaches, projectPlanningApproach } from './planning-approach';
 import {randomUUID} from 'crypto';
 import { applySprint, numberedSprint, validateSprint } from './project-sprints';
 import { checkAgileWorkChange, projectSetup } from './project-setup';
@@ -29,6 +30,7 @@ class ProjectReviewDto {
   @IsOptional() @IsString() @MinLength(2) @MaxLength(140) name?: string;
   @IsOptional() @IsString() @MaxLength(140) client?: string;
   @IsOptional() @IsString() @MaxLength(1500) description?: string;
+  @IsOptional() @IsIn(planningApproaches) planningApproach?: string;
   @IsString() @MinLength(5) @MaxLength(400) summary!: string;
 }
 
@@ -130,13 +132,14 @@ export class ReviewsController {
   async submitProject(@Req() req: AuthenticatedRequest, @Body() input: ProjectReviewDto) {
     if (!req.principal.permissions.includes(capability.projectUpdate)) throw new ForbiddenException('Maker permissions required');
     if (input.status === undefined && input.health === undefined && input.name === undefined &&
-      input.client === undefined && input.description === undefined) {
+      input.client === undefined && input.description === undefined && input.planningApproach === undefined) {
       throw new BadRequestException('Provide at least one project change');
     }
     const project = await this.prisma.project.findFirst({
       where: { id: input.projectId, organizationId: req.principal.organizationId }
     });
     if (!project) throw new NotFoundException('Project not found');
+    if (input.planningApproach !== undefined) projectPlanningApproach(project.deliveryMethod,input.planningApproach);
     const change = await this.prisma.reviewRequest.create({
       data: {
         organizationId: req.principal.organizationId,
@@ -146,6 +149,7 @@ export class ReviewsController {
         summary: input.summary.trim(),
         payload: { status: input.status, health: input.health, name: input.name,
           client: input.client, description: input.description,
+          ...(input.planningApproach === undefined ? {} : {planningApproach:input.planningApproach}),
           previousStatus: project.status, previousHealth: project.health,
           previousUpdatedAt: project.updatedAt.toISOString() }
       }
@@ -207,6 +211,7 @@ export class ReviewsController {
             client: typeof values.client === 'string' ? values.client : undefined,
             description: typeof values.description === 'string' ? values.description : undefined,
             deliveryMethod: ['WATERFALL','KANBAN'].includes(String(values.deliveryMethod)) ? String(values.deliveryMethod) : 'KANBAN',
+            planningApproach: projectPlanningApproach(values.deliveryMethod,values.planningApproach),
             startDate: typeof values.startDate === 'string' ? new Date(values.startDate) : undefined,
             targetEndDate: typeof values.targetEndDate === 'string' ? new Date(values.targetEndDate) : undefined
           } });
@@ -356,7 +361,8 @@ export class ReviewsController {
           await tx.project.update({ where: { id: project.id }, data: { status, health,
             name: typeof payload.name === 'string' ? payload.name : undefined,
             client: typeof payload.client === 'string' ? payload.client : undefined,
-            description: typeof payload.description === 'string' ? payload.description : undefined
+            description: typeof payload.description === 'string' ? payload.description : undefined,
+            planningApproach: payload.planningApproach === undefined ? undefined : projectPlanningApproach(project.deliveryMethod,payload.planningApproach)
           } });
         } else if (review.kind === 'MEMBERSHIP_UPDATE') {
           if (req.principal.role !== 'ADMIN') {

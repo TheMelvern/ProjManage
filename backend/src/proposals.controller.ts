@@ -1,3 +1,4 @@
+import { projectPlanningApproach } from './planning-approach';
 import { validateSprint } from './project-sprints';
 import { checkAgileWorkChange, planningNumber, projectSetup } from './project-setup';
 import { recordActivity } from './portal-activity';
@@ -28,7 +29,7 @@ class OperationDto {
 
 const writable: Record<Kind, string[]> = {
   SPRINT_CREATE: ['name','startDate','dueDate'], SPRINT_EDIT:['name','sprintNumber','startDate','dueDate'], SPRINT_START:['sprintNumber'], SPRINT_COMPLETE:['sprintNumber'],
-  PROJECT_CREATE: ['status','priority','name','country','client','description','startDate','targetEndDate','deliveryMethod'],
+  PROJECT_CREATE: ['status','priority','name','country','client','description','startDate','targetEndDate','deliveryMethod','planningApproach'],
   TASK_CREATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','storyPoints','sprintNumber'],
   TASK_UPDATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','storyPoints','sprintNumber','status'],
   RISK_CREATE: ['title','description','severity','ownerName','mitigation','targetDate'],
@@ -125,6 +126,7 @@ export class OperationProposalsController {
     const values = validateValues(kind, input.values);
     let previousSprint: string | undefined;
     if (kind === 'PROJECT_CREATE') {
+      projectPlanningApproach(values.deliveryMethod, values.planningApproach);
       if (typeof values.name !== 'string') throw new BadRequestException('Project name is required');
     } else {
       if (kind !== 'REPORT_PUBLISH' && !input.projectId) throw new BadRequestException('Project required');
