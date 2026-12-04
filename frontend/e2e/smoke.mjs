@@ -294,6 +294,47 @@ try {
   const scheduleTools=page.getByRole('group',{name:'Schedule tools'});
   const scheduleControls=page.locator('.schedule-controls');
   const agilePlan=page.getByRole('region',{name:'Agile planning'});
+  const draftBoard=agilePlan.getByRole('region',{name:'Sprint backlog'});
+  const draftSprint=draftBoard.getByRole('region',{name:'Sprint 1',exact:true});
+  await draftSprint.getByRole('button',{name:'Add story'}).click();
+  await page.getByLabel('Story title').fill('Draft sprint assignment');
+  await page.getByRole('button',{name:'Save story'}).click();
+  await draftSprint.getByRole('button',{name:'Draft sprint assignment'}).click();
+  await page.getByRole('combobox',{name:'Story sprint'}).getByText('Sprint 1',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Remove story'}).click();
+  await draftBoard.getByRole('region',{name:'Backlog',exact:true}).getByRole('button',{name:'Add story'}).waitFor();
+  assert.equal(await draftBoard.getByRole('button',{name:'Start sprint'}).count(),0);
+  await draftBoard.getByRole('button',{name:'Create sprint'}).click();
+  await page.getByLabel('Sprint name').fill('Sprint 2');
+  await page.getByRole('button',{name:'Save sprint'}).click();
+  await draftBoard.getByRole('region',{name:'Sprint 2',exact:true}).waitFor();
+  await draftBoard.getByRole('button',{name:'Create sprint'}).click();
+  await page.getByLabel('Sprint name').fill('Future planning');
+  await page.getByRole('button',{name:'Save sprint'}).click();
+  const futureSprint=draftBoard.getByRole('region',{name:'Future planning',exact:true});
+  await futureSprint.getByRole('button',{name:'Edit sprint'}).click();
+  await page.getByLabel('Sprint name').fill('Future release');
+  await page.getByRole('button',{name:'Sprint start date'}).click();
+  await page.getByRole('dialog',{name:'Sprint start date'}).getByRole('button',{name:'Today'}).click();
+  await page.getByRole('button',{name:'Sprint end date'}).click();
+  await page.getByRole('dialog',{name:'Sprint end date'}).getByRole('button',{name:'Today'}).click();
+  await page.getByRole('button',{name:'Save sprint'}).click();
+  await draftBoard.getByRole('region',{name:'Future release',exact:true}).waitFor();
+  await draftBoard.getByRole('button',{name:'Create sprint'}).click();
+  await page.getByLabel('Sprint name').fill('Temporary sprint');
+  await page.getByRole('button',{name:'Save sprint'}).click();
+  const temporary=draftBoard.getByRole('region',{name:'Temporary sprint',exact:true});
+  await temporary.getByRole('button',{name:'Add story'}).click();
+  await page.getByLabel('Story title').fill('Preserve this story');
+  await page.getByRole('button',{name:'Save story'}).click();
+  await temporary.getByRole('button',{name:'Edit sprint'}).click();
+  await page.getByRole('button',{name:'Remove sprint'}).click();
+  await page.getByRole('button',{name:'Confirm removal'}).click();
+  await temporary.waitFor({state:'hidden'});
+  const draftUnassigned=draftBoard.getByRole('region',{name:'Backlog',exact:true});
+  await draftUnassigned.getByRole('button',{name:'Preserve this story'}).click();
+  await page.getByRole('button',{name:'Remove story'}).click();
+  await agilePlan.getByRole('button',{name:'Timeline',exact:true}).click();
   await agilePlan.getByRole('columnheader',{name:'Epic ID'}).waitFor();
   await page.mouse.move(0,0);
   const actionStyle = button => button.evaluate(el => {
@@ -335,7 +376,8 @@ try {
   await agileRow.getByText('Backlog',{exact:true}).waitFor();
   await agileRow.getByText('5 pts',{exact:true}).waitFor();
   await agileRow.getByRole('button',{name:'Verify an email address'}).click();
-  await page.getByLabel('Sprint number').fill('2');
+  await page.getByRole('combobox',{name:'Story sprint'}).click();
+  await page.getByRole('option',{name:'Sprint 2',exact:true}).click();
   await page.getByRole('button',{name:'Save story'}).click();
   await agilePlan.getByRole('button',{name:'Timeline',exact:true}).click();
   await agilePlan.getByRole('columnheader',{name:/Sprint 2/}).waitFor();
@@ -345,6 +387,22 @@ try {
   await agilePlan.getByText('No matching epics or stories.').waitFor();
   await searchEpics.clear();
   await page.screenshot({path:'test-results/project-sprint-timeline.png',animations:'disabled'});
+  await agilePlan.getByRole('button',{name:'Sprints',exact:true}).click();
+  await draftBoard.getByRole('region',{name:'Sprint 2',exact:true}).getByRole('button',{name:'Verify an email address'}).waitFor();
+  // Capture and assert responsive layout in both themes, without changing saved preferences.
+  const draftTheme=await page.locator('html').getAttribute('data-theme');
+  for (const theme of ['light','dark']) {
+    await page.locator('html').evaluate((el,value)=>el.dataset.theme=value,theme);
+    for (const [layout,width,height] of [['desktop',1440,900],['mobile',390,844]]) {
+      await page.setViewportSize({width,height});
+      await draftBoard.scrollIntoViewIfNeeded();
+      assert.ok(await draftBoard.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Draft backlog must fit its '+layout+' container in '+theme);
+      await draftBoard.getByRole('region',{name:'Future release',exact:true}).getByRole('button',{name:'Add story'}).click({trial:true});
+      await draftBoard.screenshot({path:'test-results/draft-sprint-backlog-'+layout+'-'+theme+'.png',animations:'disabled'});
+    }
+  }
+  await page.setViewportSize({width:1440,height:900});
+  await page.locator('html').evaluate((el,value)=>el.dataset.theme=value,draftTheme);
   await nextStep.click();
   await agilePlan.getByText('Verify an email address').waitFor();
 
@@ -368,6 +426,12 @@ try {
   assert.ok(approvedAgile);
   await agilePage.goto(frontend+'/#/projects/'+approvedAgile.id+'/workspace');
   const liveBacklog = agilePage.getByRole('region',{name:'Agile planning'});
+  await liveBacklog.getByRole('region',{name:'Future release',exact:true}).waitFor();
+  const approvedSprintDetails=await request('/projects/'+approvedAgile.id,makerToken);
+  const future=approvedSprintDetails.sprints.find(sprint=>sprint.name==='Future release');
+  assert.ok(future.startDate && future.endDate,'Draft sprint dates must survive approval');
+  assert.equal(future.startDate.slice(0,10),future.endDate.slice(0,10));
+  assert.ok(!approvedSprintDetails.sprints.some(sprint=>sprint.name==='Temporary sprint'));
   const sprintTwo=liveBacklog.getByRole('region',{name:'Sprint 2',exact:true});
   const disclosure=sprintTwo.getByRole('button',{name:'Sprint 2',exact:true});
   await disclosure.click();

@@ -387,8 +387,8 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
           {agile && <AgileBacklog items={onlyOverdue ? agileItems.filter(item=>visible.some(task=>task.id===item.id)) : agileItems} records={project.sprints} start={project.startDate}
             filter={overdueFilter} actions={<ActionButton size="compact" variant="primary" disabled={!can('tasks.create')} onClick={()=>setShowCreate(true)}><Icon name="add"/>New work item</ActionButton>}
             edit={item=>{const task=tasks.find(task=>task.id===item.id);if(task)openDetails(task);}}
-            sprintView={<SprintBacklog filter={overdueFilter} visibleIds={onlyOverdue ? new Set(visible.map(task=>task.id)) : undefined} sprints={project.sprints} items={agileItems} pending={pending} busy={busy} error={error} link={link}
-              canCreate={can('tasks.create')} canUpdate={can('tasks.update')} propose={propose}
+            sprintView={<SprintBacklog filter={overdueFilter} visibleIds={onlyOverdue ? new Set(visible.map(task=>task.id)) : undefined} sprints={project.sprints} items={agileItems} busy={busy} canCreate={can('tasks.create')}
+              workflow={{pending, error, link, canUpdate:can('tasks.update'), propose}}
               edit={item=>{const task=tasks.find(task=>task.id===item.id);if(task)openDetails(task);}}
               addStory={number=>{setError('');setNotice('');setStorySprint(number);setStoryTitle('');}}/>}/>}
           {visible.filter(task=>!agile || (task.itemType!=='EPIC' && task.itemType!=='STORY')).map(task => workRow(task, (task.phase || 'Unassigned phase') + ' · ' + (task.priority || 'MEDIUM') + ' priority · ' + date(task.dueDate)))}

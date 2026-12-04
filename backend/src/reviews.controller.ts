@@ -210,9 +210,17 @@ export class ReviewsController {
             startDate: typeof values.startDate === 'string' ? new Date(values.startDate) : undefined,
             targetEndDate: typeof values.targetEndDate === 'string' ? new Date(values.targetEndDate) : undefined
           } });
-          if (setup?.backlog.length) {
+          if (setup?.sprints !== undefined) {
+            if (setup.sprints.length) await tx.sprint.createMany({data:setup.sprints.map(sprint=>({
+              projectId:project.id, number:sprint.number, name:sprint.name,
+              startDate:sprint.startDate ? new Date(sprint.startDate) : null,
+              endDate:sprint.endDate ? new Date(sprint.endDate) : null
+            }))});
+          } else if (setup?.backlog.length) {
             const numbers = [...new Set(setup.backlog.flatMap(item=>item.sprintNumber===null ? [] : [item.sprintNumber]))];
             if (numbers.length) await tx.sprint.createMany({data:numbers.map(number=>numberedSprint(project,number))});
+          }
+          if (setup?.backlog.length) {
             const ids = new Map(setup.backlog.map(item => [item.id, randomUUID()]));
             await tx.task.createMany({data: setup.backlog.map(item => ({
               ...item, id:ids.get(item.id), projectId:project.id, parentId:item.parentId ? ids.get(item.parentId) : null

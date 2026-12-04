@@ -13,13 +13,18 @@ export interface PendingReview {
   proposed:{targetId?:string; values:{itemType?:string; title?:string; name?:string; sprintNumber?:number|null}};
 }
 interface Props {
-  filter:ReactNode;
+  filter?:ReactNode;
   visibleIds?:ReadonlySet<string>;
-  sprints:Sprint[]; items:AgileItem[]; pending:PendingReview[]; busy:boolean;
-  canCreate:boolean; canUpdate:boolean; error:string;
-  addStory:(number:number|null)=>void; edit:(item:AgileItem)=>void;
-  propose:(kind:string,summary:string,values:object,message:string)=>Promise<boolean>;
-  link:(path:string)=>string;
+  sprints:Sprint[]; items:AgileItem[];
+  busy?:boolean; canCreate?:boolean;
+  addStory?:(number:number|null)=>void; edit?:(item:AgileItem)=>void;
+  draftChange?:(sprints:Sprint[])=>void;
+  draftRemove?:(number:number)=>void;
+  workflow?:{
+    pending:PendingReview[]; canUpdate:boolean; error:string;
+    propose:(kind:string,summary:string,values:object,message:string)=>Promise<boolean>;
+    link:(path:string)=>string;
+  };
 }
 
 const statusLabels:Record<string,string> = {TODO:'To do',IN_PROGRESS:'In progress',BLOCKED:'Blocked',DONE:'Done'};
@@ -27,7 +32,8 @@ const lifecycle = {ACTIVE:'Active',PLANNED:'Planned',COMPLETED:'Completed'};
 const order = {ACTIVE:0,PLANNED:1,COMPLETED:2};
 const shortDate = (value:string) => new Date(value).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 
-export function SprintBacklog({filter,visibleIds,sprints,items,pending,busy,canCreate,canUpdate,error,addStory,edit,propose,link}:Props) {
+export function SprintBacklog({filter,visibleIds,sprints,items,workflow,busy=false,canCreate=true,addStory,edit,draftChange,draftRemove}:Props) {
+  const pending = workflow?.pending ?? [];
   const [query,setQuery]=useState('');
   const [collapsed,setCollapsed] = useState<ReadonlySet<number|null>>(new Set());
   function toggleGroup(number:number|null) {
@@ -39,19 +45,30 @@ export function SprintBacklog({filter,visibleIds,sprints,items,pending,busy,canC
     });
   }
   const [creating,setCreating]=useState(false);
+  const [confirmRemove,setConfirmRemove]=useState(false);
   const [editing,setEditing]=useState<Sprint|null>(null);
   function openForm(sprint:Sprint|null) {
-    setEditing(sprint);setName(sprint?.name ?? '');setStart(sprint?.startDate?.slice(0,10) ?? '');
+    setConfirmRemove(false);setEditing(sprint);setName(sprint?.name ?? '');setStart(sprint?.startDate?.slice(0,10) ?? '');
     setEnd(sprint?.endDate?.slice(0,10) ?? '');setCreating(true);
   }
   const [name,setName]=useState('');
   const [start,setStart]=useState('');
   const [end,setEnd]=useState('');
+  async function saveSprint() {
+    if (busy || name.trim().length<2 || (start && end && end<start)) return;
+    if(draftChange) {
+      const number=editing?.number ?? Math.max(0,...sprints.map(s=>s.number))+1;
+      if(number>999)return;
+      const record:Sprint={number,name:name.trim(),startDate:start || null,endDate:end || null,status:'PLANNED'};
+      draftChange(editing?sprints.map(s=>s.number===number?record:s):[...sprints,record]);setCreating(false);return;
+    }
+    if(workflow && await workflow.propose(editing?'SPRINT_EDIT':'SPRINT_CREATE',(editing?'Edit sprint ':'Create sprint ')+name.trim(),{name:name.trim(),...(editing?{sprintNumber:editing.number}:{}),startDate:start || null,dueDate:end || null},'Sprint submitted for approval.'))setCreating(false);
+  }
   const sorted=[...sprints].sort((a,b)=>order[a.status]-order[b.status] || a.number-b.number);
   const stories=items.filter(item=>item.itemType==='STORY');
   const label=(number:number|null|undefined)=>sprints.find(s=>s.number===number)?.name ?? 'Backlog';
   const matches=(title:string)=>title.toLowerCase().includes(query.trim().toLowerCase());
-  const pendingLink=(review:PendingReview,text:string)=><a key={review.id} className="sprint-pending" href={link('/projects/approvals/'+review.id)}>{text} · Pending approval</a>;
+  const pendingLink=(review:PendingReview,text:string)=>workflow && <a key={review.id} className="sprint-pending" href={workflow.link('/projects/approvals/'+review.id)}>{text} · Pending approval</a>;
   return <section className="sprint-backlog" aria-label="Sprint backlog">
     <div className="sprint-tools"><SearchField aria-label="Search sprint backlog" placeholder="Search backlog" value={query} onChange={e=>setQuery(e.target.value)}/>
       {filter}
@@ -86,16 +103,17 @@ export function SprintBacklog({filter,visibleIds,sprints,items,pending,busy,canC
           <span className="sprint-count" title={unestimated+' unestimated'}>{sprint && lifecycle[sprint.status]+' · '}{assigned.length} {assigned.length===1?'story':'stories'}</span>
           {!expanded && pendingStories>0 && <span className="sprint-count">{pendingStories} pending approval</span>}
           <div className="sprint-actions">
-            <div className="sprint-estimates" aria-label="Approved story points">{estimates.map(({label,tone,points})=>
+            <div className="sprint-estimates" aria-label={workflow?'Approved story points':'Story points'}>{estimates.map(({label,tone,points})=>
               <span key={tone} data-tone={tone} title={label+' · '+points+' pts'} aria-label={label+' · '+points+' points'}>{points}</span>)}</div>
-            {!sprint && <ActionButton size="compact" disabled={!canCreate || busy} onClick={()=>openForm(null)}>Create sprint</ActionButton>}
-            {sprint && sprint.status!=='COMPLETED' && <>
-              <ActionButton size="compact" disabled={busy || !canUpdate || transition.length>0 || (sprint.status==='PLANNED' && sprints.some(s=>s.status==='ACTIVE'))}
+            {(workflow || draftChange) && !sprint && <ActionButton size="compact" disabled={!canCreate || busy || Math.max(0,...sprints.map(s=>s.number))>=999} onClick={()=>openForm(null)}>Create sprint</ActionButton>}
+            {workflow && sprint && sprint.status!=='COMPLETED' && <>
+              <ActionButton size="compact" disabled={busy || !workflow.canUpdate || transition.length>0 || (sprint.status==='PLANNED' && sprints.some(s=>s.status==='ACTIVE'))}
                 title={sprint.status==='ACTIVE'?'After approval, unfinished stories return to the backlog.':undefined}
-                onClick={()=>void propose(sprint.status==='ACTIVE'?'SPRINT_COMPLETE':'SPRINT_START',(sprint.status==='ACTIVE'?'Complete ':'Start ')+sectionName+(sprint.status==='ACTIVE'?' and return unfinished stories to backlog':''),{sprintNumber:number},'Sprint change submitted for approval.')}>
+                onClick={()=>void workflow.propose(sprint.status==='ACTIVE'?'SPRINT_COMPLETE':'SPRINT_START',(sprint.status==='ACTIVE'?'Complete ':'Start ')+sectionName+(sprint.status==='ACTIVE'?' and return unfinished stories to backlog':''),{sprintNumber:number},'Sprint change submitted for approval.')}>
                 {sprint.status==='ACTIVE'?'Complete sprint':'Start sprint'}</ActionButton>
-              <ActionButton size="compact" aria-label="Edit sprint" title="Edit sprint" disabled={busy || !canUpdate || transition.length>0} onClick={()=>openForm(sprint)}><Icon name="edit"/></ActionButton>
+              <ActionButton size="compact" aria-label="Edit sprint" title="Edit sprint" disabled={busy || !workflow.canUpdate || transition.length>0} onClick={()=>openForm(sprint)}><Icon name="edit"/></ActionButton>
             </>}
+            {draftChange && sprint && <ActionButton size="compact" aria-label="Edit sprint" onClick={()=>openForm(sprint)}><Icon name="edit"/></ActionButton>}
           </div>
         </header>
         {transition.map(r=>pendingLink(r,r.summary))}
@@ -103,10 +121,10 @@ export function SprintBacklog({filter,visibleIds,sprints,items,pending,busy,canC
           {shown.length>0 && <div className="sprint-rows">{shown.map(story=>{
             const epic=items.find(item=>item.itemType==='EPIC' && item.id===story.parentId);
             const assignee=story.assigneeName;
+            const titleContent = <><span className="sprint-story-mark" aria-hidden="true"/><span className="sprint-key" title={story.id}>{story.id.slice(0,8).toUpperCase()}</span><span>{story.title}</span></>;
             return <div className="sprint-story" key={story.id}>
-              <button type="button" className="sprint-story-title" aria-label={story.title} onClick={()=>edit(story)}>
-                <span className="sprint-story-mark" aria-hidden="true"/><span className="sprint-key" title={story.id}>{story.id.slice(0,8).toUpperCase()}</span><span>{story.title}</span>
-              </button>
+              {edit ? <button type="button" className="sprint-story-title" aria-label={story.title} onClick={()=>edit(story)}>{titleContent}</button>
+                : <span className="sprint-story-title">{titleContent}</span>}
               {epic && <span className="sprint-epic" title={epic.title}>{epic.title}</span>}
               <span className="sprint-status" data-tone={story.status}>{statusLabels[story.status ?? 'TODO'] ?? story.status}</span>
               <span className="sprint-due">{story.dueDate && shortDate(story.dueDate)}</span>
@@ -117,17 +135,25 @@ export function SprintBacklog({filter,visibleIds,sprints,items,pending,busy,canC
           })}</div>}
           {!shown.length && !visibleAdditions.length && <p className="sprint-empty">{query.trim() || visibleIds ? 'No matching stories.' : 'No stories in '+(sprint?'this sprint.':'the backlog.')}</p>}
           {visibleAdditions.map(r=>pendingLink(r,r.proposed.values.title || r.summary))}
-          {sprint?.status!=='COMPLETED' && <button type="button" className="sprint-create" aria-label="Add story" disabled={busy || !canCreate} onClick={()=>addStory(number)}><Icon name="add"/>Add story</button>}
+          {addStory && sprint?.status!=='COMPLETED' && <button type="button" className="sprint-create" aria-label="Add story" disabled={busy || !canCreate} onClick={()=>addStory(number)}><Icon name="add"/>Add story</button>}
         </>}
       </section>;
     })}
-    {creating && <PremiumComposeDialog open title={editing?'Edit sprint':'Create sprint'} eyebrow="" error={error} onClose={()=>{if(!busy)setCreating(false);}}>
-      <form className="item-form" onSubmit={async e=>{e.preventDefault();if(name.trim().length<2 || (start && end && end<start))return;
-        if(await propose(editing?'SPRINT_EDIT':'SPRINT_CREATE',(editing?'Edit sprint ':'Create sprint ')+name.trim(),{name:name.trim(),...(editing?{sprintNumber:editing.number}:{}),startDate:start || null,dueDate:end || null},'Sprint submitted for approval.'))setCreating(false);}}>
+    {(workflow || draftChange) && creating && <PremiumComposeDialog open title={editing?'Edit sprint':'Create sprint'} eyebrow="" error={workflow?.error} onClose={()=>{if(!busy)setCreating(false);}}>
+      <div className="item-form" onKeyDown={e=>{
+        if(e.key==='Enter' && e.target instanceof HTMLInputElement && e.target.type==='text') {
+          e.preventDefault();e.stopPropagation();void saveSprint();
+        }
+      }}>
         <div className="field-grid"><label className="wide">Sprint name<input required maxLength={200} minLength={2} value={name} onChange={e=>setName(e.target.value)}/></label>
         <label>Start date<SmartDatePicker ariaLabel="Sprint start date" modelValue={start} onChange={setStart}/></label>
         <label>End date<SmartDatePicker ariaLabel="Sprint end date" modelValue={end} min={start} onChange={setEnd}/></label></div>
-        <ActionButton variant="primary" type="submit" disabled={busy || name.trim().length<2 || Boolean(start && end && end<start)}>Submit sprint for approval</ActionButton>
-      </form></PremiumComposeDialog>}
+        {draftRemove && editing && (confirmRemove ? <div>
+          <p>Remove this sprint? Any assigned stories will move to the backlog.</p>
+          <ActionButton onClick={()=>setConfirmRemove(false)}>Keep sprint</ActionButton>
+          <ActionButton variant="danger" onClick={()=>{draftRemove(editing.number);setCreating(false);}}>Confirm removal</ActionButton>
+        </div> : <ActionButton variant="danger" onClick={()=>setConfirmRemove(true)}>Remove sprint</ActionButton>)}
+        <ActionButton variant="primary" onClick={()=>void saveSprint()} disabled={busy || name.trim().length<2 || Boolean(start && end && end<start)}>{workflow?'Submit sprint for approval':'Save sprint'}</ActionButton>
+      </div></PremiumComposeDialog>}
   </section>;
 }

@@ -69,10 +69,33 @@ function agileBacklog(input: unknown) {
   return items;
 }
 
+// Older charters omit sprint records; preserve their numbered assignments on approval.
+function charterSprints(input: unknown, backlog: ReturnType<typeof agileBacklog>) {
+  if (input === undefined) return undefined;
+  if (!Array.isArray(input) || input.length > 999) invalid('Invalid project sprints');
+  const numbers = new Set<number>();
+  const sprints = input.map(value => {
+    const item = object(value);
+    const number = planningNumber('sprintNumber', item.number);
+    if (number === null || numbers.has(number)) invalid('Invalid or duplicate sprint number');
+    numbers.add(number);
+    if (typeof item.name !== 'string' || item.name.trim().length < 2 || item.name.trim().length > 200)
+      invalid('Enter a sprint name of 2 to 200 characters');
+    const startDate = item.startDate == null ? null : day(item.startDate);
+    const endDate = item.endDate == null ? null : day(item.endDate);
+    if (startDate && endDate && endDate < startDate) invalid('Check the sprint dates');
+    return {number, name:item.name.trim(), startDate, endDate};
+  });
+  if (backlog.some(item => item.sprintNumber !== null && !numbers.has(item.sprintNumber)))
+    invalid('Choose a sprint in this charter');
+  return sprints;
+}
+
 export async function projectSetup(db: Pick<Prisma.TransactionClient,'membership'>, organizationId: string, input: unknown, method: unknown) {
   const setup = object(input);
   const backlog = agileBacklog(setup.backlog);
-  if (backlog.length && method === 'WATERFALL') invalid('Agile backlog items require Agile delivery');
+  const sprints = charterSprints(setup.sprints, backlog);
+  if ((backlog.length || sprints?.length) && method === 'WATERFALL') invalid('Agile backlog items require Agile delivery');
   if (!Array.isArray(setup.team) || !Array.isArray(setup.timeline) || setup.team.length > 2000 || setup.timeline.length > 200)
     invalid('Invalid project team or timeline');
   const team = setup.team.map(value => {
@@ -107,5 +130,5 @@ export async function projectSetup(db: Pick<Prisma.TransactionClient,'membership
     }
     return {title:item.title.trim(),start,end};
   });
-  return {team:team.map(m=>({...m,name:names.get(m.userId)!,plannedHours:timeline.some(t=>t.assigneeId) ? timeline.reduce((sum,t)=>sum+(t.assigneeId===m.userId ? t.plannedHours ?? 0 : 0),0) : m.plannedHours})), timeline, backlog};
+  return {team:team.map(m=>({...m,name:names.get(m.userId)!,plannedHours:timeline.some(t=>t.assigneeId) ? timeline.reduce((sum,t)=>sum+(t.assigneeId===m.userId ? t.plannedHours ?? 0 : 0),0) : m.plannedHours})), timeline, backlog, ...(sprints === undefined ? {} : {sprints})};
 }

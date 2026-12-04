@@ -1,9 +1,10 @@
+import type { Sprint } from './SprintBacklog';
 import type { AgileItem } from './AgileBacklog';
 import { ScheduleGrid } from './ScheduleGrid';
 import { deliveryScheduleView } from './deliveryMethod';
 export interface TeamAllocation { userId: string; name: string; projectRole?: string; plannedHours: number }
 export interface TimelineItem { milestone?: boolean; title: string; start: string; end: string; assigneeId?: string; plannedHours?: number; duration?: number; predecessor?: number | null }
-export interface ProjectSetup { backlog?: AgileItem[]; team: TeamAllocation[]; timeline: TimelineItem[] }
+export interface ProjectSetup { backlog?: AgileItem[]; sprints?: Omit<Sprint,'status'>[]; team: TeamAllocation[]; timeline: TimelineItem[] }
 
 const dayMs = 86400000;
 export function durationDays(item: TimelineItem) {

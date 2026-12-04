@@ -239,6 +239,38 @@ try {
   await approve(checker,complete.id);
   await request('POST','/reviews/operations',maker,sprintOp('TASK_CREATE',{title:'Closed sprint story',itemType:'STORY',sprintNumber:2}),400);
 
+  // Explicit draft sprint records survive approval, including empty and undated sprints.
+  const explicitCharter = {...charter, values:{...charter.values,name:'Explicit sprint charter '+suffix},
+    setup:{...charter.setup,sprints:[
+      {number:2,name:'Custom delivery',startDate:'2026-12-04',endDate:'2026-12-18'},
+      {number:7,name:'Empty future sprint',startDate:null,endDate:null}
+    ]}};
+  for (const sprints of [
+    [],
+    [{number:3,name:'Unknown assignment'}],
+    [{number:2,name:'Valid'},{number:2,name:'Duplicate'}],
+    [{number:2,name:'Wrong date',startDate:'2026-02-30'}],
+    [{number:2,name:'Reversed dates',startDate:'2026-12-20',endDate:'2026-12-04'}]
+  ]) await request('POST','/reviews/operations',maker,{...explicitCharter,setup:{...explicitCharter.setup,sprints}},400);
+  const explicitReview=(await request('POST','/reviews/operations',maker,explicitCharter,201)).data;
+  assert.ok(!(await request('GET','/projects',maker,undefined,200)).data.some(p=>p.name===explicitCharter.values.name));
+  await approve(checker,explicitReview.id);
+  const explicitProject=(await request('GET','/projects',maker,undefined,200)).data.find(p=>p.name===explicitCharter.values.name);
+  const explicitSprints=(await request('GET','/projects/'+explicitProject.id,maker,undefined,200)).data.sprints;
+  assert.equal(explicitSprints.length,2);
+  const delivery=explicitSprints.find(s=>s.number===2);
+  assert.equal(delivery.name,'Custom delivery');
+  assert.equal(delivery.startDate.slice(0,10),'2026-12-04');
+  assert.equal(delivery.endDate.slice(0,10),'2026-12-18');
+  assert.equal(delivery.status,'PLANNED');
+  const empty=explicitSprints.find(s=>s.number===7);
+  assert.equal(empty.name,'Empty future sprint');
+  assert.equal(empty.startDate,null);
+  assert.equal(empty.endDate,null);
+  const explicitTasks=(await request('GET','/projects/'+explicitProject.id+'/tasks',maker,undefined,200)).data;
+  assert.equal(explicitTasks.find(t=>t.title===story.title).sprintNumber,2);
+  assert.equal(explicitTasks.find(t=>t.title===unsized.title).sprintNumber,null);
+
   // Project status and health changes are approved independently.
   await request('PATCH','/projects/'+project.id,maker,{status:'ACTIVE'},403);
   const statusReview=(await request('POST','/reviews/projects',maker,{
