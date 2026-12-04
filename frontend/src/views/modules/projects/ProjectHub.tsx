@@ -2,7 +2,8 @@ import { SprintBacklog, type Sprint, type PendingReview } from './SprintBacklog'
 import { ActionButton } from '../../../components/ActionButton';
 import { AgileBacklog, StoryEstimate, type AgileItem } from './AgileBacklog';
 import {TeamPlan, type TeamAllocation} from './ProjectPlan';
-import { deliveryMethodLabel } from './deliveryMethod';
+import { deliveryMethodLabel, normalizePlanningApproach, planningApproachLabel, type PlanningApproach } from './deliveryMethod';
+import { PlanningApproachPicker } from './PlanningApproachPicker';
 import { usePortalProfile } from '../../../App';
 import { Icon } from '../../../components/Icon';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -29,7 +30,7 @@ interface Project {
   tasks:Task[];
   teamPlan?:TeamAllocation[];
   id: string; name: string; status: string; health: string;
-  description?: string; deliveryMethod?: string; priority?: string; country?: string; client?: string; startDate?: string; targetEndDate?: string;
+  description?: string; deliveryMethod?: string; planningApproach?:string|null; priority?: string; country?: string; client?: string; startDate?: string; targetEndDate?: string;
 }
 interface Entry { id: string; workDate: string; hours: number; userName?: string; description?: string }
 interface Props {
@@ -124,12 +125,15 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
   const [draft, setDraft] = useState(empty);
   const [selected, setSelected] = useState<Task | null>(null);
   const [detail, setDetail] = useState(empty);
+  const [approachDraft,setApproachDraft]=useState<PlanningApproach|null>(null);
   const [scale, setScale] = useState('month');
   const submitting = useRef(false);
   const agile = project?.deliveryMethod !== 'WATERFALL';
   const workspaceTabs = tabs.filter(([key])=>!agile || (key!=='waterfall' && key!=='timeline'));
   const view = workspaceTabs.find(([key]) => key === viewQuery)?.[0] ?? (agile ? 'backlog' : 'waterfall');
   const agileBacklog = agile && view === 'backlog';
+  const approach=normalizePlanningApproach(project?.planningApproach);
+  const pendingApproach=pending.find(request=>request.kind==='PROJECT_UPDATE' && request.proposed.planningApproach);
   const hours = entries.reduce((sum, entry) => sum + Number(entry.hours), 0);
   const progressItems = agile ? tasks.filter(task=>task.itemType==='STORY') : tasks;
   const progress = progressItems.length ? Math.round(100 * progressItems.filter(task=>task.status==='DONE').length/progressItems.length) : 0;
@@ -211,6 +215,16 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
       submitting.current = false;
       setBusy(false);
     }
+  }
+
+  async function submitPlanningApproach() {
+    if (!project || !agile || !can('projects.update') || !approachDraft || approachDraft===approach || pendingApproach || submitting.current) return;
+    submitting.current=true;setBusy(true);setError('');setNotice('');
+    try {
+      await api.post('/reviews/projects',{projectId,planningApproach:approachDraft,summary:'Change planning approach to '+planningApproachLabel(approachDraft)});
+      setApproachDraft(null);setNotice('Planning approach submitted for independent approval.');setRefresh(value=>value+1);
+    } catch(failure) {setError(describe(failure));}
+    finally {submitting.current=false;setBusy(false);}
   }
 
   async function submitStory(event: FormEvent<HTMLFormElement>) {
@@ -321,9 +335,21 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
           ['Project name', project.name], ['Client / business unit', project.client || 'Not specified'],
           ['Status', project.status], ['Health', project.health], ['Planned start', date(project.startDate)],
           ['Priority', pretty(project.priority || 'MEDIUM')], ['Country', project.country || '—'], ['Target completion', date(project.targetEndDate)], ['Delivery approach', deliveryMethodLabel(project.deliveryMethod)],
+          ...(agile ? [['Planning approach',planningApproachLabel(approach)]] : []),
         ].map(([label, value]) => <div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
         {Boolean(project.teamPlan?.length) && <><h3>Project team</h3><TeamPlan team={project.teamPlan!} hours={!agile || project.teamPlan!.some(member=>member.plannedHours>0)} /></>}
         <div className="overview"><h3>Overview</h3><p>{project.description || 'No project overview has been provided.'}</p></div>
+        {agile && <div className="planning-approach-summary">
+          {pendingApproach ? <a href={link('/projects/approvals/'+pendingApproach.id)}>Planning approach change · Pending approval</a> : <span>Change the planning approach without deleting any work.</span>}
+          {can('projects.update') && <ActionButton disabled={busy || !!pendingApproach} onClick={()=>{setError('');setApproachDraft(approach);}}>Change planning approach</ActionButton>}
+        </div>}
+        {approachDraft && <PremiumComposeDialog open title="Change planning approach" eyebrow="PROJECTS / PLANNING" error={error} onClose={()=>{if(!busy)setApproachDraft(null);}} footer={<>
+          <ActionButton disabled={busy} onClick={()=>setApproachDraft(null)}>Cancel</ActionButton>
+          <ActionButton variant="primary" disabled={busy || approachDraft===approach || !!pendingApproach} onClick={()=>void submitPlanningApproach()}>Submit approach for approval</ActionButton>
+        </>}>
+          <PlanningApproachPicker value={approachDraft} disabled={busy} onChange={setApproachDraft}/>
+          <p className="hint">The approved approach stays in effect until independent approval.</p>
+        </PremiumComposeDialog>}
         <a href={link('/projects/detail' + context)} className="secondary-link">Submit project amendments for approval</a>
       </section>}
       {view === 'timesheets' && <section className="panel">
@@ -384,7 +410,7 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
               <ActionButton variant="primary" disabled={busy || storyTitle.trim().length<2} type="submit">Submit story for approval</ActionButton>
             </form>
           </PremiumComposeDialog>}
-          {agile && <AgileBacklog items={onlyOverdue ? agileItems.filter(item=>visible.some(task=>task.id===item.id)) : agileItems} records={project.sprints} start={project.startDate}
+          {agile && <AgileBacklog key={project.id+':'+approach} approach={approach} teamView={<TeamPlan team={project.teamPlan ?? []} hours={false}/>} pendingView={pending.length>0 ? <div className="agile-pending-list" aria-label="Pending project changes">{pending.map(request=><a className="sprint-pending" key={request.id} href={link('/projects/approvals/'+request.id)}>{request.summary} · Pending approval</a>)}</div> : undefined} changeStatus={can('tasks.update') && !busy ? (story,status)=>{const task=tasks.find(item=>item.id===story.id);if(task)updateStatus(task,status);} : undefined} items={onlyOverdue ? agileItems.filter(item=>visible.some(task=>task.id===item.id)) : agileItems} records={project.sprints} start={project.startDate}
             filter={overdueFilter} actions={<ActionButton size="compact" variant="primary" disabled={!can('tasks.create')} onClick={()=>setShowCreate(true)}><Icon name="add"/>New work item</ActionButton>}
             edit={item=>{const task=tasks.find(task=>task.id===item.id);if(task)openDetails(task);}}
             sprintView={<SprintBacklog filter={overdueFilter} visibleIds={onlyOverdue ? new Set(visible.map(task=>task.id)) : undefined} sprints={project.sprints} items={agileItems} busy={busy} canCreate={can('tasks.create')}

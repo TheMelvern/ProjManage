@@ -10,7 +10,7 @@ import './SprintBacklog.css';
 export interface Sprint { number:number; name:string; status:'PLANNED'|'ACTIVE'|'COMPLETED'; startDate?:string|null; endDate?:string|null }
 export interface PendingReview {
   id:string; kind:string; summary:string;
-  proposed:{targetId?:string; values:{itemType?:string; title?:string; name?:string; sprintNumber?:number|null}};
+  proposed:{targetId?:string; planningApproach?:string; values:{itemType?:string; title?:string; name?:string; sprintNumber?:number|null}};
 }
 interface Props {
   filter?:ReactNode;

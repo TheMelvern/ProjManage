@@ -290,11 +290,45 @@ try {
   assert.deepEqual(await page.getByRole('option').allTextContents(),['Agile','Waterfall']);
   await page.getByRole('option',{name:'Agile',exact:true}).click();
   await nextStep.click();
+  const approachCards=page.locator('.planning-approach-picker');
+  await approachCards.waitFor();
+  assert.deepEqual(await approachCards.getByRole('radio').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label'))),['Sprint-based','Epic-based','Continuous flow','Flexible']);
+  assert.equal(await nextStep.isEnabled(),false,'An Agile planning approach must be explicitly selected');
+  const cardTheme=await page.locator('html').getAttribute('data-theme');
+  for (const theme of ['light','dark']) {
+    await page.locator('html').evaluate((el,value)=>el.dataset.theme=value,theme);
+    for(const [layout,width,height] of [['desktop',1440,900],['mobile',390,844]]) {
+      await page.setViewportSize({width,height});
+      await approachCards.scrollIntoViewIfNeeded();
+      assert.ok(await approachCards.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Planning cards fit '+layout+' in '+theme);
+      await approachCards.screenshot({path:'test-results/planning-approach-'+layout+'-'+theme+'.png',animations:'disabled'});
+    }
+  }
+  await page.setViewportSize({width:1440,height:900});
+  await page.locator('html').evaluate((el,value)=>el.dataset.theme=value,cardTheme);
+  await approachCards.getByRole('radio',{name:'Continuous flow',exact:true}).check();
+  await page.getByRole('button',{name:'Use selected approach',exact:true}).click();
+  await page.getByRole('region',{name:'Continuous flow board'}).waitFor();
+  await page.getByRole('button',{name:'Change planning approach',exact:true}).click();
+  await approachCards.getByRole('radio',{name:'Flexible',exact:true}).check();
+  await page.getByRole('button',{name:'Use selected approach',exact:true}).click();
+  await page.getByRole('region',{name:'Work queue',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Change planning approach',exact:true}).click();
+  await approachCards.getByRole('radio',{name:'Epic-based',exact:true}).check();
+  await page.getByRole('button',{name:'Use selected approach',exact:true}).click();
+  assert.equal(await page.getByRole('button',{name:'Epics',exact:true}).getAttribute('aria-pressed'),'true');
+  await page.getByRole('button',{name:'Change planning approach',exact:true}).click();
+  await approachCards.getByRole('radio',{name:'Sprint-based',exact:true}).check();
+  await page.getByRole('button',{name:'Use selected approach',exact:true}).click();
   const scheduleViews=page.getByRole('navigation',{name:'Schedule views'});
   const scheduleTools=page.getByRole('group',{name:'Schedule tools'});
   const scheduleControls=page.locator('.schedule-controls');
   const agilePlan=page.getByRole('region',{name:'Agile planning'});
   const draftBoard=agilePlan.getByRole('region',{name:'Sprint backlog'});
+  assert.equal(await draftBoard.getByRole('region',{name:'Sprint 1',exact:true}).count(),0,'Sprint creation must remain optional');
+  await draftBoard.getByRole('button',{name:'Create sprint'}).click();
+  await page.getByLabel('Sprint name').fill('Sprint 1');
+  await page.getByRole('button',{name:'Save sprint'}).click();
   const draftSprint=draftBoard.getByRole('region',{name:'Sprint 1',exact:true});
   await draftSprint.getByRole('button',{name:'Add story'}).click();
   await page.getByLabel('Story title').fill('Draft sprint assignment');
@@ -389,6 +423,31 @@ try {
   await page.screenshot({path:'test-results/project-sprint-timeline.png',animations:'disabled'});
   await agilePlan.getByRole('button',{name:'Sprints',exact:true}).click();
   await draftBoard.getByRole('region',{name:'Sprint 2',exact:true}).getByRole('button',{name:'Verify an email address'}).waitFor();
+  // Switching the planning approach changes the view, not the underlying work.
+  await page.getByRole('button',{name:'Change planning approach',exact:true}).click();
+  await approachCards.getByRole('radio',{name:'Continuous flow',exact:true}).check();
+  await page.getByRole('button',{name:'Use selected approach',exact:true}).click();
+  const flowBoard=agilePlan.getByRole('region',{name:'Continuous flow board'});
+  await flowBoard.getByRole('button',{name:'Verify an email address'}).waitFor();
+  const flowTheme=await page.locator('html').getAttribute('data-theme');
+  for(const theme of ['light','dark']) {
+    await page.locator('html').evaluate((el,value)=>el.dataset.theme=value,theme);
+    for(const [layout,width,height] of [['desktop',1440,900],['mobile',390,844]]) {
+      await page.setViewportSize({width,height});
+      assert.ok(await flowBoard.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Flow board fits '+layout+' in '+theme);
+      await flowBoard.screenshot({path:'test-results/planning-continuous-flow-'+layout+'-'+theme+'.png',animations:'disabled'});
+    }
+  }
+  await page.setViewportSize({width:1440,height:900});
+  await page.locator('html').evaluate((el,value)=>el.dataset.theme=value,flowTheme);
+  await page.getByRole('button',{name:'Change planning approach',exact:true}).click();
+  await approachCards.getByRole('radio',{name:'Flexible',exact:true}).check();
+  await page.getByRole('button',{name:'Use selected approach',exact:true}).click();
+  await agilePlan.getByRole('region',{name:'Work queue',exact:true}).getByRole('button',{name:'Verify an email address'}).waitFor();
+  await page.getByRole('button',{name:'Change planning approach',exact:true}).click();
+  await approachCards.getByRole('radio',{name:'Sprint-based',exact:true}).check();
+  await page.getByRole('button',{name:'Use selected approach',exact:true}).click();
+  await draftBoard.getByRole('region',{name:'Sprint 2',exact:true}).getByRole('button',{name:'Verify an email address'}).waitFor();
   // Capture and assert responsive layout in both themes, without changing saved preferences.
   const draftTheme=await page.locator('html').getAttribute('data-theme');
   for (const theme of ['light','dark']) {
@@ -424,6 +483,7 @@ try {
   const makerToken = await agilePage.evaluate(()=>localStorage.getItem('access_token'));
   const approvedAgile = (await request('/projects',makerToken)).find(project=>project.name==='Browser Agile Charter');
   assert.ok(approvedAgile);
+  assert.equal(approvedAgile.planningApproach,'SPRINT');
   await agilePage.goto(frontend+'/#/projects/'+approvedAgile.id+'/workspace');
   const liveBacklog = agilePage.getByRole('region',{name:'Agile planning'});
   await liveBacklog.getByRole('region',{name:'Future release',exact:true}).waitFor();
@@ -519,6 +579,20 @@ try {
   await agilePage.reload();
   await unscheduled.getByRole('button',{name:'Confirm pilot enrollment'}).waitFor();
   await pilot.getByText(/Completed.*0 stories/).waitFor();
+  await agilePage.getByRole('button',{name:'Project info',exact:true}).click();
+  await agilePage.getByRole('button',{name:'Change planning approach',exact:true}).click();
+  await agilePage.getByRole('dialog',{name:'Change planning approach'}).getByRole('radio',{name:'Continuous flow',exact:true}).check();
+  await agilePage.getByRole('button',{name:'Submit approach for approval'}).click();
+  await agilePage.getByText('Planning approach submitted for independent approval.').waitFor();
+  assert.equal((await request('/projects/'+approvedAgile.id,makerToken)).planningApproach,'SPRINT');
+  await agilePage.getByRole('link',{name:'Planning approach change · Pending approval'}).waitFor();
+  await approve('PROJECT_UPDATE','Change planning approach to Continuous flow');
+  await agilePage.reload();
+  await agilePage.getByRole('button',{name:'Backlog',exact:true}).click();
+  await liveBacklog.getByRole('region',{name:'Continuous flow board'}).getByRole('button',{name:'Verify an email address'}).waitFor();
+  assert.equal((await request('/projects/'+approvedAgile.id,makerToken)).planningApproach,'FLOW');
+  await liveBacklog.getByRole('button',{name:'Sprints',exact:true}).click();
+  await liveBacklog.getByRole('region',{name:'Future release',exact:true}).waitFor();
   await agilePage.close();
   await page.getByRole('button',{name:'Back',exact:true}).click();
   await page.getByRole('button',{name:'Back',exact:true}).click();
