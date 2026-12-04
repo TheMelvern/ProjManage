@@ -316,11 +316,20 @@ try {
   await page.getByLabel('Sprint name').fill('Future release');
   await page.getByRole('button',{name:'Save sprint'}).click();
   await draftBoard.getByRole('region',{name:'Future release',exact:true}).waitFor();
-  await draftBoard.screenshot({path:'test-results/draft-sprint-backlog-desktop.png',animations:'disabled'});
-  await page.setViewportSize({width:390,height:844});
-  assert.ok(await draftBoard.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Draft backlog must fit its mobile container');
-  await draftBoard.screenshot({path:'test-results/draft-sprint-backlog-mobile.png',animations:'disabled'});
+  // Capture and assert responsive layout in both themes, without changing saved preferences.
+  const draftTheme=await page.locator('html').getAttribute('data-theme');
+  for (const theme of ['light','dark']) {
+    await page.locator('html').evaluate((el,value)=>el.dataset.theme=value,theme);
+    for (const [layout,width,height] of [['desktop',1440,900],['mobile',390,844]]) {
+      await page.setViewportSize({width,height});
+      await draftBoard.scrollIntoViewIfNeeded();
+      assert.ok(await draftBoard.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Draft backlog must fit its '+layout+' container in '+theme);
+      await draftBoard.getByRole('region',{name:'Future release',exact:true}).getByRole('button',{name:'Add story'}).click({trial:true});
+      await draftBoard.screenshot({path:'test-results/draft-sprint-backlog-'+layout+'-'+theme+'.png',animations:'disabled'});
+    }
+  }
   await page.setViewportSize({width:1440,height:900});
+  await page.locator('html').evaluate((el,value)=>el.dataset.theme=value,draftTheme);
   await agilePlan.getByRole('button',{name:'Timeline',exact:true}).click();
   await agilePlan.getByRole('columnheader',{name:'Epic ID'}).waitFor();
   await page.mouse.move(0,0);

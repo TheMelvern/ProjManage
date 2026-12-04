@@ -52,6 +52,16 @@ export function SprintBacklog({filter,visibleIds,sprints,items,workflow,busy=fal
   const [name,setName]=useState('');
   const [start,setStart]=useState('');
   const [end,setEnd]=useState('');
+  async function saveSprint() {
+    if (busy || name.trim().length<2 || (start && end && end<start)) return;
+    if(draftChange) {
+      const number=editing?.number ?? Math.max(0,...sprints.map(s=>s.number))+1;
+      if(number>999)return;
+      const record:Sprint={number,name:name.trim(),startDate:start || null,endDate:end || null,status:'PLANNED'};
+      draftChange(editing?sprints.map(s=>s.number===number?record:s):[...sprints,record]);setCreating(false);return;
+    }
+    if(workflow && await workflow.propose(editing?'SPRINT_EDIT':'SPRINT_CREATE',(editing?'Edit sprint ':'Create sprint ')+name.trim(),{name:name.trim(),...(editing?{sprintNumber:editing.number}:{}),startDate:start || null,dueDate:end || null},'Sprint submitted for approval.'))setCreating(false);
+  }
   const sorted=[...sprints].sort((a,b)=>order[a.status]-order[b.status] || a.number-b.number);
   const stories=items.filter(item=>item.itemType==='STORY');
   const label=(number:number|null|undefined)=>sprints.find(s=>s.number===number)?.name ?? 'Backlog';
@@ -128,18 +138,15 @@ export function SprintBacklog({filter,visibleIds,sprints,items,workflow,busy=fal
       </section>;
     })}
     {(workflow || draftChange) && creating && <PremiumComposeDialog open title={editing?'Edit sprint':'Create sprint'} eyebrow="" error={workflow?.error} onClose={()=>{if(!busy)setCreating(false);}}>
-      <form className="item-form" onSubmit={async e=>{e.preventDefault();if(name.trim().length<2 || (start && end && end<start))return;
-        if(draftChange) {
-          const number=editing?.number ?? Math.max(0,...sprints.map(s=>s.number))+1;
-          if(number>999)return;
-          const record:Sprint={number,name:name.trim(),startDate:start || null,endDate:end || null,status:'PLANNED'};
-          draftChange(editing?sprints.map(s=>s.number===number?record:s):[...sprints,record]);setCreating(false);return;
+      <div className="item-form" onKeyDown={e=>{
+        if(e.key==='Enter' && e.target instanceof HTMLInputElement && e.target.type==='text') {
+          e.preventDefault();e.stopPropagation();void saveSprint();
         }
-        if(workflow && await workflow.propose(editing?'SPRINT_EDIT':'SPRINT_CREATE',(editing?'Edit sprint ':'Create sprint ')+name.trim(),{name:name.trim(),...(editing?{sprintNumber:editing.number}:{}),startDate:start || null,dueDate:end || null},'Sprint submitted for approval.'))setCreating(false);}}>
+      }}>
         <div className="field-grid"><label className="wide">Sprint name<input required maxLength={200} minLength={2} value={name} onChange={e=>setName(e.target.value)}/></label>
         <label>Start date<SmartDatePicker ariaLabel="Sprint start date" modelValue={start} onChange={setStart}/></label>
         <label>End date<SmartDatePicker ariaLabel="Sprint end date" modelValue={end} min={start} onChange={setEnd}/></label></div>
-        <ActionButton variant="primary" type="submit" disabled={busy || name.trim().length<2 || Boolean(start && end && end<start)}>{workflow?'Submit sprint for approval':'Save sprint'}</ActionButton>
-      </form></PremiumComposeDialog>}
+        <ActionButton variant="primary" onClick={()=>void saveSprint()} disabled={busy || name.trim().length<2 || Boolean(start && end && end<start)}>{workflow?'Submit sprint for approval':'Save sprint'}</ActionButton>
+      </div></PremiumComposeDialog>}
   </section>;
 }
