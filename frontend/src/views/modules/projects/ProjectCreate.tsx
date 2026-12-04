@@ -1,5 +1,6 @@
 import { ActionButton } from '../../../components/ActionButton';
-import { CharterBacklogReview, AgileCharter, type AgileItem } from './AgileBacklog';
+import { CharterBacklogReview, AgileCharter, charterSprints, type AgileItem } from './AgileBacklog';
+import type { Sprint } from './SprintBacklog';
 import { ScheduleGrid } from './ScheduleGrid';
 import { SmartSelect } from '../../../components/SmartSelect';
 import { SearchField } from '../../../components/SearchField';
@@ -19,7 +20,7 @@ const liveMode = import.meta.env.VITE_USE_LIVE_API === 'true';
 const steps = ['Project info', 'Workflow & schedule', 'Review'];
 interface Member { id:string; name:string; department?:string; status:string }
 interface ProjectError { message: string; items?: string[]; title?: string }
-const blank = { backlog: [] as AgileItem[], legacyTimeline:false, team: [] as TeamAllocation[], timeline: [] as TimelineItem[], priority:'MEDIUM', status:'PLANNING', name: '', country: '', client: '', reference: '', description: '', method: 'KANBAN', startDate: '', endDate: '' };
+const blank = { backlog: [] as AgileItem[], sprints: undefined as Sprint[] | undefined, legacyTimeline:false, team: [] as TeamAllocation[], timeline: [] as TimelineItem[], priority:'MEDIUM', status:'PLANNING', name: '', country: '', client: '', reference: '', description: '', method: 'KANBAN', startDate: '', endDate: '' };
 interface Revision {
   id: string;
   kind: string;
@@ -145,6 +146,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
         setOriginal(request);
         setDraft({
           backlog:request.proposed?.setup?.backlog ?? [],
+          sprints:request.proposed?.setup?.sprints?.map(sprint=>({...sprint,status:'PLANNED'})),
           legacyTimeline:values.deliveryMethod !== 'WATERFALL' && Boolean(request.proposed?.setup?.timeline.length),
           team:request.proposed?.setup?.team ?? [], timeline:request.proposed?.setup?.timeline ?? [],
           priority:values.priority || 'MEDIUM', status:values.status || 'PLANNING', country: values.country || '', name: values.name || '', client: values.client || '', reference: match?.[1] || '',
@@ -165,10 +167,10 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   }, [revise]);
 
   useEffect(() => {
-    const dirty = [name, draft.country, client, reference, description].some(value => value.trim()) || startDate || endDate || method !== 'KANBAN' || draft.team.length || draft.timeline.length || draft.backlog.length;
+    const dirty = [name, draft.country, client, reference, description].some(value => value.trim()) || startDate || endDate || method !== 'KANBAN' || draft.team.length || draft.timeline.length || draft.backlog.length || draft.sprints?.length;
     setLeaveGuard(() => !submitting.current && (success || !dirty || draftSaved || window.confirm('Discard your unsaved project draft?')));
     return () => setLeaveGuard(undefined);
-  }, [name, draft.country, client, reference, description, startDate, endDate, method, draft.team, draft.timeline, draft.backlog, success, draftSaved, setLeaveGuard]);
+  }, [name, draft.country, client, reference, description, startDate, endDate, method, draft.team, draft.timeline, draft.backlog, draft.sprints, success, draftSaved, setLeaveGuard]);
 
   function update<K extends keyof typeof blank>(field: K, value: typeof blank[K]) {
     const next = { ...draft, [field]: value };
@@ -281,7 +283,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     try {
       const result = await api.post<{ data?: { id: string } }>('/reviews/operations', {
         kind: 'PROJECT_CREATE',
-        setup:{team:team.map(({userId,plannedHours,projectRole})=>({userId,plannedHours,projectRole})),timeline:includeTimeline ? draft.timeline : [], ...(agile ? {backlog:draft.backlog} : {})},
+        setup:{team:team.map(({userId,plannedHours,projectRole})=>({userId,plannedHours,projectRole})),timeline:includeTimeline ? draft.timeline : [], ...(agile ? {backlog:draft.backlog,sprints:(draft.sprints ?? charterSprints(draft.backlog,startDate)).map(({number,name,startDate,endDate})=>({number,name,startDate:startDate?.slice(0,10) ?? null,endDate:endDate?.slice(0,10) ?? null}))} : {})},
         ...(original ? { revisesRequestId: original.id } : {}),
         summary: 'Create project ' + name.trim(),
         values: {
@@ -442,7 +444,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
           </div>
           <span className="planning-status" aria-label={'Delivery method: '+deliveryMethodLabel(method)}>{deliveryMethodLabel(method)}</span>
           </header>
-          {agile && <AgileCharter teamView={<TeamPlan team={team} hours={false}/>} items={draft.backlog} start={startDate} onChange={items=>update('backlog',items)}/>}
+          {agile && <AgileCharter teamView={<TeamPlan team={team} hours={false}/>} items={draft.backlog} start={startDate} sprints={draft.sprints ?? charterSprints(draft.backlog,startDate)} onSprintsChange={sprints=>update('sprints',sprints)} onChange={items=>update('backlog',items)}/>}
           {agile && includeTimeline && draft.timeline.length>0 && <details className="agile-legacy"><summary>Previously scheduled work ({draft.timeline.length})</summary>
             <ScheduleGrid projectName={name} tasks={draft.timeline} team={team} view="List" edit={openTaskEditor}/></details>}
           {!agile && <ScheduleGrid views={<nav className="schedule-views" aria-label="Schedule views">
@@ -507,7 +509,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
             .filter(([,value])=>value).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
           <h3>Project team</h3>
           {draft.team.length ? <TeamPlan team={team} hours={includeTimeline}/> : <p>No team members assigned.</p>}
-          {agile && <CharterBacklogReview items={draft.backlog} start={startDate}/>}
+          {agile && <CharterBacklogReview items={draft.backlog} start={startDate} sprints={draft.sprints ?? charterSprints(draft.backlog,startDate)}/>}
           {includeTimeline && <><h3>Scheduled work</h3>
           {draft.timeline.length ? <TaskPlan items={draft.timeline} team={team}/> : <p>No activities planned.</p>}</>}
         </section>}

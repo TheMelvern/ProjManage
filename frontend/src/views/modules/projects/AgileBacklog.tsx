@@ -120,7 +120,7 @@ export function AgileBacklog({items, start, edit, actions, backlogActions, filte
           {expanded && group.stories.map(story=><tr className="agile-story-row" key={story.id}>
             <th scope="row"><div className="agile-story-name">{title(story)}{story.status && <small>{priorityLabel(story.status.replaceAll('_',' '))}</small>}</div></th>
             <td data-label="Priority">{priorityLabel(story.priority)}</td>
-            <td data-label="Sprint">{sprintLabel(story.sprintNumber)}</td>
+            <td data-label="Sprint">{records?.find(s=>s.number===story.sprintNumber)?.name ?? sprintLabel(story.sprintNumber)}</td>
             <td data-label="Points">{story.storyPoints===null ? 'Unestimated' : story.storyPoints+' pts'}</td>
           </tr>)}
         </tbody>;
@@ -143,7 +143,7 @@ export function StoryEstimate({points,sprint,setPoints,setSprint,sprintId,sprint
       onChange={e=>setSprint(e.target.value)}/>{sprintId && <FieldError fieldId={sprintId} message={sprintError}/>}</label>}</>;
 }
 
-function charterSprints(items:AgileItem[], start:string):Sprint[] {
+export function charterSprints(items:AgileItem[], start:string):Sprint[] {
   const numbers = new Set(items.flatMap(item=>item.itemType==='STORY' && item.sprintNumber!=null ? [item.sprintNumber] : []));
   if (!numbers.size) numbers.add(1);
   const firstDay = Date.parse(start.slice(0,10));
@@ -155,12 +155,12 @@ function charterSprints(items:AgileItem[], start:string):Sprint[] {
   });
 }
 
-export function CharterBacklogReview({items,start}:{items:AgileItem[];start:string}) {
-  return <div className="sprint-workspace"><AgileBacklog items={items} start={start}
-    sprintView={<SprintBacklog items={items} sprints={charterSprints(items,start)}/>}/></div>;
+export function CharterBacklogReview({items,start,sprints}:{items:AgileItem[];start:string;sprints:Sprint[]}) {
+  return <div className="sprint-workspace"><AgileBacklog items={items} start={start} records={sprints}
+    sprintView={<SprintBacklog items={items} sprints={sprints}/>}/></div>;
 }
 
-export function AgileCharter({items,start,onChange,teamView}:{teamView:ReactNode;items:AgileItem[];start:string;onChange:(items:AgileItem[])=>void}) {
+export function AgileCharter({items,start,onChange,teamView,sprints,onSprintsChange}:{teamView:ReactNode;items:AgileItem[];start:string;onChange:(items:AgileItem[])=>void;sprints:Sprint[];onSprintsChange:(sprints:Sprint[])=>void}) {
   const [draft,setDraft] = useState<AgileItem|null>(null);
   const [invalid,setInvalid] = useState(false);
   const fieldId = useId();
@@ -185,8 +185,8 @@ export function AgileCharter({items,start,onChange,teamView}:{teamView:ReactNode
   const nameError = invalid && (draft?.title.trim().length ?? 0)<2 ? 'Enter a title with at least 2 characters.' : undefined;
   const sprintError = invalid && draft?.sprintNumber != null && (!Number.isInteger(draft.sprintNumber) || draft.sprintNumber<1 || draft.sprintNumber>999) ? 'Enter a whole sprint number from 1 to 999.' : undefined;
   const addEpic = <ActionButton onClick={()=>add('EPIC')}>Add epic</ActionButton>;
-  return <><div className="sprint-workspace"><AgileBacklog teamView={teamView} items={items} start={start} edit={open}
-    sprintView={<SprintBacklog items={items} sprints={charterSprints(items,start)} edit={open} addStory={number=>add('STORY',number)}/>}
+  return <><div className="sprint-workspace"><AgileBacklog teamView={teamView} items={items} start={start} records={sprints} edit={open}
+    sprintView={<SprintBacklog items={items} sprints={sprints} draftChange={onSprintsChange} edit={open} addStory={number=>add('STORY',number)}/>}
     backlogActions={addEpic} actions={<div className="agile-actions">
     {addEpic}
     <ActionButton variant="primary" onClick={()=>add('STORY')}>Add story</ActionButton></div>}/></div>
@@ -204,6 +204,6 @@ export function AgileCharter({items,start,onChange,teamView}:{teamView:ReactNode
             onChange={value=>update({priority:String(value)})}/></label>
           <StoryEstimate points={String(draft.storyPoints ?? '')} sprint={String(draft.sprintNumber ?? '')}
             setPoints={value=>update({storyPoints:value==='' ? null : Number(value)})} setSprint={value=>update({sprintNumber:value==='' ? null : Number(value)})}
-            sprintId={fieldId+'-sprint'} sprintError={sprintError}/></>}
+            sprintOptions={[{value:'',label:'Backlog'},...sprints.map(s=>({value:String(s.number),label:s.name}))]} sprintId={fieldId+'-sprint'} sprintError={sprintError}/></>}
       </div></PremiumComposeDialog>}</>;
 }
