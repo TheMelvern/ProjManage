@@ -177,6 +177,10 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     if (field === 'startDate') {
       next.timeline = scheduleTasks(next.timeline.map(task=>task.start===startDate ? {...task,start:next.startDate} : task),next.startDate);
     }
+    persistDraft(next);
+  }
+
+  function persistDraft(next:typeof blank) {
     setDraft(next);
     if (!draftKey) return;
     try {
@@ -444,7 +448,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
           </div>
           <span className="planning-status" aria-label={'Delivery method: '+deliveryMethodLabel(method)}>{deliveryMethodLabel(method)}</span>
           </header>
-          {agile && <AgileCharter teamView={<TeamPlan team={team} hours={false}/>} items={draft.backlog} start={startDate} sprints={draft.sprints ?? charterSprints(draft.backlog,startDate)} onSprintsChange={sprints=>update('sprints',sprints)} onChange={items=>update('backlog',items)}/>}
+          {agile && <AgileCharter teamView={<TeamPlan team={team} hours={false}/>} items={draft.backlog} start={startDate} sprints={draft.sprints ?? charterSprints(draft.backlog,startDate)} onSprintsChange={sprints=>update('sprints',sprints)} onSprintRemove={number=>persistDraft({...draft,sprints:(draft.sprints ?? charterSprints(draft.backlog,startDate)).filter(s=>s.number!==number),backlog:draft.backlog.map(item=>item.sprintNumber===number?{...item,sprintNumber:null}:item)})} onChange={items=>update('backlog',items)}/>}
           {agile && includeTimeline && draft.timeline.length>0 && <details className="agile-legacy"><summary>Previously scheduled work ({draft.timeline.length})</summary>
             <ScheduleGrid projectName={name} tasks={draft.timeline} team={team} view="List" edit={openTaskEditor}/></details>}
           {!agile && <ScheduleGrid views={<nav className="schedule-views" aria-label="Schedule views">

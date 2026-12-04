@@ -160,7 +160,7 @@ export function CharterBacklogReview({items,start,sprints}:{items:AgileItem[];st
     sprintView={<SprintBacklog items={items} sprints={sprints}/>}/></div>;
 }
 
-export function AgileCharter({items,start,onChange,teamView,sprints,onSprintsChange}:{teamView:ReactNode;items:AgileItem[];start:string;onChange:(items:AgileItem[])=>void;sprints:Sprint[];onSprintsChange:(sprints:Sprint[])=>void}) {
+export function AgileCharter({items,start,onChange,teamView,sprints,onSprintsChange,onSprintRemove}:{teamView:ReactNode;items:AgileItem[];start:string;onChange:(items:AgileItem[])=>void;sprints:Sprint[];onSprintsChange:(sprints:Sprint[])=>void;onSprintRemove:(number:number)=>void}) {
   const [draft,setDraft] = useState<AgileItem|null>(null);
   const [invalid,setInvalid] = useState(false);
   const fieldId = useId();
@@ -186,7 +186,7 @@ export function AgileCharter({items,start,onChange,teamView,sprints,onSprintsCha
   const sprintError = invalid && draft?.sprintNumber != null && (!Number.isInteger(draft.sprintNumber) || draft.sprintNumber<1 || draft.sprintNumber>999) ? 'Enter a whole sprint number from 1 to 999.' : undefined;
   const addEpic = <ActionButton onClick={()=>add('EPIC')}>Add epic</ActionButton>;
   return <><div className="sprint-workspace"><AgileBacklog teamView={teamView} items={items} start={start} records={sprints} edit={open}
-    sprintView={<SprintBacklog items={items} sprints={sprints} draftChange={onSprintsChange} edit={open} addStory={number=>add('STORY',number)}/>}
+    sprintView={<SprintBacklog items={items} sprints={sprints} draftChange={onSprintsChange} draftRemove={onSprintRemove} edit={open} addStory={number=>add('STORY',number)}/>}
     backlogActions={addEpic} actions={<div className="agile-actions">
     {addEpic}
     <ActionButton variant="primary" onClick={()=>add('STORY')}>Add story</ActionButton></div>}/></div>

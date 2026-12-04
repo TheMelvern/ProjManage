@@ -19,6 +19,7 @@ interface Props {
   busy?:boolean; canCreate?:boolean;
   addStory?:(number:number|null)=>void; edit?:(item:AgileItem)=>void;
   draftChange?:(sprints:Sprint[])=>void;
+  draftRemove?:(number:number)=>void;
   workflow?:{
     pending:PendingReview[]; canUpdate:boolean; error:string;
     propose:(kind:string,summary:string,values:object,message:string)=>Promise<boolean>;
@@ -31,7 +32,7 @@ const lifecycle = {ACTIVE:'Active',PLANNED:'Planned',COMPLETED:'Completed'};
 const order = {ACTIVE:0,PLANNED:1,COMPLETED:2};
 const shortDate = (value:string) => new Date(value).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 
-export function SprintBacklog({filter,visibleIds,sprints,items,workflow,busy=false,canCreate=true,addStory,edit,draftChange}:Props) {
+export function SprintBacklog({filter,visibleIds,sprints,items,workflow,busy=false,canCreate=true,addStory,edit,draftChange,draftRemove}:Props) {
   const pending = workflow?.pending ?? [];
   const [query,setQuery]=useState('');
   const [collapsed,setCollapsed] = useState<ReadonlySet<number|null>>(new Set());
@@ -44,9 +45,10 @@ export function SprintBacklog({filter,visibleIds,sprints,items,workflow,busy=fal
     });
   }
   const [creating,setCreating]=useState(false);
+  const [confirmRemove,setConfirmRemove]=useState(false);
   const [editing,setEditing]=useState<Sprint|null>(null);
   function openForm(sprint:Sprint|null) {
-    setEditing(sprint);setName(sprint?.name ?? '');setStart(sprint?.startDate?.slice(0,10) ?? '');
+    setConfirmRemove(false);setEditing(sprint);setName(sprint?.name ?? '');setStart(sprint?.startDate?.slice(0,10) ?? '');
     setEnd(sprint?.endDate?.slice(0,10) ?? '');setCreating(true);
   }
   const [name,setName]=useState('');
@@ -146,6 +148,11 @@ export function SprintBacklog({filter,visibleIds,sprints,items,workflow,busy=fal
         <div className="field-grid"><label className="wide">Sprint name<input required maxLength={200} minLength={2} value={name} onChange={e=>setName(e.target.value)}/></label>
         <label>Start date<SmartDatePicker ariaLabel="Sprint start date" modelValue={start} onChange={setStart}/></label>
         <label>End date<SmartDatePicker ariaLabel="Sprint end date" modelValue={end} min={start} onChange={setEnd}/></label></div>
+        {draftRemove && editing && (confirmRemove ? <div>
+          <p>Remove this sprint? Any assigned stories will move to the backlog.</p>
+          <ActionButton onClick={()=>setConfirmRemove(false)}>Keep sprint</ActionButton>
+          <ActionButton variant="danger" onClick={()=>{draftRemove(editing.number);setCreating(false);}}>Confirm removal</ActionButton>
+        </div> : <ActionButton variant="danger" onClick={()=>setConfirmRemove(true)}>Remove sprint</ActionButton>)}
         <ActionButton variant="primary" onClick={()=>void saveSprint()} disabled={busy || name.trim().length<2 || Boolean(start && end && end<start)}>{workflow?'Submit sprint for approval':'Save sprint'}</ActionButton>
       </div></PremiumComposeDialog>}
   </section>;
