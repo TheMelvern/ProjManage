@@ -327,7 +327,11 @@ try {
   await page.getByRole('option',{name:'5',exact:true}).click();
   await page.getByRole('button',{name:'Save story'}).click();
   await agilePlan.getByRole('button',{name:'Epics',exact:true}).click();
-  const agileRow=agilePlan.getByRole('listitem').filter({hasText:'Verify an email address'});
+  const epicToggle=agilePlan.getByRole('button',{name:'Collapse Customer onboarding'});
+  await epicToggle.click();
+  await agilePlan.getByRole('button',{name:'Verify an email address'}).waitFor({state:'hidden'});
+  await agilePlan.getByRole('button',{name:'Expand Customer onboarding'}).click();
+  const agileRow=agilePlan.getByRole('row').filter({hasText:'Verify an email address'});
   await agileRow.getByText('Backlog',{exact:true}).waitFor();
   await agileRow.getByText('5 pts',{exact:true}).waitFor();
   await agileRow.getByRole('button',{name:'Verify an email address'}).click();
@@ -373,7 +377,7 @@ try {
   await liveStory.getByText('Changes submitted for independent approval.').waitFor();
   await approve('TASK_UPDATE','Verify an email address');
   await agilePage.reload();
-  await liveBacklog.getByRole('listitem').filter({hasText:'Verify an email address'}).getByText('Backlog',{exact:true}).waitFor();
+  await liveBacklog.getByRole('row').filter({hasText:'Verify an email address'}).getByText('Backlog',{exact:true}).waitFor();
   await liveBacklog.getByRole('button',{name:'Add story'}).click();
   const addStory = agilePage.getByRole('dialog',{name:'Add story'});
   assert.equal(await addStory.getByRole('textbox').count(),1);
@@ -382,7 +386,7 @@ try {
   await agilePage.getByText('Story submitted for independent approval.').waitFor();
   await approve('TASK_CREATE','Recover my account');
   await agilePage.reload();
-  const recoveryRow = liveBacklog.getByRole('listitem').filter({hasText:'Recover my account'});
+  const recoveryRow = liveBacklog.getByRole('row').filter({hasText:'Recover my account'});
   await recoveryRow.getByText('Unestimated').waitFor();
   await recoveryRow.getByText('Backlog',{exact:true}).waitFor();
   await recoveryRow.getByRole('button',{name:'Recover my account'}).click();

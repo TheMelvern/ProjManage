@@ -1,18 +1,15 @@
-.agile-plan { display: grid; gap: 12px; min-width: 0; color: var(--pmo-text); }
-.agile-tools, .agile-actions, .agile-group header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.agile-tools, .agile-group header { justify-content: space-between; }
-.agile-group, .agile-scroll { border: 1px solid var(--pmo-border); border-radius: 10px; overflow: hidden; }
-.agile-group header, .agile-group li, .agile-group p, .agile-empty { padding: 12px 16px; margin: 0; }
-.agile-group header, .agile-matrix th { background: var(--pmo-surface-alt, var(--pmo-surface)); }
-.agile-plan h3, .agile-group ul { padding: 0; margin: 0; }
-.agile-plan small, .agile-group li span, .agile-group p, .agile-empty { color: var(--pmo-muted); font-size: var(--pmo-type-caption); }
-.agile-group li { display: grid; align-items: baseline; gap: 12px; grid-template-columns: minmax(0,1fr) repeat(3,minmax(76px,auto)); border-top: 1px solid var(--pmo-border); }
 .agile-plan small { display: block; font-weight: normal; }
 .agile-plan .agile-title { color: var(--pmo-accent-ink); font: inherit; text-align: start; background: transparent; border: 0; padding: 0; cursor: pointer; overflow-wrap: anywhere; }
 .agile-description summary { cursor: pointer; }
 .agile-description p { white-space: pre-wrap; overflow-wrap: anywhere; font-weight: normal; padding: 6px 0; }
 .agile-title:hover { text-decoration: underline; }
-.agile-plan { gap: 0; }
+.agile-plan { display: grid; min-width: 0; gap: 0; color: var(--pmo-text); }
+.agile-tools, .agile-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.agile-tools { justify-content: space-between; }
+.agile-filter-actions { margin-inline-start: auto; }
+.agile-scroll { border: 1px solid var(--pmo-border); }
+.agile-plan small, .agile-empty { color: var(--pmo-muted); font-size: var(--pmo-type-caption); }
+.agile-empty { margin: 0; padding: 12px; }
 .agile-tools { border-bottom: 1px solid var(--pmo-border); gap: 6px; }
 .agile-tabs { display: flex; align-self: stretch; }
 .agile-tabs button { border: 0; border-bottom: 2px solid transparent; background: transparent; padding: 10px 14px; color: var(--pmo-muted); font: inherit; cursor: pointer; }
@@ -39,7 +36,22 @@
 .agile-card[data-priority=CRITICAL] { background: #b62e46; }
 .agile-card .agile-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .agile-plan .agile-matrix .agile-card small { flex: none; color: #fff; font-size: .85em; }
-.agile-group + .agile-group { margin-top: 8px; }
+.agile-plan .agile-register { table-layout: fixed; width: 100%; border-collapse: collapse; color: var(--pmo-text); }
+.agile-name-column { width: 52%; }
+.agile-register :is(th,td) { text-align: start; vertical-align: middle; border: 0; padding: 8px 12px; overflow-wrap: anywhere; }
+.agile-register thead th { color: var(--pmo-muted); font-size: var(--pmo-type-caption); border-bottom: 1px solid var(--pmo-border); }
+.agile-register .agile-epic-row th { padding: 4px 8px; background: var(--pmo-surface-alt); border-block: 1px solid var(--pmo-border); }
+.agile-epic-heading { display: flex; align-items: center; gap: 6px; min-height: 30px; }
+.agile-epic-heading small { flex-shrink: 0; max-width: 45%; }
+.agile-disclosure, .agile-disclosure-space { flex: 0 0 26px; width: 26px; }
+.agile-disclosure { display: grid; place-items: center; min-height: 28px; padding: 0; border: 0; background: transparent; color: var(--pmo-muted); cursor: pointer; }
+.agile-disclosure[aria-expanded=false] svg { transform: rotate(-90deg); }
+.agile-story-row th, .agile-story-row td { background: var(--pmo-surface); font-weight: normal; border-bottom: 1px solid var(--pmo-border); }
+.agile-story-row td { color: var(--pmo-muted); }
+.agile-register .agile-title { color: var(--pmo-text); }
+.agile-register .agile-title:hover { color: var(--pmo-accent-ink); }
+.agile-story-name { padding-inline-start: 32px; }
+
 .agile-legacy { margin-block-start: 12px; color: var(--pmo-muted); }
 .agile-legacy summary { cursor: pointer; }
 @media (max-width: 640px) {
@@ -52,7 +64,18 @@
 .agile-fields label { display: grid; gap: 6px; align-content: start; }
 .agile-fields .wide { grid-column: 1/-1; }
 @media (max-width: 640px) {
-  .agile-group li { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
-  .agile-group li > div { grid-column: 1/-1; }
   .agile-fields { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .agile-plan .agile-filters { flex-wrap: wrap; gap: 8px; }
+  .agile-filter-actions { flex-basis: 100%; margin: 0; }
+  .agile-register, .agile-register tbody, .agile-register tr, .agile-register :is(td,th) { display: block; }
+  .agile-register colgroup { display: none; }
+  .agile-register thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .agile-register .agile-story-row { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 8px 12px 8px 20px; border-bottom: 1px solid var(--pmo-border); gap: 4px 8px; }
+  .agile-register .agile-story-row :is(th,td) { padding: 0; border: 0; }
+  .agile-story-row th { grid-column: 1/-1; }
+  .agile-story-name { padding: 0; }
+  .agile-story-row td::before { content: attr(data-label); display: block; font-size: var(--pmo-type-caption); }
 }
