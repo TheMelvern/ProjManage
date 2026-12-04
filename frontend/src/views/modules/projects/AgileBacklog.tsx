@@ -5,6 +5,7 @@ import { SearchField } from '../../../components/SearchField';
 import { FieldError, fieldErrorProps } from '../../../components/FieldError';
 import { PremiumComposeDialog } from '../../../components/PremiumComposeDialog';
 import { SmartSelect } from '../../../components/SmartSelect';
+import { SprintBacklog, type Sprint } from './SprintBacklog';
 import './AgileBacklog.css';
 
 export interface AgileItem {
@@ -40,8 +41,8 @@ function estimate(items: AgileItem[]) {
   return total + ' pts' + (unsized ? ' · ' + unsized + ' unestimated' : '') + delivered;
 }
 
-export function AgileBacklog({items, start, edit, actions, filter, teamView, sprintView, records, initiallyTimeline=false}: {
-  items: AgileItem[]; start?: string; edit?: (item: AgileItem) => void; actions?: ReactNode; filter?: ReactNode; teamView?: ReactNode; sprintView?:ReactNode; records?:{number:number;name:string;startDate?:string|null}[]; initiallyTimeline?: boolean;
+export function AgileBacklog({items, start, edit, actions, backlogActions, filter, teamView, sprintView, records, initiallyTimeline=false}: {
+  items: AgileItem[]; start?: string; edit?: (item: AgileItem) => void; actions?: ReactNode; backlogActions?: ReactNode; filter?: ReactNode; teamView?: ReactNode; sprintView?:ReactNode; records?:{number:number;name:string;startDate?:string|null}[]; initiallyTimeline?: boolean;
 }) {
   const [view,setView] = useState(sprintView ? 'backlog' : initiallyTimeline ? 'timeline' : 'epics');
   const [query,setQuery] = useState('');
@@ -74,7 +75,7 @@ export function AgileBacklog({items, start, edit, actions, filter, teamView, spr
       <button type="button" aria-pressed={view==='epics'} onClick={()=>setView('epics')}>Epics</button>
       <button type="button" aria-pressed={view==='timeline'} onClick={()=>setView('timeline')}>Timeline</button>
       {teamView && <button type="button" aria-pressed={view==='team'} onClick={()=>setView('team')}>Team</button>}
-    </nav>{(sprintView || view==='team') && actions}</div>
+    </nav>{(sprintView || view==='team') && (view==='backlog' ? backlogActions ?? actions : actions)}</div>
     {view==='backlog' ? sprintView : view==='team' ? teamView : <>
     <div className="agile-filters"><SearchField aria-label="Search epics and stories" placeholder="Search" value={query} onChange={e=>setQuery(e.target.value)}/>
       <SmartSelect ariaLabel="Filter by priority" modelValue={priority} options={[{value:'',label:'Priority'},...priorities.map(value=>({value,label:priorityLabel(value)}))]} onChange={v=>setPriority(String(v))}/>
@@ -142,6 +143,23 @@ export function StoryEstimate({points,sprint,setPoints,setSprint,sprintId,sprint
       onChange={e=>setSprint(e.target.value)}/>{sprintId && <FieldError fieldId={sprintId} message={sprintError}/>}</label>}</>;
 }
 
+function charterSprints(items:AgileItem[], start:string):Sprint[] {
+  const numbers = new Set(items.flatMap(item=>item.itemType==='STORY' && item.sprintNumber!=null ? [item.sprintNumber] : []));
+  if (!numbers.size) numbers.add(1);
+  const firstDay = Date.parse(start.slice(0,10));
+  return [...numbers].sort((a,b)=>a-b).map(number=>{
+    const sprintStart = firstDay + (number-1)*14*86400000;
+    return {number, name:'Sprint '+number, status:'PLANNED',
+      startDate:Number.isFinite(sprintStart) ? new Date(sprintStart).toISOString() : null,
+      endDate:Number.isFinite(sprintStart) ? new Date(sprintStart+13*86400000).toISOString() : null};
+  });
+}
+
+export function CharterBacklogReview({items,start}:{items:AgileItem[];start:string}) {
+  return <div className="sprint-workspace"><AgileBacklog items={items} start={start}
+    sprintView={<SprintBacklog items={items} sprints={charterSprints(items,start)}/>}/></div>;
+}
+
 export function AgileCharter({items,start,onChange,teamView}:{teamView:ReactNode;items:AgileItem[];start:string;onChange:(items:AgileItem[])=>void}) {
   const [draft,setDraft] = useState<AgileItem|null>(null);
   const [invalid,setInvalid] = useState(false);
@@ -149,8 +167,8 @@ export function AgileCharter({items,start,onChange,teamView}:{teamView:ReactNode
   const story = draft?.itemType === 'STORY';
   const existing = items.some(item=>item.id===draft?.id);
   function open(item: AgileItem) {setInvalid(false);setDraft({...item});}
-  function add(itemType: AgileItem['itemType']) {
-    open({id:crypto.randomUUID(),itemType,title:'',description:'',priority:'MEDIUM',parentId:null,storyPoints:null,sprintNumber:null});
+  function add(itemType: AgileItem['itemType'], sprintNumber:number|null=null) {
+    open({id:crypto.randomUUID(),itemType,title:'',description:'',priority:'MEDIUM',parentId:null,storyPoints:null,sprintNumber});
   }
   function update(change: Partial<AgileItem>) {if (draft) setDraft({...draft,...change});}
   function save() {
@@ -166,9 +184,12 @@ export function AgileCharter({items,start,onChange,teamView}:{teamView:ReactNode
   }
   const nameError = invalid && (draft?.title.trim().length ?? 0)<2 ? 'Enter a title with at least 2 characters.' : undefined;
   const sprintError = invalid && draft?.sprintNumber != null && (!Number.isInteger(draft.sprintNumber) || draft.sprintNumber<1 || draft.sprintNumber>999) ? 'Enter a whole sprint number from 1 to 999.' : undefined;
-  return <><AgileBacklog initiallyTimeline teamView={teamView} items={items} start={start} edit={open} actions={<div className="agile-actions">
-    <ActionButton onClick={()=>add('EPIC')}>Add epic</ActionButton>
-    <ActionButton variant="primary" onClick={()=>add('STORY')}>Add story</ActionButton></div>}/>
+  const addEpic = <ActionButton onClick={()=>add('EPIC')}>Add epic</ActionButton>;
+  return <><div className="sprint-workspace"><AgileBacklog teamView={teamView} items={items} start={start} edit={open}
+    sprintView={<SprintBacklog items={items} sprints={charterSprints(items,start)} edit={open} addStory={number=>add('STORY',number)}/>}
+    backlogActions={addEpic} actions={<div className="agile-actions">
+    {addEpic}
+    <ActionButton variant="primary" onClick={()=>add('STORY')}>Add story</ActionButton></div>}/></div>
     {draft && <PremiumComposeDialog open placement="end" title={(existing?'Edit ':'Add ')+(story?'story':'epic')} eyebrow="" onClose={()=>setDraft(null)}
       footer={<>{existing && <ActionButton variant="danger" onClick={()=>{
         onChange(items.filter(item=>item.id!==draft.id).map(item=>item.parentId===draft.id ? {...item,parentId:null} : item));setDraft(null);

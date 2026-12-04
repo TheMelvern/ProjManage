@@ -1,5 +1,5 @@
 import { ActionButton } from '../../../components/ActionButton';
-import { AgileBacklog, AgileCharter, type AgileItem } from './AgileBacklog';
+import { CharterBacklogReview, AgileCharter, type AgileItem } from './AgileBacklog';
 import { ScheduleGrid } from './ScheduleGrid';
 import { SmartSelect } from '../../../components/SmartSelect';
 import { SearchField } from '../../../components/SearchField';
@@ -507,7 +507,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
             .filter(([,value])=>value).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
           <h3>Project team</h3>
           {draft.team.length ? <TeamPlan team={team} hours={includeTimeline}/> : <p>No team members assigned.</p>}
-          {agile && <AgileBacklog items={draft.backlog} start={startDate}/>}
+          {agile && <CharterBacklogReview items={draft.backlog} start={startDate}/>}
           {includeTimeline && <><h3>Scheduled work</h3>
           {draft.timeline.length ? <TaskPlan items={draft.timeline} team={team}/> : <p>No activities planned.</p>}</>}
         </section>}

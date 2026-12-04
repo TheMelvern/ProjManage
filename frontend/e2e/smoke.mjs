@@ -294,6 +294,17 @@ try {
   const scheduleTools=page.getByRole('group',{name:'Schedule tools'});
   const scheduleControls=page.locator('.schedule-controls');
   const agilePlan=page.getByRole('region',{name:'Agile planning'});
+  const draftBoard=agilePlan.getByRole('region',{name:'Sprint backlog'});
+  const draftSprint=draftBoard.getByRole('region',{name:'Sprint 1',exact:true});
+  await draftSprint.getByRole('button',{name:'Add story'}).click();
+  await page.getByLabel('Story title').fill('Draft sprint assignment');
+  await page.getByRole('button',{name:'Save story'}).click();
+  await draftSprint.getByRole('button',{name:'Draft sprint assignment'}).click();
+  assert.equal(await page.getByLabel('Sprint number').inputValue(),'1');
+  await page.getByRole('button',{name:'Remove story'}).click();
+  await draftBoard.getByRole('region',{name:'Backlog',exact:true}).getByRole('button',{name:'Add story'}).waitFor();
+  assert.equal(await draftBoard.getByRole('button',{name:'Start sprint'}).count(),0);
+  await agilePlan.getByRole('button',{name:'Timeline',exact:true}).click();
   await agilePlan.getByRole('columnheader',{name:'Epic ID'}).waitFor();
   await page.mouse.move(0,0);
   const actionStyle = button => button.evaluate(el => {
