@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Icon } from '../../../components/Icon';
 import { ActionButton } from '../../../components/ActionButton';
 import { PremiumComposeDialog } from '../../../components/PremiumComposeDialog';
 import { SmartDatePicker } from '../../../components/SmartDatePicker';
@@ -12,6 +13,7 @@ export interface PendingReview {
   proposed:{targetId?:string; values:{itemType?:string; title?:string; name?:string; sprintNumber?:number|null}};
 }
 interface Props {
+  filter:ReactNode;
   visibleIds?:ReadonlySet<string>;
   sprints:Sprint[]; items:AgileItem[]; pending:PendingReview[]; busy:boolean;
   canCreate:boolean; canUpdate:boolean; error:string;
@@ -20,12 +22,22 @@ interface Props {
   link:(path:string)=>string;
 }
 
+const statusLabels:Record<string,string> = {TODO:'To do',IN_PROGRESS:'In progress',BLOCKED:'Blocked',DONE:'Done'};
 const lifecycle = {ACTIVE:'Active',PLANNED:'Planned',COMPLETED:'Completed'};
 const order = {ACTIVE:0,PLANNED:1,COMPLETED:2};
 const shortDate = (value:string) => new Date(value).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 
-export function SprintBacklog({visibleIds,sprints,items,pending,busy,canCreate,canUpdate,error,addStory,edit,propose,link}:Props) {
+export function SprintBacklog({filter,visibleIds,sprints,items,pending,busy,canCreate,canUpdate,error,addStory,edit,propose,link}:Props) {
   const [query,setQuery]=useState('');
+  const [collapsed,setCollapsed] = useState<ReadonlySet<number|null>>(new Set());
+  function toggleGroup(number:number|null) {
+    setCollapsed(current=>{
+      const next=new Set(current);
+      if (next.has(number)) next.delete(number);
+      else next.add(number);
+      return next;
+    });
+  }
   const [creating,setCreating]=useState(false);
   const [editing,setEditing]=useState<Sprint|null>(null);
   function openForm(sprint:Sprint|null) {
@@ -41,8 +53,9 @@ export function SprintBacklog({visibleIds,sprints,items,pending,busy,canCreate,c
   const matches=(title:string)=>title.toLowerCase().includes(query.trim().toLowerCase());
   const pendingLink=(review:PendingReview,text:string)=><a key={review.id} className="sprint-pending" href={link('/projects/approvals/'+review.id)}>{text} · Pending approval</a>;
   return <section className="sprint-backlog" aria-label="Sprint backlog">
-    <div className="sprint-tools"><SearchField aria-label="Search sprint backlog" placeholder="Search stories" value={query} onChange={e=>setQuery(e.target.value)}/>
-      <ActionButton disabled={!canCreate || busy} onClick={()=>openForm(null)}>Create sprint</ActionButton></div>
+    <div className="sprint-tools"><SearchField aria-label="Search sprint backlog" placeholder="Search backlog" value={query} onChange={e=>setQuery(e.target.value)}/>
+      {filter}
+    </div>
     {pending.filter(r=>r.kind==='SPRINT_CREATE').map(r=>pendingLink(r,r.summary))}
     {[...sorted.filter(s=>s.status!=='COMPLETED'),null,...sorted.filter(s=>s.status==='COMPLETED')].map(sprint=>{
       const number=sprint?.number ?? null;
@@ -50,22 +63,62 @@ export function SprintBacklog({visibleIds,sprints,items,pending,busy,canCreate,c
       const shown=assigned.filter(story=>(!visibleIds || visibleIds.has(story.id)) && matches(story.title));
       const additions=pending.filter(r=>r.kind==='TASK_CREATE' && r.proposed.values.itemType==='STORY' && (r.proposed.values.sprintNumber ?? null)===number);
       const transition=pending.filter(r=>r.kind.startsWith('SPRINT_') && r.proposed.values.sprintNumber===number);
-      const points=assigned.reduce((sum,s)=>sum+(s.storyPoints ?? 0),0);
-      const unestimated=assigned.filter(s=>s.storyPoints===null).length;
+      const estimates = [
+        {label:'To do', tone:'TODO', points:0},
+        {label:'In progress or blocked', tone:'IN_PROGRESS', points:0},
+        {label:'Done', tone:'DONE', points:0},
+      ];
+      for (const story of assigned) {
+        const bucket = story.status==='DONE' ? 2 : story.status==='IN_PROGRESS' || story.status==='BLOCKED' ? 1 : 0;
+        estimates[bucket].points += story.storyPoints ?? 0;
+      }
+      const unestimated = assigned.filter(story=>story.storyPoints===null).length;
+      const expanded = !collapsed.has(number);
+      const pendingStories = additions.length + pending.filter(review=>review.kind==='TASK_UPDATE' && assigned.some(story=>story.id===review.proposed.targetId)).length;
+      const visibleAdditions = visibleIds ? [] : additions.filter(r=>matches(r.proposed.values.title ?? ''));
       const sectionName=sprint?.name ?? 'Backlog';
       return <section key={number ?? 'backlog'} className="sprint-group" aria-label={sectionName}>
-        <header><div><h3>{sectionName}</h3><small>{sprint && lifecycle[sprint.status]+' · '}{assigned.length} {assigned.length===1?'story':'stories'} · {points} pts{unestimated>0 && ' · '+unestimated+' unestimated'}</small>
-          {sprint && (sprint.startDate || sprint.endDate) && <small>{sprint.startDate && shortDate(sprint.startDate)}{sprint.startDate && sprint.endDate && ' – '}{sprint.endDate && shortDate(sprint.endDate)}</small>}</div>
-          {sprint && sprint.status!=='COMPLETED' && <div className="sprint-actions"><ActionButton disabled={busy || !canUpdate || transition.length>0} onClick={()=>openForm(sprint)}>Edit sprint</ActionButton><ActionButton disabled={busy || !canUpdate || transition.length>0 || (sprint.status==='PLANNED' && sprints.some(s=>s.status==='ACTIVE'))}
-            onClick={()=>void propose(sprint.status==='ACTIVE'?'SPRINT_COMPLETE':'SPRINT_START',(sprint.status==='ACTIVE'?'Complete ':'Start ')+sectionName+(sprint.status==='ACTIVE'?' and return unfinished stories to backlog':''),{sprintNumber:number},'Sprint change submitted for approval.')}>
-            {sprint.status==='ACTIVE'?'Complete sprint':'Start sprint'}</ActionButton></div>}</header>
-        {sprint?.status==='ACTIVE' && <small className="sprint-completion-note">Completing this sprint returns unfinished stories to the backlog after approval.</small>}
+        <header className="sprint-heading">
+          <h3><button type="button" aria-expanded={expanded} onClick={()=>toggleGroup(number)}>
+            <Icon name={expanded?'expand_more':'chevron_right'}/>{sectionName}
+          </button></h3>
+          {sprint && <span className="sprint-dates">{[sprint.startDate,sprint.endDate].filter((v):v is string=>Boolean(v)).map(shortDate).join(' – ')}</span>}
+          <span className="sprint-count" title={unestimated+' unestimated'}>{sprint && lifecycle[sprint.status]+' · '}{assigned.length} {assigned.length===1?'story':'stories'}</span>
+          {!expanded && pendingStories>0 && <span className="sprint-count">{pendingStories} pending approval</span>}
+          <div className="sprint-actions">
+            <div className="sprint-estimates" aria-label="Approved story points">{estimates.map(({label,tone,points})=>
+              <span key={tone} data-tone={tone} title={label+' · '+points+' pts'} aria-label={label+' · '+points+' points'}>{points}</span>)}</div>
+            {!sprint && <ActionButton size="compact" disabled={!canCreate || busy} onClick={()=>openForm(null)}>Create sprint</ActionButton>}
+            {sprint && sprint.status!=='COMPLETED' && <>
+              <ActionButton size="compact" disabled={busy || !canUpdate || transition.length>0 || (sprint.status==='PLANNED' && sprints.some(s=>s.status==='ACTIVE'))}
+                title={sprint.status==='ACTIVE'?'After approval, unfinished stories return to the backlog.':undefined}
+                onClick={()=>void propose(sprint.status==='ACTIVE'?'SPRINT_COMPLETE':'SPRINT_START',(sprint.status==='ACTIVE'?'Complete ':'Start ')+sectionName+(sprint.status==='ACTIVE'?' and return unfinished stories to backlog':''),{sprintNumber:number},'Sprint change submitted for approval.')}>
+                {sprint.status==='ACTIVE'?'Complete sprint':'Start sprint'}</ActionButton>
+              <ActionButton size="compact" aria-label="Edit sprint" title="Edit sprint" disabled={busy || !canUpdate || transition.length>0} onClick={()=>openForm(sprint)}><Icon name="edit"/></ActionButton>
+            </>}
+          </div>
+        </header>
         {transition.map(r=>pendingLink(r,r.summary))}
-        {shown.map(story=><div className="sprint-story" key={story.id}><button type="button" className="agile-title" onClick={()=>edit(story)}>{story.title}</button>
-          <span>{story.status?.replaceAll('_',' ').toLowerCase()}</span><span>{story.storyPoints===null?'Unestimated':story.storyPoints+' pts'}</span>
-          {pending.filter(r=>r.kind==='TASK_UPDATE' && r.proposed.targetId===story.id).map(r=>pendingLink(r,'sprintNumber' in r.proposed.values?'Move to '+label(r.proposed.values.sprintNumber):'Story change'))}</div>)}
-        {!visibleIds && additions.filter(r=>matches(r.proposed.values.title ?? '')).map(r=>pendingLink(r,r.proposed.values.title || r.summary))}
-        {sprint?.status!=='COMPLETED' && <footer><ActionButton disabled={busy || !canCreate} onClick={()=>addStory(number)}>Add story</ActionButton></footer>}
+        {expanded && <>
+          {shown.length>0 && <div className="sprint-rows">{shown.map(story=>{
+            const epic=items.find(item=>item.itemType==='EPIC' && item.id===story.parentId);
+            const assignee=story.assigneeName;
+            return <div className="sprint-story" key={story.id}>
+              <button type="button" className="sprint-story-title" aria-label={story.title} onClick={()=>edit(story)}>
+                <span className="sprint-story-mark" aria-hidden="true"/><span className="sprint-key" title={story.id}>{story.id.slice(0,8).toUpperCase()}</span><span>{story.title}</span>
+              </button>
+              {epic && <span className="sprint-epic" title={epic.title}>{epic.title}</span>}
+              <span className="sprint-status" data-tone={story.status}>{statusLabels[story.status ?? 'TODO'] ?? story.status}</span>
+              <span className="sprint-due">{story.dueDate && shortDate(story.dueDate)}</span>
+              <span className="sprint-points" title={story.storyPoints===null?'Unestimated':story.storyPoints+' story points'}>{story.storyPoints ?? '–'}</span>
+              <span className="sprint-avatar" title={assignee ?? 'Unassigned'} aria-label={assignee ?? 'Unassigned'}>{assignee ? assignee.split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase() : <Icon name="person_outline"/>}</span>
+              {pending.filter(r=>r.kind==='TASK_UPDATE' && r.proposed.targetId===story.id).map(r=>pendingLink(r,'sprintNumber' in r.proposed.values?'Move to '+label(r.proposed.values.sprintNumber):'Story change'))}
+            </div>;
+          })}</div>}
+          {!shown.length && !visibleAdditions.length && <p className="sprint-empty">{query.trim() || visibleIds ? 'No matching stories.' : 'No stories in '+(sprint?'this sprint.':'the backlog.')}</p>}
+          {visibleAdditions.map(r=>pendingLink(r,r.proposed.values.title || r.summary))}
+          {sprint?.status!=='COMPLETED' && <button type="button" className="sprint-create" aria-label="Add story" disabled={busy || !canCreate} onClick={()=>addStory(number)}><Icon name="add"/>Add story</button>}
+        </>}
       </section>;
     })}
     {creating && <PremiumComposeDialog open title={editing?'Edit sprint':'Create sprint'} eyebrow="" error={error} onClose={()=>{if(!busy)setCreating(false);}}>

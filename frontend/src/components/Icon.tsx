@@ -1,4 +1,5 @@
 const paths: Readonly<Partial<Record<string, string>>> = {
+  person_outline: 'M15.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2',
   person_add: 'M13.5 7.4a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM15.5 3.5a4 4 0 0 1 0 7.8M2 21v-2a4 4 0 0 1 4-4h7M19 14.8v6.4m-3.2-3.2h6.4',
   side_panel: 'M4 4h16v16H4zM9 4v16',
   help_outline: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-12-2a3 3 0 1 1 5 2.2c-1.2.8-2 1.1-2 2.8m0 2v.1',

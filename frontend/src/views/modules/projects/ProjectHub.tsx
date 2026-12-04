@@ -129,6 +129,7 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
   const agile = project?.deliveryMethod !== 'WATERFALL';
   const workspaceTabs = tabs.filter(([key])=>!agile || (key!=='waterfall' && key!=='timeline'));
   const view = workspaceTabs.find(([key]) => key === viewQuery)?.[0] ?? (agile ? 'backlog' : 'waterfall');
+  const agileBacklog = agile && view === 'backlog';
   const hours = entries.reduce((sum, entry) => sum + Number(entry.hours), 0);
   const progressItems = agile ? tasks.filter(task=>task.itemType==='STORY') : tasks;
   const progress = progressItems.length ? Math.round(100 * progressItems.filter(task=>task.status==='DONE').length/progressItems.length) : 0;
@@ -136,7 +137,8 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
   const visible = onlyOverdue ? tasks.filter(task => task.dueDate && stamp(task.dueDate) < Date.now() && task.status !== 'DONE') : tasks;
   const agileItems: AgileItem[] = tasks.flatMap(task => task.itemType === 'EPIC' || task.itemType === 'STORY' ? [{
     id:task.id, title:task.title, itemType:task.itemType, description:task.description || '', priority:task.priority || 'MEDIUM',
-    parentId:task.parentId ?? null, storyPoints:task.storyPoints ?? null, sprintNumber:task.sprintNumber ?? null, status:task.status
+    parentId:task.parentId ?? null, storyPoints:task.storyPoints ?? null, sprintNumber:task.sprintNumber ?? null, status:task.status,
+    dueDate:task.dueDate, assigneeName:task.assigneeId ? project?.teamPlan?.find(member=>member.userId===task.assigneeId)?.name || 'Assigned team member' : undefined
   }] : []);
   const dated: Task[] = [
     ...(project && (project.startDate || project.targetEndDate) ? [{
@@ -290,6 +292,7 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
     </article>;
   }
 
+  const overdueFilter = <ActionButton size="compact" aria-pressed={onlyOverdue} onClick={()=>patchQuery({work:onlyOverdue ? undefined : 'overdue'})}><Icon name="tune"/>Overdue only</ActionButton>;
   return <main className="hub operational-page">
     <header className="hub-header operational-heading">
       <div><a href={link('/projects')} className="back"><Icon name="arrow_back" /> Project Delivery</a>
@@ -304,12 +307,12 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
     {notice && <><p className="alert" role="status">{notice}</p>
       <div className="work-actions"><a className="pmo-control quiet" href={link('/projects/approvals?scope=MINE')}>Track submitted changes</a></div></>}
     {loading ? <p role="status">Loading project workspace…</p> : project && <>
-      <section className="insights">
+      {!agileBacklog && <section className="insights">
         <article><small>Delivery method</small><strong>{deliveryMethodLabel(project.deliveryMethod)}</strong></article>
         <article><small>Work items</small><strong>{tasks.length}</strong></article>
         <article><small>{agile?'Stories completed':'Completed'}</small><strong>{progressItems.length ? progress+'%' : '—'}</strong><progress aria-label={agile?'Stories completed':'Tasks completed'} value={progress} max={100}/></article>
         <article><small>Approved time</small><strong>{hours.toFixed(1)} h</strong></article>
-      </section>
+      </section>}
       <nav className="hub-tabs" aria-label="Project workspace views">{workspaceTabs.map(([key, label]) => <button key={key} type="button"
         className={view === key ? 'active' : undefined} aria-pressed={view === key} onClick={() => patchQuery({ view: key })}>{label}</button>)}</nav>
       {view === 'info' && <section className="panel">
@@ -356,11 +359,11 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
             })}
           </div>}
       </section>}
-      {(view === 'backlog' || view === 'waterfall') && <section className="panel">
-        <div className="section-title"><div>
+      {(view === 'backlog' || view === 'waterfall') && <section className={agileBacklog ? "sprint-workspace" : "panel"}>
+        {!agileBacklog && <div className="section-title"><div>
           <h2>{view === 'backlog' ? 'Work item backlog' : 'Waterfall delivery phases'}</h2>
           <p className="hint">Epics, stories, tasks, bugs and milestones use one approved work-item register.</p>
-        </div><ActionButton variant="primary" disabled={!can('tasks.create')} onClick={() => setShowCreate(current => !current)}>{showCreate ? 'Close creation' : '+ New work item'}</ActionButton></div>
+        </div><ActionButton variant="primary" disabled={!can('tasks.create')} onClick={() => setShowCreate(current => !current)}>{showCreate ? 'Close creation' : '+ New work item'}</ActionButton></div>}
         <PremiumComposeDialog open={showCreate && can('tasks.create')} title="Create a work item" eyebrow="PROJECTS / NEW WORK"
           description="Describe the outcome, set delivery details, and submit it for independent approval." error={error}
           onClose={() => { if (!busy) setShowCreate(false); }}>
@@ -370,8 +373,8 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
           </form>
         </PremiumComposeDialog>
         {view === 'backlog' ? <div className="backlog">
-          <div className="work-actions"><ActionButton aria-pressed={onlyOverdue}
-            onClick={() => patchQuery({ work: onlyOverdue ? undefined : 'overdue' })}>Overdue only</ActionButton></div>
+          {!agile && <div className="work-actions"><ActionButton aria-pressed={onlyOverdue}
+            onClick={() => patchQuery({ work: onlyOverdue ? undefined : 'overdue' })}>Overdue only</ActionButton></div>}
           {agile && storyTitle !== null && <PremiumComposeDialog open title="Add story" eyebrow={project.sprints.find(s=>s.number===storySprint)?.name ?? 'Backlog'} error={error}
             onClose={()=>{if (!busy) setStoryTitle(null);}}>
             <form className="item-form" onSubmit={submitStory}>
@@ -382,8 +385,9 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
             </form>
           </PremiumComposeDialog>}
           {agile && <AgileBacklog items={onlyOverdue ? agileItems.filter(item=>visible.some(task=>task.id===item.id)) : agileItems} records={project.sprints} start={project.startDate}
+            filter={overdueFilter} actions={<ActionButton size="compact" variant="primary" disabled={!can('tasks.create')} onClick={()=>setShowCreate(true)}><Icon name="add"/>New work item</ActionButton>}
             edit={item=>{const task=tasks.find(task=>task.id===item.id);if(task)openDetails(task);}}
-            sprintView={<SprintBacklog visibleIds={onlyOverdue ? new Set(visible.map(task=>task.id)) : undefined} sprints={project.sprints} items={agileItems} pending={pending} busy={busy} error={error} link={link}
+            sprintView={<SprintBacklog filter={overdueFilter} visibleIds={onlyOverdue ? new Set(visible.map(task=>task.id)) : undefined} sprints={project.sprints} items={agileItems} pending={pending} busy={busy} error={error} link={link}
               canCreate={can('tasks.create')} canUpdate={can('tasks.update')} propose={propose}
               edit={item=>{const task=tasks.find(task=>task.id===item.id);if(task)openDetails(task);}}
               addStory={number=>{setError('');setNotice('');setStorySprint(number);setStoryTitle('');}}/>}/>}

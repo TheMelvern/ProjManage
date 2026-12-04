@@ -17,6 +17,8 @@ export interface AgileItem {
   storyPoints: number | null;
   sprintNumber: number | null;
   status?: string;
+  dueDate?: string;
+  assigneeName?: string;
 }
 const priorities = ['CRITICAL','HIGH','MEDIUM','LOW'];
 const priorityLabel = (value: string) => value.slice(0,1) + value.slice(1).toLowerCase();
@@ -38,8 +40,8 @@ function estimate(items: AgileItem[]) {
   return total + ' pts' + (unsized ? ' · ' + unsized + ' unestimated' : '') + delivered;
 }
 
-export function AgileBacklog({items, start, edit, actions, teamView, sprintView, records, initiallyTimeline=false}: {
-  items: AgileItem[]; start?: string; edit?: (item: AgileItem) => void; actions?: ReactNode; teamView?: ReactNode; sprintView?:ReactNode; records?:{number:number;name:string;startDate?:string|null}[]; initiallyTimeline?: boolean;
+export function AgileBacklog({items, start, edit, actions, filter, teamView, sprintView, records, initiallyTimeline=false}: {
+  items: AgileItem[]; start?: string; edit?: (item: AgileItem) => void; actions?: ReactNode; filter?: ReactNode; teamView?: ReactNode; sprintView?:ReactNode; records?:{number:number;name:string;startDate?:string|null}[]; initiallyTimeline?: boolean;
 }) {
   const [view,setView] = useState(sprintView ? 'backlog' : initiallyTimeline ? 'timeline' : 'epics');
   const [query,setQuery] = useState('');
@@ -72,14 +74,15 @@ export function AgileBacklog({items, start, edit, actions, teamView, sprintView,
       <button type="button" aria-pressed={view==='epics'} onClick={()=>setView('epics')}>Epics</button>
       <button type="button" aria-pressed={view==='timeline'} onClick={()=>setView('timeline')}>Timeline</button>
       {teamView && <button type="button" aria-pressed={view==='team'} onClick={()=>setView('team')}>Team</button>}
-    </nav>{view==='team' && actions}</div>
+    </nav>{(sprintView || view==='team') && actions}</div>
     {view==='backlog' ? sprintView : view==='team' ? teamView : <>
     <div className="agile-filters"><SearchField aria-label="Search epics and stories" placeholder="Search" value={query} onChange={e=>setQuery(e.target.value)}/>
       <SmartSelect ariaLabel="Filter by priority" modelValue={priority} options={[{value:'',label:'Priority'},...priorities.map(value=>({value,label:priorityLabel(value)}))]} onChange={v=>setPriority(String(v))}/>
       {view==='timeline' && lastSprint>8 && <div className="agile-paging">
         <ActionButton disabled={firstSprint===1} onClick={()=>setFirstSprint(firstSprint-8)}>Previous sprints</ActionButton>
         <ActionButton disabled={firstSprint+8>lastSprint} onClick={()=>setFirstSprint(firstSprint+8)}>Next sprints</ActionButton></div>}
-      {actions && <div className="agile-filter-actions">{actions}</div>}
+      {filter}
+      {actions && !sprintView && <div className="agile-filter-actions">{actions}</div>}
     </div>
     {view==='timeline' ? <div className="agile-scroll" tabIndex={0} role="region" aria-label="Epic and sprint timeline">
       <table className="agile-matrix"><thead><tr><th scope="col">Epic ID</th><th scope="col">Summary</th>{sprints.map(n=>
