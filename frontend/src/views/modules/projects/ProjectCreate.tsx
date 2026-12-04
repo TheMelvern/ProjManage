@@ -75,6 +75,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   const [draftSaved, setDraftSaved] = useState(draft !== blank);
   const { name, client, reference, description, method, startDate, endDate } = draft;
   const [chooseApproach,setChooseApproach]=useState(false);
+  const [approachChoice,setApproachChoice]=useState<PlanningApproach|''>('');
   const [showList,setShowList] = useState(false);
   const agile = method !== 'WATERFALL';
   const includeTimeline = !agile || draft.legacyTimeline;
@@ -258,6 +259,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     setStep(0);
     setShowList(false);
     setChooseApproach(false);
+    setApproachChoice('');
     setShowInfoErrors(false);
     setValidatedTask(null);
     setDraft(blank);
@@ -274,7 +276,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
       setStep(0);
       return;
     }
-    if (step>=1 && agile && !draft.planningApproach) { setStep(1); setChooseApproach(true); return; }
+    if (step>=1 && agile && (!draft.planningApproach || chooseApproach)) { setStep(1); setChooseApproach(true); return; }
     if (step >= 1 && includeTimeline) {
       const invalidFields = draft.timeline.map(item => firstInvalidField(taskFieldErrors(item, team)));
       const invalidActivity = invalidFields.findIndex(Boolean);
@@ -454,8 +456,14 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
           </div>
           <span className="planning-status" aria-label={'Delivery method: '+deliveryMethodLabel(method)}>{deliveryMethodLabel(method)}</span>
           </header>
-          {agile && (!draft.planningApproach || chooseApproach) ? <PlanningApproachPicker value={draft.planningApproach} onChange={value=>{update('planningApproach',value);setChooseApproach(false);}}/> : agile && <div className="planning-approach-summary"><span>Planning approach<strong>{planningApproachLabel(draft.planningApproach)}</strong></span><ActionButton onClick={()=>setChooseApproach(true)}>Change planning approach</ActionButton></div>}
-          {agile && draft.planningApproach && <AgileCharter approach={draft.planningApproach} teamView={<TeamPlan team={team} hours={false}/>} items={draft.backlog} start={startDate} sprints={draft.sprints ?? charterSprints(draft.backlog,startDate)} onSprintsChange={sprints=>update('sprints',sprints)} onSprintRemove={number=>persistDraft({...draft,sprints:(draft.sprints ?? charterSprints(draft.backlog,startDate)).filter(s=>s.number!==number),backlog:draft.backlog.map(item=>item.sprintNumber===number?{...item,sprintNumber:null}:item)})} onChange={items=>update('backlog',items)}/>}
+          {agile && (!draft.planningApproach || chooseApproach) ? <>
+            <PlanningApproachPicker value={approachChoice} onChange={setApproachChoice}/>
+            <div className="planning-approach-confirm">
+              {draft.planningApproach && <ActionButton onClick={()=>setChooseApproach(false)}>Cancel</ActionButton>}
+              <ActionButton variant="primary" disabled={!approachChoice} onClick={()=>{if(approachChoice){update('planningApproach',approachChoice);setChooseApproach(false);}}}>Use selected approach</ActionButton>
+            </div>
+          </> : agile && <div className="planning-approach-summary"><span>Planning approach<strong>{planningApproachLabel(draft.planningApproach)}</strong></span><ActionButton onClick={()=>{setApproachChoice(draft.planningApproach);setChooseApproach(true);}}>Change planning approach</ActionButton></div>}
+          {agile && draft.planningApproach && !chooseApproach && <AgileCharter approach={draft.planningApproach} teamView={<TeamPlan team={team} hours={false}/>} items={draft.backlog} start={startDate} sprints={draft.sprints ?? charterSprints(draft.backlog,startDate)} onSprintsChange={sprints=>update('sprints',sprints)} onSprintRemove={number=>persistDraft({...draft,sprints:(draft.sprints ?? charterSprints(draft.backlog,startDate)).filter(s=>s.number!==number),backlog:draft.backlog.map(item=>item.sprintNumber===number?{...item,sprintNumber:null}:item)})} onChange={items=>update('backlog',items)}/>}
           {agile && includeTimeline && draft.timeline.length>0 && <details className="agile-legacy"><summary>Previously scheduled work ({draft.timeline.length})</summary>
             <ScheduleGrid projectName={name} tasks={draft.timeline} team={team} view="List" edit={openTaskEditor}/></details>}
           {!agile && <ScheduleGrid views={<nav className="schedule-views" aria-label="Schedule views">
@@ -531,7 +539,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
         </div>
         <div className="charter-actions-end">
           {draftSaved && <ActionButton onClick={discardDraft} disabled={busy}>Discard draft</ActionButton>}
-          <ActionButton variant="primary" type="submit" disabled={busy || !liveMode || revisionLoading || Boolean(revise && !original) || (step===1 && agile && !draft.planningApproach)}>
+          <ActionButton variant="primary" type="submit" disabled={busy || !liveMode || revisionLoading || Boolean(revise && !original) || (step===1 && agile && (!draft.planningApproach || chooseApproach))}>
             {busy?'Submitting…':step===2?'Submit project for approval':'Next'}</ActionButton>
         </div>
       </div>

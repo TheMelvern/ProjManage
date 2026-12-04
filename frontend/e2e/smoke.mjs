@@ -307,15 +307,19 @@ try {
   await page.setViewportSize({width:1440,height:900});
   await page.locator('html').evaluate((el,value)=>el.dataset.theme=value,cardTheme);
   await approachCards.getByRole('radio',{name:'Continuous flow',exact:true}).check();
+  await page.getByRole('button',{name:'Use selected approach',exact:true}).click();
   await page.getByRole('region',{name:'Continuous flow board'}).waitFor();
   await page.getByRole('button',{name:'Change planning approach',exact:true}).click();
   await approachCards.getByRole('radio',{name:'Flexible',exact:true}).check();
+  await page.getByRole('button',{name:'Use selected approach',exact:true}).click();
   await page.getByRole('region',{name:'Work queue',exact:true}).waitFor();
   await page.getByRole('button',{name:'Change planning approach',exact:true}).click();
   await approachCards.getByRole('radio',{name:'Epic-based',exact:true}).check();
+  await page.getByRole('button',{name:'Use selected approach',exact:true}).click();
   assert.equal(await page.getByRole('button',{name:'Epics',exact:true}).getAttribute('aria-pressed'),'true');
   await page.getByRole('button',{name:'Change planning approach',exact:true}).click();
   await approachCards.getByRole('radio',{name:'Sprint-based',exact:true}).check();
+  await page.getByRole('button',{name:'Use selected approach',exact:true}).click();
   const scheduleViews=page.getByRole('navigation',{name:'Schedule views'});
   const scheduleTools=page.getByRole('group',{name:'Schedule tools'});
   const scheduleControls=page.locator('.schedule-controls');
@@ -422,18 +426,27 @@ try {
   // Switching the planning approach changes the view, not the underlying work.
   await page.getByRole('button',{name:'Change planning approach',exact:true}).click();
   await approachCards.getByRole('radio',{name:'Continuous flow',exact:true}).check();
+  await page.getByRole('button',{name:'Use selected approach',exact:true}).click();
   const flowBoard=agilePlan.getByRole('region',{name:'Continuous flow board'});
   await flowBoard.getByRole('button',{name:'Verify an email address'}).waitFor();
-  await flowBoard.screenshot({path:'test-results/planning-continuous-flow-desktop.png',animations:'disabled'});
-  await page.setViewportSize({width:390,height:844});
-  assert.ok(await flowBoard.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Flow board fits mobile');
-  await flowBoard.screenshot({path:'test-results/planning-continuous-flow-mobile.png',animations:'disabled'});
+  const flowTheme=await page.locator('html').getAttribute('data-theme');
+  for(const theme of ['light','dark']) {
+    await page.locator('html').evaluate((el,value)=>el.dataset.theme=value,theme);
+    for(const [layout,width,height] of [['desktop',1440,900],['mobile',390,844]]) {
+      await page.setViewportSize({width,height});
+      assert.ok(await flowBoard.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Flow board fits '+layout+' in '+theme);
+      await flowBoard.screenshot({path:'test-results/planning-continuous-flow-'+layout+'-'+theme+'.png',animations:'disabled'});
+    }
+  }
   await page.setViewportSize({width:1440,height:900});
+  await page.locator('html').evaluate((el,value)=>el.dataset.theme=value,flowTheme);
   await page.getByRole('button',{name:'Change planning approach',exact:true}).click();
   await approachCards.getByRole('radio',{name:'Flexible',exact:true}).check();
+  await page.getByRole('button',{name:'Use selected approach',exact:true}).click();
   await agilePlan.getByRole('region',{name:'Work queue',exact:true}).getByRole('button',{name:'Verify an email address'}).waitFor();
   await page.getByRole('button',{name:'Change planning approach',exact:true}).click();
   await approachCards.getByRole('radio',{name:'Sprint-based',exact:true}).check();
+  await page.getByRole('button',{name:'Use selected approach',exact:true}).click();
   await draftBoard.getByRole('region',{name:'Sprint 2',exact:true}).getByRole('button',{name:'Verify an email address'}).waitFor();
   // Capture and assert responsive layout in both themes, without changing saved preferences.
   const draftTheme=await page.locator('html').getAttribute('data-theme');

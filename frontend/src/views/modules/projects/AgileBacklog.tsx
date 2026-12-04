@@ -67,6 +67,7 @@ export function AgileBacklog({items, start, edit, actions, backlogActions, filte
   const standalone = stories.filter(story => !epics.some(epic => epic.id === story.parentId));
   const rows = [...groups,...(standalone.length ? [{epic:null,stories:standalone}] : [])];
   const sprints = records ? records.slice(firstSprint-1,firstSprint+7).map(s=>s.number) : Array.from({length:8},(_,i)=>firstSprint+i);
+  const showUnscheduled = sprints.length===0 || Boolean(approach && approach!=='SPRINT');
   const lastSprint = records?.length ?? Math.max(8,...stories.map(story=>story.sprintNumber ?? 0));
   const search = query.trim().toLowerCase();
   const epicKey = (item: AgileItem) => item.id.slice(0,8).toUpperCase();
@@ -110,10 +111,11 @@ export function AgileBacklog({items, start, edit, actions, backlogActions, filte
         </section>;
       })}
     </section> : view==='timeline' ? <div className="agile-scroll" tabIndex={0} role="region" aria-label="Epic and sprint timeline">
-      <table className="agile-matrix"><thead><tr><th scope="col">Epic ID</th><th scope="col">Summary</th>{sprints.map(n=>
+      <table className="agile-matrix"><thead><tr><th scope="col">Epic ID</th><th scope="col">Summary</th>{showUnscheduled && <th scope="col">Unscheduled</th>}{sprints.map(n=>
         <th key={n} scope="col" title={estimate(stories.filter(story=>story.sprintNumber===n))}>{records?.find(s=>s.number===n)?.name ?? 'Sprint '+n}<small>{records ? sprintDates(records.find(s=>s.number===n)?.startDate ?? '',1) : sprintDates(start,n)}</small></th>)}</tr></thead>
         <tbody>{filtered.map(group=><tr key={group.epic?.id ?? 'standalone'}><td>{group.epic ? epicKey(group.epic) : '—'}</td>
           <th scope="row">{group.epic ? title(group.epic) : 'No epic'}</th>
+          {showUnscheduled && <td><div className="agile-lane">{group.stories.filter(story=>story.sprintNumber===null).map(story=><div className="agile-card" data-priority={story.priority} key={story.id}>{title(story)}{story.storyPoints!==null && <small>{story.storyPoints} pts</small>}</div>)}</div></td>}
           {sprints.map(n=><td key={n}><div className="agile-lane">{group.stories.filter(story=>story.sprintNumber===n).map(story=>
             <div className="agile-card" data-priority={story.priority} key={story.id}>{title(story)}{story.storyPoints!==null && <small>{story.storyPoints} pts</small>}</div>)}</div></td>)}
         </tr>)}</tbody></table>
