@@ -7,3 +7,11 @@ Security policy: AES-256-GCM per-user associated data; separate securely provisi
 API and browser tests exercise real enrollment, concurrency, challenge replay, expiry, revoked sessions and disable. Browser capture must never include setup secrets or recovery codes. Shared rate-limit tests use two independent service instances on disposable PostgreSQL. Runtime checks reject unsafe production configuration and provide non-sensitive readiness. API response headers prevent caching and framing.
 
 The code is a candidate until exact-head CI succeeds; it is not a penetration test or production deployment. Existing per-project authorization remains organization-scoped by design; finer project membership restrictions require a separately agreed access policy.
+
+## Operational reads and functional follow-through
+
+Tenant-scoped project existence checks no longer load entire task/sprint collections; project summary uses grouped counts; portfolio metrics project only required fields. Additive indexes support existing scoped ordering and review/notification queries. These changes reduce read amplification but do not establish a production throughput or latency SLA. High-volume server pagination is still a future coordinated API/UI change.
+
+Returned charter and leave revisions now serialize on the original request row and permit a single successor, preserving the original review and comments. The review detail displays the successor link and prevents stale revision forms from resubmitting. Legacy duplicates are preserved rather than rewritten; a cancelled successor is not silently reusable. API tests cover simultaneous submissions and correct linkage. Other workflow policy and cross-device draft persistence require separately defined product acceptance criteria.
+
+The verification workflow additionally rehearses a disposable PostgreSQL backup/restore and compares every public table digest, constraints and indexes. See [release and recovery runbook](../operations/release-and-recovery-runbook.md).

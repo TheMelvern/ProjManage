@@ -1,11 +1,11 @@
 import { defineConfig } from 'vite'
-import { resolve } from 'path'
+import { fileURLToPath, URL } from 'node:url'
 
 export default defineConfig({
   base: process.env.VITE_BASE_PATH || '/',
   resolve: {
     alias: {
-      '@': resolve(__dirname, 'src')
+      '@': fileURLToPath(new URL('./src',import.meta.url))
     }
   },
   server: {
