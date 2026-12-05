@@ -195,7 +195,7 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
   return (
   <div className="profile-overlay" onMouseDown={event => { if (event.target === event.currentTarget) close(); }} onKeyDown={handleKey}>
     <section ref={dialog} className="profile-modal" role="dialog" aria-modal="true"
-      aria-labelledby="profile-modal-heading" tabIndex={-1}>
+      aria-labelledby="profile-modal-heading" aria-busy={busy} tabIndex={-1}>
       <header className="profile-head">
         <div className="profile-title">
           <span className="profile-avatar">{profile.avatarDataUrl ? <img src={profile.avatarDataUrl} alt="Profile picture" /> : initials}</span>
@@ -203,7 +203,7 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
             <h2 id="profile-modal-heading">Profile management</h2>
             <p>Manage your account information and credentials.</p></div>
         </div>
-        <button type="button" className="close-modal" aria-label="Close profile management" onClick={close}>
+        <button type="button" className="close-modal" aria-label="Close profile management" disabled={busy} onClick={close}>
           <Icon name="close" />
         </button>
       </header>
@@ -212,7 +212,7 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
         {notice && <p className="profile-message success" role="status">{notice}</p>}
         {loading ? <p role="status">Loading profile…</p> : <>
           <div className="work-actions profile-navigation" role="group" aria-label="Account settings section">
-            {sections.map(item => <button key={item} type="button" className="pmo-control quiet" aria-pressed={section === item} onClick={() => setSection(item)}>{item}</button>)}
+            {sections.map(item => <button key={item} type="button" className="pmo-control quiet" aria-pressed={section === item} disabled={busy} onClick={() => setSection(item)}>{item}</button>)}
           </div>
           <section hidden={section !== "Profile"} className="profile-section avatar-section">
             <div className="section-heading"><h3>Profile photo</h3><p>Use a square, clear photo for your workspace identity.</p></div>
@@ -267,7 +267,7 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
         </>}
       </div>
       <footer className="profile-foot">
-        <button type="button" className="pmo-control quiet" onClick={close}>Close</button>
+        <button type="button" className="pmo-control quiet" disabled={busy} onClick={close}>Close</button>
         {!loading && (section === "Profile" ?
           <button type="submit" form="save-profile-form" className="pmo-control primary" disabled={busy || name.trim().length < 2 || name.trim() === profile.name}>Save changes</button>
           : section === "Appearance" ? <button type="button" className="pmo-control primary" disabled={busy || !appearanceDirty} onClick={saveAppearancePreferences}>Save appearance</button>

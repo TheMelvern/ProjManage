@@ -122,6 +122,9 @@ try {
   await preferencesDialog.getByRole('button',{name:'Light'}).click();
   await preferencesDialog.getByRole('button',{name:'Blue'}).click();
   await preferencesDialog.getByRole('button',{name:'Save appearance'}).click();
+  await preferencesDialog.getByText('Appearance preferences saved.').waitFor();
+  await page.waitForFunction(()=>document.querySelector('[aria-labelledby="profile-modal-heading"]')?.getAttribute('aria-busy')==='false');
+  assert.deepEqual(await request('/profile',await page.evaluate(()=>localStorage.getItem('access_token'))).then(p=>[p.themeMode,p.accentColor]),['light','blue']);
   await preferencesDialog.getByRole('button',{name:'Close profile management'}).click();
   await page.getByRole('dialog',{name:'Profile management'}).waitFor({state:'hidden'});
 

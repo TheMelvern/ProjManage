@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { chromium, firefox, webkit } from 'playwright';
 const require=createRequire(import.meta.url);
@@ -13,6 +14,33 @@ const publicRoutes=['/login','/signup','/forgot-password','/resend-verification'
 const routes=['/workplace','/my-work','/portfolio','/projects','/projects/new','/raid','/timesheets','/reports','/leave','/leave/team','/claims','/people/setup','/admin/parameters','/admin/users','/admin/audit','/admin/design-system','/notifications','/demo','/projects/approvals','/raid/approvals','/timesheets/approvals','/reports/approvals','/leave/approvals','/claims/approvals','/admin/users/approvals','/admin/parameters/approvals','/admin/audit/approvals','/people/setup/approvals'];
 const accents=['blue','graphite','purple','teal','green','rose'];
 const selected=process.env.PMO_TEST_BROWSER ? [process.env.PMO_TEST_BROWSER] : Object.keys(engines);
+
+// The route matrix must be independently executable after a failed lifecycle.
+// Only create missing fixtures through real maker/checker APIs in disposable CI.
+const apiBase=process.env.PMO_TEST_API_URL||'http://127.0.0.1:3000/api';
+async function request(path,token,method='GET',body){
+  const response=await fetch(apiBase+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+  assert.ok(response.ok,method+' '+path+' failed '+response.status);
+  return (await response.json()).data;
+}
+async function ensurePlanningFixtures(page){
+  const maker=await page.evaluate(()=>localStorage.getItem('access_token'));
+  assert.ok(maker,'Missing authenticated fixture maker');
+  const existing=await request('/projects',maker);
+  const missing=['Browser Agile Charter','Browser hybrid workflow'].filter(name=>!existing.some(p=>p.name===name));
+  if(!missing.length)return;
+  assert.equal(process.env.NODE_ENV,'test','Fixture creation must run in isolated CI');
+  const checker=(await request('/auth/login',null,'POST',{email:'checker@pmo.test',password:'checker-test-password-123'})).accessToken;
+  const story=(title,points,sprintNumber,plannedHours)=>({id:randomUUID(),title,description:'Route coverage fixture',itemType:'STORY',priority:'MEDIUM',parentId:null,storyPoints:points,sprintNumber,...(plannedHours==null?{}:{plannedHours})});
+  for(const name of missing){
+    const sprint=name==='Browser Agile Charter';
+    const setup=sprint?{team:[],timeline:[],backlog:[story('Verify an email address',3,1),story('Future release',5,null)],sprints:[{number:1,name:'Sprint 1',startDate:null,endDate:null}]}:{team:[],timeline:[{title:'Release commitment',start:'2026-12-10',end:'2026-12-10'}],backlog:[story('Configured story',null,null,3.25)],sprints:[],workflowConfig:{workTypes:['EPIC','STORY','TASK','MILESTONE'],statusLabels:{TODO:'Prepared',IN_PROGRESS:'Building',BLOCKED:'Waiting',DONE:'Accepted'},estimateMode:'HOURS',views:['backlog','board','queue']}};
+    const review=await request('/reviews/operations',maker,'POST',{kind:'PROJECT_CREATE',values:{name,deliveryMethod:sprint?'AGILE':'HYBRID',planningApproach:sprint?'SPRINT':'FLOW'},summary:'Independent route fixture '+name,setup});
+    const approved=await request('/reviews/'+review.id+'/decision',checker,'POST',{decision:'APPROVED'});
+    assert.equal(approved.status,'APPROVED');
+  }
+}
+
 const slug=s=>s.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'');
 const issues=(scope,detail)=>{const finding={scope,...detail};findings.push(finding);console.error(JSON.stringify(finding));};
 async function appearance(page,theme,accent){
@@ -125,8 +153,9 @@ for(const name of selected){
         },page);
       }
     }
-    // Smoke creates two approved projects with real Sprint and FLOW fixtures.
-    // Capture their actual registered planning views, not an empty mock workspace.
+    // Retain the full smoke-created planning states when available. Independently
+    // provision missing approved fixtures so a smoke failure cannot hide route findings.
+    await ensurePlanningFixtures(page);
     for(const [projectName,stableName] of [['Browser Agile Charter','approved-sprint'],['Browser hybrid workflow','approved-hybrid']]){
       await page.setViewportSize({width:1440,height:900});
       await open(page,'/projects');
@@ -259,6 +288,34 @@ for(const name of selected){
         await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Toggle navigation');
       },page);
     }
+    await check(name+' profile appearance persistence and dismissal',async()=>{
+      await page.setViewportSize({width:1440,height:900});
+      await open(page,'/workplace');
+      const token=await page.evaluate(()=>localStorage.getItem('access_token'));
+      const original=await request('/profile',token);
+      const choose=async(theme,accent)=>{
+        await sidebar.getByRole('button',{name:/Account menu for/}).click();
+        await sidebar.getByRole('button',{name:'Manage profile',exact:true}).click();
+        const dialog=page.getByRole('dialog',{name:'Profile management'});
+        await dialog.getByRole('button',{name:'Appearance',exact:true}).click();
+        await dialog.getByRole('button',{name:theme,exact:true}).click();
+        await dialog.getByRole('button',{name:accent,exact:true}).click();
+        await dialog.getByRole('button',{name:'Save appearance',exact:true}).click();
+        await dialog.getByText('Appearance preferences saved.').waitFor();
+        await page.waitForFunction(()=>document.querySelector('[aria-labelledby="profile-modal-heading"]')?.getAttribute('aria-busy')==='false');
+        const profile=await request('/profile',token);
+        assert.equal(profile.themeMode,theme.toLowerCase());
+        assert.equal(profile.accentColor,accent.toLowerCase());
+        await audit(page,name+' profile '+theme.toLowerCase()+' '+accent.toLowerCase());
+        await dialog.getByRole('button',{name:'Close profile management'}).click();
+        await dialog.waitFor({state:'hidden'});
+      };
+      const targetTheme=original.themeMode==='dark'?'Light':'Dark';
+      const targetAccent=original.accentColor==='purple'?'Blue':'Purple';
+      await choose(targetTheme,targetAccent);
+      const title=s=>s[0].toUpperCase()+s.slice(1);
+      await choose(title(original.themeMode||'system'),title(original.accentColor||'blue'));
+    },page);
     await check(name+' forced colors and system',async()=>{
       await page.setViewportSize({width:1440,height:900});await open(page,'/workplace');
       for(const scheme of ['light','dark']){

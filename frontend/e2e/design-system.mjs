@@ -20,8 +20,10 @@ try{
   await page.getByPlaceholder('••••••••').fill('local-test-password-12345');
   await page.getByRole('button',{name:/Sign In/i}).click();
   await page.waitForURL('**/#/portfolio');
+  await page.getByRole('heading',{name:'Portfolio Overview'}).waitFor({state:'visible'});
   await page.locator('.sidebar-links').getByRole('link',{name:'Design system',exact:true}).click();
-  const main=page.getByRole('main',{name:'Design system'});await main.waitFor();
+  await page.waitForURL('**/#/admin/design-system');
+  const main=page.getByRole('main',{name:'Design system'});await main.waitFor({state:'visible',timeout:30000});
   const primary=main.getByRole('button',{name:'primary',exact:true});
   const secondary=main.getByRole('button',{name:'secondary',exact:true});
   const danger=main.getByRole('button',{name:'danger',exact:true});
