@@ -82,3 +82,7 @@ npm run dev
 ```
 
 The navigation labels the existing administrator configuration entry **Parameters**; maker–checker approvals remain available as tabs within each module. **Sign out** remains at the bottom of the sidebar and the profile editor stays in the topbar.
+
+## Frontend design governance
+
+The [PMO Portal UI Design Ecosystem](docs/design/ui-design-ecosystem.md) is the mandatory design and interaction contract for all frontend work. Follow its component, theme and verification requirements; report unverified screens and states explicitly.

@@ -1,0 +1,241 @@
+# PMO Portal UI Design Ecosystem
+
+**Specification:** 1.0 | **Status:** Normative target and acceptance standard  
+**Scope:** Every PMO Portal frontend route, shared component, modal, popup, responsive layout and appearance mode.  
+**Design direction:** restrained, enterprise-grade, Linear-inspired operational workspace; clear hierarchy, calm surfaces, precise interactions and efficient project delivery.  
+**Ownership:** The design ecosystem is a product contract, not optional styling guidance.
+
+> A screen is not design-complete merely because it uses shared variables or passes a functional test. Its actual rendered states must satisfy this specification. Legacy implementation differences are defects to remediate, not precedents to copy.
+
+## 1. Governing principles
+
+- MUST reuse shared design primitives before introducing a new component. Equivalent actions and fields MUST look and behave equivalently across modules.
+- MUST preserve functionality, authorization, project data, independent approvals and all meaningful empty/error/loading states. Visual design never changes business rules.
+- MUST keep hover, keyboard focus, selection, expanded state, pressed state, validation, loading and disabled state independent. An inactive control MUST NOT look focused.
+- MUST support light, dark and system themes and all supported accent colours. Semantic states do not change meaning when the user changes accent.
+- MUST NOT invent a local colour palette, font size, control size, shadow, corner radius, icon convention or form treatment simply to finish a page.
+- MUST NOT conceal an inconsistency with a new module-level override or unexplained !important declaration.
+- A documented, approved exception is required for a genuinely different component (for example, a Gantt cell or compact table action). An exception defines its reason, token mapping, responsive behaviour and tests.
+
+## 2. Design-system ownership
+
+| Layer | Canonical owner | Responsibility |
+|---|---|---|
+| Foundation | frontend/src/styles/shared/tokens.css | Geometry, typography, spacing, timing and sizing |
+| Theme | frontend/src/styles/shared/themes.css | Light/dark surfaces, text, accent, borders and semantic colour pairs |
+| Typography | frontend/src/styles/shared/typography.css | Role-based text hierarchy |
+| Actions | frontend/src/components/ActionButton.tsx and ActionButton.css | Action variants, sizes and states |
+| Fields and interaction | frontend/src/styles/shared/field-controls.css | Common field, focus, validation and state treatment |
+| Components | frontend/src/components/ | Select, date picker, search, icons, dialogs, errors and other shared primitives |
+| Shell and composition | frontend/src/styles/shared/workplace-layout.css and product-design.css | Navigation, page composition, tables, panels and responsive layout |
+| Compatibility | frontend/src/styles/shared/adaptive-premium.css | Transitional legacy mappings only; remove conflicts during remediation |
+| Module | frontend/src/views/modules/ | Content layout and domain-specific composition; no independent visual language |
+
+Stylesheets MUST have one owner for each visual property. Keep component-specific selectors scoped to the component; do not use broad descendant selectors that accidentally change a nested control. Do not depend on CSS import order to correct contradictory rules. Use semantic tokens, not literal values, for visual roles. Prefer removing obsolete rules to piling on specificity. Legacy selectors may remain temporarily only while their migration is tracked.
+
+## 3. Theme and colour
+
+### 3.1 Surface hierarchy
+
+The canonical effective values for explicit light and dark appearance modes are:
+
+| Role | CSS token | Light | Dark |
+|---|---|---|---|
+| App canvas | --pmo-canvas | #F5F5F7 | #111827 |
+| Primary surface / panel | --pmo-surface / --pmo-panel | #FFFFFF | #1C1E24 |
+| Secondary surface | --pmo-surface-alt | #FAFAFB | #25272E |
+| Sidebar | --pmo-sidebar | #F0F0F2 | #161F2E |
+| Field fill | --pmo-input | #FFFFFF | #23252D |
+| Primary text | --pmo-text | #1D1D1F | #F5F5F7 |
+| Secondary text | --pmo-muted | #56565E | #A6A8B2 |
+| Field labels | --pmo-field-label | #31445F | #B6C2D2 |
+| Hairline border | --pmo-border | #DEDEE3 | #353740 |
+
+Use surface and border separation rather than decorative gradients or excessive shadows. The subtle border token is for structural separation; an actionable boundary, focus indicator or meaningful chart element MUST have sufficient contrast against its actual adjacent surface. Where an ordinary field border is too faint, use a dedicated accessible control-border token rather than darkening all panel dividers.
+
+### 3.2 Personal accent
+
+| Accent | Light | Dark |
+|---|---|---|
+| Blue (default) | #315FAD | #9DB9EE |
+| Graphite | #535D6E | #B6BFCD |
+| Purple | #6549A4 | #BFAEE6 |
+| Teal | #256D66 | #91CBC0 |
+| Green | #366B50 | #9BCBAA |
+| Rose | #913F60 | #E2ABC0 |
+
+- Use --pmo-accent for primary actions, meaningful selection, active navigation and non-error focus.
+- Use --pmo-on-accent for text/icons on a solid accent; light uses white and dark uses #101115.
+- Use --pmo-accent-ink for accent text on neutral/tinted surfaces. Use --pmo-selection-fill and --pmo-selection-strong for selected backgrounds; --pmo-hover-fill is a neutral hover surface.
+- Use --pmo-hover-border, --pmo-focus-color and --pmo-disabled-fill for the corresponding interaction roles.
+- Do not assign raw blue, purple, green or a fixed white/black foreground to ordinary components. Do not use accent as a synonym for success, error or warning.
+
+### 3.3 Semantic colour roles
+
+| Role | Signal token | Light signal | Dark signal | Use |
+|---|---|---|---|---|
+| Neutral | --pmo-muted | theme value | theme value | Draft, to do, not applicable |
+| Information | --pmo-info | #315FAD | #9DB9EE | In progress, information |
+| Success | --pmo-success | #13805B | #8BD6AF | Approved, done, healthy |
+| Warning | --pmo-warning | #A66012 | #F0C17E | Pending, returned, amber, medium risk |
+| Danger | --pmo-danger | #C43E50 | #F39BAC | Error, rejected, blocked, critical, overdue |
+| Secondary data | --pmo-violet | #6549A4 | #BFAEE6 | Additional non-status data series |
+
+Each semantic family uses its -soft background, -border boundary, readable -ink foreground and -on-* foreground for solid fills. These roles are separate because a signal colour that passes on white may fail on a tinted background. Define/read the pair in themes.css; never guess a local shade. New semantic pairs MUST be tested at 4.5:1 for normal text on their real background, and 3:1 for meaningful non-text graphics and control states. Large text may use the applicable 3:1 minimum. Never rely on colour alone: include text, icon, pattern or state label. A returned request is not a rejected request; a high-priority task is not necessarily an error. Preserve actual domain state names.
+
+## 4. Typography and iconography
+
+Use Inter, with the existing system sans-serif fallback. Text is left aligned except numeric tabular data and intentional compact control alignment.
+
+| Role | Token | Desktop | Mobile (<=600px) | Weight |
+|---|---|---:|---:|---:|
+| Display / workplace | --pmo-type-display | 29px | 25px | 700–800 |
+| Page heading | --pmo-type-page | 26px | 22px | 700 |
+| KPI value | --pmo-type-metric | 24px | 22px | 700 |
+| Section | --pmo-type-section | 18px | 18px | 700 |
+| Subsection | --pmo-type-subsection | 14px | 14px | 700 |
+| Body and field value | --pmo-type-body | 14px | 14px; editable fields 16px | 400 |
+| Label | --pmo-type-label | 13px | 13px | 600 |
+| Button | --pmo-type-button | 13px | 13px | 600 |
+| Caption / table heading | --pmo-type-caption | 12px | 12px | 400 / 600 |
+| Kicker | --pmo-type-kicker | 11px | 11px | 800, sparingly |
+
+Body line-height 1.5; heading line-height 1.22; headings use the shared tracking token. Use tabular numerals for amounts, hours, estimates, counts and dates in aligned data. Do not use all-caps for ordinary labels, long headings or table rows. Use emphasis selectively; no blanket bold body text.
+
+Use the shared Icon component and the Lucide family. Use a consistent stroke weight, 16px for action/field icons, 18–20px for navigation and prominent actions, 24px for larger illustration/status icons only. Decorative icons are hidden from assistive technology; icon-only buttons require a clear accessible name and tooltip. Do not mix emoji, unrelated icon libraries and arbitrary icon colours. Icons inherit their control's foreground unless expressing a distinct semantic state.
+
+## 5. Geometry and layout
+
+| Role | Standard |
+|---|---|
+| Space scale | 4, 8, 12, 16, 24, 32, 48px through --pmo-space-* |
+| Status and compact inset | 4px radius |
+| Standard action, field, menu | 8px radius |
+| Panel and card | 12px radius |
+| Dialog | 16px radius |
+| Standard action and single-line field | 44px minimum height |
+| Medium inline control | 36px minimum height |
+| Compact desktop table/icon action | 32px minimum height |
+| Field internal padding | 8px vertical, 12px horizontal |
+| Control motion | 140ms ease, reduced-motion safe |
+
+Use minimum heights, not fixed heights that clip zoomed/wrapped text. On coarse pointers, actionable targets should be at least 44 x 44px; documented dense calendar/grid exceptions need adequate spacing, keyboard alternatives and mobile tests. Use the shared gutter and panel-spacing tokens. Align labels, values, card edges and actions to the same grid. Grid tracks must allow shrinking with minmax(0,1fr) or min-inline-size:0.
+
+Page structure: application shell → page heading and principal action → optional navigation/filters → content sections → status/empty state. Avoid duplicated titles, nested cards without a purpose, oversized empty banners and arbitrary gutters. Group related actions at one edge; keep equivalent footer alignment across dialogs. Use local horizontal scrolling for wide tables/timelines, never horizontal overflow for the whole viewport.
+
+## 6. Interaction-state contract (mandatory)
+
+| State | Visible treatment | Behaviour |
+|---|---|---|
+| Default | Neutral surface and boundary appropriate to role | No residual focus indicator |
+| Hover | Subtle neutral hover fill or variant-specific fill change | Only hovered enabled control; never show a focus ring, translate or resize |
+| Field focus | Accent border + 1px flush outline in --pmo-focus-color; invalid uses danger | Actual focused field only, mouse or keyboard; clear immediately on blur |
+| Keyboard focus on actions, links, cards, switches | 2px outline, 2px offset using shared focus token | :focus-visible; no extra ring on inner decorative elements |
+| Expanded | Accent border and selection tint on the trigger, open indicator | aria-expanded=true; independent from focus |
+| Selected / current | Persistent selection tint, accent ink and check/marker/underline appropriate to component | aria-selected, aria-pressed, checked or aria-current; remains after focus moves |
+| Pressed / active | Brief darker/lighter variant fill | Pointer/keyboard activation; never cause layout movement |
+| Invalid | Danger border, readable error text, danger focus ring when focused | aria-invalid and associated error description; do not clear merely on blur |
+| Disabled | Muted foreground, disabled surface or variant opacity | Native disabled where possible; no hover, focus or activation |
+| Read-only | Legible content, subdued surface if needed | Still selectable/focusable where applicable; do not imply disabled |
+| Loading | Stable dimensions, spinner and clear busy label | Prevent duplicate submission; aria-busy / status as appropriate |
+
+A composite field (search with icon, password with reveal, member picker) owns **one** focus indication at the actual focus owner. A wrapper uses focus matching its direct input; opening a menu or focusing a sibling button/result MUST NOT keep the input highlighted. A visually hidden radio card has one visible card-level keyboard indicator, not an additional invisible-input ring. Moving focus from a search input to a result moves the ring to the result. Selected options and calendar days retain their selected contrast even while hovered. Escape closes the nearest open popup before closing its parent dialog. Do not use global outline:none without an equivalent accessible indication. Respect forced colours and reduced motion.
+
+## 7. Component contracts
+
+### 7.1 Buttons and actions
+
+Prefer ActionButton for new work; map existing pmo-control and legacy primary/secondary actions to the same contract before retiring those aliases.
+
+| Variant | Resting appearance | Intended use |
+|---|---|---|
+| Primary | Solid accent, on-accent foreground, accent border | Main action: create, save, submit, approve |
+| Secondary | Surface, neutral control border, accent ink | Cancel, back, refresh, alternative action |
+| Tertiary | Transparent, no visible border, accent ink | Low-emphasis inline action |
+| Danger | Danger-soft surface, danger border, danger ink | Remove, reject or destructive action |
+| Icon action | Same variant, square target, centred icon | Row edit, refresh, close, overflow |
+
+All variants share typography, 8px radius, spacing, focus, disabled behaviour and motion. Default size 44px; medium and compact are explicit variants, not local arbitrary heights. Hover changes fill without a focus-like ring or lifting shadow. Solid primary hover/pressed mixes the fill with its paired foreground; secondary/tertiary use neutral hover; danger keeps its semantic family. Disabled styling is applied once, not compounded on parent and child. A pressed toggle uses selection tint and a stable border; it is not equivalent to hover. Avoid more than one competing primary action in one action group. Use a descriptive verb. Destructive confirmation uses the danger variant, not accent colour.
+
+### 7.2 Fields, select, date and search
+
+- Text, number, email, password, text area, native select, SmartSelect and SmartDatePicker use the same field surface, boundary, radius, font and horizontal alignment. Text areas are multi-line, not enlarged single-line fields.
+- Labels sit above fields with 8px spacing; helper/error text belongs directly beneath the relevant field. Do not use placeholders as the only label.
+- SmartSelect: stable value area, trailing chevron, listbox with neutral hover/active keyboard preview and persistent selected check mark. Opening is distinct from focus. Support arrow keys, Home/End, Enter/Space, Escape, Tab and outside click. Menu chooses a safe upward/downward placement; no clipping or offscreen popup. No duplicate check markers.
+- SmartDatePicker: consistent trigger, selected date solid accent/on-accent, today has a separate subtle marker, disabled dates noninteractive. Month navigation and clear/today actions share their own button types; keyboard focus remains visible. Close on escape, outside click or focus leaving the component.
+- Search: shared icon/placeholder and clear behaviour; results have separate active/selected treatment. Focus belongs to input or active result, never the whole sidebar.
+- Checkbox, radio, switch: explicit checked/unchecked state, clear accessible label, contrast in both themes. Permission switches do not use a different palette, size or focus rule from equivalent switches. A switch's state conveys its value, not approval status.
+
+### 7.3 Selection cards, tabs and navigation
+
+Delivery-method and planning-approach cards share a neutral default, hover, selected tint with marker, and independently visible keyboard focus. Cards have stable dimensions; do not increase border width on selection. Sidebar active items use accent tint and accent ink; icons inherit foreground. A tab has one clear active indicator (underline or selected segment, chosen by the tab component) with aria-current or aria-selected/pressed as appropriate. Do not confuse tabs, action buttons and filter chips. A selected tab is not an outlined focus ring. Filter chips use consistent spacing and accessible removal.
+
+### 7.4 Dialogs and menus
+
+Use PremiumComposeDialog or the shared error dialog pattern. One consistent scrim, overlay elevation, 16px radius, title, optional concise supporting text, scrollable body, and separated action footer. Desktop width fits content; mobile keeps visible close and action controls. Focus is moved to a meaningful target, trapped within modal, and restored to the opening control on close. Escape/backdrop follow component and unsaved-change rules. Popup menus inside modals must close first and remain in the dialog's focus context. Avoid nested dialog appearance changes, duplicate Close and Cancel actions, and ad hoc backdrops.
+
+### 7.5 Tables, cards, lists, feedback
+
+- Table headers use the caption role and secondary surface; body rows use primary surface, hairline separators, readable labels, numeric alignment and consistent row actions. Row hover is neutral; selected row tint is distinct. Sort direction has visible indicator and aria-sort. Empty, loading, error and pagination states are explicit. Do not hardcode white table rows or black text.
+- Cards/panels use one surface/border/radius hierarchy. Do not add shadows to every card; reserve elevation for floating elements. KPI cards have label, value and necessary context, not decorative icon clutter.
+- Badges/status chips use semantic pairs, short text and consistent padding; they are not buttons. Priority/health/status remain separate concepts. Do not encode an entire row by colour.
+- Alerts/toasts/error prompts have consistent semantic surface, border, readable text and icon. Error wording explains the problem and a corrective action. Loading skeletons must preserve layout and avoid excessive animation. Empty states explain why the view is empty and offer the relevant next action if authorized.
+
+### 7.6 Charts, schedules and delivery planning
+
+Use theme-aware axes, grid, labels, legends and semantic chart/data tokens. Chart series keep a consistent meaning across screens and themes. No fixed white chart canvas in dark mode. Tooltips follow the shared popup hierarchy. Dates, planned/approved metrics, hours, points and count units remain explicit. Never fabricate historical data or combine different estimate units. Use text/table equivalents for key chart values. Gantt, sprint timeline, board, queue and capacity tables may use compact domain geometry, but their buttons, filters, selection, error and focus states follow this contract. Pending changes remain visually distinguishable from approved records; never imply an unapproved change is committed.
+
+## 8. Screen composition and complete audit inventory
+
+All active routes and their shared states are in scope. This inventory is a checklist, not a statement that the existing screens are already compliant.
+
+| Screen family | Required inspection |
+|---|---|
+| Authentication | Sign in, registration, verification, resend, recovery, invitation, reset, MFA challenge when available; normal/error/disabled/loading forms |
+| Shell | Desktop and collapsed navigation, mobile drawer, workspace search/results, breadcrumbs, quick create, notifications, account menu |
+| Workplace and My Work | Welcome hierarchy, cards, pending/overdue requests, empty and permission-restricted states |
+| Portfolio / projects | KPI and portfolio dashboard, project directory, filters, empty state, selected project, create actions |
+| Project creation | All wizard steps, method/approach cards, team/member picker, dates, sprints, epics/stories, scheduled work, validation/error prompt, review/submission |
+| Project workspace | Overview/info, backlog, epics, flow board, queue, sprint lifecycle, Gantt/timeline, delivery phases, work-item edit, capacity, analytics, workflow amendments |
+| RAID / detail views | Risks, actions, issues, decisions, lists, filters, forms and approval detail |
+| Timesheets / reports | Entry forms, summaries, tables, filters, exports, status/approval, charts and empty states |
+| People | Leave request/records, team availability calendar, claims, people setup, permission-aware actions |
+| Administration | User directory, user/access editing and permission switches, roles, parameters, audit log, module approvals, notification centre |
+| Profile and system | Profile edit, password, appearance/accent selection, system error, unauthorized, offline/loading states, guide/demo |
+
+Per screen, inspect text and icon alignment, spacing, card boundaries, action hierarchy, every input/control state, overlays, table columns, overflow, contrast, empty/loading/error, long text, keyboard flow and permission-dependent variants. Include nested subviews, populated and empty records, form validation, save/submit/cancel and confirmation states. Do not restrict the audit to screenshots of a resting page.
+
+## 9. Responsive, accessibility and content rules
+
+- Verify desktop (1440 x 900), tablet (768 x 1024), mobile (390 x 844) and narrow mobile (320px width). Keep navigation accessible and avoid page-wide horizontal scroll. Test 200% zoom and long labels. Use component-specific breakpoints only when justified by content.
+- Test all six accents under explicit light and dark; test system mode against OS light and dark. Do not assume a colour pair is valid in another accent.
+- Target WCAG 2.2 AA. Test text contrast, meaningful non-text contrast, keyboard operability, focus visibility and non-obscuration, accessible names, labels, error association, status announcements, reduced motion and forced-colour behaviour. No claim of accessibility certification without broader testing.
+- Use actual data shapes and representative long content. Do not replace functional records with hardcoded demonstration values to make a screenshot look better. Show a clear unavailable/empty state rather than zero for missing measurements.
+- Use concise, consistent terminology and casing: project, epic, story, task, sprint, milestone; preserve the configured delivery method and lifecycle labels. Use action names consistently. Approval state and work status are separate.
+
+## 10. Enforcement and definition of done
+
+**Mandatory PR gates:**
+
+1. Read this document before touching frontend code. Identify the shared component and relevant tokens. Any proposed change to the contract must first amend this specification and its canonical tokens/components; obtain explicit review of the change.
+2. Inspect existing implementation for competing CSS, literals, inaccessible states, local overrides and duplicated controls. Replace divergent rules at their owner, not only in the page that exposed them. New or modified CSS must not introduce undocumented raw visual literals or state overrides.
+3. Add focused component/DOM regression assertions for computed colours, boundaries, dimensions and focus visibility, including focus transfer and blur, selected vs hovered, expanded vs selected, invalid, disabled, loading, keyboard and popup dismissal. Use actual rendered controls, not only class existence.
+4. Exercise every affected route/variant through real browser interaction, including permissions, maker-checker behaviour and persisted data where relevant. Test light/dark and the applicable accent/viewport matrix.
+5. Capture representative resting and interactive states, compare against the previous approved baseline and inspect differences manually. Pixel similarity alone is not a compliance test; intentional improvements require a reviewed baseline. No new golden capture may silently replace a failing one.
+6. Run frontend typecheck/build, relevant functional and API integration tests, dependency audit and Playwright browser tests. Record the exact commit, CI run, route/state coverage, screenshots, defects fixed and known omissions. Merge only after the applicable gates pass; repeat verification on main.
+7. Never describe the entire portal as standardized when any screen family or interaction state remains unverified. Open explicit remediation items with owners/coverage; do not silently exempt them.
+
+### Release evidence format
+
+| Item | Evidence required |
+|---|---|
+| Route / subview | Exact path, role and relevant data fixture |
+| Component / state | What was inspected and expected contract |
+| Theme / accent / viewport | Actual combinations exercised |
+| Verification | Computed-style assertion, behaviour test and screenshot where appropriate |
+| Result | Pass, fail, not applicable (reason), or unverified |
+| Deviation | Issue/PR reference and explicit approval if exceptional |
+
+### Current remediation boundary
+
+This specification establishes the target. Existing CSS includes competing legacy action and focus rules, hardcoded status/permission colours and local control geometry. They must be corrected and verified; this file alone does not change the running UI. In particular, review semantic foreground contrast on tinted surfaces, legacy action mappings, composite field focus ownership, selected dropdown/calendar behaviour, mobile layout and the complete route inventory. Track implementation progress separately from this normative document. Production deployment and live-database changes are outside UI conformance verification.
