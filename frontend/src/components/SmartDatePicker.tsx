@@ -1,5 +1,5 @@
 import { Icon } from './Icon';
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import './SmartDatePicker.css';
 
 interface Props {
@@ -43,6 +43,7 @@ function calendarCells(view: Date) {
 
 export function SmartDatePicker({ modelValue = '', id, ariaLabel, min, max, disabled, required, onChange, 'aria-invalid': invalid, 'aria-describedby': describedBy }: Props) {
   const today = iso(new Date());
+  const requiredHint = useId();
   const [open, setOpen] = useState(false);
   const [view, setView] = useState(() => parse(modelValue || today));
   const [focusedDate, setFocusedDate] = useState('');
@@ -120,8 +121,8 @@ export function SmartDatePicker({ modelValue = '', id, ariaLabel, min, max, disa
       close();
     }}>
       <button id={id} ref={trigger} type="button" className="date-trigger" disabled={disabled}
-        aria-label={ariaLabel || 'Choose date'} aria-required={required || undefined} aria-expanded={open} aria-haspopup="dialog"
-        aria-invalid={invalid} aria-describedby={describedBy}
+        aria-label={ariaLabel || 'Choose date'} aria-expanded={open} aria-haspopup="dialog"
+        aria-invalid={invalid} aria-describedby={[describedBy, required ? requiredHint : undefined].filter(Boolean).join(' ') || undefined}
         onClick={() => {
           if (open) close();
           else {
@@ -132,6 +133,7 @@ export function SmartDatePicker({ modelValue = '', id, ariaLabel, min, max, disa
         <span>{modelValue ? parse(modelValue).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Select date'}</span>
         <Icon name="calendar_month" />
       </button>
+      {required && <span id={requiredHint} className="date-required-hint">Required</span>}
       {open && <div className="date-popover" role="dialog" aria-label={ariaLabel || 'Date picker'}>
         <div className="calendar-heading">
           <button type="button" aria-label="Previous month" onClick={() => shift(-1)}><Icon name="chevron_left" /></button>

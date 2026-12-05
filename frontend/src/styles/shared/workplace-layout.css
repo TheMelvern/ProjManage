@@ -184,6 +184,8 @@
 
 /* Operational screens share a reading width and a predictable title/action area. */
 .app-shell .app-content main.operational-page {
+  box-sizing:border-box;
+  min-inline-size:0;
   width: 100%;
   max-width: 1370px;
   min-height: auto;

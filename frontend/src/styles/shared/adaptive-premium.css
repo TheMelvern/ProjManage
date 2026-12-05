@@ -15,7 +15,8 @@
     font-size:16px;line-height:24px;
   }
 }
-html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text);transition:background-color .2s ease,color .2s ease}
+/* Switch theme foreground and background atomically; partial transitions reduce contrast. */
+html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
 .app-shell{background:var(--pmo-canvas);color:var(--pmo-text)}
 .app-shell .app-sidebar{
  background:var(--pmo-sidebar);color:var(--pmo-text);

@@ -17,6 +17,17 @@ const slug=s=>s.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'');
 const issues=(scope,detail)=>{findings.push({scope,...detail});console.error(scope,detail.rule||detail.message||'');};
 async function appearance(page,theme,accent){
   await page.evaluate(({theme,accent})=>{const el=document.documentElement;el.dataset.theme=theme;el.dataset.accent=accent;el.style.colorScheme=theme==='system'?'light dark':theme;},{theme,accent});
+  // Wait for actual computed colours and paints, not merely attribute mutation.
+  // CSS transitions/React profile hydration must finish before axe reads pixels.
+  await page.waitForFunction(({theme,accent})=>{
+    const root=document.documentElement,style=getComputedStyle(root);
+    return root.dataset.theme===theme && root.dataset.accent===accent &&
+      getComputedStyle(document.body).color===style.color;
+  },{theme,accent},{timeout:10000});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  await page.waitForTimeout(260);
+  assert.equal(await page.locator('html').getAttribute('data-theme'),theme,'Appearance changed unexpectedly during settling');
+  assert.equal(await page.locator('html').getAttribute('data-accent'),accent,'Accent changed unexpectedly during settling');
 }
 async function shot(page,name){
   const file=output+'/'+slug(name)+'.png';
@@ -37,7 +48,7 @@ async function open(page,path,authenticated=true){
   await page.evaluate(()=>document.fonts.ready);
 }
 async function audit(page,scope,{axe=true,capture=true}={}){
-  const viewport=await page.evaluate(()=>({width:innerWidth,documentWidth:document.documentElement.scrollWidth,main:document.querySelectorAll('main').length}));
+  const viewport=await page.evaluate(()=>({width:innerWidth,documentWidth:document.documentElement.scrollWidth,main:document.querySelectorAll('main').length,overflow:[...document.querySelectorAll('main, main *')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.right>innerWidth+1&&!el.closest('.table-wrap,.scroll,.table-scroll,.timeline-scroll,.agile-scroll,.capacity-scroll,.delivery-scroll');}).slice(0,12).map(el=>({tag:el.tagName,className:String(el.className),right:Math.round(el.getBoundingClientRect().right)}))}));
   if(viewport.documentWidth>viewport.width+1) issues(scope,{rule:'page-overflow',...viewport});
   if(viewport.main!==1) issues(scope,{rule:'main-landmark-count',count:viewport.main});
   if(axe){
