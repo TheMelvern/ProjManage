@@ -52,7 +52,7 @@
   font-size: 24px;
   flex: none;
 }
-.app-shell .app-content .destination-shelf a:hover { background: var(--pmo-surface); }
+.app-shell .app-content .destination-shelf a:hover { background: var(--pmo-hover-fill); }
 .app-shell .app-content .workplace-section h2 {
   margin: 0 0 16px;
   line-height: 1.2;
@@ -71,7 +71,7 @@
   align-items: flex-start;
   padding: clamp(18px, 2.5vw, 30px);
   border: 1px solid var(--pmo-border);
-  border-radius: 22px;
+  border-radius: var(--pmo-radius-card);
   background: var(--pmo-panel);
 }
 .area-card-main {
@@ -79,7 +79,7 @@
   display: grid;
   grid-template-columns: minmax(180px, .78fr) minmax(0, 1fr);
   gap: clamp(20px, 4vw, 48px);
-  background: linear-gradient(125deg, var(--pmo-accent-soft), var(--pmo-panel) 70%);
+  background: var(--pmo-panel);
 }
 .area-intro h3 { margin: 12px 0 4px; }
 .area-intro p { margin: 0; max-width: 44ch; }

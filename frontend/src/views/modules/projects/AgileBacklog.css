@@ -30,12 +30,12 @@
 .agile-matrix tbody td:nth-child(n+3) { padding: 3px; }
 .agile-matrix .agile-title { color: inherit; }
 .agile-lane:empty { height: 18px; border: 1px dashed var(--pmo-border); border-radius: 2px; background: var(--pmo-surface-alt); }
-.agile-card { display: flex; align-items: center; gap: 4px; justify-content: space-between; background: #235ad0; color: white; padding: 3px 6px; border-radius: 3px; min-height: 20px; margin-block: 2px; }
-.agile-card[data-priority=LOW] { background: #08745d; }
-.agile-card[data-priority=HIGH] { background: #713eb1; }
-.agile-card[data-priority=CRITICAL] { background: #b62e46; }
+.agile-card { display: flex; align-items: center; gap: 4px; justify-content: space-between; background: var(--pmo-info-soft); color: var(--pmo-info-ink); padding: 3px 6px; border-radius: 3px; min-height: 20px; margin-block: 2px; }
+.agile-card[data-priority=LOW] { background: var(--pmo-surface-alt); color: var(--pmo-muted); }
+.agile-card[data-priority=HIGH] { background: var(--pmo-violet-soft); color: var(--pmo-violet); }
+.agile-card[data-priority=CRITICAL] { background: var(--pmo-danger-soft); color: var(--pmo-danger-ink); }
 .agile-card .agile-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.agile-plan .agile-matrix .agile-card small { flex: none; color: #fff; font-size: .85em; }
+.agile-plan .agile-matrix .agile-card small { flex: none; color: inherit; font-size: .85em; }
 .agile-plan .agile-register { table-layout: fixed; width: 100%; border-collapse: collapse; color: var(--pmo-text); }
 .agile-name-column { width: 52%; }
 .agile-register :is(th,td) { text-align: start; vertical-align: middle; border: 0; padding: 8px 12px; overflow-wrap: anywhere; }
