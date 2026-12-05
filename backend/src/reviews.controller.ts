@@ -148,7 +148,7 @@ export class ReviewsController {
     const [rows,total,groups,filtered]=paged?await this.prisma.$transaction([
       this.prisma.reviewRequest.findMany({where:{AND:[filteredWhere,...cursorWhere]},orderBy,take:size+1}),
       this.prisma.reviewRequest.count({where:baseWhere}),
-      this.prisma.reviewRequest.groupBy({by:['status'],where:scopeWhere,_count:{_all:true}}),
+      this.prisma.reviewRequest.groupBy({by:['status'],where:scopeWhere,orderBy:{status:'asc'},_count:{_all:true}}),
       this.prisma.reviewRequest.count({where:filteredWhere})
     ],{isolationLevel:Prisma.TransactionIsolationLevel.RepeatableRead}):
       [await this.prisma.reviewRequest.findMany({where:baseWhere,orderBy,take:pendingProject?undefined:150}),0,[],0] as const;

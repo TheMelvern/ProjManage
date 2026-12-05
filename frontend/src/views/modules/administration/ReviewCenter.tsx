@@ -262,7 +262,7 @@ export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuer
     {!requestedId && <section className="approval-totals" aria-label="Filter by approval status">
       {statuses.map(item => <button key={item.value} type="button" className="approval-total"
         aria-pressed={filter === item.value} onClick={() => setFilter(filter === item.value ? 'ALL' : item.value)}>
-        <span>{item.label}</span><strong>{(loading || error) && reviews.length === 0 ? '—' : (pageInfo?.counts[item.value] ?? scoped.filter(review => review.status === item.value).length)}</strong>
+        <span>{item.label}</span><strong>{(loading || error) && reviews.length === 0 ? '—' : (pageInfo ? (pageInfo.counts[item.value] ?? 0) : scoped.filter(review => review.status === item.value).length)}</strong>
       </button>)}
     </section>}
     <section className={requestedId ? 'review-card queue adjacent-queue' : 'review-card queue'}>

@@ -15,8 +15,17 @@ async function request(path,token,method='GET',body) {
 const checker=(await request('/auth/login',null,'POST',{
   email:'checker@pmo.test',password:'checker-test-password-123'
 })).accessToken;
+const approvalKinds={
+  projects:['PROJECT_CREATE','PROJECT_UPDATE','TASK_CREATE','TASK_UPDATE','SPRINT_CREATE','SPRINT_EDIT','SPRINT_START','SPRINT_COMPLETE'],
+  raid:['RISK_CREATE','RISK_UPDATE','ISSUE_CREATE','ISSUE_UPDATE','DECISION_CREATE','ACTION_CREATE','ACTION_UPDATE'],
+  timesheets:['TIMESHEET_CREATE'],reports:['REPORT_PUBLISH'],leave:['LEAVE_REQUEST'],claims:['CLAIM_REQUEST'],
+  admin:['REGISTRATION','PARAMETER_UPDATE','MEMBERSHIP_UPDATE']
+};
 async function approve(kind,matching) {
-  const rows=await request('/reviews',checker);
+  const module=Object.keys(approvalKinds).find(key=>approvalKinds[key].includes(kind));
+  assert.ok(module,'Missing approval module mapping for '+kind);
+  const rows=await request('/reviews?module='+encodeURIComponent(module)+'&pageSize=150&scope=CHECK&status=PENDING',checker);
+  assert.ok(rows.every(row=>approvalKinds[module].includes(row.kind)&&row.status==='PENDING'&&row.canDecide),module+' returned records outside the independent checker queue');
   const review=rows.find(r=>r.kind===kind && r.status==='PENDING' &&
     (!matching || r.summary.includes(matching)));
   assert.ok(review,'Missing pending '+kind+' '+(matching||''));
