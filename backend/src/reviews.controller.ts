@@ -88,7 +88,8 @@ export class ReviewsController {
     private readonly emailTokens: EmailTokenService) {}
 
   @Get()
-  async list(@Req() req: AuthenticatedRequest, @Query('module') module?: string, @Query('id') id?: string, @Query('pendingProject') pendingProject?: string) {
+  async list(@Req() req: AuthenticatedRequest, @Query('module') module?: string, @Query('id') id?: string, @Query('pendingProject') pendingProject?: string,
+    @Query('pageSize') pageSize?: string,@Query('cursor') cursor?: string,@Query('scope') scope?: string,@Query('status') status?: string) {
     const kinds: Record<string,string[]> = {
       projects:['PROJECT_CREATE','PROJECT_UPDATE','TASK_CREATE','TASK_UPDATE','SPRINT_CREATE','SPRINT_EDIT','SPRINT_START','SPRINT_COMPLETE'],
       raid:['RISK_CREATE','RISK_UPDATE','ISSUE_CREATE','ISSUE_UPDATE','DECISION_CREATE','ACTION_CREATE','ACTION_UPDATE'],
@@ -107,8 +108,7 @@ export class ReviewsController {
       (kinds.admin.includes(kind) ? req.principal.permissions.includes('adminreviews.view') :
         allowedKinds.includes(kind) || req.principal.permissions.includes(reviewViewPermission[permission]))
     ).map(([kind]) => kind);
-    const requests = await this.prisma.reviewRequest.findMany({
-      where: {
+    const baseWhere:Prisma.ReviewRequestWhereInput = {
         organizationId: req.principal.organizationId,
         ...(id ? { id } : {}),
         ...(pendingProject ? {status:'PENDING',payload:{path:['projectId'],equals:pendingProject}} : {}),
@@ -117,9 +117,45 @@ export class ReviewsController {
         }} : {}),
         ...(module ? { kind: { in: kinds[module] } } : {}),
         OR: [{ makerId: req.principal.userId }, { kind: { in: visibleKinds } }],
-      },
-      orderBy: { createdAt: 'desc' }, take: pendingProject ? undefined : 150
-    });
+    };
+    // Preserve existing detail and project-pending consumers. Opt-in paging
+    // applies authorization before scope, status and cursor predicates.
+    const paged=pageSize!==undefined&&!id&&!pendingProject;
+    if((cursor!==undefined||scope!==undefined||status!==undefined)&&!paged)
+      throw new BadRequestException('Queue filters require pageSize');
+    const size=paged?Number(pageSize):150;
+    if(paged&&(!/^\d{1,3}$/.test(pageSize!)||!Number.isInteger(size)||size<1||size>150))
+      throw new BadRequestException('Page size must be 1 to 150');
+    if(scope&&!['ALL','MINE','CHECK'].includes(scope))throw new BadRequestException('Unknown queue scope');
+    if(status&&status!=='ALL'&&!Object.values(ReviewStatus).includes(status as ReviewStatus))
+      throw new BadRequestException('Unknown review status');
+    const scopeWhere:Prisma.ReviewRequestWhereInput={AND:[baseWhere,
+      ...(scope==='MINE'?[{makerId:req.principal.userId}]:scope==='CHECK'?[{status:ReviewStatus.PENDING,kind:{in:allowedKinds},OR:[{makerId:null},{makerId:{not:req.principal.userId}}]}]:[])]};
+    const filteredWhere:Prisma.ReviewRequestWhereInput={AND:[scopeWhere,...(status&&status!=='ALL'?[{status:status as ReviewStatus}]:[])]};
+    const cursorWhere:Prisma.ReviewRequestWhereInput[]=[];
+    if(cursor!==undefined){
+      try{
+        if(typeof cursor!=='string'||cursor.length>160||!/^[-_a-zA-Z0-9]+$/.test(cursor))throw Error();
+        const value=JSON.parse(Buffer.from(cursor,'base64url').toString('utf8'));
+        if(!Array.isArray(value)||value.length!==2||typeof value[0]!=='string'||typeof value[1]!=='string'||
+          !/^[a-f0-9-]{36}$/i.test(value[1]))throw Error();
+        const createdAt=new Date(value[0]);
+        if(!Number.isFinite(createdAt.valueOf())||createdAt.toISOString()!==value[0])throw Error();
+        cursorWhere.push({OR:[{createdAt:{lt:createdAt}},{createdAt,id:{lt:value[1]}}]});
+      }catch{throw new BadRequestException('Invalid approval queue cursor');}
+    }
+    const orderBy:Prisma.ReviewRequestOrderByWithRelationInput[]=[{createdAt:'desc'},{id:'desc'}];
+    const [rows,total,groups,filtered]=paged?await this.prisma.$transaction([
+      this.prisma.reviewRequest.findMany({where:{AND:[filteredWhere,...cursorWhere]},orderBy,take:size+1}),
+      this.prisma.reviewRequest.count({where:baseWhere}),
+      this.prisma.reviewRequest.groupBy({by:['status'],where:scopeWhere,_count:{_all:true}}),
+      this.prisma.reviewRequest.count({where:filteredWhere})
+    ],{isolationLevel:Prisma.TransactionIsolationLevel.RepeatableRead}):
+      [await this.prisma.reviewRequest.findMany({where:baseWhere,orderBy,take:pendingProject?undefined:150}),0,[],0] as const;
+    const requests=paged?rows.slice(0,size):rows;
+    const last=requests.at(-1);
+    const pageInfo=paged?{total,filtered,counts:Object.fromEntries(groups.map(row=>[row.status,row._count._all])),
+      nextCursor:rows.length>size&&last?Buffer.from(JSON.stringify([last.createdAt.toISOString(),last.id])).toString('base64url'):null}:undefined;
     const ids = [...new Set(requests.flatMap(r => [r.makerId, r.checkerId]).filter((id): id is string => Boolean(id)))];
     const users = await this.prisma.user.findMany({
       where: { id: { in: ids } }, select: { id: true, name: true }
@@ -145,7 +181,7 @@ export class ReviewsController {
       canDecide: r.status === 'PENDING' && r.makerId !== req.principal.userId && allowedKinds.includes(r.kind),
       makerName: r.makerId ? names.get(r.makerId) || 'Unknown member' : 'Applicant',
       checkerName: r.checkerId ? names.get(r.checkerId) || 'Unknown reviewer' : null
-    })) };
+    })), ...(pageInfo?{pageInfo}:{}) };
   }
 
   @Post('projects')

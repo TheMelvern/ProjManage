@@ -54,6 +54,8 @@ interface Review {
     [key: string]: unknown;
   };
 }
+interface QueuePage {total:number;filtered:number;counts:Record<string,number>;nextCursor:string|null}
+interface QueueResponse {data:Review[];pageInfo:QueuePage}
 interface Props {
   module: ReviewModule;
   base: string;
@@ -101,6 +103,9 @@ function describe(failure: unknown) {
 
 export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuery, projectContext, userId, role, link, onReviewed }: Props) {
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [pageInfo,setPageInfo]=useState<QueuePage|null>(null);
+  const [loadingMore,setLoadingMore]=useState(false);
+  const pageRequest=useRef<AbortController|null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -158,18 +163,22 @@ export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuer
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
+    pageRequest.current?.abort();
+    pageRequest.current=null;
+    setLoadingMore(false);
+    setPageInfo(null);
     setLoading(true);
     setError('');
     async function load() {
       try {
-        const { data } = await api.get<{ data: Review[] }>('/reviews', { params: { module }, signal });
+        const { data } = await api.get<QueueResponse>('/reviews', { params: { module,scope,status:filter,pageSize:100 }, signal });
         const rows = data.data.filter(row => kindGroups[module].includes(row.kind));
         if (requestedId && !rows.some(row => row.id === requestedId)) {
           const response = await api.get<{ data: Review[] }>('/reviews', { params: { module, id: requestedId }, signal });
           const detail = response.data.data[0];
           if (detail && kindGroups[module].includes(detail.kind)) rows.push(detail);
         }
-        if (!signal.aborted) setReviews(rows);
+        if (!signal.aborted) {setReviews(rows);setPageInfo(data.pageInfo);}
       } catch (failure) {
         if (!signal.aborted) setError(describe(failure));
       } finally {
@@ -177,8 +186,20 @@ export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuer
       }
     }
     void load();
-    return () => controller.abort();
-  }, [module, requestedId, revision]);
+    return () => {controller.abort();pageRequest.current?.abort();};
+  }, [module, requestedId, revision,scope,filter]);
+
+  async function loadMore(){
+    if(!pageInfo?.nextCursor||pageRequest.current||loading)return;
+    const controller=new AbortController();pageRequest.current=controller;setLoadingMore(true);setError('');
+    try{
+      const {data}=await api.get<QueueResponse>('/reviews',{params:{module,scope,status:filter,pageSize:100,cursor:pageInfo.nextCursor},signal:controller.signal});
+      if(controller.signal.aborted)return;
+      setReviews(current=>Array.from(new Map([...current,...data.data].map(row=>[row.id,row])).values()));
+      setPageInfo(data.pageInfo);
+    }catch(failure){if(!controller.signal.aborted)setError(describe(failure));}
+    finally{if(pageRequest.current===controller){pageRequest.current=null;setLoadingMore(false);}}
+  }
 
   useEffect(() => {
     setCurrent(null);
@@ -241,7 +262,7 @@ export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuer
     {!requestedId && <section className="approval-totals" aria-label="Filter by approval status">
       {statuses.map(item => <button key={item.value} type="button" className="approval-total"
         aria-pressed={filter === item.value} onClick={() => setFilter(filter === item.value ? 'ALL' : item.value)}>
-        <span>{item.label}</span><strong>{(loading || error) && reviews.length === 0 ? '—' : scoped.filter(review => review.status === item.value).length}</strong>
+        <span>{item.label}</span><strong>{(loading || error) && reviews.length === 0 ? '—' : (pageInfo?.counts[item.value] ?? scoped.filter(review => review.status === item.value).length)}</strong>
       </button>)}
     </section>}
     <section className={requestedId ? 'review-card queue adjacent-queue' : 'review-card queue'}>
@@ -252,7 +273,7 @@ export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuer
           options={[{ value: 'ALL', label: 'All statuses' }, ...statuses.map(item => ({ value: item.value, label: labelKind(item.value) }))]}
           onChange={value => setFilter(String(value))} />
       </div>
-      {!loading && (!error || reviews.length > 0) && <FilterSummary chips={chips} count={visible.length} total={reviews.length}
+      {!loading && (!error || reviews.length > 0) && <FilterSummary chips={chips} count={pageInfo?.filtered ?? visible.length} total={pageInfo?.total ?? reviews.length}
         noun="requests" onRemove={key => key === 'scope' ? setScope('ALL') : setFilter('ALL')}
         onClear={() => { setScope('ALL'); setFilter('ALL'); }} />}
       {loading ? <div role="status">Loading review requests…</div>
@@ -273,6 +294,7 @@ export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuer
             <Icon name="chevron_right" className="approval-arrow" />
           </a></li>)}
         </ul></div>}
+      {!loading&&pageInfo?.nextCursor&&<div className="work-actions"><button type="button" className="pmo-control quiet" disabled={loadingMore} onClick={()=>void loadMore()}>{loadingMore?'Loading more…':'Load more requests'}</button><span role="status">Showing {visible.length} of {pageInfo.filtered} matching requests</span></div>}
     </section>
     {!requestedId && <details className="review-policy"><summary>How approvals work</summary>
       <p>An authorized checker reviews each request independently. Decisions are recorded in the audit history.</p></details>}

@@ -304,6 +304,7 @@ model ReviewRequest {
   @@index([makerId, createdAt])
   @@index([organizationId, kind, status, createdAt])
   @@index([organizationId, makerId, kind, status])
+  @@index([organizationId, kind, createdAt, id], map:"review_queue_order_idx")
 }
 
 model OrganizationParameter {

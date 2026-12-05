@@ -1,0 +1,3 @@
+# Operational queue completeness
+
+The approval center opts into server-authorized scope/status filters, exact counts and cursor paging. The legacy API shape and pending-project lookups remain compatible; the interactive queue can reach older records instead of silently filtering only the newest 150. Cursors use createdAt and id to handle identical timestamps, and every page rechecks permissions and tenant boundaries. A disposable API regression creates 160 approved records and an older pending record, validates complete iteration, independent checker visibility, counts and malformed-filter rejection.
