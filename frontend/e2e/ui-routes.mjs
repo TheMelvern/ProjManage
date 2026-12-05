@@ -26,7 +26,7 @@ async function load(route){
   assert.equal(await page.locator('.permission-explainer').count(),0,'Admin route denied');
 }
 async function inspect(route,theme,accent,width,capture){
-  await page.setViewportSize({width,height:width===1440?900:844});
+  await page.setViewportSize({width,height:width===1440?900:width===768?1024:844});
   await appearance(theme,accent);
   await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0)});
   await page.mouse.move(0,0);
@@ -68,7 +68,7 @@ async function inspect(route,theme,accent,width,capture){
 }
 async function audit(route){
   await page.setViewportSize({width:1440,height:900});
-  await load(route);
+  try { await load(route); } catch(error) { failures.push({key:route,kind:'route load',message:String(error)});return; }
   // Every route gets the complete appearance palette at desktop size and both themes at four widths.
   for(const theme of themes)for(const accent of accents)await inspect(route,theme,accent,1440,accent==='blue');
   for(const width of widths.slice(1))for(const theme of themes)await inspect(route,theme,'blue',width,width===390);

@@ -19,7 +19,7 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text);transition:bac
 .app-shell{background:var(--pmo-canvas);color:var(--pmo-text)}
 .app-shell .app-sidebar{
  background:var(--pmo-sidebar);color:var(--pmo-text);
- border-right:1px solid var(--pmo-border);box-shadow:12px 0 44px rgba(20,23,30,.015);
+ border-right:1px solid var(--pmo-border);box-shadow:none;
 }
 .app-shell .app-brand{color:var(--pmo-text);letter-spacing:-.03em}
 .app-shell .brand-symbol{background:var(--pmo-accent);color:var(--pmo-on-accent);border-radius:12px}

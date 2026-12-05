@@ -843,8 +843,10 @@ try {
   await failedSubmission.getByRole('listitem').getByText('Review the project details.').waitFor();
   assert.deepEqual(await failedSubmission.evaluate(el=>{
     const style=getComputedStyle(el,'::backdrop');
-    return [style.backgroundColor,style.backdropFilter];
-  }),['rgba(8, 12, 20, 0.28)','blur(6px)'],'The submission modal should dim and blur the underlying page');
+    const probe=document.createElement('span');probe.style.backgroundColor='var(--pmo-scrim)';el.append(probe);
+    const scrim=getComputedStyle(probe).backgroundColor;probe.remove();
+    return [style.backgroundColor===scrim,style.backdropFilter];
+  }),[true,'blur(6px)'],'The submission modal should use the shared scrim and retain its blur');
   await page.screenshot({path:'test-results/project-error-modal.png'});
   await page.keyboard.press('Escape');
   await failedSubmission.waitFor({state:'hidden'});

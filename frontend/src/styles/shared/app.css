@@ -6,7 +6,7 @@ button,input,textarea,select{font:inherit}
 .app-shell{display:flex;min-height:100vh}
 .app-sidebar{width:245px;background:var(--pmo-sidebar);color:var(--pmo-text);flex:none;position:fixed;top:0;left:0;bottom:0;height:100dvh;min-height:0;overflow:hidden;z-index:20;display:flex;flex-direction:column}
 .app-brand{display:flex;align-items:center;gap:12px;padding:27px 22px;font-size:19px;font-weight:750}
-.brand-symbol{width:35px;height:35px;border-radius:11px;display:grid;place-items:center;background:var(--pmo-accent);color:#111e39}
+.brand-symbol{width:35px;height:35px;border-radius:11px;display:grid;place-items:center;background:var(--pmo-accent);color:var(--pmo-on-accent)}
 .nav-category{padding:13px 22px;margin:14px 0 5px;font-size:10px;letter-spacing:.14em;color:var(--pmo-accent-ink);font-weight:800}
 .sidebar-links{display:flex;flex-direction:column;gap:6px;padding:0 12px 12px;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
 .sidebar-links::-webkit-scrollbar{display:none}
@@ -28,17 +28,17 @@ button,input,textarea,select{font:inherit}
 @media(max-width:900px){.app-sidebar{transform:translateX(-100%);transition:transform .2s}.app-sidebar.sidebar-open{transform:translateX(0)}.app-content{margin-left:0}.menu-toggle{display:inline-flex;padding:4px}.mobile-backdrop{display:block;position:fixed;inset:0;border:0;background:var(--pmo-scrim);z-index:10}.app-topbar{padding:0 15px}}
 
 /* Framer parity: identity badge and compact enterprise top bar */
-.profile-badge{display:inline-grid;place-items:center;flex:none;width:33px;height:33px;border-radius:50%;background:var(--pmo-accent-soft);color:var(--pmo-accent-ink);font-size:11px;font-weight:800;border:2px solid #fff;box-shadow:0 0 0 1px color-mix(in srgb, var(--pmo-accent) 18%, transparent)}
+.profile-badge{display:inline-grid;place-items:center;flex:none;width:33px;height:33px;border-radius:50%;background:var(--pmo-accent-soft);color:var(--pmo-accent-ink);font-size:11px;font-weight:800;border:2px solid var(--pmo-surface);box-shadow:0 0 0 1px color-mix(in srgb, var(--pmo-accent) 18%, transparent)}
 .app-topbar{min-height:74px}
 .sidebar-links a{transition:background .15s ease}
 
 
 .notification-shortcut{display:inline-flex;align-items:center;justify-content:center;position:relative;width:36px;height:36px;border-radius:9px;background:var(--pmo-accent-soft);text-decoration:none;color:var(--pmo-accent-ink)}
 .notification-shortcut .pmo-icon{font-size:21px}
-.notification-count{position:absolute;top:-6px;right:-7px;min-width:19px;height:19px;display:inline-grid;place-items:center;background:#cb3a54;color:white;border-radius:10px;padding:0 4px;font-size:10px;font-weight:800}
+.notification-count{position:absolute;top:-6px;right:-7px;min-width:19px;height:19px;display:inline-grid;place-items:center;background:var(--pmo-danger);color:var(--pmo-on-danger);border-radius:10px;padding:0 4px;font-size:10px;font-weight:800}
 
-.profile-badge-button{border:2px solid #fff;cursor:pointer;padding:0;font:inherit;transition:box-shadow .15s ease,transform .15s ease}
-.profile-badge-button:hover{box-shadow:0 0 0 3px color-mix(in srgb, var(--pmo-accent) 18%, transparent);transform:translateY(-1px)}
+.profile-badge-button{border:2px solid var(--pmo-surface);cursor:pointer;padding:0;font:inherit;transition:box-shadow .15s ease,transform .15s ease}
+.profile-badge-button:hover{background:var(--pmo-hover-fill)}
 
 /* Topbar activity preview and profile image */
 .notification-anchor{position:relative}
