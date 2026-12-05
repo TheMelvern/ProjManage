@@ -23,6 +23,7 @@ import { NotificationsController } from './notifications.controller';
 import { ProfileController } from './profile.controller';
 import { EmailService } from './email.service';
 import { EmailTokenService } from './email-token.service';
+import { MfaService } from './mfa.service';
 
 @Module({
   imports: [
@@ -38,6 +39,6 @@ import { EmailTokenService } from './email-token.service';
     })
   ],
   controllers: [HealthController, AuthController, ProjectsController, CapacityController, DeliveryAnalyticsController, TasksController, ReportsController, RaidController, TimesheetsController, RegistrationController, ReviewsController, ClaimsController, LeaveController, ParametersController, AdministrationController, OperationProposalsController, NotificationsController, ProfileController],
-  providers: [PrismaService, ProjectsService, AuthService, AuthGuard, ThrottleService, EmailService, EmailTokenService]
+  providers: [PrismaService, ProjectsService, AuthService, AuthGuard, ThrottleService, EmailService, EmailTokenService, MfaService]
 })
 export class AppModule {}

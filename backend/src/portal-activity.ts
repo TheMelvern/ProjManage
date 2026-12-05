@@ -21,6 +21,8 @@ const titles: Record<string, string> = {
   APPEARANCE_UPDATED: 'Appearance updated',
   PROFILE_AVATAR_UPDATED: 'Profile photo updated',
   PASSWORD_CHANGED: 'Password changed',
+  MFA_ENABLED: 'Authenticator protection enabled',
+  MFA_DISABLED: 'Authenticator protection disabled',
 };
 
 const requestLabels: Record<string, string> = {
