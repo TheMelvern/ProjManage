@@ -1,8 +1,9 @@
 import { recordActivity } from './portal-activity';
 import { capability } from './role-permissions';
-import { BadRequestException, ForbiddenException, Param, Body, Controller, Get, Patch, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Param, Body, Controller, Get, Patch, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { IsIn, IsString, MaxLength, MinLength } from 'class-validator';
 import { compare, hash } from 'bcryptjs';
+import { validateNewPassword } from './password-policy';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
 import { PrismaService } from './prisma.service';
 
@@ -132,11 +133,13 @@ export class ProfileController {
     if (body.currentPassword === body.newPassword) {
       throw new UnauthorizedException('New password must differ from your current password');
     }
+    validateNewPassword(body.newPassword);
     const passwordHash = await hash(body.newPassword, 12);
     await this.prisma.$transaction(async tx => {
-      await tx.user.update({ where: { id: user.id }, data: {
-        passwordHash, sessionVersion: { increment: 1 }, failedLogins: 0, lockedUntil: null
-      } });
+      const changed=await tx.user.updateMany({where:{id:user.id,passwordHash:user.passwordHash},data:{
+        passwordHash,sessionVersion:{increment:1},failedLogins:0,lockedUntil:null
+      }});
+      if(changed.count!==1)throw new ConflictException('Your password has changed. Sign in again.');
       await recordActivity(tx, {
         organizationId: req.principal.organizationId, actorId: req.principal.userId,
         action: 'PASSWORD_CHANGED', entityType: 'USER', entityId: user.id

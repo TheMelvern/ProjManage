@@ -1,7 +1,7 @@
 import { EmailTokenService } from './email-token.service';
 import { recordActivity } from './portal-activity';
 import { MembershipStatus, Prisma } from '@prisma/client';
-import { canChangeMembershipStatus, configurablePermissions, deletedRoleMarker, effectiveCustomRole, effectiveSystemRole, listWorkspaceRoles, lockRoleAssignments, lookupRole, suspendedRoleMarker, overrideKey, overridePrefix, membershipPermissions, permissionOverride, permissionCatalog, unassignedRole, systemRoles } from './role-permissions';
+import { assertAdminContinuity, canChangeMembershipStatus, configurablePermissions, deletedRoleMarker, effectiveCustomRole, effectiveSystemRole, listWorkspaceRoles, lockRoleAssignments, lookupRole, suspendedRoleMarker, overrideKey, overridePrefix, membershipPermissions, permissionOverride, permissionCatalog, unassignedRole, systemRoles } from './role-permissions';
 import { BadRequestException, Body, ConflictException, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { ArrayMaxSize, ArrayUnique, IsArray, IsEmail, IsBoolean, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
@@ -294,6 +294,7 @@ export class AdministrationController {
       if (member.role === 'ADMIN' && member.status === 'ACTIVE' &&
           await tx.membership.count({ where: { organizationId, role: 'ADMIN', status: 'ACTIVE' } }) <= 2)
         throw new ConflictException('At least two active administrators must remain');
+      await assertAdminContinuity(tx,organizationId,member,{role:unassignedRole,status:'SUSPENDED',permissionOverride:null});
       await tx.membership.delete({ where: { id } });
       await tx.notification.deleteMany({ where: { organizationId, recipientId: member.userId } });
       await tx.user.deleteMany({ where: { id: member.userId, memberships: { none: {} } } });
@@ -369,6 +370,7 @@ export class AdministrationController {
       requestedPermissions.length === before.filter(key => configurablePermissions.includes(key)).length &&
       requestedPermissions.every(key => before.includes(key));
     const nextPermissions = direct ? unchangedPermissions ? previousPermissions : requestedPermissions : null;
+    await assertAdminContinuity(tx,organizationId,existing,{role:nextRole.id,status:nextStatus,permissionOverride:nextPermissions});
     const after = membershipPermissions(nextRole.permissions, nextPermissions);
     const added = after.filter(key => !before.includes(key));
     const removed = before.filter(key => !after.includes(key));

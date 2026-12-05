@@ -7,11 +7,12 @@ import {randomUUID} from 'crypto';
 import { applySprint, numberedSprint, validateSprint } from './project-sprints';
 import { checkAgileWorkChange, projectSetup } from './project-setup';
 import { recordActivity } from './portal-activity';
-import { canChangeMembershipStatus, capability, checkerPermission, lockRoleAssignments, lookupRole, membershipPermissions, permissionOverride, reviewViewPermission, unassignedRole } from './role-permissions';
+import { assertAdminContinuity, canChangeMembershipStatus, capability, checkerPermission, lockRoleAssignments, lookupRole, membershipPermissions, permissionOverride, reviewViewPermission, unassignedRole } from './role-permissions';
 import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, NotFoundException, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { HealthStatus, MembershipStatus, Prisma, ProjectStatus, ReviewStatus } from '@prisma/client';
 import { IsEmail, IsEnum, IsIn, IsObject, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 import { hash } from 'bcryptjs';
+import { validateNewPassword } from './password-policy';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
 import { PrismaService } from './prisma.service';
 import { parseHolidays, workdays } from './workflow-modules.controller';
@@ -33,8 +34,8 @@ class ProjectReviewDto {
   @IsOptional() @IsEnum(ProjectStatus) status?: ProjectStatus;
   @IsOptional() @IsEnum(HealthStatus) health?: HealthStatus;
   @IsOptional() @IsString() @MinLength(2) @MaxLength(140) name?: string;
-  @IsOptional() @IsString() @MaxLength(140) client?: string;
-  @IsOptional() @IsString() @MaxLength(1500) description?: string;
+  @IsOptional() @IsString() @MaxLength(140) client?: string|null;
+  @IsOptional() @IsString() @MaxLength(1500) description?: string|null;
   @IsOptional() @IsIn(planningApproaches) planningApproach?: string;
   @IsOptional() @IsObject() workflowConfig?: Record<string,unknown>|null;
   @IsString() @MinLength(5) @MaxLength(400) summary!: string;
@@ -63,6 +64,7 @@ export class RegistrationController {
     const email = input.email.trim().toLowerCase();
     const org = await this.prisma.organization.findFirst({ where: { name: { equals: input.organization.trim(), mode: 'insensitive' } } });
     if (!org) throw new BadRequestException('Organization not found. Ask your administrator for the correct organization name.');
+    validateNewPassword(input.password);
     const passwordHash = await hash(input.password, 12);
     const request = await this.prisma.$transaction(async tx=>{
       await lockRoleAssignments(tx,org.id);
@@ -138,6 +140,9 @@ export class ReviewsController {
   @Post('projects')
   async submitProject(@Req() req: AuthenticatedRequest, @Body() input: ProjectReviewDto) {
     if (!req.principal.permissions.includes(capability.projectUpdate)) throw new ForbiddenException('Maker permissions required');
+    if(input.status===null||input.health===null||input.name===null||input.planningApproach===null||
+      (typeof input.name==='string'&&input.name.trim().length<2)||input.summary.trim().length<5)
+      throw new BadRequestException('Provide valid project fields and a change rationale');
     if (input.status === undefined && input.health === undefined && input.name === undefined &&
       input.client === undefined && input.description === undefined && input.planningApproach === undefined && input.workflowConfig===undefined) {
       throw new BadRequestException('Provide at least one project change');
@@ -155,7 +160,7 @@ export class ReviewsController {
         kind: 'PROJECT_UPDATE',
         entityId: project.id,
         summary: input.summary.trim(),
-        payload: { status: input.status, health: input.health, name: input.name,
+        payload: { status: input.status, health: input.health, name: input.name?.trim(),
           client: input.client, description: input.description,
           projectId:project.id,
           ...(input.planningApproach === undefined ? {} : {planningApproach:input.planningApproach}),
@@ -393,8 +398,8 @@ export class ReviewsController {
           // Conditional update is atomic even when two independent reviews race.
           const changed = await tx.project.updateMany({ where: { id: project.id, organizationId: review.organizationId, updatedAt: project.updatedAt, status: project.status, health: project.health }, data: { status, health,
             name: typeof payload.name === 'string' ? payload.name : undefined,
-            client: typeof payload.client === 'string' ? payload.client : undefined,
-            description: typeof payload.description === 'string' ? payload.description : undefined,
+            client: payload.client===null?null:typeof payload.client === 'string' ? payload.client : undefined,
+            description: payload.description===null?null:typeof payload.description === 'string' ? payload.description : undefined,
             workflowConfig:config===undefined?undefined:config===null?Prisma.DbNull:config,
             planningApproach: payload.planningApproach === undefined ? undefined : projectPlanningApproach(project.deliveryMethod,payload.planningApproach)
           } });
@@ -445,6 +450,7 @@ export class ReviewsController {
           if (payload.direct === true && membership.role !== payload.newRole) {
             throw new ConflictException('The proposed user permissions are unavailable');
           }
+          await assertAdminContinuity(tx,review.organizationId,membership,{role:String(payload.newRole),status:nextStatus,permissionOverride:nextPermissions});
           await tx.membership.update({
             where: { id: membership.id },
             data: { role: String(payload.newRole), status: nextStatus, permissionOverride: nextPermissions ?? Prisma.DbNull }
