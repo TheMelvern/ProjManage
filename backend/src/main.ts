@@ -25,7 +25,7 @@ async function bootstrap() {
   // Limit the larger parser to the exact proposal submission route.
   const proposalJson = json({ limit: '3mb' });
   app.use((req: import('express').Request, res: import('express').Response, next: import('express').NextFunction) => {
-    if (req.method === 'POST' && req.path === '/api/reviews/operations') return proposalJson(req,res,next);
+    if ((req.method === 'POST' && req.path === '/api/reviews/operations') || (req.method === 'PUT' && req.path === '/api/projects/draft')) return proposalJson(req,res,next);
     next();
   });
   // Register ordinary parsers explicitly: Nest skips its defaults once one is supplied.
