@@ -14,6 +14,7 @@ const base=requested&&!/^0+$/.test(requested)?requested:git('rev-parse','HEAD^')
 assert.match(base,/^[a-f0-9]{40}$/i,'Design check requires an exact base commit SHA');
 git('cat-file','-e',base+'^{commit}');
 const files=git('diff','--name-only','--diff-filter=ACMR',base,'HEAD','--','frontend/src').trim().split('\n').filter(path=>path.endsWith('.css'));
+const allFiles=git('ls-files','frontend/src').trim().split('\n').filter(path=>path.endsWith('.css'));
 const foundation=new Set(['frontend/src/styles/shared/tokens.css','frontend/src/styles/shared/themes.css']);
 const focusOwner='frontend/src/styles/shared/field-controls.css';
 const raw=/(?:#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(|\b(?:white|black)\b)/i;
@@ -39,5 +40,13 @@ for(const path of files){
     if(count>(old.get(key)??0)){console.error(path+': new visual literal or competing focus override: '+key);failed=true;}
   }
 }
+// Inventory every existing violation, including unchanged modules. It is not a passing conformance score.
+let debt=0; const inventory=[];
+for(const path of allFiles){
+  const found=violations(path,read(path)); const count=[...found.values()].reduce((a,b)=>a+b,0);
+  if(count){debt+=count; inventory.push({path,count});}
+}
+console.log('Existing CSS design debt: '+debt+' declarations across '+inventory.length+' files');
+for(const item of inventory.sort((a,b)=>b.count-a.count))console.log(item.count+' '+item.path);
 assert.ok(!failed,'Use shared visual tokens and the canonical focus rules.');
 console.log('UI contract change gate passed for '+files.length+' changed CSS files. Existing legacy rules still require remediation and browser verification.');

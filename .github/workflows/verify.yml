@@ -159,7 +159,8 @@ jobs:
         run: |
           npm ci
           npm install --no-save --no-audit --no-fund playwright
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium firefox webkit
+          npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund axe-core@4.10.3
       - name: Launch frontend
         working-directory: frontend
         run: |
@@ -178,10 +179,16 @@ jobs:
           node e2e/design-system.mjs
           node e2e/smoke.mjs
           node e2e/auth-flow.mjs
+      - name: Route design, shell interaction and accessibility matrix
+        if: always() && !cancelled()
+        working-directory: frontend
+        run: node e2e/route-compliance.mjs
       - name: Upload visual verification captures
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: pmo-browser-captures
-          path: frontend/test-results/*.png
+          path: |
+            frontend/test-results/*.png
+            frontend/test-results/route-compliance/
           if-no-files-found: ignore

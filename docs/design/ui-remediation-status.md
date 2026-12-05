@@ -20,3 +20,9 @@ The normative contract is [UI Design Ecosystem](ui-design-ecosystem.md). This fi
 | Release | Not merged | Exact CI and inspected before/after evidence |
 
 The reference route is authenticated and gated by the existing users-read capability. It uses synthetic local-only examples; no mutations are sent to the backend. This batch does not constitute full module redesign or conformance.
+
+## Post-48 continuation: PR #50
+
+- Exact first head `bec1d5d` passed four CI jobs (run 47491833276). Compared 55 matching screenshots with PR #48 (run 47489841137). Contact-sheet review found the intended shell/canvas/priority changes; the capture set lacks open/collapsed navigation states and most real routes. This is limited visual evidence, not acceptance.
+- New route-compliance script adds real authenticated and public route captures in Chromium, Firefox and WebKit, keyboard shell checks, six accent colours, mobile widths, system/forced colours, and axe WCAG 2/2.1 A/AA checks. Findings are release blockers. The existing CSS gate also inventories unresolved declarations across all stylesheets. Neither the expanded suite nor its screenshots are accepted until the exact new commit has passed and been reviewed.
+- All business/API behavior and authorization remain in scope for regression; no production data or deployment is changed.
