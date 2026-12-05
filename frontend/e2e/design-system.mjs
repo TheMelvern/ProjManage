@@ -42,6 +42,52 @@ async function prepareReferenceCapture(){
   assert.equal(skip.focusVisible,false,'Resting skip control must not retain keyboard focus styling');
   assert.ok(skip.bottom<=0,'Unfocused skip control must remain above the viewport: '+JSON.stringify(skip));
 }
+async function assertAstryxIcons(scope,label){
+  const icons=await scope.locator('.pmo-icon').evaluateAll(nodes=>nodes.filter(el=>{
+    const rect=el.getBoundingClientRect(),s=getComputedStyle(el);
+    return rect.width>0&&rect.height>0&&s.visibility!=='hidden'&&!el.closest('[hidden],[inert]');
+  }).map(el=>{
+    const svg=el.querySelector('svg'),style=getComputedStyle(el);
+    const rect=svg?.getBoundingClientRect(),box=svg?.getBBox();
+    const shapes=svg?[...svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,use')]:[];
+    return {name:el.dataset.icon,missing:el.dataset.iconMissing,hidden:el.getAttribute('aria-hidden'),
+      renderer:svg?.getAttribute('data-icon-renderer'),astryx:svg?.classList.contains('astryx-icon'),
+      focusable:svg?.getAttribute('focusable'),tabStop:el.tabIndex>=0||!!el.querySelector('[tabindex]:not([tabindex="-1"])'),
+      width:rect?.width||0,height:rect?.height||0,glyphWidth:box?.width||0,glyphHeight:box?.height||0,
+      shapeCount:shapes.length,ink:svg?getComputedStyle(svg).color:'',ownerInk:style.color,
+      strokeWidth:svg?parseFloat(getComputedStyle(svg).strokeWidth):0};
+  }));
+  assert.ok(icons.length>0,label+' must exercise rendered icons');
+  for(const icon of icons){
+    const context=label+' '+icon.name+' '+JSON.stringify(icon);
+    assert.ok(icon.name&&!icon.missing,context+' known icon alias');
+    assert.equal(icon.renderer,'astryx',context+' canonical renderer');
+    assert.equal(icon.astryx,true,context+' supported Astryx SVG');
+    assert.equal(icon.hidden,'true',context+' decorative icon is hidden from assistive technology');
+    assert.equal(icon.focusable,'false',context+' SVG cannot receive focus');
+    assert.equal(icon.tabStop,false,context+' decoration adds no tab stop');
+    assert.ok(icon.width>0&&icon.height>0&&icon.shapeCount>0&&(icon.glyphWidth>0||icon.glyphHeight>0),context+' painted geometry');
+    assert.equal(icon.ink,icon.ownerInk,context+' inherits its owner foreground');
+    assert.equal(icon.strokeWidth,2,context+' consistent stroke weight');
+  }
+  return icons;
+}
+async function assertIconCatalogue(main,label){
+  const catalogue=main.locator('[data-icon-catalogue]');
+  const count=Number(await catalogue.getAttribute('data-icon-count'));
+  assert.ok(Number.isInteger(count)&&count>=68,label+' includes every established icon alias and migrated marker/control');
+  const icons=await assertAstryxIcons(catalogue,label+' catalogue');
+  assert.equal(icons.length,count,label+' catalogue completeness');
+  assert.equal(new Set(icons.map(icon=>icon.name)).size,count,label+' unique aliases');
+  const surface=await catalogue.evaluate(el=>getComputedStyle(el.closest('.design-section')).backgroundColor);
+  for(const icon of icons)assert.ok(contrast(icon.ink,surface)>=3,label+' '+icon.name+' visible icon contrast');
+  for(const size of [16,20,24]){
+    const sample=main.locator('[data-icon-size="'+size+'"]');
+    const [icon]=await assertAstryxIcons(sample,label+' '+size+'px sample');
+    assert.equal(icon.width,size,label+' canonical icon width');
+    assert.equal(icon.height,size,label+' canonical icon height');
+  }
+}
 try{
   await mkdir('test-results',{recursive:true});
   await page.goto(frontend+'/#/login');
@@ -50,6 +96,7 @@ try{
   await page.getByRole('button',{name:/Sign In/i}).click();
   await page.waitForURL('**/#/portfolio');
   await page.getByRole('heading',{name:'Portfolio Overview'}).waitFor({state:'visible'});
+  await assertAstryxIcons(page.locator('.app-sidebar'),'Initial shell before visiting Projects');
   await page.locator('.sidebar-links').getByRole('link',{name:'Design system',exact:true}).click();
   await page.waitForURL('**/#/admin/design-system');
   const main=page.getByRole('main',{name:'Design system'});await main.waitFor({state:'visible',timeout:30000});
@@ -79,7 +126,20 @@ try{
   await prepareReferenceCapture();
   for(const theme of ['light','dark'])for(const accent of ['blue','graphite','purple','teal','green','rose']){
     await apply(theme,accent);
+    await assertIconCatalogue(main,theme+' '+accent);
     await page.mouse.move(0,0);await page.evaluate(()=>document.activeElement?.blur());
+    const currentNav=page.locator('.sidebar-links a[aria-current="page"]').first();
+    const currentIcon=currentNav.locator('.pmo-icon');
+    assert.equal(await currentIcon.getAttribute('data-icon-selected'),'true','Current navigation marks its selected icon');
+    const selectedStyle=await style(currentNav);
+    const currentGlyph=currentIcon.locator('svg.astryx-icon[data-icon-renderer="astryx"]');
+    assert.equal(await currentGlyph.evaluate(el=>getComputedStyle(el).color),selectedStyle.ink,'Selected icon inherits its current link foreground');
+    await currentNav.hover();
+    assert.equal(await currentGlyph.evaluate(el=>getComputedStyle(el).color),(await style(currentNav)).ink,'Hovered selection keeps one icon foreground owner');
+    await page.mouse.move(0,0);await currentNav.focus();await input.focus();await settleAppearance(page);
+    const afterFocus=await style(currentNav);
+    assert.equal(await currentNav.getAttribute('aria-current'),'page','Navigation selection survives focus transfer');
+    assert.deepEqual([afterFocus.fill,afterFocus.ink],[selectedStyle.fill,selectedStyle.ink],'Current navigation treatment survives focus transfer');
     const a=await style(primary),b=await style(secondary),c=await style(danger);
     assert.equal(a.radius,'8px');assert.equal(a.height,44);assert.equal(b.height,44);
     assert.ok(contrast(a.fill,a.ink)>=4.5,theme+' '+accent+' primary contrast');
@@ -110,6 +170,19 @@ try{
     await main.screenshot({path:'test-results/'+prefix+'design-system-'+theme+'-'+accent+'.png',animations:'disabled'});
   }
   await apply('light','blue');
+  const iconAction=main.getByRole('button',{name:'Preview icon action',exact:true});
+  const disabledIconAction=main.getByRole('button',{name:'Disabled icon action',exact:true});
+  assert.equal(await iconAction.getAttribute('title'),'Preview icon action','Icon-only action supplies a tooltip');
+  assert.equal(await disabledIconAction.getAttribute('title'),'Disabled icon action');
+  await iconAction.focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');
+  assert.ok(await iconAction.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),'Icon-only action receives keyboard focus');
+  assert.equal((await style(iconAction)).ring,'2px','Focus belongs to the action, not its SVG');
+  await iconAction.press('Enter');
+  await main.getByText('Preview icon action activated (preview only).',{exact:true}).waitFor();
+  assert.ok(await disabledIconAction.isDisabled(),'Disabled icon action uses native disabled');
+  await disabledIconAction.evaluate(el=>{el.focus();el.click();});
+  assert.equal(await disabledIconAction.evaluate(el=>el===document.activeElement),false,'Disabled icon action cannot receive focus');
+  await main.getByText('Preview icon action activated (preview only).',{exact:true}).waitFor();
   const toggle=main.getByRole('button',{name:'Toggle action'});
   await toggle.click();assert.equal(await toggle.getAttribute('aria-pressed'),'true');
   await toggle.hover();assert.equal((await style(toggle)).fill,await resolve('selection-strong'),'Selected action retains its selection treatment while hovered');
@@ -120,12 +193,13 @@ try{
   assert.ok(await main.getByRole('button',{name:'Open preview dialog'}).evaluate(el=>el===document.activeElement));
   for(const width of [768,390,320])for(const theme of ['light','dark']){
     await page.setViewportSize({width,height:844});await apply(theme,'blue');
+    await assertIconCatalogue(main,width+'px '+theme);
     await prepareReferenceCapture();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Design system must fit '+width+' '+theme);
     await page.screenshot({path:'test-results/'+prefix+'design-system-'+width+'-'+theme+'.png',fullPage:true,animations:'disabled'});
   }
   await page.setViewportSize({width:1440,height:900});
-  for(const theme of ['light','dark']){await page.emulateMedia({colorScheme:theme});await apply('system','purple');assert.ok(contrast((await style(primary)).fill,(await style(primary)).ink)>=4.5,'System theme '+theme);}
+  for(const theme of ['light','dark']){await page.emulateMedia({colorScheme:theme});await apply('system','purple');assert.ok(contrast((await style(primary)).fill,(await style(primary)).ink)>=4.5,'System theme '+theme);await assertIconCatalogue(main,'System '+theme);}
   await apply('light','blue');
   const readOnly=main.getByRole('textbox',{name:'Read-only field',exact:true});
   const readOnlyValue=await readOnly.inputValue();
@@ -188,6 +262,7 @@ try{
   if(engine==='chromium'){
     await page.emulateMedia({forcedColors:'active'});
     assert.ok(await page.evaluate(()=>matchMedia('(forced-colors: active)').matches),'Forced-colors emulation must be active');
+    await assertIconCatalogue(main,'Forced colors');
     await input.focus();
     assert.equal((await style(input)).outline,'solid');assert.equal((await style(input)).ring,'1px');
     await page.keyboard.press('Tab');await primary.focus();
@@ -197,5 +272,5 @@ try{
   }
   await apply(initial.theme,initial.accent);
   assert.deepEqual(errors,[]);
-  console.log(engine+' UI reference: twelve accent/theme pairs, control geometry and focus, keyboard skip navigation, selection, native keyboard controls, disabled/read-only fields, validity, long content, modal trapping, tablet/mobile/narrow reflow and system mode passed.');
+  console.log(engine+' UI reference: all canonical Astryx icons before Projects and throughout twelve accent/theme pairs, 16/20/24px sizes, accessible icon-only actions, control geometry and focus, keyboard skip navigation, selection, native keyboard controls, disabled/read-only fields, validity, long content, modal trapping, tablet/mobile/narrow reflow and system mode passed.');
 }catch(error){await page.screenshot({path:'test-results/'+prefix+'design-system-failure.png',fullPage:true,animations:'disabled'}).catch(()=>{});throw error;}finally{await browser.close();}

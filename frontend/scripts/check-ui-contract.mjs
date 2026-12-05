@@ -32,6 +32,26 @@ function violations(path,source){
   });
   return found;
 }
+// Every application icon is rendered by the shared Astryx adapter. Chart SVG is data, not icon artwork.
+const iconOwner='frontend/src/components/Icon.tsx';
+const dataVisualizations=new Set(['frontend/src/views/modules/projects/DeliveryAnalytics.tsx']);
+const sourceFiles=git('ls-files','frontend/src').trim().split('\n').filter(path=>/\.(?:tsx?|jsx?|css)$/.test(path));
+const iconViolations=[];
+const directIconLibrary=/\b(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)['"](?:lucide-react(?:\/[^'"]*)?|@astryxdesign\/core\/Icon)['"]/;
+for(const path of sourceFiles){
+  const source=read(path);
+  if(path!==iconOwner&&directIconLibrary.test(source))iconViolations.push(path+': import icons through the shared Icon component');
+  if(/<svg\b/i.test(source)&&!dataVisualizations.has(path))iconViolations.push(path+': authored icon SVG bypasses Astryx');
+  if(/data:image\/svg\+xml/i.test(source))iconViolations.push(path+': embedded SVG icon bypasses Astryx');
+  if(path.endsWith('.css')){
+    postcss.parse(source,{from:path}).walkDecls('clip-path',decl=>{
+      if((decl.parent?.selector??'').includes('.sprint-story-mark')&&decl.value!=='none')iconViolations.push(path+': story markers use the shared bookmark icon');
+    });
+  }
+}
+assert.match(read(iconOwner),/@astryxdesign\/core\/Icon/,'Canonical icons must use the supported Astryx renderer');
+assert.deepEqual(iconViolations,[],'Application icons must retain one canonical renderer and artwork owner.');
+console.log('Icon source contract passed for '+sourceFiles.length+' application files; chart SVG remains a data visualization.');
 let failed=false;
 for(const path of files){
   let prior='';try{prior=git('show',base+':'+path);}catch{}

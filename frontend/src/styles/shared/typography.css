@@ -23,12 +23,19 @@ button, input, select, textarea { font-family: inherit; }
   vertical-align: middle;
   pointer-events: none;
 }
+/* Explicit geometry also applies before the lazy Astryx component CSS loads. */
 .pmo-icon svg {
   display: block;
+  width: 1em;
+  height: 1em;
   inline-size: 1em;
   block-size: 1em;
+  color: inherit;
+  flex: none;
 }
 .pmo-icon:is(.smart-chevron, .smart-check) svg {
+  width: 100%;
+  height: 100%;
   inline-size: 100%;
   block-size: 100%;
 }

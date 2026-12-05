@@ -40,7 +40,7 @@
 .sprint-story-title { min-width:0; padding:5px 0; }
 .sprint-story-title > :last-child { overflow-wrap:anywhere; }
 .sprint-story-title:hover > :last-child { color:var(--pmo-accent-ink); text-decoration:underline; }
-.sprint-story-mark { width:12px; height:15px; flex:none; border-radius:2px 2px 0 0; background:var(--pmo-success); clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%); }
+.sprint-story-mark { inline-size:var(--pmo-space-4); block-size:var(--pmo-space-4); flex:none; font-size:var(--pmo-space-4); color:var(--pmo-success); }
 .sprint-key { flex:none; font-variant-numeric:tabular-nums; }
 .sprint-epic { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:fit-content; max-width:100%; padding:2px 6px; border-radius:3px; font-size:.75rem; color:var(--pmo-accent-ink); background:var(--pmo-accent-soft); }
 .sprint-status { grid-column:3; justify-self:start; }

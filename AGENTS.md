@@ -13,4 +13,4 @@ Before modifying any frontend source, read [PMO Portal UI Design Ecosystem](docs
 
 ## Astryx pilot boundary
 
-For the `/projects` Astryx pilot, also read [frontend/ASTRYX.md](frontend/ASTRYX.md). Use its pinned public APIs and shared PMO adapters. Do not expand the pilot to other routes, replace the appearance owner, or run upstream initialization over these instructions without a separately reviewed scope change.
+For Astryx integration, also read [frontend/ASTRYX.md](frontend/ASTRYX.md). Use its pinned public APIs and shared PMO adapters. The user-authorized icon migration uses the shared `Icon` component and Astryx's public Icon renderer across all routes. Other Astryx components remain confined to the Projects pilot. Do not replace the appearance owner or run upstream initialization over these instructions.

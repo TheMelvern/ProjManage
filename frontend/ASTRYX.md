@@ -1,8 +1,8 @@
-# Astryx project-directory pilot
+# PMO Astryx integration
 
 ## Boundary and ownership
 
-Read [the PMO design contract](../docs/design/ui-design-ecosystem.md) before changing the frontend. The pilot uses Astryx only in the project directory at `/projects` and its Quick view/task dialogs. It does not replace the project workspace, authentication, app shell, approval engine or other modules.
+Read [the PMO design contract](../docs/design/ui-design-ecosystem.md) before changing the frontend. The component pilot uses Astryx in the project directory at `/projects` and its Quick view/task dialogs. The user's subsequent icon migration extends the public Astryx Icon renderer across the portal through `src/components/Icon.tsx`. This icon-only scope includes shell, authentication, module actions, notification indicators, story markers and Gantt controls; other component families and the approval engine retain their existing implementations.
 
 Use the shared adapters in `src/components/astryx/PmoAstryx.tsx`. They preserve PMO typography, palette, appearance preferences, action variants, native disabled behavior and field focus ownership. Component-specific imports from the public `@astryxdesign/core/<Component>` entry points keep the dependency boundary visible.
 
@@ -12,11 +12,24 @@ The pilot pins `@astryxdesign/core`, `@astryxdesign/theme-neutral` and `@astryxd
 
 API reference for this release: [Astryx v0.7.19 source](https://github.com/meta/astryx/tree/cb7f3988b6e1b49e2b9aa4baad81bf7626568099). Consult the pinned CLI's component documentation or these exact sources before changing props. Do not use an example from a newer main branch as an assumed compatible API.
 
-The app imports the distributed core/reset and Neutral CSS and the built Neutral theme object. It does not add a StyleX compiler to the application build. Layer order and the reset stay in the eager application entry, and Tailwind 3 preflight is wrapped in its own layer. Core component CSS and Neutral theme CSS are imported by ProjectWorkspace inside its lazy dependency graph. Keep Inter; do not import the Neutral font.
+The app imports the distributed core/reset and Neutral CSS and the built Neutral theme object. It does not add a StyleX compiler to the application build. Layer order and the reset stay in the eager application entry, and Tailwind 3 preflight is wrapped in its own layer. Core component CSS and Neutral theme CSS are imported by ProjectWorkspace inside its lazy dependency graph. The shared Icon renderer is eager and uses explicit unlayered PMO geometry and inherited foreground, including on the initial shell before Projects loads. Keep Inter; do not import the Neutral font.
 
 The `/projects` directory uses React Router's lazy route API with `src/views/modules/projects/ProjectWorkspace.tsx` as its module entry. Preserve the established route-heading focus behavior when changing this boundary. The directory stylesheet, shared Astryx adapters and their component/theme styles travel with that route's dependency graph.
 
 Do not run `astryx init` over the repository instructions. It may replace guidance and scaffolding that this project already owns.
+
+## Portal icon ownership
+
+The public `@astryxdesign/core/Icon` component accepts an SVG component through its `icon` prop. PMO uses that supported direct component mode with named Lucide imports, matching the artwork family used by Neutral's icon registry. Astryx supplies the renderer and semantic system, not a separate comprehensive glyph pack. No new icon dependency or global theme provider is needed.
+
+- Keep all named glyph imports and legacy semantic aliases in `src/components/Icon.tsx`; its exported `ICON_NAMES` drives the complete design-reference catalogue.
+- Retain `span.pmo-icon > svg.astryx-icon`, decorative ARIA, nonfocusable SVGs, inherited currentColor and stroke width 2. The shared stylesheet owns physical/logical dimensions, including SmartSelect's explicit inner slot.
+- Selected navigation uses the same outline glyph and the existing parent selected/current treatment. Do not recreate hand-drawn filled variants.
+- Unknown names carry `data-icon-missing` and a visible fallback; source and browser checks must reject missing names.
+- The Gantt library still owns its disclosure hit targets, keyboard semantics and row state. Shared React Icon portals supply only the artwork; preserve delegated `gantt_open`/`gantt_close` classes and clean up portal targets with the chart.
+- Keep actual data-chart SVG, timeline/legend geometry, browser-native affordances and brand/avatar identity outside the artwork catalogue.
+
+Verify every catalogue entry and all visible route icons before and after the lazy Projects styles load. Preserve icon-only action labels, selected/focus behavior, compact member-picker geometry, draft disclosure behavior, Gantt disclosure/fullscreen controls and the existing native workspace-search clear behavior.
 
 ## Integration constraints
 

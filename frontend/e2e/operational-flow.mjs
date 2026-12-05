@@ -93,10 +93,13 @@ async function assertWorkspaceDisclosure(page){
         contentFits:el.scrollWidth<=el.clientWidth+1,
         icons:[...el.querySelectorAll('.pmo-icon svg')].map(svg=>{
           const rect=svg.getBoundingClientRect(),button=el.getBoundingClientRect();
-          const path=svg.querySelector('path'),glyph=path?.getBBox();
-          return {width:rect.width,height:rect.height,path:path?.getAttribute('d')||'',
-            glyphWidth:glyph?.width||0,glyphHeight:glyph?.height||0,
-            withinButton:rect.left>=button.left-1&&rect.right<=button.right+1};
+          const glyph=svg.getBBox(),shapes=[...svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,use')];
+          return {width:rect.width,height:rect.height,
+            name:svg.closest('.pmo-icon')?.getAttribute('data-icon'),
+            renderer:svg.getAttribute('data-icon-renderer'),astryx:svg.classList.contains('astryx-icon'),
+            geometry:JSON.stringify(shapes.map(shape=>({tag:shape.tagName,attributes:[...shape.attributes].filter(attribute=>attribute.name!=='class').map(attribute=>[attribute.name,attribute.value])}))),
+            shapeCount:shapes.length,glyphWidth:glyph.width,glyphHeight:glyph.height,
+            withinButton:rect.left>=button.left-1&&rect.right<=button.right+1&&rect.top>=button.top-1&&rect.bottom<=button.bottom+1};
         }),
         tokens:{fill:token('--pmo-selection-fill'),hover:token('--pmo-selection-strong'),
           ink:token('--pmo-accent-ink'),border:token('--pmo-accent'),
@@ -107,10 +110,14 @@ async function assertWorkspaceDisclosure(page){
   const expectStyle=(state,expanded,hover,label)=>{
     assert.equal(state.expanded,String(expanded),label+' expanded semantics');
     assert.equal(state.icons.length,2,label+' renders both save and disclosure icons');
+    assert.equal(state.icons[0].name,'save',label+' save icon retains its meaning');
+    assert.equal(state.icons[1].name,expanded?'expand_less':'expand_more',label+' disclosure icon matches its state');
     assert.ok(state.contentFits,label+' control content fits without clipping');
     for(const icon of state.icons){
-      assert.ok(icon.width>0&&icon.height>0&&icon.glyphWidth>0&&icon.glyphHeight>0,label+' icon has rendered geometry');
-      assert.ok(icon.path.trim(),label+' icon has a nonempty path');
+      assert.ok(icon.width>0&&icon.height>0&&(icon.glyphWidth>0||icon.glyphHeight>0),label+' icon has rendered geometry');
+      assert.ok(icon.shapeCount>0,label+' icon contains actual artwork');
+      assert.equal(icon.renderer,'astryx',label+' canonical icon renderer');
+      assert.equal(icon.astryx,true,label+' supported Astryx SVG');
       assert.ok(icon.withinButton,label+' icon remains within the control');
     }
     assert.deepEqual([state.fill,state.ink,state.border],expanded
@@ -133,7 +140,7 @@ async function assertWorkspaceDisclosure(page){
       assert.equal(await panel.evaluate(el=>el.hidden),false,label+' keyboard opening reveals panel');
       const expanded=await sample();
       expectStyle(expanded,true,false,label+' keyboard open');
-      assert.notEqual(expanded.icons[1].path,collapsed.icons[1].path,label+' chevron changes when expanded');
+      assert.notEqual(expanded.icons[1].geometry,collapsed.icons[1].geometry,label+' chevron artwork changes when expanded');
       await field.focus();
       const unfocused=await sample();
       expectStyle(unfocused,true,false,label+' focus away');
@@ -147,7 +154,7 @@ async function assertWorkspaceDisclosure(page){
       assert.equal(await panel.evaluate(el=>el.hidden),true,label+' collapse restores hidden state');
       const restored=await sample();
       expectStyle(restored,false,false,label+' collapsed again');
-      assert.equal(restored.icons[1].path,collapsed.icons[1].path,label+' collapse restores the closed chevron');
+      assert.equal(restored.icons[1].geometry,collapsed.icons[1].geometry,label+' collapse restores the closed chevron artwork');
     }
   }finally{
     await page.locator('html').evaluate((el,p)=>{

@@ -416,6 +416,10 @@ jobs:
             assert.equal(contract.evidence.length,1044,browser+' UI contract coverage regressed');
             const routes=new Map();
             for(const row of contract.evidence){
+              assert.ok(Number.isInteger(row.iconChecks)&&row.iconChecks>=0,browser+' missing rendered-icon coverage '+row.route);
+              assert.deepEqual(row.iconFindings,[],browser+' icon findings '+row.route);
+              if(row.route==='/workplace')assert.ok(row.iconChecks>0,browser+' missing initial-shell icons');
+              if(row.route==='/admin/design-system')assert.ok(row.iconChecks>=68,browser+' incomplete icon catalogue');
               const cases=routes.get(row.route)||[];
               cases.push(row.theme+'/'+row.accent+'/'+row.width);
               routes.set(row.route,cases);

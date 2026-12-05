@@ -125,7 +125,7 @@ export function SprintBacklog({filter,visibleIds,sprints,items,workflow,busy=fal
           {shown.length>0 && <div className="sprint-rows">{shown.map(story=>{
             const epic=items.find(item=>item.itemType==='EPIC' && item.id===story.parentId);
             const assignee=story.assigneeName;
-            const titleContent = <><span className="sprint-story-mark" aria-hidden="true"/><span className="sprint-key" title={story.id}>{story.id.slice(0,8).toUpperCase()}</span><span>{story.title}</span></>;
+            const titleContent = <><Icon name="bookmark" className="sprint-story-mark" /><span className="sprint-key" title={story.id}>{story.id.slice(0,8).toUpperCase()}</span><span>{story.title}</span></>;
             return <div className="sprint-story" key={story.id}>
               {edit ? <button type="button" className="sprint-story-title" aria-label={story.title} onClick={()=>edit(story)}>{titleContent}</button>
                 : <span className="sprint-story-title">{titleContent}</span>}

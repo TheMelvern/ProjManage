@@ -91,7 +91,30 @@ async function inspect(route,theme,accent,width,capture){
             if(rect.height+0.5<expected||s.borderTopLeftRadius!=='8px')geometry.push({name,height:Math.round(rect.height),radius:s.borderTopLeftRadius,expected});
           }
         }
-        return {viewport:innerWidth,documentWidth:root.scrollWidth,mainWidth:Math.round(content?.getBoundingClientRect().width||0),heading:content?.querySelector('h1,h2')?.textContent?.trim()||'',visibleControls:all.length,contractControls:controls.length,lowContrast,geometry,overflow:[...document.querySelectorAll('main *')].filter(el=>visible(el)&&el.getBoundingClientRect().right>innerWidth+1&&!el.closest('table,[role=table],.calendar-scroll,.agile-scroll,.capacity-scroll,.delivery-scroll,.schedule-scroll,.gantt-host')).slice(0,8).map(el=>({tag:el.tagName,cls:el.className?.toString().slice(0,100),right:Math.round(el.getBoundingClientRect().right)}))};
+        const iconFindings=[],icons=[...document.querySelectorAll('.pmo-icon')].filter(visible);
+        for(const el of icons){
+          const name=el.dataset.icon||'(unnamed)',svg=el.querySelector('svg'),owner=getComputedStyle(el),issues=[];
+          if(!el.dataset.icon||el.hasAttribute('data-icon-missing'))issues.push('unknown icon');
+          if(el.getAttribute('aria-hidden')!=='true')issues.push('decorative icon is exposed');
+          if(el.tabIndex>=0||el.querySelector('[tabindex]:not([tabindex="-1"])'))issues.push('decorative tab stop');
+          if(!svg){issues.push('missing SVG');}
+          else{
+            if(svg.getAttribute('data-icon-renderer')!=='astryx'||!svg.classList.contains('astryx-icon'))issues.push('noncanonical renderer');
+            if(svg.getAttribute('focusable')!=='false')issues.push('focusable SVG');
+            const rect=svg.getBoundingClientRect(),box=svg.getBBox(),style=getComputedStyle(svg);
+            const shapes=svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,use');
+            if(!(rect.width>0&&rect.height>0&&shapes.length>0&&(box.width>0||box.height>0)))issues.push('missing painted geometry');
+            if(style.color!==owner.color)issues.push('foreground inheritance');
+            if(parseFloat(style.strokeWidth)!==2)issues.push('stroke weight');
+            const control=el.closest('button,a,[role=button],[role=combobox]');
+            if(control&&!control.matches(':disabled,[aria-disabled=true]')){
+              const ratio=contrast(rgb(style.color),backdrop(el));
+              if(ratio<3)issues.push('meaningful icon contrast '+Math.round(ratio*100)/100);
+            }
+          }
+          if(issues.length)iconFindings.push({name,issues});
+        }
+        return {viewport:innerWidth,documentWidth:root.scrollWidth,mainWidth:Math.round(content?.getBoundingClientRect().width||0),heading:content?.querySelector('h1,h2')?.textContent?.trim()||'',visibleControls:all.length,contractControls:controls.length,lowContrast,geometry,iconChecks:icons.length,iconFindings,overflow:[...document.querySelectorAll('main *')].filter(el=>visible(el)&&el.getBoundingClientRect().right>innerWidth+1&&!el.closest('table,[role=table],.calendar-scroll,.agile-scroll,.capacity-scroll,.delivery-scroll,.schedule-scroll,.gantt-host')).slice(0,8).map(el=>({tag:el.tagName,cls:el.className?.toString().slice(0,100),right:Math.round(el.getBoundingClientRect().right)}))};
       });
       sample.stage='record assertions';
       const key=describe(route,theme,accent,width);
@@ -99,6 +122,7 @@ async function inspect(route,theme,accent,width,capture){
       if(!info.heading)failures.push({key,kind:'missing route heading'});
       if(info.lowContrast.length)failures.push({key,kind:'control contrast',items:info.lowContrast});
       if(info.geometry.length)failures.push({key,kind:'action geometry',items:info.geometry});
+      if(info.iconFindings.length)failures.push({key,kind:'icon contract',items:info.iconFindings});
       evidence.push({route,theme,accent,width,...info});
       sample.stage='capture screenshot';
       if(capture)await page.screenshot({path:'test-results/'+prefix+'ui-route-'+slug(route)+'-'+theme+'-'+width+'.png',animations:'disabled'});
@@ -158,6 +182,9 @@ try{
   const auditedRoutes=[...new Set(evidence.map(row=>row.route))];
   assert.equal(auditedRoutes.length,58,'All expected routes and workspace variants must be audited');
   assert.equal(evidence.length,1044,'All appearance and viewport checks must be recorded');
+  assert.ok(evidence.every(row=>Number.isInteger(row.iconChecks)&&row.iconChecks>=0&&Array.isArray(row.iconFindings)),'Every matrix row records icon verification');
+  assert.ok(evidence.some(row=>row.route==='/admin/design-system'&&row.iconChecks>=68),'The real reference renders every canonical icon');
+  assert.ok(evidence.filter(row=>row.route==='/workplace').every(row=>row.iconChecks>0),'Shell icons are verified in every workplace appearance');
   const expectedCases=[
     ...themes.flatMap(theme=>accents.map(accent=>theme+'/'+accent+'/1440')),
     ...widths.slice(1).flatMap(width=>themes.map(theme=>theme+'/blue/'+width))
@@ -170,7 +197,7 @@ try{
 
 }catch(error){failures.push({kind:'route execution',message:String(error),route:currentCase?.route||page.url(),case:currentCase});}
 finally{
-  await writeFile('test-results/'+prefix+'ui-route-audit.json',JSON.stringify({evidence,failures,browser:engine,note:'Admin route resting-state and control contract matrix; no production data or full accessibility certification.'},null,2));
+  await writeFile('test-results/'+prefix+'ui-route-audit.json',JSON.stringify({evidence,failures,browser:engine,note:'Admin route resting-state, controls and visible Astryx icon contract matrix; no production data or full accessibility certification.'},null,2));
   await browser.close();
 }
 console.log(engine+' UI route audit: '+evidence.length+' matrix checks; '+failures.length+' findings');
