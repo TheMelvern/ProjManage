@@ -49,4 +49,5 @@ for(const path of allFiles){
 console.log('Existing CSS design debt: '+debt+' declarations across '+inventory.length+' files');
 for(const item of inventory.sort((a,b)=>b.count-a.count))console.log(item.count+' '+item.path);
 assert.ok(!failed,'Use shared visual tokens and the canonical focus rules.');
-console.log('UI contract change gate passed for '+files.length+' changed CSS files. Existing legacy rules still require remediation and browser verification.');
+assert.equal(debt,0,'Repository-wide CSS design debt remains. Use shared tokens and canonical focus.');
+console.log('UI contract passed for '+allFiles.length+' stylesheets; zero raw visual declarations or competing focus overrides. Browser verification remains required.');

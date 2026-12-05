@@ -20,7 +20,7 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
 .app-shell{background:var(--pmo-canvas);color:var(--pmo-text)}
 .app-shell .app-sidebar{
  background:var(--pmo-sidebar);color:var(--pmo-text);
- border-right:1px solid var(--pmo-border);box-shadow:12px 0 44px rgba(20,23,30,.015);
+ border-right:1px solid var(--pmo-border);box-shadow:none;
 }
 .app-shell .app-brand{color:var(--pmo-text);letter-spacing:-.03em}
 .app-shell .brand-symbol{background:var(--pmo-accent);color:var(--pmo-on-accent);border-radius:12px}
@@ -84,9 +84,9 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
 .app-shell-login .auth-page{background:var(--pmo-canvas);color:var(--pmo-text)}
 .app-shell-login .auth-page::before{background:radial-gradient(ellipse at 18% 18%,var(--pmo-accent-soft),transparent 54%);filter:none;transform:none}
 .app-shell-login .auth-page::after{background:none}
-.app-shell-login .auth-layout{max-width:1130px;grid-template-columns:1fr 1fr;gap:0;filter:drop-shadow(0 30px 60px rgba(10,19,35,.06))}
+.app-shell-login .auth-layout{max-width:1130px;grid-template-columns:1fr 1fr;gap:0;filter:none}
 .app-shell-login .auth-story{display:flex;background:var(--pmo-accent-soft);color:var(--pmo-text);border-radius:24px 0 0 24px;min-height:680px;padding:50px}
-.app-shell-login .auth-story::before{background:radial-gradient(circle,rgba(var(--pmo-accent-rgb),.2),transparent 72%)}
+.app-shell-login .auth-story::before{background:radial-gradient(circle,var(--pmo-action-tint),transparent 72%)}
 .app-shell-login .story-brand,.app-shell-login .auth-story h1{color:var(--pmo-text)}
 .app-shell-login .story-logo{background:var(--pmo-accent);color:var(--pmo-on-accent)}
 .app-shell-login :is(.story-intro,.story-footer,.story-version){color:var(--pmo-muted)}
@@ -101,7 +101,7 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
 .app-shell-login .input-wrap{background:var(--pmo-input);border-color:var(--pmo-border);border-radius:13px}
 .app-shell-login .input-wrap input{color:var(--pmo-text)}
 
-.app-shell-login .auth-primary:hover:not(:disabled){background:var(--pmo-accent);box-shadow:0 9px 24px rgba(var(--pmo-accent-rgb),.22)}
+.app-shell-login .auth-primary:hover:not(:disabled){background:var(--pmo-accent);box-shadow:none}
 .app-shell-login .page-footer{color:var(--pmo-muted)}
 .app-shell-login .mobile-brand{display:none}
 @media(max-width:900px){
@@ -150,8 +150,8 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
 .app-shell .app-content .task-title:hover{color:var(--pmo-accent)}
 .app-shell .app-content :is(.calendar-heading strong,.column-head strong,.phase h3){color:var(--pmo-text)}
 /* Keep semantic traffic-light hues independent of personal accent selection. */
-.app-shell .app-content .timeline-bar.done{background:#318f75}
-.app-shell .app-content .timeline-bar.blocked{background:#cf7f44}
+.app-shell .app-content .timeline-bar.done{background:var(--pmo-success)}
+.app-shell .app-content .timeline-bar.blocked{background:var(--pmo-warning)}
 @media(max-width:740px){
  .app-shell .app-content .task-dialog{max-height:96dvh}
  .app-shell .app-content .task-dialog-body{padding:16px}
