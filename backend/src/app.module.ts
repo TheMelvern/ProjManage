@@ -32,8 +32,8 @@ import { EmailTokenService } from './email-token.service';
       useFactory: (config: ConfigService) => {
         const secret = config.get<string>('JWT_SECRET');
         if (!secret || secret.length < 32) throw new Error('JWT_SECRET must have at least 32 characters');
-        return { secret, signOptions: { issuer: 'pmo-portal-local', audience: 'pmo-api' },
-          verifyOptions: { issuer: 'pmo-portal-local', audience: 'pmo-api' } };
+        return { secret, signOptions: { issuer: 'pmo-portal-local', audience: 'pmo-api', algorithm:'HS256' as const },
+          verifyOptions: { issuer: 'pmo-portal-local', audience: 'pmo-api', algorithms:['HS256'] as ['HS256'] } };
       }
     })
   ],

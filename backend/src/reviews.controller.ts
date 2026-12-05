@@ -60,7 +60,7 @@ export class RegistrationController {
   // Requests never issue a token. Organization administrators independently approve membership.
   @Post('register')
   async register(@Body() input: RegisterDto, @Req() req: Request) {
-    this.throttle.limit('register:' + req.ip, 5, 600_000);
+    await this.throttle.limit('register:' + req.ip, 5, 600_000);
     const email = input.email.trim().toLowerCase();
     const org = await this.prisma.organization.findFirst({ where: { name: { equals: input.organization.trim(), mode: 'insensitive' } } });
     if (!org) throw new BadRequestException('Organization not found. Ask your administrator for the correct organization name.');

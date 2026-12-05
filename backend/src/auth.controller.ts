@@ -24,8 +24,8 @@ export class AuthController {
   constructor(private readonly auth: AuthService, private readonly throttle: ThrottleService,
     private readonly tokens: EmailTokenService) {}
   @Post('login')
-  login(@Body() body: LoginDto, @Req() req: Request) {
-    this.throttle.limit('login:' + req.ip, 100, 60_000);
+  async login(@Body() body: LoginDto, @Req() req: Request) {
+    await this.throttle.limit('login:' + req.ip, 100, 60_000);
     return this.auth.login(body.email, body.password);
   }
 
@@ -35,26 +35,26 @@ export class AuthController {
   }
 
   @Post('resend-verification')
-  resendVerification(@Body() body: EmailDto, @Req() req: Request) {
-    this.throttle.limit('resend:' + req.ip, 5, 15 * 60_000);
+  async resendVerification(@Body() body: EmailDto, @Req() req: Request) {
+    await this.throttle.limit('resend:' + req.ip, 5, 15 * 60_000);
     return this.tokens.resendVerification(body.email);
   }
 
   @Post('request-password-reset')
-  requestReset(@Body() body: EmailDto, @Req() req: Request) {
-    this.throttle.limit('forgot:' + req.ip, 5, 15 * 60_000);
+  async requestReset(@Body() body: EmailDto, @Req() req: Request) {
+    await this.throttle.limit('forgot:' + req.ip, 5, 15 * 60_000);
     return this.tokens.requestReset(body.email);
   }
 
   @Post('accept-invitation')
-  acceptInvitation(@Body() body: ResetPasswordDto, @Req() req: Request) {
-    this.throttle.limit('invite:' + req.ip, 10, 15 * 60_000);
+  async acceptInvitation(@Body() body: ResetPasswordDto, @Req() req: Request) {
+    await this.throttle.limit('invite:' + req.ip, 10, 15 * 60_000);
     return this.tokens.resetPassword(body.token, body.password, 'INVITE');
   }
 
   @Post('reset-password')
-  resetPassword(@Body() body: ResetPasswordDto, @Req() req: Request) {
-    this.throttle.limit('reset:' + req.ip, 10, 15 * 60_000);
+  async resetPassword(@Body() body: ResetPasswordDto, @Req() req: Request) {
+    await this.throttle.limit('reset:' + req.ip, 10, 15 * 60_000);
     return this.tokens.resetPassword(body.token, body.password);
   }
 

@@ -359,3 +359,11 @@ model TaskStatusEvent {
   task Task @relation(fields:[taskId],references:[id],onDelete:Cascade)
   @@index([taskId,recordedAt])
 }
+
+// Shared fixed-window counters across API instances; no raw IP addresses stored.
+model RateLimitBucket {
+  keyHash String @id @db.VarChar(64)
+  count Int
+  expiresAt DateTime
+  @@index([expiresAt])
+}
