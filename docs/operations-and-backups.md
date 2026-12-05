@@ -40,6 +40,8 @@ The restore checks the sidecar SHA-256 before executing a destructive `pg_restor
 
 Admin Parameters supports `leavePublicHolidays`: a comma-separated set of ISO dates such as `2026-12-25,2027-01-01`. This is a maker-checker-approved organizational setting. The approved dates are excluded from entitled working days during leave submission, balance computation and checker review. Weekends are excluded. Country/state calendars, individual employment-date accrual and prorating are **not** inferred automatically; configure the holiday list with HR oversight.
 
-## Production limitations
+## Verification and production acceptance
 
-The backup scripts are not yet an automated encrypted off-site backup service. In-app notifications are not emails. Production still needs verified email and recovery flows, MFA, distributed rate limiting across API instances, comprehensive per-project authorization, accessibility/browser matrix, monitoring, HTTPS and privacy review before a public launch.
+GitHub Actions rehearses a synthetic PostgreSQL backup/restore and compares public-table row counts and content digests, constraints, indexes and migration status. The [release and recovery runbook](operations/release-and-recovery-runbook.md) is the current release, recovery and MFA-safe rollback procedure; [PR #57 verification record](https://github.com/TheMelvern/ProjManage/pull/57) identifies the final candidate and post-merge checks.
+
+Email verification/recovery, opt-in MFA, shared PostgreSQL rate limiting and automated Chromium/Firefox/WebKit coverage are implemented. Access remains organization-scoped with explicit module capabilities; finer project-membership restrictions need an agreed policy. The backup scripts are not an automated encrypted offsite service, and in-app notifications are not external messages. Real mail delivery, privileged-MFA/independent recovery policies, monitoring, HTTPS, secrets, staging restore, full manual accessibility and security/privacy review remain deployment acceptance tasks.

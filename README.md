@@ -50,7 +50,9 @@ npm run dev
 
 5. Open **http://localhost:5174**. API default is `http://127.0.0.1:3000/api`. Set `frontend/.env.local` `VITE_USE_LIVE_API=true` and `VITE_API_BASE_URL=http://127.0.0.1:3000/api`. Frontend route history uses `#/`.
 
-**Important:** To activate account approvals and password recovery, configure transactional email in `backend/.env`. See [email verification and recovery](docs/email-security.md).\n\n**Important:** New source changes use a two-stage process: maker submission → independent checker approval → persisted effect and audit. The maker's proposal is not the approved record. Invite/signup requests likewise cannot authenticate until approval.
+**Important:** To activate account approvals and password recovery, configure transactional email in `backend/.env`. See [email verification and recovery](docs/email-security.md).
+
+**Important:** New source changes use a two-stage process: maker submission → independent checker approval → persisted effect and audit. The maker's proposal is not the approved record. Invite/signup requests likewise cannot authenticate until approval.
 
 ## Modernized delivery workspace
 
@@ -62,14 +64,14 @@ npm run dev
 
 ## Verification and deployment
 
-GitHub Actions runs frontend typecheck/build, frontend and backend production dependency audits, real PostgreSQL migrations and API integration, and Chromium browser E2E (desktop and mobile screenshot artifacts). See [verification](docs/qa/verification.md), [Framer parity map](docs/framer-parity-implementation.md) and [operations and PostgreSQL backup/restore](docs/operations-and-backups.md).
+GitHub Actions is the verification environment for this work. All seven jobs must pass for the exact candidate: frontend typecheck/build and repository-wide UI contract, full frontend/backend dependency audits, PostgreSQL migration/integration/integrity/security and restore checks, three browser-engine jobs, and aggregate visual verification. Chromium, Firefox and WebKit each run the design reference, complete route appearance matrix, route/accessibility interactions, MFA and operational queue/draft suites; legacy business and email lifecycle scripts provide additional Chromium coverage. See [verification and coverage limits](docs/qa/verification.md), [Framer parity map](docs/framer-parity-implementation.md), [release and recovery runbook](docs/operations/release-and-recovery-runbook.md), and [PR #57 verification record](https://github.com/TheMelvern/ProjManage/pull/57) for the exact candidate, reviewed captures and post-merge result.
 
-**Scope boundary:** This is a locally verified PMO application, not a certified public SaaS. Before internet-facing production launch, deploy with HTTPS and secret management, configure email ownership verification/MFA, use a distributed rate limiter, audit role/project access in your organization, add public-holiday and accrual policies, full WCAG/Firefox/WebKit coverage, notifications, monitoring/backups, and a production security review. Automatic deployment remains disabled. The intentionally retired legacy mock-only claims/invoice/wiki screens are recoverable via Git history, not active modules.
+**Scope boundary:** The implemented application includes email verification/recovery, opt-in authenticator MFA, shared PostgreSQL rate limiting, organization-scoped permissions, configured holiday handling, persistent in-app notifications, approval SLAs, private workspace drafts and paginated approval queues. CI exercises synthetic records and disposable PostgreSQL; it does not verify the user's local installation or production environment. A public launch still requires real mail delivery, HTTPS and secret management, agreed access/MFA/recovery and HR policies, complete manual accessibility review, monitoring, protected offsite backups and staging/restore/security acceptance. Automatic deployment remains disabled. The governed expense-claim workflow is active; the retired mock-only claims, invoice and wiki implementations remain recoverable through Git history.
 
 
 ## Adaptive Premium appearance
 
-The app supports **System**, **Light**, and **Dark** modes and six accent colors (Blue, Graphite, Purple, Teal, Green, Rose). Each authenticated user can set a preference in the top-right **Profile → Appearance** section. Selections preview immediately, and **Save appearance** persists them through `PATCH /api/profile/appearance` to the user's account. Unsaved preview changes are rolled back when the dialog closes. Saved settings restore after sign-in or refresh, and follow the device theme when System is selected. Project health, risk, and validation colors remain semantic rather than being repainted by the selected accent.
+The app supports **System**, **Light**, and **Dark** modes and six accent colors (Blue, Graphite, Purple, Teal, Green, Rose). Each authenticated user can open the sidebar account menu and choose **Manage profile → Appearance**. Selections preview immediately, and **Save appearance** persists them through `PATCH /api/profile/appearance` to the user's account. Unsaved preview changes are rolled back when the dialog closes. Saved settings restore after sign-in or refresh, and follow the device theme when System is selected. Project health, risk, and validation colors remain semantic rather than being repainted by the selected accent.
 
 To upgrade a local installation after pulling this change, run the usual database migration and Prisma generation before restarting the API:
 
@@ -81,7 +83,7 @@ npm run build
 npm run dev
 ```
 
-The navigation labels the existing administrator configuration entry **Parameters**; maker–checker approvals remain available as tabs within each module. **Sign out** remains at the bottom of the sidebar and the profile editor stays in the topbar.
+The navigation labels the existing administrator configuration entry **Parameters**; maker–checker approvals remain available as tabs within each module. **Manage profile** and **Sign out** are in the sidebar account menu. Workspace search is in the sidebar; recent notifications are in the topbar.
 
 ## Frontend design governance
 

@@ -40,6 +40,35 @@ async function capture(page,suffix){
   assert.ok(layout.scrollWidth<=layout.width+1,'Page overflows '+suffix+' '+JSON.stringify(layout));
   await page.screenshot({path:output+'/'+selected+'-operational-'+suffix+'.png',animations:'disabled',caret:'hide'});
 }
+// Verify the rendered row arrangement as well as document overflow.
+async function assertApprovalLayout(page,state){
+  const layout=await page.locator('main.review-page').evaluate(main=>({
+    display:getComputedStyle(main).display,
+    mobile:matchMedia('(max-width:620px)').matches,
+    rows:[...main.querySelectorAll('.approval-row')].slice(0,3).map(row=>({
+      display:getComputedStyle(row).display,
+      parts:[...row.children].filter(child=>getComputedStyle(child).display!=='none').map(child=>{
+        const rect=child.getBoundingClientRect();
+        return {classes:child.getAttribute('class'),left:rect.left,right:rect.right,
+          centerY:rect.top+rect.height/2,width:rect.width,height:rect.height};
+      })
+    }))
+  }));
+  const context=selected+' '+state+' '+JSON.stringify(layout);
+  assert.equal(layout.display,'grid','Approval page must use its scoped grid: '+context);
+  assert.equal(layout.rows.length,3,'Approval layout fixture is incomplete: '+context);
+  for(const row of layout.rows){
+    assert.equal(row.display,'grid','Approval records must render as rows: '+context);
+    assert.equal(row.parts.length,layout.mobile?3:5,'Unexpected visible approval columns: '+context);
+    for(const part of row.parts){
+      assert.ok(part.width>0&&part.height>0,'Approval column is collapsed: '+context);
+      assert.ok(Math.abs(part.centerY-row.parts[0].centerY)<=2,'Approval columns are vertically misaligned: '+context);
+    }
+    for(let i=1;i<row.parts.length;i++){
+      assert.ok(row.parts[i].left>=row.parts[i-1].right-1,'Approval columns overlap or stack: '+context);
+    }
+  }
+}
 try{
   const context=await newContext(),page=await login(context);
   await open(page,'/projects/approvals?scope=CHECK&status=PENDING','Project approvals');
@@ -49,6 +78,7 @@ try{
   assert.equal(await list.getByText('Oldest pending approval',{exact:true}).count(),0);
   assert.equal(await list.getByText(/^Approved history/).count(),0);
   await capture(page,'pending-desktop');
+  await assertApprovalLayout(page,'pending-desktop');
   const more=page.getByRole('button',{name:'Load more requests',exact:true});
   await more.scrollIntoViewIfNeeded();
   await capture(page,'load-more-desktop');
@@ -65,6 +95,7 @@ try{
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>window.scrollTo(0,0));
   await capture(page,'approved-mobile');
+  await assertApprovalLayout(page,'approved-mobile');
   await page.setViewportSize(viewport);
   await open(page,'/projects/new','Create a project');
   await page.getByRole('textbox',{name:'Project name',exact:true}).fill('Private operational draft');

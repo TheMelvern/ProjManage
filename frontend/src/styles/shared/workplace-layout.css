@@ -751,32 +751,3 @@ body:has(.navigation-drawer .sidebar-open) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .app-shell .app-sidebar, .app-shell .sidebar-links a { transition: none; }
 }
-
-/* Operational mobile layouts must reflow with the full queue and expanded draft. */
-@media (max-width:600px) {
-  .app-shell .app-content main:is(.review-page,.setup-studio).operational-page {
-    box-sizing:border-box; min-inline-size:0; inline-size:100%;
-  }
-  .app-shell .app-content main:is(.review-page,.setup-studio).operational-page > .operational-heading {
-    display:grid; grid-template-columns:minmax(0,1fr); justify-content:stretch;
-  }
-  .app-shell .app-content .setup-studio .workspace-draft-header-actions {
-    min-inline-size:0; max-inline-size:100%; inline-size:100%; flex-wrap:wrap;
-  }
-  .app-shell .app-content .setup-studio .workspace-draft-panel {
-    min-inline-size:0; max-inline-size:100%; grid-template-columns:minmax(0,1fr);
-    overflow-wrap:anywhere;
-  }
-  .app-shell .app-content .setup-studio .workspace-draft-actions > .portal-action {
-    min-inline-size:0; max-inline-size:100%; white-space:normal;
-  }
-  .app-shell .app-content .review-page .queue :is(.filter-toolbar,.filter-summary,.filter-chips,.work-actions) {
-    min-inline-size:0; max-inline-size:100%; flex-wrap:wrap;
-  }
-  .app-shell .app-content .review-page .queue :is(.filter-result-count,.work-actions > span) {
-    white-space:normal; overflow-wrap:anywhere; min-inline-size:0;
-  }
-  .app-shell .app-content .review-page .queue .approval-row {
-    min-inline-size:0; grid-template-columns:minmax(0,1fr) auto 18px;
-  }
-}
