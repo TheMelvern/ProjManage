@@ -345,7 +345,7 @@ try {
     setup:{team:[],timeline:[],sprints:[],backlog:Array.from({length:100},(_,i)=>({id:randomUUID(),itemType:'STORY',title:'Large charter story '+i,description:'測'.repeat(500),priority:'MEDIUM',parentId:null,storyPoints:null,sprintNumber:null}))}};
   assert.ok(Buffer.byteLength(JSON.stringify(largeCharter))>100*1024);
   const largeReview=(await request('POST','/reviews/operations',maker,largeCharter,201)).data;
-  await request('POST','/reviews/'+largeReview.id+'/decision',checker,{decision:'REJECTED'},201);
+  await request('POST','/reviews/'+largeReview.id+'/decision',checker,{decision:'REJECTED',comment:'Reject size regression fixture without creating a project'},201);
   assert.ok(!(await request('GET','/projects',maker,undefined,200)).data.some(item=>item.name===largeCharter.values.name));
 
   // Task lifecycle, versioned updates and progress.

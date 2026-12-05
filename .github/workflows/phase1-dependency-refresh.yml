@@ -1,0 +1,49 @@
+name: Phase 1 dependency candidate
+on:
+  push:
+    branches: [feat/roadmap-phase1-foundation]
+    paths: ['.github/workflows/phase1-dependency-refresh.yml']
+permissions:
+  contents: read
+jobs:
+  generate-lock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate candidate from maintained Nest 11 packages
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --save-exact @nestjs/common@11 @nestjs/core@11 @nestjs/platform-express@11 @nestjs/config@4 @nestjs/jwt@11
+          npm install --package-lock-only --ignore-scripts --no-audit --save-dev --save-exact @nestjs/cli@11 @types/express@5
+          npm audit fix --package-lock-only --ignore-scripts --omit=dev || true
+      - name: Emit reproducible lockfile delta
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync} from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          const previous=JSON.parse(execFileSync('git',['show','HEAD:backend/package-lock.json'],{encoding:'utf8'}));
+          const current=JSON.parse(readFileSync('package-lock.json','utf8'));
+          const {packages,...meta}=current;
+          const changes=Object.entries(packages).filter(([key,value])=>JSON.stringify(value)!==JSON.stringify(previous.packages[key]));
+          const payload=JSON.stringify({packageText:readFileSync('package.json','utf8'),meta,order:Object.keys(packages),changes});
+          const encoded=Buffer.from(payload).toString('base64');
+          for(let i=0;i<encoded.length;i+=500) console.log('LOCKPATCH:'+encoded.slice(i,i+500));
+          console.log('LOCKPATCH-END:'+encoded.length);
+          NODE
+      - name: Evaluate candidate production vulnerabilities
+        run: npm audit --omit=dev --audit-level=high
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-candidate
+          path: |
+            backend/package.json
+            backend/package-lock.json
