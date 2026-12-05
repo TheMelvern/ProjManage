@@ -59,6 +59,8 @@ function WorkspaceShell() {
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const notificationAnchor = useRef<HTMLDivElement>(null);
   const lastPath = useRef(route.pathname);
+  const contentRegion = useRef<HTMLDivElement>(null);
+  const notificationDialog = useRef<HTMLElement>(null);
   const role = profile.role || 'MEMBER';
   const userName = profile.name || profile.email || 'Signed in';
   const userInitials = userName.trim().split(/[\s@.]+/).slice(0, 2).map(word => word.charAt(0).toUpperCase()).join('') || 'PM';
@@ -94,8 +96,23 @@ function WorkspaceShell() {
 
   useLayoutEffect(() => {
     if (menuOpen) (sidebar.current?.querySelector<HTMLElement>('[aria-current="page"]') ||
-      sidebar.current?.querySelector<HTMLElement>('.sidebar-links a'))?.focus();
+      sidebar.current?.querySelector<HTMLElement>('.sidebar-links a') ||
+      sidebar.current?.querySelector<HTMLElement>('.drawer-close'))?.focus();
   }, [menuOpen]);
+
+  useLayoutEffect(() => {
+    if (notificationsOpen) notificationDialog.current?.focus({ preventScroll: true });
+  }, [notificationsOpen]);
+
+  // The hash belongs to React Router; skipping chrome must not change the URL.
+  function focusContent(preventScroll = false) {
+    const region = contentRegion.current;
+    const target = region?.querySelector<HTMLElement>('main h1') || region?.querySelector<HTMLElement>('main, .permission-explainer') || region;
+    if (target) {
+      if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+      target.focus({ preventScroll });
+    }
+  }
 
   useLayoutEffect(() => {
     setMenuOpen(false);
@@ -103,11 +120,7 @@ function WorkspaceShell() {
     if (lastPath.current !== route.pathname) {
       lastPath.current = route.pathname;
       window.scrollTo(0, 0);
-      const heading = document.querySelector<HTMLElement>('.app-content main h1, .app-content .permission-explainer h2');
-      if (heading && !document.querySelector('[role="dialog"][aria-modal="true"]')) {
-        heading.tabIndex = -1;
-        heading.focus({ preventScroll: true });
-      }
+      if (!document.querySelector('[role="dialog"][aria-modal="true"]')) focusContent(true);
     }
   }, [routeKey, route.pathname]);
 
@@ -160,6 +173,7 @@ function WorkspaceShell() {
   useEffect(() => {
     function escape(event: KeyboardEvent) {
       if (event.defaultPrevented || event.key !== 'Escape') return;
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       if (menuOpen) closeNavigation(true);
       else if (notificationsOpen) {
         setNotificationsOpen(false);
@@ -203,9 +217,20 @@ function WorkspaceShell() {
   const search = <WorkspaceSearch query={searchTerm} onChange={setSearchTerm} canSearchProjects={profile.permissions?.includes('projects.view') === true} link={link} onNavigate={() => { setSearchTerm(''); closeNavigation(); }} />;
 
   return <div className={compact ? 'app-shell navigation-drawer' : collapsed ? 'app-shell sidebar-collapsed' : 'app-shell'} onClick={followLink}>
+    <button type="button" className="workspace-skip-link" inert={compact && menuOpen} onClick={() => focusContent()}>Skip to main content</button>
     <aside id="workspace-navigation" ref={sidebar} inert={compact && !menuOpen}
+      onKeyDown={event => {
+        if (!compact || !menuOpen || event.defaultPrevented || event.key !== 'Tab') return;
+        const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input:not(:disabled), [tabindex="0"]'))
+          .filter(el => el.tabIndex >= 0 && !el.closest('[hidden], [inert]') && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
+        const first = controls[0], last = controls[controls.length - 1];
+        if (!first || !last) return;
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }}
       onClickCapture={event => {
-        if (!compact && collapsed && event.target instanceof Element && event.target.closest('a,button,input') && !event.target.closest('.sidebar-resize')) resizeSidebar(false);
+        // Keep the rail collapsed during navigation; expand for tools that need room.
+        if (!compact && collapsed && event.target instanceof Element && event.target.closest('.account-trigger,.create-trigger')) resizeSidebar(false);
       }}
       onFocusCapture={event => {
         if (!compact && collapsed && event.target instanceof HTMLInputElement) resizeSidebar(false);
@@ -257,7 +282,7 @@ function WorkspaceShell() {
         </div>
       </div>
     </aside>
-    <div className="app-content" inert={compact && menuOpen}>
+    <div className="app-content" ref={contentRegion} tabIndex={-1} inert={compact && menuOpen}>
       <header className="app-topbar">
         <button type="button" ref={menuTrigger} className="menu-toggle" aria-controls="workspace-navigation" aria-expanded={menuOpen}
           aria-label="Toggle navigation" onClick={() => setMenuOpen(true)}>
@@ -269,16 +294,19 @@ function WorkspaceShell() {
         <div className="topbar-right">
           <a className="topbar-icon" href={link('/demo')} aria-label="Workspace guide" title="Workspace guide"><Icon name="help_outline" /></a>
 
-          <div className="notification-anchor" ref={notificationAnchor}>
+          <div className="notification-anchor" ref={notificationAnchor}
+            onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setNotificationsOpen(false); }}>
             <button type="button" className="notification-shortcut" title="Recent notifications" aria-label="Recent notifications"
-              aria-expanded={notificationsOpen} aria-haspopup="dialog" onClick={() => setNotificationsOpen(current => !current)}>
+              aria-expanded={notificationsOpen} aria-haspopup="dialog" aria-controls={notificationsOpen ? 'workspace-notifications' : undefined}
+              aria-describedby={inbox.unread > 0 ? 'workspace-notification-count' : undefined}
+              onClick={() => setNotificationsOpen(current => !current)}>
               <Icon name="notifications" />
-              {inbox.unread > 0 && <span className="notification-count">{inbox.unread > 99 ? '99+' : inbox.unread}</span>}
+              {inbox.unread > 0 && <span id="workspace-notification-count" className="notification-count">{inbox.unread > 99 ? '99+' : inbox.unread} unread</span>}
             </button>
-            {notificationsOpen && <section className="notification-popover" role="dialog" aria-label="Recent notifications">
+            {notificationsOpen && <section id="workspace-notifications" ref={notificationDialog} tabIndex={-1} className="notification-popover" role="dialog" aria-label="Recent notifications">
               <div className="notification-popover-head"><strong>Recent activity</strong><span>{inbox.unread} unread</span></div>
               {notificationError ? <p className="notification-popover-error" role="alert">{notificationError}</p>
-                : notificationLoading ? <p className="notification-popover-empty">Loading updates…</p>
+                : notificationLoading ? <p className="notification-popover-empty" role="status">Loading updates…</p>
                 : inbox.items.length === 0 ? <p className="notification-popover-empty">No notifications or activity yet.</p>
                 : <div className="notification-popover-list">{inbox.items.map(item => <article key={item.id}
                   className={item.readAt ? 'notification-popover-item' : 'notification-popover-item unread'}>
@@ -295,7 +323,10 @@ function WorkspaceShell() {
       {canViewWorkflow(route.pathname, profile.permissions) ? <Outlet context={profile} /> :
         <section className="permission-explainer" role="status">{profile.permissions ? 'You do not have permission to view this workflow.' : 'Loading access…'}</section>}
     </div>
-    {profileOpen && <ProfileManagementModal onClose={() => setProfileOpen(false)} onUpdated={profileUpdated} onPasswordChanged={clearSession} />}
+    {profileOpen && <ProfileManagementModal onClose={() => {
+      setProfileOpen(false);
+      if (compact) requestAnimationFrame(() => menuTrigger.current?.focus());
+    }} onUpdated={profileUpdated} onPasswordChanged={clearSession} />}
     {compact && menuOpen && <div className="mobile-backdrop" aria-hidden="true" onClick={() => closeNavigation(true)} />}
   </div>;
 }

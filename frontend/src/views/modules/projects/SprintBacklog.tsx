@@ -107,8 +107,8 @@ export function SprintBacklog({filter,visibleIds,sprints,items,workflow,busy=fal
           <span className="sprint-count" title={unestimated+' unestimated'}>{sprint && lifecycle[sprint.status]+' · '}{assigned.length} {assigned.length===1?'story':'stories'}</span>
           {!expanded && pendingStories>0 && <span className="sprint-count">{pendingStories} pending approval</span>}
           <div className="sprint-actions">
-            {config?.estimateMode!=='NONE'&&<div className="sprint-estimates" aria-label={workflow?'Approved story '+unitLabel:'Story '+unitLabel}>{estimates.map(({label,tone,points})=>
-              <span key={tone} data-tone={tone} title={label+' · '+points+' '+unit} aria-label={label+' · '+points+' '+unitLabel}>{points}</span>)}</div>}
+            {config?.estimateMode!=='NONE'&&<div className="sprint-estimates" role="group" aria-label={workflow?'Approved story '+unitLabel:'Story '+unitLabel}>{estimates.map(({label,tone,points})=>
+              <span key={tone} data-tone={tone} title={label+' · '+points+' '+unit} role="img" aria-label={label+' · '+points+' '+unitLabel}>{points}</span>)}</div>}
             {(workflow || draftChange) && !sprint && <ActionButton size="compact" disabled={!canCreate || busy || Math.max(0,...sprints.map(s=>s.number))>=999} onClick={()=>openForm(null)}>Create sprint</ActionButton>}
             {workflow && sprint && sprint.status!=='COMPLETED' && <>
               <ActionButton size="compact" disabled={busy || !workflow.canUpdate || transition.length>0 || (sprint.status==='PLANNED' && sprints.some(s=>s.status==='ACTIVE'))}
@@ -133,7 +133,7 @@ export function SprintBacklog({filter,visibleIds,sprints,items,workflow,busy=fal
               <span className="sprint-status" data-tone={story.status}>{statusLabel(story.status,config)}</span>
               <span className="sprint-due">{story.dueDate && shortDate(story.dueDate)}</span>
               <span className="sprint-points" title={estimateLabel(story,config)}>{estimateValue(story,config) ?? '–'}</span>
-              <span className="sprint-avatar" title={assignee ?? 'Unassigned'} aria-label={assignee ?? 'Unassigned'}>{assignee ? assignee.split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase() : <Icon name="person_outline"/>}</span>
+              <span className="sprint-avatar" role="img" title={assignee ?? 'Unassigned'} aria-label={assignee ?? 'Unassigned'}>{assignee ? assignee.split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase() : <Icon name="person_outline"/>}</span>
               {pending.filter(r=>r.kind==='TASK_UPDATE' && r.proposed.targetId===story.id).map(r=>pendingLink(r,'sprintNumber' in r.proposed.values?'Move to '+label(r.proposed.values.sprintNumber):'Story change'))}
             </div>;
           })}</div>}

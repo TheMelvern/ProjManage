@@ -8,6 +8,7 @@ import api from '../../../api/axiosConfig';
 import { FilterSummary } from '../../../components/FilterSummary';
 import { PremiumComposeDialog } from '../../../components/PremiumComposeDialog';
 import { SmartSelect } from '../../../components/SmartSelect';
+import { SmartDatePicker } from '../../../components/SmartDatePicker';
 
 interface Claim {
   id: string;
@@ -91,6 +92,11 @@ export function ClaimsWorkspace({ request, clearRequest, link }: Props) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current) return;
+    // Preserve the native field's previous required and maximum-date validation.
+    if (!draft.expenseDate || draft.expenseDate > today) {
+      setSubmitError('Choose an expense date on or before today.');
+      return;
+    }
     submitting.current = true;
     setBusy(true);
     setSubmitError('');
@@ -156,7 +162,7 @@ export function ClaimsWorkspace({ request, clearRequest, link }: Props) {
         <form id="claim-form" className="claim-form" onSubmit={submit}>
           <label>Category <SmartSelect modelValue={draft.category} ariaLabel="Expense category"
             options={policy.categories.map(value => ({ value, label: label(value) }))} onChange={value => update('category', String(value))} /></label>
-          <label>Expense date <input value={draft.expenseDate} onChange={event => update('expenseDate', event.target.value)} type="date" max={today} required /></label>
+          <div className="claim-date-field"><label htmlFor="claim-expense-date">Expense date</label><SmartDatePicker id="claim-expense-date" ariaLabel="Expense date" modelValue={draft.expenseDate} max={today} required onChange={value => update('expenseDate', value)} /></div>
           <label>Amount ({policy.currency}) <input value={draft.amount} onChange={event => update('amount', event.target.value)}
             type="number" inputMode="decimal" step="0.01" min="0.01" max={(policy.maxMinor || 99999999) / 100} required /></label>
           <label>Receipt reference <input value={draft.receiptReference} onChange={event => update('receiptReference', event.target.value)}

@@ -41,10 +41,10 @@
   justify-content: center;
   gap: 5px;
   width: auto;
-  min-height: 34px;
+  min-height: var(--pmo-control-medium);
   padding: 5px 8px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: var(--pmo-radius-control);
   background: transparent;
   color: var(--pmo-text);
   font: inherit;
@@ -52,10 +52,11 @@
   cursor: pointer;
 }
 
-.schedule-utilities :is(button, summary):hover,
+.schedule-utilities :is(button:not(:disabled), summary):hover { background: var(--pmo-hover-fill); }
 .schedule-utilities button[aria-expanded=true],
 .schedule-task-picker[open] > summary {
-  background: var(--pmo-surface-alt);
+  background: var(--pmo-selection-fill);
+  color: var(--pmo-accent-ink);
 }
 
 .schedule-utilities > select {
@@ -132,4 +133,8 @@
   .schedule-task-picker .schedule-tool-label {
     display: none;
   }
+}
+
+@media (pointer: coarse) {
+  .schedule-utilities > button, .schedule-utilities > select, .schedule-task-picker > summary, .schedule-task-options button { min-height: var(--pmo-control-size); min-width: var(--pmo-control-size); }
 }

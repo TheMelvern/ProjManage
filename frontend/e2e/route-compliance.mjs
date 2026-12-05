@@ -1,0 +1,277 @@
+import assert from 'node:assert/strict';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { chromium, firefox, webkit } from 'playwright';
+const require=createRequire(import.meta.url);
+const axePath=require.resolve('axe-core/axe.min.js');
+const frontend=process.env.PMO_TEST_FRONTEND_URL||'http://localhost:5174';
+const output='test-results/route-compliance';
+await mkdir(output,{recursive:true});
+const findings=[], captures=[];
+const engines={chromium,firefox,webkit};
+const publicRoutes=['/login','/signup','/forgot-password','/resend-verification','/verify-email','/accept-invitation','/reset-password'];
+const routes=['/workplace','/my-work','/portfolio','/projects','/projects/new','/raid','/timesheets','/reports','/leave','/leave/team','/claims','/people/setup','/admin/parameters','/admin/users','/admin/audit','/admin/design-system','/notifications','/demo','/projects/approvals','/raid/approvals','/timesheets/approvals','/reports/approvals','/leave/approvals','/claims/approvals','/admin/users/approvals','/admin/parameters/approvals','/admin/audit/approvals','/people/setup/approvals'];
+const accents=['blue','graphite','purple','teal','green','rose'];
+const selected=process.env.PMO_TEST_BROWSER ? [process.env.PMO_TEST_BROWSER] : Object.keys(engines);
+const slug=s=>s.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'');
+const issues=(scope,detail)=>{const finding={scope,...detail};findings.push(finding);console.error(JSON.stringify(finding));};
+async function appearance(page,theme,accent){
+  await page.evaluate(({theme,accent})=>{const el=document.documentElement;el.dataset.theme=theme;el.dataset.accent=accent;el.style.colorScheme=theme==='system'?'light dark':theme;},{theme,accent});
+  // Wait for actual computed colours and paints, not merely attribute mutation.
+  // CSS transitions/React profile hydration must finish before axe reads pixels.
+  await page.waitForFunction(({theme,accent})=>{
+    const root=document.documentElement,style=getComputedStyle(root);
+    return root.dataset.theme===theme && root.dataset.accent===accent &&
+      getComputedStyle(document.body).color===style.color;
+  },{theme,accent},{timeout:10000});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  await page.waitForTimeout(260);
+  assert.equal(await page.locator('html').getAttribute('data-theme'),theme,'Appearance changed unexpectedly during settling');
+  assert.equal(await page.locator('html').getAttribute('data-accent'),accent,'Accent changed unexpectedly during settling');
+}
+async function shot(page,name){
+  const file=output+'/'+slug(name)+'.png';
+  await page.screenshot({path:file,animations:'disabled',caret:'hide'});
+  captures.push(file);
+}
+async function open(page,path,authenticated=true){
+  // Start exactly one document per route. A hash change immediately followed by a
+  // reload cancels the first mount's authenticated requests (especially in WebKit).
+  // Preserve real CORS enforcement and verify the new mount's authenticated profile.
+  await page.waitForLoadState('networkidle',{timeout:20000});
+  await page.goto('about:blank',{waitUntil:'load'});
+  if(authenticated){
+    const [profile]=await Promise.all([
+      page.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/api/profile')&&response.request().method()==='GET',{timeout:20000}),
+      page.goto(frontend+'/#'+path,{waitUntil:'domcontentloaded'})
+    ]);
+    // Firefox exposes a successful conditional GET as HTTP 304 even though
+    // the application receives the validated cached representation.
+    const headers=await profile.request().allHeaders();
+    assert.ok(/^Bearer\s+\S+$/.test(headers.authorization||''),'Profile request was not authenticated');
+    assert.ok(profile.ok()||profile.status()===304,'Authenticated profile API failed: '+profile.status());
+  }else await page.goto(frontend+'/#'+path,{waitUntil:'domcontentloaded'});
+  await page.waitForLoadState('networkidle',{timeout:20000});
+  await page.locator('main').first().waitFor({state:'visible',timeout:15000});
+  if(authenticated){
+    await page.locator('.app-content').waitFor({state:'visible'});
+    await page.waitForFunction(()=>!document.querySelector('.permission-explainer')&&!Array.from(document.querySelectorAll('main [role=status]')).some(el=>/^Loading\b/.test(el.textContent?.trim()||'')),{},{timeout:12000});
+  }
+  assert.equal(new URL(page.url()).hash,'#'+path,'Unexpected route or selected-project redirect');
+  await page.evaluate(()=>document.fonts.ready);
+}
+async function audit(page,scope,{axe=true,capture=true}={}){
+  const viewport=await page.evaluate(()=>({width:innerWidth,documentWidth:document.documentElement.scrollWidth,main:document.querySelectorAll('main').length,overflow:[...document.querySelectorAll('main, main *')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.right>innerWidth+1&&!el.closest('.table-wrap,.scroll,.table-scroll,.timeline-scroll,.agile-scroll,.capacity-scroll,.delivery-scroll');}).slice(0,12).map(el=>({tag:el.tagName,className:String(el.className),right:Math.round(el.getBoundingClientRect().right)}))}));
+  if(viewport.documentWidth>viewport.width+1) issues(scope,{rule:'page-overflow',...viewport});
+  if(viewport.main!==1) issues(scope,{rule:'main-landmark-count',count:viewport.main});
+  if(axe){
+    if(!await page.evaluate(()=>Boolean(window.axe))) await page.addScriptTag({path:axePath});
+    const violations=await page.evaluate(async()=>{
+      const {violations}=await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});
+      return violations.map(v=>({rule:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));
+    });
+    for(const v of violations)issues(scope,v);
+  }
+  if(capture)await shot(page,scope);
+}
+async function check(scope,fn,page){
+  try{await fn();}catch(error){issues(scope,{rule:'test-error',message:String(error)});await shot(page,scope+'-failure').catch(()=>{});}
+}
+for(const name of selected){
+  assert.ok(engines[name],'Unknown browser '+name);
+  const browser=await engines[name].launch({headless:true});
+  try{
+    const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+    const page=await context.newPage();
+    page.on('pageerror',error=>issues(name+' '+page.url(),{rule:'runtime-error',message:error.message}));
+    for(const path of publicRoutes){
+      await check(name+' public '+path,async()=>{
+        await open(page,path,false);
+        for(const theme of ['light','dark']) await check(name+' public '+path+' '+theme,async()=>{
+          await appearance(page,theme,'blue');await audit(page,name+' public '+path+' '+theme);
+        },page);
+      },page);
+    }
+    await open(page,'/login',false);
+    await page.getByPlaceholder('name@company.com').fill('admin@pmo.test');
+    await page.getByPlaceholder('••••••••').fill('local-test-password-12345');
+    await page.getByRole('button',{name:/Sign In/i}).click();
+    await page.waitForURL('**/#/portfolio',{timeout:15000});
+    await open(page,'/projects');
+    const project=page.locator('.project-record-link').filter({hasText:'E2E Delivery Project'}).first();
+    await project.waitFor({state:'visible'});
+    const projectPath=(await project.getAttribute('href')).split('#')[1];
+    assert.ok(projectPath?.startsWith('/projects/')&&projectPath.endsWith('/workspace'),'Expected seeded workspace link');
+    const stablePath=path=>path.replaceAll(projectPath.split('/')[2],'seed-project');
+    const projectRoutes=['info','timesheets','capacity','analytics','timeline','backlog','waterfall'].map(view=>projectPath+'?view='+view);
+    const detailRoutes=['projects','raid','timesheets','reports'].map(area=>'/'+area+'/detail?projectId='+projectPath.split('/')[2]);
+    for(const [size,width,height] of [['desktop',1440,900],['mobile',390,844]]){
+      await page.setViewportSize({width,height});
+      for(const path of [...routes,...projectRoutes,...detailRoutes]){
+        const scope=name+' '+size+' '+stablePath(path);
+        await check(scope,async()=>{
+          await open(page,path);
+          if(path.startsWith('/timesheets/detail?')){
+            const region=page.getByRole('region',{name:'Approved time entries table'});
+            await region.waitFor();
+            assert.equal(await region.getAttribute('tabindex'),'0','Approved entries table must be keyboard reachable');
+            await region.focus();
+            assert.ok(await region.evaluate(el=>el===document.activeElement),'Could not focus approved entries table');
+            await region.evaluate(el=>el.blur());
+          }
+          for(const theme of ['light','dark']) await check(scope+' '+theme,async()=>{
+            await appearance(page,theme,'blue');await audit(page,scope+' '+theme);
+          },page);
+        },page);
+      }
+    }
+    // Smoke creates two approved projects with real Sprint and FLOW fixtures.
+    // Capture their actual registered planning views, not an empty mock workspace.
+    for(const [projectName,stableName] of [['Browser Agile Charter','approved-sprint'],['Browser hybrid workflow','approved-hybrid']]){
+      await page.setViewportSize({width:1440,height:900});
+      await open(page,'/projects');
+      const link=page.locator('.project-record-link').filter({hasText:projectName}).first();
+      await link.waitFor({state:'visible'});
+      const fixturePath=(await link.getAttribute('href')).split('#')[1];
+      assert.ok(fixturePath?.endsWith('/workspace'),'Missing approved project fixture '+projectName);
+      for(const width of [1440,390])for(const theme of ['light','dark']){
+        const scope=name+' '+stableName+' '+width+' '+theme;
+        await check(scope,async()=>{
+          await page.setViewportSize({width,height:844});
+          await open(page,fixturePath+'?view=backlog');await appearance(page,theme,'blue');
+          const plan=page.getByRole('region',{name:'Agile planning'});
+          const tabs=plan.getByRole('navigation',{name:'Agile views'});
+          await tabs.waitFor();
+          const labels=await tabs.getByRole('button').allTextContents();
+          assert.ok(labels.length>0,'No approved planning views rendered');
+          if(stableName==='approved-sprint')assert.ok(labels.includes('Sprints'),'Sprint fixture lost sprint view');
+          if(stableName==='approved-hybrid')assert.ok(labels.includes('Work queue'),'FLOW fixture lost queue view');
+          for(const label of labels){
+            await tabs.getByRole('button',{name:label,exact:true}).click();
+            await audit(page,scope+' '+label);
+          }
+        },page);
+      }
+    }
+    await page.setViewportSize({width:1440,height:900});
+    await open(page,'/workplace');
+    const sidebar=page.getByRole('complementary',{name:'Primary navigation'});
+    const nav=sidebar.getByRole('navigation',{name:'PMO modules'});
+    for(const theme of ['light','dark'])for(const accent of accents){
+      const scope=name+' shell '+theme+' '+accent;
+      await check(scope,async()=>{
+        await appearance(page,theme,accent);
+        const current=nav.locator('[aria-current=page]');
+        assert.equal(await current.count(),1);
+        assert.equal(await current.getAttribute('aria-current'),'page');
+        await audit(page,scope);
+      },page);
+    }
+    await check(name+' collapsed and notification',async()=>{
+      await appearance(page,'light','purple');
+      await sidebar.getByRole('button',{name:'Collapse sidebar'}).click();
+      await page.locator('.sidebar-collapsed').waitFor();
+      await shot(page,name+' shell collapsed');
+      await nav.getByRole('link',{name:'Project Delivery',exact:true}).click();
+      await page.waitForURL('**/#/projects');
+      assert.ok(await page.locator('.sidebar-collapsed').count(),'Rail expanded on normal navigation');
+      await sidebar.getByRole('button',{name:'Expand sidebar'}).click();
+      const trigger=page.getByRole('button',{name:'Recent notifications'});
+      await trigger.click();
+      const dialog=page.getByRole('dialog',{name:'Recent notifications'});
+      await dialog.waitFor();
+      assert.ok(await dialog.evaluate(el=>el===document.activeElement),'Notification focus did not enter preview');
+      await audit(page,name+' shell notifications');
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({state:'hidden'});
+      assert.ok(await trigger.evaluate(el=>el===document.activeElement),'Notification Escape did not restore focus');
+      const skip=page.getByRole('button',{name:'Skip to main content'});
+      await skip.focus();await page.keyboard.press('Enter');
+      assert.ok(await page.evaluate(()=>Boolean(document.activeElement?.closest('main'))),'Skip did not focus content');
+      await sidebar.getByRole('button',{name:/Account menu for/}).click();
+      await audit(page,name+' shell account');
+      await sidebar.getByRole('button',{name:/Account menu for/}).press('Escape');
+      await page.getByRole('searchbox',{name:'Search workspace'}).fill('E2E Delivery');
+      await page.locator('.workspace-search-results a').first().waitFor();
+      await shot(page,name+' shell search');
+      await page.keyboard.press('Escape');
+    },page);
+    for(const theme of ['light','dark'])for(const width of [1440,390]){
+      const scope=name+' real dialogs '+theme+' '+width;
+      await check(scope,async()=>{
+        await page.setViewportSize({width,height:844});
+        await open(page,'/admin/users');await appearance(page,theme,'rose');
+        const edit=page.getByRole('button',{name:/Edit access for/}).first();
+        await edit.click();
+        const access=page.getByRole('dialog',{name:'Edit user access'});
+        await access.waitFor();
+        assert.ok(await access.getByRole('switch').count()>0,'Permission switches missing');
+        await audit(page,scope+' edit access');
+        await access.getByRole('button',{name:'Cancel',exact:true}).click();
+        await access.waitFor({state:'hidden'});
+        await page.getByRole('button',{name:'Add user',exact:true}).click();
+        const add=page.getByRole('dialog',{name:'Add user'});
+        await add.waitFor();
+        await audit(page,scope+' add user');
+        await add.getByRole('button',{name:'Cancel',exact:true}).click();
+        await add.waitFor({state:'hidden'});
+        await open(page,'/leave');await appearance(page,theme,'teal');
+        await page.getByRole('button',{name:'Request leave'}).click();
+        const leave=page.getByRole('dialog',{name:'New leave request'});await leave.waitFor();
+        await audit(page,scope+' leave request');
+        await leave.getByRole('button',{name:'Cancel',exact:true}).click();
+        await leave.waitFor({state:'hidden'});
+        await open(page,'/claims');await appearance(page,theme,'purple');
+        const newClaim=page.getByRole('button',{name:'New claim',exact:true}).first();
+        if(await newClaim.isEnabled()){
+          await newClaim.click();
+          const claim=page.getByRole('dialog',{name:'New expense claim'});
+          await claim.waitFor();
+          await audit(page,scope+' expense claim');
+          const date=claim.getByRole('button',{name:'Expense date',exact:true});
+          await date.click();
+          const calendar=claim.getByRole('dialog',{name:'Expense date'});
+          await calendar.waitFor();
+          await shot(page,scope+' expense calendar');
+          await page.keyboard.press('Escape');
+          await calendar.waitFor({state:'hidden'});
+          assert.ok(await claim.isVisible(),'Closing calendar dismissed its parent');
+          await claim.getByRole('button',{name:'Cancel',exact:true}).click();
+          await claim.waitFor({state:'hidden'});
+        }else issues(scope,{rule:'fixture-coverage',message:'Claim creation unavailable for seeded administrator; cannot verify claim dialog'});
+      },page);
+    }
+    for(const width of [768,390,320])for(const theme of ['light','dark']){
+      const scope=name+' drawer '+width+' '+theme;
+      await check(scope,async()=>{
+        await page.setViewportSize({width,height:844});await open(page,'/workplace');await appearance(page,theme,'teal');
+        const toggle=page.getByRole('button',{name:'Toggle navigation'});
+        await toggle.click();
+        await page.locator('.app-sidebar.sidebar-open').waitFor();
+        assert.ok(await page.locator('.app-content').getAttribute('inert')!==null);
+        const close=sidebar.getByRole('button',{name:'Close navigation'});
+        await close.focus();await page.keyboard.press('Shift+Tab');
+        assert.ok(await sidebar.evaluate(el=>el.contains(document.activeElement)),'Drawer focus escaped');
+        await page.keyboard.press('Tab');assert.ok(await close.evaluate(el=>el===document.activeElement),'Drawer focus did not wrap');
+        await audit(page,scope);
+        await page.keyboard.press('Escape');
+        await page.locator('.app-sidebar[inert]').waitFor({state:'attached'});
+        await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Toggle navigation');
+      },page);
+    }
+    await check(name+' forced colors and system',async()=>{
+      await page.setViewportSize({width:1440,height:900});await open(page,'/workplace');
+      for(const scheme of ['light','dark']){
+        await page.emulateMedia({colorScheme:scheme,forcedColors:'active',reducedMotion:'reduce'});
+        await appearance(page,'system','graphite');
+        await audit(page,name+' forced-colors '+scheme,{axe:false});
+      }
+      await page.emulateMedia({forcedColors:'none'});
+    },page);
+    await context.close();
+  }catch(error){issues(name,{rule:'browser-setup-or-lifecycle',message:String(error)});}
+  finally{await browser.close();}
+}
+await writeFile(output+'/report-'+selected.join('-')+'.json',JSON.stringify({browsers:selected,findings,captures},null,2));
+console.log('Route compliance: '+captures.length+' screenshots, '+findings.length+' findings');
+assert.equal(findings.length,0,'Route compliance findings remain; inspect report.json and screenshots. Do not merge.');

@@ -427,7 +427,9 @@
 .claims-list small { display:block; color:var(--pmo-muted); }
 .claims-list a:hover strong { color:var(--pmo-accent-ink); }
 .claim-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-.claim-form label { display:grid; gap:5px; }
+.claim-form label { display:grid; gap:var(--pmo-space-2); }
+.claim-date-field { display:grid; align-content:start; min-width:0; gap:var(--pmo-space-2); }
+.claim-form > * { min-width:0; }
 .claim-form label :is(input,textarea) { width:100%; border:1px solid var(--pmo-border); border-radius:9px; padding:9px; }
 .claim-description { grid-column:1/-1; }
 @media (max-width:600px) {
@@ -724,4 +726,26 @@
   .app-shell .app-content .leave-screen > .summary > section + section {
     border-inline-start: 0; border-block-start: 1px solid var(--pmo-border);
   }
+}
+
+/* Keyboard entry and drawer-specific sizing; existing field-controls owns focus. */
+.workspace-skip-link {
+  position: fixed; z-index: 120; inset-block-start: var(--pmo-space-2); inset-inline-start: var(--pmo-space-2);
+  transform: translateY(-200%); min-height: var(--pmo-control-size);
+  border: 1px solid var(--pmo-control-border); border-radius: var(--pmo-radius-control);
+  padding: var(--pmo-field-padding); background: var(--pmo-surface); color: var(--pmo-accent-ink);
+}
+.workspace-skip-link:focus-visible { transform: none; }
+.app-shell.navigation-drawer .app-sidebar .sidebar-links a,
+.app-shell.navigation-drawer .sidebar-bottom :is(.create-trigger,.sidebar-footer-link,.account-trigger,.account-options button) {
+  min-height: var(--pmo-control-size);
+}
+.app-shell.navigation-drawer .app-topbar :is(.menu-toggle,.topbar-icon,.notification-shortcut) {
+  min-inline-size: var(--pmo-control-size); min-block-size: var(--pmo-control-size);
+}
+.app-shell .sidebar-bottom :is(.account-options,.quick-create-options) { max-height: min(50vh, 360px); overflow-y: auto; }
+.app-shell .workspace-crumb > [aria-current] { min-width: 0; }
+body:has(.navigation-drawer .sidebar-open) { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .app-sidebar, .app-shell .sidebar-links a { transition: none; }
 }

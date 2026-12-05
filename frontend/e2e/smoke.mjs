@@ -255,7 +255,7 @@ try {
   for (const field of [projectName,plannedStart,page.getByLabel('Client / business unit'),
     page.getByLabel('Country'),page.getByRole('button',{name:'Add or manage project members'})]) {
     assert.equal(await field.getAttribute('aria-invalid'),'true');
-    assert.ok(await field.evaluate(el=>document.getElementById(el.getAttribute('aria-describedby'))?.classList.contains('pmo-field-error')));
+    assert.ok(await field.evaluate(el=>(el.getAttribute('aria-describedby')||'').split(/\s+/).some(id=>document.getElementById(id)?.classList.contains('pmo-field-error'))),'Invalid fields must reference their error text');
   }
   assert.equal(await page.getByRole('alertdialog').count(),0,'Correctable fields should keep the form available');
   assert.equal(await projectName.evaluate(el=>el===document.activeElement),true,'Focus should move to the first invalid field');
@@ -284,7 +284,8 @@ try {
   assert.equal(await page.getByLabel('Project name').inputValue(),'Approved Browser Project');
   await page.getByLabel('Client / business unit').fill('E2E Business Unit');
   await page.getByLabel('Country').fill('Malaysia');
-  assert.equal(await plannedStart.getAttribute('aria-required'),'true','Planned start should expose its required state');
+  assert.equal(await plannedStart.getAttribute('aria-required'),null,'A date-picker button cannot use aria-required');
+  assert.ok(await plannedStart.evaluate(el=>(el.getAttribute('aria-describedby')||'').split(/\s+/).some(id=>document.getElementById(id)?.textContent?.trim()==='Required')),'Planned start must announce its required state');
   await plannedStart.click();
   await page.getByRole('dialog',{name:'Planned start date'}).getByRole('button',{name:'Today'}).click();
   const nextStep = page.getByRole('button',{name:'Next',exact:true});
