@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium,firefox,webkit } from 'playwright';
 import { mkdir } from 'node:fs/promises';
+import {settleAppearance} from './appearance.mjs';
 
 const selected=process.env.PMO_TEST_BROWSER||'chromium';
 const engines={chromium,firefox,webkit};
@@ -80,10 +81,7 @@ async function assertWorkspaceDisclosure(page){
   const original=await page.locator('html').evaluate(el=>({
     theme:el.getAttribute('data-theme'),accent:el.getAttribute('data-accent'),scheme:el.style.colorScheme
   }));
-  const settle=()=>page.evaluate(async()=>{
-    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-    await Promise.allSettled(document.getAnimations().filter(animation=>typeof CSSTransition!=='undefined'&&animation instanceof CSSTransition).map(animation=>animation.finished));
-  });
+  const settle=()=>settleAppearance(page);
   const sample=async()=>{
     await settle();
     return trigger.evaluate(el=>{
@@ -92,6 +90,14 @@ async function assertWorkspaceDisclosure(page){
       const token=name=>{probe.style.color='var('+name+')';return getComputedStyle(probe).color;};
       const result={expanded:el.getAttribute('aria-expanded'),focused:el===document.activeElement,
         fill:style.backgroundColor,ink:style.color,border:style.borderTopColor,outline:style.outlineStyle,
+        contentFits:el.scrollWidth<=el.clientWidth+1,
+        icons:[...el.querySelectorAll('.pmo-icon svg')].map(svg=>{
+          const rect=svg.getBoundingClientRect(),button=el.getBoundingClientRect();
+          const path=svg.querySelector('path'),glyph=path?.getBBox();
+          return {width:rect.width,height:rect.height,path:path?.getAttribute('d')||'',
+            glyphWidth:glyph?.width||0,glyphHeight:glyph?.height||0,
+            withinButton:rect.left>=button.left-1&&rect.right<=button.right+1};
+        }),
         tokens:{fill:token('--pmo-selection-fill'),hover:token('--pmo-selection-strong'),
           ink:token('--pmo-accent-ink'),border:token('--pmo-accent'),
           neutralFill:token('--action-fill'),neutralInk:token('--action-ink'),neutralBorder:token('--action-border')}};
@@ -100,6 +106,13 @@ async function assertWorkspaceDisclosure(page){
   };
   const expectStyle=(state,expanded,hover,label)=>{
     assert.equal(state.expanded,String(expanded),label+' expanded semantics');
+    assert.equal(state.icons.length,2,label+' renders both save and disclosure icons');
+    assert.ok(state.contentFits,label+' control content fits without clipping');
+    for(const icon of state.icons){
+      assert.ok(icon.width>0&&icon.height>0&&icon.glyphWidth>0&&icon.glyphHeight>0,label+' icon has rendered geometry');
+      assert.ok(icon.path.trim(),label+' icon has a nonempty path');
+      assert.ok(icon.withinButton,label+' icon remains within the control');
+    }
     assert.deepEqual([state.fill,state.ink,state.border],expanded
       ?[hover?state.tokens.hover:state.tokens.fill,state.tokens.ink,state.tokens.border]
       :[state.tokens.neutralFill,state.tokens.neutralInk,state.tokens.neutralBorder],label+' canonical colours');
@@ -113,11 +126,14 @@ async function assertWorkspaceDisclosure(page){
       await page.mouse.move(0,0);await field.focus();
       assert.equal(await panel.evaluate(el=>el.hidden),true,label+' starts hidden');
       assert.equal(await panel.isVisible(),false,label+' collapsed panel is not rendered');
-      expectStyle(await sample(),false,false,label+' collapsed');
+      const collapsed=await sample();
+      expectStyle(collapsed,false,false,label+' collapsed');
       await trigger.focus();await trigger.press('Enter');
       await panel.waitFor({state:'visible'});
       assert.equal(await panel.evaluate(el=>el.hidden),false,label+' keyboard opening reveals panel');
-      expectStyle(await sample(),true,false,label+' keyboard open');
+      const expanded=await sample();
+      expectStyle(expanded,true,false,label+' keyboard open');
+      assert.notEqual(expanded.icons[1].path,collapsed.icons[1].path,label+' chevron changes when expanded');
       await field.focus();
       const unfocused=await sample();
       expectStyle(unfocused,true,false,label+' focus away');
@@ -129,7 +145,9 @@ async function assertWorkspaceDisclosure(page){
       await trigger.focus();await trigger.press('Space');
       await panel.waitFor({state:'hidden'});await field.focus();
       assert.equal(await panel.evaluate(el=>el.hidden),true,label+' collapse restores hidden state');
-      expectStyle(await sample(),false,false,label+' collapsed again');
+      const restored=await sample();
+      expectStyle(restored,false,false,label+' collapsed again');
+      assert.equal(restored.icons[1].path,collapsed.icons[1].path,label+' collapse restores the closed chevron');
     }
   }finally{
     await page.locator('html').evaluate((el,p)=>{

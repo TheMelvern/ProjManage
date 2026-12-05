@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium,firefox,webkit} from 'playwright';
+import {settleAppearance} from './appearance.mjs';
 
 const frontend=process.env.PMO_TEST_FRONTEND_URL||'http://localhost:5174';
 const base=process.env.PMO_TEST_API_URL||'http://127.0.0.1:3000/api';
@@ -48,13 +49,8 @@ async function inspect(route,theme,accent,width,capture){
       await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0)});
       sample.stage='move pointer';
       await page.mouse.move(0,0);
-      // Wait for the changed appearance to reach a painted, settled state. Do not sample the old surface against the new foreground.
       sample.stage='settle appearance transitions';
-      await page.evaluate(async()=>{
-        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-        await Promise.allSettled(document.getAnimations().filter(animation=>typeof CSSTransition!=='undefined'&&animation instanceof CSSTransition).map(animation=>animation.finished));
-        await new Promise(resolve=>requestAnimationFrame(resolve));
-      });
+      await settleAppearance(page);
       sample.stage='measure computed styles and geometry';
       const info=await page.evaluate(()=>{
         const root=document.documentElement;
