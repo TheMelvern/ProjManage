@@ -7,7 +7,7 @@ import { recordActivity } from './portal-activity';
 import { makerPermission } from './role-permissions';
 import { riskThreshold, escalatedRiskCount } from './report-metrics';
 import { BadRequestException, Body, Controller, ForbiddenException, NotFoundException, Post, Req, UseGuards } from '@nestjs/common';
-import { IsIn, IsInt, IsObject, IsOptional, IsString, Max, Min, MaxLength, MinLength, IsUUID, isISO8601 } from 'class-validator';
+import { IsIn, IsInt, IsObject, IsOptional, IsString, Max, Min, MaxLength, MinLength, IsUUID, ValidateIf, isISO8601 } from 'class-validator';
 import { Prisma } from '@prisma/client';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
 import { PrismaService } from './prisma.service';
@@ -25,7 +25,7 @@ class OperationDto {
   @IsOptional() @IsString() projectId?: string;
   @IsOptional() @IsString() targetId?: string;
   @IsOptional() @IsUUID() revisesRequestId?: string;
-  @IsOptional() @IsInt() @Min(1) @Max(2147483646) draftVersion?: number;
+  @ValidateIf((_object,value)=>value!==undefined) @IsInt() @Min(1) @Max(2147483646) draftVersion?: number;
   @IsOptional() @IsObject() setup?: Record<string, unknown>;
   @IsObject() values!: Record<string, unknown>;
   @IsString() @MinLength(5) @MaxLength(400) summary!: string;

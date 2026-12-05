@@ -285,6 +285,26 @@ try {
   assert.ok(discardBox && nextBoxBeforeReload && Math.abs(discardBox.y-nextBoxBeforeReload.y)<8,'Footer actions should share the same baseline');
   await page.reload();
   assert.equal(await page.getByLabel('Project name').inputValue(),'Approved Browser Project');
+  // A separate tab has no session draft. Explicit workspace save/load is
+  // private and resumable without cloning sessionStorage.
+  await page.getByText('Workspace draft',{exact:true}).click();
+  await page.getByRole('button',{name:'Save to workspace',exact:true}).click();
+  await page.getByText('Workspace draft saved. You can load it on another device.',{exact:true}).waitFor();
+  const resumeTab=await context.newPage();
+  try{
+    await resumeTab.goto(page.url(),{waitUntil:'networkidle'});
+    await resumeTab.getByRole('heading',{name:'Create a project'}).waitFor();
+    assert.equal(await resumeTab.getByRole('textbox',{name:'Project name',exact:true}).inputValue(),'');
+    await resumeTab.getByText('Workspace draft',{exact:true}).click();
+    await resumeTab.getByRole('button',{name:'Load saved draft',exact:true}).click();
+    await resumeTab.getByText('Workspace draft loaded.',{exact:true}).waitFor();
+    assert.equal(await resumeTab.getByRole('textbox',{name:'Project name',exact:true}).inputValue(),'Approved Browser Project');
+    resumeTab.once('dialog',dialog=>dialog.accept());
+    await resumeTab.getByRole('button',{name:'Clear saved draft',exact:true}).click();
+    await resumeTab.getByText('Workspace draft cleared.',{exact:true}).waitFor();
+    assert.equal(await resumeTab.getByRole('textbox',{name:'Project name',exact:true}).inputValue(),'Approved Browser Project');
+  }finally{await resumeTab.close();}
+  await page.getByText('Workspace draft',{exact:true}).click();
   await page.getByLabel('Client / business unit').fill('E2E Business Unit');
   await page.getByLabel('Country').fill('Malaysia');
   assert.equal(await plannedStart.getAttribute('aria-required'),null,'A date-picker button cannot use aria-required');
