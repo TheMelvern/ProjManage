@@ -3,6 +3,7 @@ import { PrismaService } from './prisma.service';
 import { ProjectsService } from './projects.service';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
 import { requireReadAccess } from './read-access';
+import { riskThreshold, escalatedRiskCount } from './report-metrics';
 
 @Controller('reports')
 @UseGuards(AuthGuard)
@@ -35,10 +36,7 @@ export class ReportsController {
       where: { organizationId_key: { organizationId: req.principal.organizationId,
         key: 'riskEscalationThreshold' } }
     });
-    const threshold = String(parameter?.value || 'HIGH');
-    const critical = threshold === 'CRITICAL' ? ['CRITICAL'] :
-      threshold === 'MEDIUM' ? ['MEDIUM','HIGH','CRITICAL'] :
-      threshold === 'LOW' ? ['LOW','MEDIUM','HIGH','CRITICAL'] : ['HIGH','CRITICAL'];
+    const threshold = riskThreshold(parameter?.value);
     const now = new Date();
     const isOverdue = (task: { status: string; dueDate: Date | null }) =>
       task.status !== 'DONE' && !!task.dueDate && task.dueDate < now;
@@ -49,6 +47,7 @@ export class ReportsController {
     const data = {
       generatedAt: now.toISOString(),
       organizationId: req.principal.organizationId,
+      riskEscalationThreshold: threshold,
       summary: {
         totalProjects: projects.length,
         activeProjects: projects.filter((p) => p.status === 'ACTIVE').length,
@@ -59,6 +58,7 @@ export class ReportsController {
         overdueTasks: tasks.filter(isOverdue).length,
         openRisks: risks.filter((r) => r.status !== 'CLOSED').length,
         highRisks: risks.filter((r) => r.status !== 'CLOSED' && (r.severity === 'HIGH' || r.severity === 'CRITICAL')).length,
+        escalatedRisks: escalatedRiskCount(risks,threshold),
         openIssues: issues.filter((i) => i.status !== 'CLOSED').length,
         overdueActions: actions.filter((a) => a.status !== 'CLOSED' && a.dueDate && a.dueDate < now).length
       },
@@ -69,6 +69,7 @@ export class ReportsController {
         overdueTasks: p.tasks.filter(isOverdue).length,
         openRisks: p.risks.filter((r) => r.status !== 'CLOSED').length,
         highRisks: p.risks.filter((r) => r.status !== 'CLOSED' && (r.severity === 'HIGH' || r.severity === 'CRITICAL')).length,
+        escalatedRisks: escalatedRiskCount(p.risks,threshold),
         openIssues: p.issues.filter((i) => i.status !== 'CLOSED').length,
         overdueActions: p.actions.filter((a) => a.status !== 'CLOSED' && a.dueDate && a.dueDate < now).length,
         progressPercent: p.tasks.length

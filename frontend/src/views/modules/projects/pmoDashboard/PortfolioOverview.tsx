@@ -21,10 +21,12 @@ interface Project {
   overdueTasks: number;
   openRisks?: number;
   highRisks: number;
+  escalatedRisks?:number;
   openIssues: number;
 }
 interface Portfolio {
   generatedAt?: string;
+  riskEscalationThreshold?:string;
   summary?: { activeProjects?: number };
   projects?: Project[];
 }
@@ -34,24 +36,26 @@ function healthLabel(health: string) {
 function projectLink(id: string) {
   return '/projects/' + encodeURIComponent(id) + '/workspace';
 }
-function rankPriorities(projects: Project[]) {
+function rankPriorities(projects: Project[],threshold='HIGH') {
+  const risks=(project:Project)=>project.escalatedRisks??project.highRisks;
+  const label=threshold==='HIGH'?'high-severity risk':'escalated risk';
   const ranked = projects
-    .filter(project => project.overdueTasks > 0 || project.highRisks > 0 ||
+    .filter(project => project.overdueTasks > 0 || risks(project) > 0 ||
       project.openIssues > 0 || ['AMBER', 'RED'].includes(project.health))
     .map(project => ({
       id: project.id,
       health: project.health,
-      order: project.health === 'RED' || project.highRisks > 0 ? 0 :
+      order: project.health === 'RED' || risks(project) > 0 ? 0 :
         project.overdueTasks > 0 || project.openIssues > 0 ? 1 : 2,
-      title: project.highRisks > 0
-        ? 'Mitigate ' + project.highRisks + ' high-severity risk' + (project.highRisks === 1 ? '' : 's')
+      title: risks(project) > 0
+        ? 'Mitigate ' + risks(project) + ' ' + label + (risks(project) === 1 ? '' : 's')
         : project.overdueTasks > 0
           ? 'Resolve ' + project.overdueTasks + ' overdue task' + (project.overdueTasks === 1 ? '' : 's')
           : project.openIssues > 0
             ? 'Resolve ' + project.openIssues + ' open issue' + (project.openIssues === 1 ? '' : 's')
             : 'Review project health',
       subtitle: project.name,
-      overdue: !project.highRisks && project.overdueTasks > 0
+      overdue: !risks(project) && project.overdueTasks > 0
     }))
     .sort((a, b) => a.order - b.order);
   return ranked.slice(0, 4);
@@ -65,7 +69,7 @@ export function PortfolioOverview({ canCreateProject, link }: { canCreateProject
   const [healthFilter, setHealthFilter] = useState('');
   const projects = report?.projects ?? [];
   const visibleProjects = healthFilter ? projects.filter(project => project.health === healthFilter) : projects;
-  const priorities = rankPriorities(projects);
+  const priorities = rankPriorities(projects,report?.riskEscalationThreshold);
   const generatedAt = report?.generatedAt;
   const date = generatedAt ? new Date(generatedAt) : undefined;
   const updated = date && new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(date);

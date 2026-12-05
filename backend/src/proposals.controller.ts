@@ -5,6 +5,7 @@ import { plannedEstimate } from './project-workflow';
 import { validateWorkDates, validateWorkAssignee } from './work-planning';
 import { recordActivity } from './portal-activity';
 import { makerPermission } from './role-permissions';
+import { riskThreshold, escalatedRiskCount } from './report-metrics';
 import { BadRequestException, Body, Controller, ForbiddenException, NotFoundException, Post, Req, UseGuards } from '@nestjs/common';
 import { IsIn, IsObject, IsOptional, IsString, MaxLength, MinLength, IsUUID, isISO8601 } from 'class-validator';
 import { Prisma } from '@prisma/client';
@@ -195,6 +196,9 @@ export class OperationProposalsController {
       if (!record) throw new NotFoundException('Target record not found');
       previousUpdatedAt = record.updatedAt.toISOString();
     }
+    const setting=kind==='REPORT_PUBLISH'?await this.prisma.organizationParameter.findUnique({where:{organizationId_key:{organizationId:req.principal.organizationId,key:'riskEscalationThreshold'}}}):null;
+    const threshold=riskThreshold(setting?.value);
+    const generatedAt=new Date();
     const snapshot = kind === 'REPORT_PUBLISH' ? await this.prisma.project.findMany({
       where: { organizationId: req.principal.organizationId },
       select: { id: true, name: true, status: true, health: true, client: true,
@@ -205,16 +209,18 @@ export class OperationProposalsController {
         timesheets: { select: { hours: true } } },
       orderBy: { name: 'asc' }
     }).then(projects => ({
-      generatedAt: new Date().toISOString(),
+      generatedAt: generatedAt.toISOString(),
+      riskEscalationThreshold:threshold,
       projects: projects.map(p => ({
         id: p.id, name: p.name, client: p.client, status: p.status, health: p.health,
         totalTasks: p.tasks.length, completedTasks: p.tasks.filter(t => t.status === 'DONE').length,
         progressPercent: p.tasks.length ? Math.round(p.tasks.filter(t => t.status === 'DONE').length / p.tasks.length * 100) : 0,
-        overdueTasks: p.tasks.filter(t => t.status !== 'DONE' && t.dueDate && t.dueDate < new Date()).length,
+        overdueTasks: p.tasks.filter(t => t.status !== 'DONE' && t.dueDate && t.dueDate < generatedAt).length,
         highRisks: p.risks.filter(r => r.status !== 'CLOSED' && ['HIGH','CRITICAL'].includes(r.severity)).length,
+        escalatedRisks:escalatedRiskCount(p.risks,threshold),
         openRisks: p.risks.filter(r => r.status !== 'CLOSED').length,
         openIssues: p.issues.filter(i => i.status !== 'CLOSED').length,
-        overdueActions: p.actions.filter(a => a.status !== 'CLOSED' && a.dueDate && a.dueDate < new Date()).length,
+        overdueActions: p.actions.filter(a => a.status !== 'CLOSED' && a.dueDate && a.dueDate < generatedAt).length,
         approvedHours: p.timesheets.reduce((sum,t) => sum + Number(t.hours),0)
       }))
     })) : null;

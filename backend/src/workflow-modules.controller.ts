@@ -122,6 +122,19 @@ export function workdays(start: string, end: string, dayType = 'FULL', holidays:
   return dayType !== 'FULL' && start === end ? count / 2 : count;
 }
 
+// Calendar presentation must use the same effective weekday/holiday policy as balance and capacity.
+function absenceWorkingDates(start:string,end:string,holidays:readonly string[]){
+  const first=Date.parse(start+'T00:00:00.000Z'),last=Date.parse(end+'T00:00:00.000Z');
+  if(!Number.isFinite(first)||!Number.isFinite(last)||last<first)return [];
+  const excluded=new Set(holidays),result:string[]=[];
+  // Leave requests are limited to 60 days; cap legacy malformed ranges defensively.
+  for(let t=first;t<=last&&t-first<=366*86400000;t+=86400000){
+    const d=new Date(t),key=d.toISOString().slice(0,10);
+    if(d.getUTCDay()!==0&&d.getUTCDay()!==6&&!excluded.has(key))result.push(key);
+  }
+  return result;
+}
+
 @Controller('leave')
 @UseGuards(AuthGuard)
 export class LeaveController {
@@ -195,11 +208,15 @@ export class LeaveController {
       select: { id: true, name: true }
     });
     const names = new Map(people.map(p => [p.id, p.name]));
+    const policy=await this.prisma.organizationParameter.findUnique({where:{organizationId_key:{organizationId:req.principal.organizationId,key:'leavePublicHolidays'}}});
+    const holidays=parseHolidays(policy?.value);
     return { success: true, data: records.map(r => ({
       id: r.id, employeeId: r.makerId, employeeName: names.get(r.makerId || '') || 'Unknown',
       type: (r.payload as Prisma.JsonObject).type,
       startDate: (r.payload as Prisma.JsonObject).startDate,
-      endDate: (r.payload as Prisma.JsonObject).endDate
+      endDate: (r.payload as Prisma.JsonObject).endDate,
+      dayType: (r.payload as Prisma.JsonObject).dayType || 'FULL',
+      workingDates: absenceWorkingDates(String((r.payload as Prisma.JsonObject).startDate),String((r.payload as Prisma.JsonObject).endDate),holidays)
     })) };
   }
 

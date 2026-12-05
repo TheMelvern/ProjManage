@@ -13,6 +13,8 @@ interface Absence {
   type: string;
   startDate: string;
   endDate: string;
+  dayType?:'FULL'|'AM'|'PM';
+  workingDates?:string[];
 }
 
 function dayKey(date: Date) {
@@ -23,16 +25,23 @@ function initials(name: string) {
   return (name.trim() || '?').split(/\s+/).slice(0, 2).map(word => word[0].toUpperCase()).join('');
 }
 
-function countConflicts(records: Absence[]) {
+function absentOn(record:Absence,key:string){
+  if(record.workingDates)return record.workingDates.includes(key);
+  const weekday=new Date(key+'T00:00:00Z').getUTCDay();
+  return weekday!==0&&weekday!==6&&record.startDate<=key&&record.endDate>=key;
+}
+function countConflicts(records: Absence[],dates:string[]) {
   let count = 0;
   for (const [index, first] of records.entries()) {
     for (let other = index + 1; other < records.length; other++) {
       const second = records[other];
-      if (first.employeeId !== second.employeeId && first.startDate <= second.endDate && first.endDate >= second.startDate) count++;
+      const opposite=(first.dayType==='AM'&&second.dayType==='PM')||(first.dayType==='PM'&&second.dayType==='AM');
+      if(first.employeeId!==second.employeeId&&!opposite&&dates.some(day=>absentOn(first,day)&&absentOn(second,day)))count++;
     }
   }
   return count;
 }
+function session(item:Absence){return item.dayType==='AM'?' (AM)':item.dayType==='PM'?' (PM)':'';}
 
 export function TeamAvailability() {
   const [view, setView] = useState(() => new Date());
@@ -45,12 +54,13 @@ export function TeamAvailability() {
   const first = new Date(year, month, 1);
   const start = dayKey(first);
   const end = dayKey(new Date(year, month + 1, 0));
-  const monthly = records?.filter(item => item.startDate <= end && item.endDate >= start) ?? [];
+  const monthDates=Array.from({length:new Date(year,month+1,0).getDate()},(_,i)=>dayKey(new Date(year,month,i+1)));
+  const monthly = records?.filter(item => item.startDate <= end && item.endDate >= start&&monthDates.some(day=>absentOn(item,day))) ?? [];
   const offset = (first.getDay() + 6) % 7;
   const cells = Array.from({ length: 42 }, (_, index) => {
     const date = new Date(year, month, index + 1 - offset);
     const key = dayKey(date);
-    return { date, key, events: monthly.filter(item => item.startDate <= key && item.endDate >= key) };
+    return { date, key, events: monthly.filter(item => absentOn(item,key)) };
   });
 
   useEffect(() => {
@@ -89,7 +99,7 @@ export function TeamAvailability() {
       <section className="metrics calendar-summary" aria-label="Coverage summary">
         <article><small>Approved leave records</small><strong>{records?.length ?? '\u2014'}</strong></article>
         <article><small>People away this month</small><strong>{records ? new Set(monthly.map(item => item.employeeId)).size : '\u2014'}</strong></article>
-        <article><small>Team coverage conflicts</small><strong>{records ? countConflicts(monthly) : '\u2014'}</strong></article>
+        <article><small>Team coverage conflicts</small><strong>{records ? countConflicts(monthly,monthDates) : '\u2014'}</strong></article>
       </section>
       <section className="card">
         <div className="calendar-head">
@@ -106,8 +116,8 @@ export function TeamAvailability() {
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => <span key={day} className="day-name">{day}</span>)}
             {cells.map(cell => <div key={cell.key} className={['day', cell.date.getMonth() !== month && 'muted', cell.events.length > 0 && 'hasLeave'].filter(Boolean).join(' ')}>
               <span className="number">{cell.date.getDate()}</span>
-              {cell.events.slice(0, 3).map(item => <span key={item.id} className="event" title={item.employeeName + ' \u00b7 ' + item.type}>
-                <span className="avatar">{initials(item.employeeName)}</span>{item.employeeName}
+              {cell.events.slice(0, 3).map(item => <span key={item.id} className="event" title={item.employeeName + ' \u00b7 ' + item.type + session(item)}>
+                <span className="avatar">{initials(item.employeeName)}</span>{item.employeeName}{session(item)}
               </span>)}
               {cell.events.length > 3 && <small>+{cell.events.length - 3} more</small>}
             </div>)}
@@ -121,7 +131,7 @@ export function TeamAvailability() {
         {records && monthly.length === 0 && !loading && !error && <EmptyState icon="calendar_month" title="No approved leave this month" />}
         {monthly.length > 0 && <div className="absence-list">{monthly.map(item => <article key={item.id}>
           <span className="avatar">{initials(item.employeeName)}</span>
-          <div><strong>{item.employeeName}</strong><small>{item.type} {'\u00b7'} {item.startDate} to {item.endDate}</small></div>
+          <div><strong>{item.employeeName}</strong><small>{item.type}{session(item)} {'\u00b7'} {item.startDate} to {item.endDate}</small></div>
           <span className="approved">Approved</span>
         </article>)}</div>}
       </section>
