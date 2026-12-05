@@ -27,7 +27,17 @@ async function open(page,path,title){
   await page.evaluate(()=>document.fonts.ready);
 }
 async function capture(page,suffix){
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Page overflows '+suffix);
+  // Allow responsive styles and resize observers to settle before checking layout.
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const layout=await page.evaluate(()=>{
+    const width=document.documentElement.clientWidth;
+    return {width,scrollWidth:document.documentElement.scrollWidth,
+      offenders:[...document.querySelectorAll('body *')].filter(el=>{
+        const rect=el.getBoundingClientRect();
+        return rect.width>0&&rect.right>width+1&&getComputedStyle(el).position!=='fixed';
+      }).slice(0,20).map(el=>({tag:el.tagName,classes:el.getAttribute('class'),right:Math.round(el.getBoundingClientRect().right)}))};
+  });
+  assert.ok(layout.scrollWidth<=layout.width+1,'Page overflows '+suffix+' '+JSON.stringify(layout));
   await page.screenshot({path:output+'/'+selected+'-operational-'+suffix+'.png',animations:'disabled',caret:'hide'});
 }
 try{
