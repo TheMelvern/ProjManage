@@ -12,6 +12,8 @@ import api from '../../../api/axiosConfig';
 import { PremiumComposeDialog } from '../../../components/PremiumComposeDialog';
 import { SmartDatePicker } from '../../../components/SmartDatePicker';
 import { SmartSelect } from '../../../components/SmartSelect';
+import { statusLabel, statusChoices, type WorkflowConfig } from './workflowConfig';
+import { WorkflowSummary } from './WorkflowSettings';
 import './ProjectHub.css';
 
 const types = ['EPIC', 'STORY', 'TASK', 'BUG', 'MILESTONE'];
@@ -22,10 +24,11 @@ const tabs = [
   ['backlog', 'Backlog'], ['waterfall', 'Waterfall'],
 ] as const;
 const empty = { itemType: 'STORY', priority: 'MEDIUM', title: '', description: '', phase: '', status: 'TODO',
-  startDate: '', dueDate: '', parentId: '', dependsOnId: '', storyPoints:'', sprintNumber:'' };
+  startDate: '', dueDate: '', parentId: '', dependsOnId: '', storyPoints:'', sprintNumber:'', plannedHours:'' };
 type Draft = typeof empty;
-type Task = Pick<Draft, 'title' | 'status'> & Partial<Omit<Draft,'storyPoints'|'sprintNumber'>> & { storyPoints?:number|null; sprintNumber?:number|null; id: string; assigneeId?: string; plannedHours?: number; durationDays?: number };
+type Task = Pick<Draft, 'title' | 'status'> & Partial<Omit<Draft,'storyPoints'|'sprintNumber'|'plannedHours'>> & { storyPoints?:number|null; sprintNumber?:number|null; id: string; assigneeId?: string; plannedHours?: number|null; durationDays?: number };
 interface Project {
+  workflowConfig?: WorkflowConfig|null;
   sprints:Sprint[];
   tasks:Task[];
   teamPlan?:TeamAllocation[];
@@ -61,16 +64,17 @@ function taskDraft(task: Task): Draft {
     title: task.title, description: task.description || '', itemType: task.itemType || 'TASK',
     priority: task.priority || 'MEDIUM', phase: task.phase || '', status: task.status,
     startDate: dateKey(task.startDate), dueDate: dateKey(task.dueDate), parentId: task.parentId || '',
-    dependsOnId: task.dependsOnId || '', storyPoints:String(task.storyPoints ?? ''), sprintNumber:String(task.sprintNumber ?? ''),
+    dependsOnId: task.dependsOnId || '', storyPoints:String(task.storyPoints ?? ''), sprintNumber:String(task.sprintNumber ?? ''), plannedHours:String(task.plannedHours??''),
   };
 }
 
 function changeWorkField(draft: Draft, key: keyof Draft, value: string, agile: boolean): Draft {
-  if (agile && key==='itemType' && value!==draft.itemType) return {...draft,itemType:value,parentId:'',storyPoints:'',sprintNumber:''};
+  if (agile && key==='itemType' && value!==draft.itemType) return {...draft,itemType:value,parentId:'',storyPoints:'',sprintNumber:'',plannedHours:''};
   return {...draft,[key]:value};
 }
 
-function WorkFields({ draft, tasks, selected, update, agile, sprints }: {
+function WorkFields({ draft, tasks, selected, update, agile, sprints, config }: {
+  config?:WorkflowConfig|null;
   sprints:Sprint[];
   agile: boolean;
   draft: Draft; tasks: Task[]; selected?: string; update: (key: keyof Draft, value: string) => void;
@@ -86,14 +90,14 @@ function WorkFields({ draft, tasks, selected, update, agile, sprints }: {
       maxLength={1500} rows={selected ? 4 : 3} placeholder={selected ? undefined : 'Requirements, acceptance criteria, context'} /></label>
 
     <label>{selected ? 'Type' : 'Work type'}<SmartSelect modelValue={draft.itemType} ariaLabel={selected ? 'Detail work type' : 'Work item type'}
-      options={types} onChange={value => update('itemType', String(value))} /></label>
+      options={types.filter(type=>!config||config.workTypes.includes(type))} onChange={value => update('itemType', String(value))} /></label>
     <label>Priority<SmartSelect modelValue={draft.priority} ariaLabel={selected ? 'Detail priority' : 'Work priority'}
       options={priorities} onChange={value => update('priority', String(value))} /></label>
-    {agileStory && <StoryEstimate sprintOptions={[{value:'',label:'Backlog'},...sprints.filter(s=>s.status!=='COMPLETED'||String(s.number)===draft.sprintNumber).map(s=>({value:String(s.number),label:s.name}))]} points={draft.storyPoints} sprint={draft.sprintNumber}
+    {agileStory && <StoryEstimate mode={config?.estimateMode} hours={draft.plannedHours} setHours={value=>update('plannedHours',value)} sprintOptions={[{value:'',label:'Backlog'},...sprints.filter(s=>s.status!=='COMPLETED'||String(s.number)===draft.sprintNumber).map(s=>({value:String(s.number),label:s.name}))]} points={draft.storyPoints} sprint={draft.sprintNumber}
       setPoints={value=>update('storyPoints',value)} setSprint={value=>update('sprintNumber',value)}/>}
     {!agileWork && <label>{selected ? 'Phase' : 'Phase / stage'}<input value={draft.phase} onChange={event => update('phase', event.target.value)}
       maxLength={100} placeholder={selected ? undefined : 'e.g. Design, Build, Test'} /></label>}
-    {selected && <label>Status<SmartSelect modelValue={draft.status} ariaLabel="Detail status" options={statusOptions}
+    {selected && <label>Status<SmartSelect modelValue={draft.status} ariaLabel="Detail status" options={config?statusChoices(config):statusOptions}
       onChange={value => update('status', String(value))} /></label>}
     {!agileWork && <><label>{selected ? 'Start' : 'Start date'}<SmartDatePicker modelValue={draft.startDate} ariaLabel={selected ? 'Detail start date' : 'Work start date'}
       onChange={value => update('startDate', value)} /></label>
@@ -130,19 +134,22 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
   const [scale, setScale] = useState('month');
   const submitting = useRef(false);
   const agile = project?.deliveryMethod !== 'WATERFALL';
-  const workspaceTabs = tabs.filter(([key])=>!agile || (key!=='waterfall' && key!=='timeline'));
+  const hybrid = project?.deliveryMethod === 'HYBRID';
+  const config=project?.workflowConfig;
+  const canAddStory=!config||config.workTypes.includes('STORY');
+  const workspaceTabs = tabs.filter(([key])=>!agile || hybrid || (key!=='waterfall' && key!=='timeline'));
   const view = workspaceTabs.find(([key]) => key === viewQuery)?.[0] ?? (agile ? 'backlog' : 'waterfall');
   const agileBacklog = agile && view === 'backlog';
   const approach=normalizePlanningApproach(project?.planningApproach);
   const pendingApproach=pending.find(request=>request.kind==='PROJECT_UPDATE' && request.proposed.planningApproach);
   const hours = entries.reduce((sum, entry) => sum + Number(entry.hours), 0);
-  const progressItems = agile ? tasks.filter(task=>task.itemType==='STORY') : tasks;
+  const progressItems = hybrid ? tasks.filter(task=>task.itemType!=='EPIC') : agile ? tasks.filter(task=>task.itemType==='STORY') : tasks;
   const progress = progressItems.length ? Math.round(100 * progressItems.filter(task=>task.status==='DONE').length/progressItems.length) : 0;
   const phases = [...new Set(tasks.map(task => task.phase || 'Unassigned'))];
   const visible = onlyOverdue ? tasks.filter(task => task.dueDate && stamp(task.dueDate) < Date.now() && task.status !== 'DONE') : tasks;
   const agileItems: AgileItem[] = tasks.flatMap(task => task.itemType === 'EPIC' || task.itemType === 'STORY' ? [{
     id:task.id, title:task.title, itemType:task.itemType, description:task.description || '', priority:task.priority || 'MEDIUM',
-    parentId:task.parentId ?? null, storyPoints:task.storyPoints ?? null, sprintNumber:task.sprintNumber ?? null, status:task.status,
+    parentId:task.parentId ?? null, storyPoints:task.storyPoints ?? null, plannedHours:task.plannedHours??null, sprintNumber:task.sprintNumber ?? null, status:task.status,
     dueDate:task.dueDate, assigneeName:task.assigneeId ? project?.teamPlan?.find(member=>member.userId===task.assigneeId)?.name || 'Assigned team member' : undefined
   }] : []);
   const dated: Task[] = [
@@ -189,6 +196,7 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
   },[]);
 
   useEffect(() => { if (create) setShowCreate(true); }, [create, projectId]);
+  useEffect(()=>{if(config)setDraft(current=>config.workTypes.includes(current.itemType)?current:{...empty,itemType:config.workTypes[0]||'TASK'});},[config]);
 
   const openedLink = useRef<string | undefined>(undefined);
   useEffect(() => {
@@ -250,7 +258,7 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
   async function submitStory(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const title = storyTitle?.trim();
-    if (!title || title.length < 2) return;
+    if (!canAddStory || !title || title.length < 2) return;
     if (await propose('TASK_CREATE','Create story '+title,{itemType:'STORY',title,sprintNumber:storySprint},
       'Story submitted for independent approval.')) setStoryTitle(null);
   }
@@ -259,13 +267,14 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
     event.preventDefault();
     const { title, description, itemType, priority, phase, parentId, dependsOnId, startDate, dueDate } = draft;
     if (title.trim().length < 2) return;
+    if(config&&!config.workTypes.includes(itemType)){setError('This work item type is not enabled for the project.');return;}
     if (startDate && dueDate && dueDate < startDate) {
       setError('End date must follow start date.');
       return;
     }
     if (await propose('TASK_CREATE', 'Create ' + itemType.toLowerCase() + ' ' + title.trim(), {
       title: title.trim(), description: description.trim(), itemType, priority, ...(phase.trim() ? { phase: phase.trim() } : {}),
-      ...(agile && itemType==='STORY' ? {storyPoints:draft.storyPoints==='' ? null : Number(draft.storyPoints), sprintNumber:draft.sprintNumber==='' ? null : Number(draft.sprintNumber)} : {}),
+      ...(agile && itemType==='STORY' ? {sprintNumber:draft.sprintNumber==='' ? null : Number(draft.sprintNumber), ...(config?.estimateMode==='HOURS'?{plannedHours:draft.plannedHours===''?null:Number(draft.plannedHours)}:config?.estimateMode==='NONE'?{}:{storyPoints:draft.storyPoints===''?null:Number(draft.storyPoints)})} : {}),
       ...(parentId && !(agile && itemType==='EPIC') ? { parentId } : {}), ...(dependsOnId ? { dependsOnId } : {}),
       ...(startDate ? { startDate: iso(startDate) } : {}), ...(dueDate ? { dueDate: iso(dueDate) } : {}),
     }, 'Work item submitted for independent approval.')) {
@@ -290,8 +299,12 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
     const changes: Partial<Record<keyof Draft, string | number | null>> = {};
     for (const key of Object.keys(detail) as (keyof Draft)[]) {
       const value = detail[key].trim();
+      if (key === 'plannedHours') {
+        if(agile && detail.itemType==='STORY' && config?.estimateMode==='HOURS' && value!==String(selected.plannedHours??'')) changes[key]=value===''?null:Number(value);
+        continue;
+      }
       if (key === 'storyPoints' || key === 'sprintNumber') {
-        if (agile && detail.itemType === 'STORY' && value !== String(selected[key] ?? '')) {
+        if (agile && detail.itemType === 'STORY' && (key!=='storyPoints'||!config||config.estimateMode==='POINTS') && value !== String(selected[key] ?? '')) {
           if (key === 'sprintNumber' && value && (!Number.isInteger(Number(value)) || Number(value)<1 || Number(value)>999)) {
             setError('Enter a whole sprint number from 1 to 999.');
             return;
@@ -315,7 +328,7 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
   }
 
   function statusSelect(task: Task, prefix: string) {
-    return <SmartSelect modelValue={task.status} ariaLabel={prefix + task.title} options={statusOptions}
+    return <SmartSelect modelValue={task.status} ariaLabel={prefix + task.title} options={config?statusChoices(config):statusOptions}
       disabled={busy} onChange={value => updateStatus(task, String(value))} />;
   }
   function workRow(task: Task, subtitle: string) {
@@ -344,11 +357,11 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
       {!agileBacklog && <section className="insights">
         <article><small>Delivery method</small><strong>{deliveryMethodLabel(project.deliveryMethod)}</strong></article>
         <article><small>Work items</small><strong>{tasks.length}</strong></article>
-        <article><small>{agile?'Stories completed':'Completed'}</small><strong>{progressItems.length ? progress+'%' : '—'}</strong><progress aria-label={agile?'Stories completed':'Tasks completed'} value={progress} max={100}/></article>
+        <article><small>{agile&&!hybrid?'Stories completed':'Completed'}</small><strong>{progressItems.length ? progress+'%' : '—'}</strong><progress aria-label={agile&&!hybrid?'Stories completed':'Tasks completed'} value={progress} max={100}/></article>
         <article><small>Approved time</small><strong>{hours.toFixed(1)} h</strong></article>
       </section>}
       <nav className="hub-tabs" aria-label="Project workspace views">{workspaceTabs.map(([key, label]) => <button key={key} type="button"
-        className={view === key ? 'active' : undefined} aria-pressed={view === key} onClick={() => patchQuery({ view: key })}>{label}</button>)}</nav>
+        className={view === key ? 'active' : undefined} aria-pressed={view === key} onClick={() => patchQuery({ view: key })}>{hybrid && key==='waterfall' ? 'Delivery phases' : label}</button>)}</nav>
       {view === 'info' && <section className="panel">
         <div className="section-title"><h2>Project information</h2><span>Approved project charter</span></div>
         <div className="information">{[
@@ -357,6 +370,7 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
           ['Priority', pretty(project.priority || 'MEDIUM')], ['Country', project.country || '—'], ['Target completion', date(project.targetEndDate)], ['Delivery approach', deliveryMethodLabel(project.deliveryMethod)],
           ...(agile ? [['Planning approach',planningApproachLabel(approach)]] : []),
         ].map(([label, value]) => <div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
+        {config&&<WorkflowSummary value={config}/>}
         {Boolean(project.teamPlan?.length) && <><h3>Project team</h3><TeamPlan team={project.teamPlan!} hours={!agile || project.teamPlan!.some(member=>member.plannedHours>0)} /></>}
         <div className="overview"><h3>Overview</h3><p>{project.description || 'No project overview has been provided.'}</p></div>
         {agile && <div className="planning-approach-summary">
@@ -407,14 +421,14 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
       </section>}
       {(view === 'backlog' || view === 'waterfall') && <section className={agileBacklog ? "sprint-workspace" : "panel"}>
         {!agileBacklog && <div className="section-title"><div>
-          <h2>{view === 'backlog' ? 'Work item backlog' : 'Waterfall delivery phases'}</h2>
+          <h2>{view === 'backlog' ? 'Work item backlog' : hybrid ? 'Scheduled delivery phases' : 'Waterfall delivery phases'}</h2>
           <p className="hint">Epics, stories, tasks, bugs and milestones use one approved work-item register.</p>
         </div><ActionButton variant="primary" disabled={!can('tasks.create')} onClick={() => setShowCreate(current => !current)}>{showCreate ? 'Close creation' : '+ New work item'}</ActionButton></div>}
         <PremiumComposeDialog open={showCreate && can('tasks.create')} title="Create a work item" eyebrow="PROJECTS / NEW WORK"
           description="Describe the outcome, set delivery details, and submit it for independent approval." error={error}
           onClose={() => { if (!busy) setShowCreate(false); }}>
           <form className="item-form" onSubmit={createItem}>
-            <WorkFields sprints={project.sprints} agile={agile} draft={draft} tasks={tasks} update={(key, value) => setDraft(current => changeWorkField(current,key,value,agile))} />
+            <WorkFields config={config} sprints={project.sprints} agile={agile} draft={draft} tasks={tasks} update={(key, value) => setDraft(current => changeWorkField(current,key,value,agile))} />
             <ActionButton variant="primary" disabled={busy || draft.title.trim().length < 2} type="submit">{busy ? 'Submitting…' : 'Submit work item for approval'}</ActionButton>
           </form>
         </PremiumComposeDialog>
@@ -430,13 +444,13 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
               <ActionButton variant="primary" disabled={busy || storyTitle.trim().length<2} type="submit">Submit story for approval</ActionButton>
             </form>
           </PremiumComposeDialog>}
-          {agile && <AgileBacklog key={project.id+':'+approach} approach={approach} teamView={<TeamPlan team={project.teamPlan ?? []} hours={false}/>} pendingView={pending.length>0 ? <div className="agile-pending-list" aria-label="Pending project changes">{pending.map(request=><a className="sprint-pending" key={request.id} href={link('/projects/approvals/'+request.id)}>{request.summary} · Pending approval</a>)}</div> : undefined} changeStatus={can('tasks.update') && !busy ? (story,status)=>{const task=tasks.find(item=>item.id===story.id);if(task)updateStatus(task,status);} : undefined} items={onlyOverdue ? agileItems.filter(item=>visible.some(task=>task.id===item.id)) : agileItems} records={project.sprints} start={project.startDate}
+          {agile && <AgileBacklog key={project.id+':'+approach} approach={approach} config={config} teamView={<TeamPlan team={project.teamPlan ?? []} hours={false}/>} pendingView={pending.length>0 ? <div className="agile-pending-list" aria-label="Pending project changes">{pending.map(request=><a className="sprint-pending" key={request.id} href={link('/projects/approvals/'+request.id)}>{request.summary} · Pending approval</a>)}</div> : undefined} changeStatus={can('tasks.update') && !busy ? (story,status)=>{const task=tasks.find(item=>item.id===story.id);if(task)updateStatus(task,status);} : undefined} items={onlyOverdue ? agileItems.filter(item=>visible.some(task=>task.id===item.id)) : agileItems} records={project.sprints} start={project.startDate}
             filter={overdueFilter} actions={<ActionButton size="compact" variant="primary" disabled={!can('tasks.create')} onClick={()=>setShowCreate(true)}><Icon name="add"/>New work item</ActionButton>}
             edit={item=>{const task=tasks.find(task=>task.id===item.id);if(task)openDetails(task);}}
-            sprintView={<SprintBacklog filter={overdueFilter} visibleIds={onlyOverdue ? new Set(visible.map(task=>task.id)) : undefined} sprints={project.sprints} items={agileItems} busy={busy} canCreate={can('tasks.create')}
+            sprintView={<SprintBacklog config={config} filter={overdueFilter} visibleIds={onlyOverdue ? new Set(visible.map(task=>task.id)) : undefined} sprints={project.sprints} items={agileItems} busy={busy} canCreate={can('tasks.create')}
               workflow={{pending, error, link, canUpdate:can('tasks.update'), propose}}
               edit={item=>{const task=tasks.find(task=>task.id===item.id);if(task)openDetails(task);}}
-              addStory={number=>{setError('');setNotice('');setStorySprint(number);setStoryTitle('');}}/>}/>}
+              addStory={canAddStory?number=>{setError('');setNotice('');setStorySprint(number);setStoryTitle('');}:undefined}/>}/>}
           {visible.filter(task=>!agile || (task.itemType!=='EPIC' && task.itemType!=='STORY')).map(task => workRow(task, (task.phase || 'Unassigned phase') + ' · ' + (task.priority || 'MEDIUM') + ' priority · ' + date(task.dueDate)))}
           {!agile && visible.length === 0 && <div className="empty">{onlyOverdue ? 'No overdue work items.' : 'No approved work items yet. Create an epic, story or task to start the backlog.'}</div>}
         </div> : <div className="phases">
@@ -458,10 +472,10 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
         <div className="work-item-fields">
           {selected.assigneeId && <dl><dt>Assignee</dt><dd>{project.teamPlan?.find(member=>member.userId===selected.assigneeId)?.name}</dd>
             <dt>Planned hours</dt><dd>{selected.plannedHours} h</dd><dt>Planned duration</dt><dd>{selected.durationDays} calendar days</dd></dl>}
-          <WorkFields sprints={project.sprints} agile={agile} draft={detail} tasks={tasks} selected={selected.id} update={(key, value) => setDetail(current => changeWorkField(current,key,value,agile))} />
+          <WorkFields config={config} sprints={project.sprints} agile={agile} draft={detail} tasks={tasks} selected={selected.id} update={(key, value) => setDetail(current => changeWorkField(current,key,value,agile))} />
           {tasks.some(task => task.parentId === selected.id) && <div className="related-items"><strong>{selected.itemType==='EPIC' && agile ? 'Stories' : 'Subtasks'}</strong>
             {tasks.filter(task => task.parentId === selected.id).map(task => <button key={task.id} type="button" onClick={() => openDetails(task)}>
-              {task.title} · {pretty(task.status)}</button>)}
+              {task.title} · {config?statusLabel(task.status,config):pretty(task.status)}</button>)}
           </div>}
           <p className="hint">Edits, dependency changes and status moves require independent approval before appearing on the board.</p>
         </div>

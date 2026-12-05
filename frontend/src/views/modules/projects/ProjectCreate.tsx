@@ -1,5 +1,7 @@
 import { ActionButton } from '../../../components/ActionButton';
 import { CharterBacklogReview, AgileCharter, charterSprints, type AgileItem } from './AgileBacklog';
+import { WorkflowSettings, WorkflowSummary } from './WorkflowSettings';
+import { workflowError, type WorkflowConfig } from './workflowConfig';
 import type { Sprint } from './SprintBacklog';
 import { ScheduleGrid } from './ScheduleGrid';
 import { SmartSelect } from '../../../components/SmartSelect';
@@ -21,7 +23,7 @@ const liveMode = import.meta.env.VITE_USE_LIVE_API === 'true';
 const steps = ['Project info', 'Workflow & schedule', 'Review'];
 interface Member { id:string; name:string; department?:string; status:string }
 interface ProjectError { message: string; items?: string[]; title?: string }
-const blank = { planningApproach:'' as PlanningApproach|'', backlog: [] as AgileItem[], sprints: undefined as Sprint[] | undefined, legacyTimeline:false, team: [] as TeamAllocation[], timeline: [] as TimelineItem[], priority:'MEDIUM', status:'PLANNING', name: '', country: '', client: '', reference: '', description: '', method: 'KANBAN', startDate: '', endDate: '' };
+const blank = { workflowConfig:undefined as WorkflowConfig|undefined, planningApproach:'' as PlanningApproach|'', backlog: [] as AgileItem[], sprints: undefined as Sprint[] | undefined, legacyTimeline:false, team: [] as TeamAllocation[], timeline: [] as TimelineItem[], priority:'MEDIUM', status:'PLANNING', name: '', country: '', client: '', reference: '', description: '', method: 'KANBAN', startDate: '', endDate: '' };
 interface Revision {
   id: string;
   kind: string;
@@ -78,7 +80,9 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   const [approachChoice,setApproachChoice]=useState<PlanningApproach|''>('');
   const [showList,setShowList] = useState(false);
   const agile = method !== 'WATERFALL';
-  const includeTimeline = !agile || draft.legacyTimeline;
+  const hybrid = method === 'HYBRID';
+  const configError=workflowError(draft.workflowConfig,method,draft.backlog);
+  const includeTimeline = !agile || hybrid || draft.legacyTimeline;
   const methodView = deliveryScheduleView(method);
   const scheduleView = showList ? 'List' : methodView;
   const [editing,setEditing] = useState<number | null>(null);
@@ -148,6 +152,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
         const match = description.match(/^Reference: ([^\n]+)(?:\n|$)/);
         setOriginal(request);
         setDraft({
+          workflowConfig:request.proposed?.setup?.workflowConfig,
           planningApproach:values.deliveryMethod==='WATERFALL'?'':normalizePlanningApproach(values.planningApproach),
           backlog:request.proposed?.setup?.backlog ?? [],
           sprints:request.proposed?.setup?.sprints?.map(sprint=>({...sprint,status:'PLANNED'})),
@@ -277,6 +282,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
       return;
     }
     if (step>=1 && agile && (!draft.planningApproach || chooseApproach)) { setStep(1); setChooseApproach(true); return; }
+    if (step>=1 && configError) { setStep(1); setError({title:'Check workflow settings',message:configError}); return; }
     if (step >= 1 && includeTimeline) {
       const invalidFields = draft.timeline.map(item => firstInvalidField(taskFieldErrors(item, team)));
       const invalidActivity = invalidFields.findIndex(Boolean);
@@ -294,7 +300,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     try {
       const result = await api.post<{ data?: { id: string } }>('/reviews/operations', {
         kind: 'PROJECT_CREATE',
-        setup:{team:team.map(({userId,plannedHours,projectRole})=>({userId,plannedHours,projectRole})),timeline:includeTimeline ? draft.timeline : [], ...(agile ? {backlog:draft.backlog,sprints:(draft.sprints ?? charterSprints(draft.backlog,startDate)).map(({number,name,startDate,endDate})=>({number,name,startDate:startDate?.slice(0,10) ?? null,endDate:endDate?.slice(0,10) ?? null}))} : {})},
+        setup:{...(draft.workflowConfig?{workflowConfig:draft.workflowConfig}:{}),team:team.map(({userId,plannedHours,projectRole})=>({userId,plannedHours,projectRole})),timeline:includeTimeline ? draft.timeline : [], ...(agile ? {backlog:draft.backlog,sprints:(draft.sprints ?? charterSprints(draft.backlog,startDate)).map(({number,name,startDate,endDate})=>({number,name,startDate:startDate?.slice(0,10) ?? null,endDate:endDate?.slice(0,10) ?? null}))} : {})},
         ...(original ? { revisesRequestId: original.id } : {}),
         summary: 'Create project ' + name.trim(),
         values: {
@@ -463,10 +469,12 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
               <ActionButton variant="primary" disabled={!approachChoice} onClick={()=>{if(approachChoice){update('planningApproach',approachChoice);setChooseApproach(false);}}}>Use selected approach</ActionButton>
             </div>
           </> : agile && <div className="planning-approach-summary"><span>Planning approach<strong>{planningApproachLabel(draft.planningApproach)}</strong></span><ActionButton onClick={()=>{setApproachChoice(draft.planningApproach);setChooseApproach(true);}}>Change planning approach</ActionButton></div>}
-          {agile && draft.planningApproach && !chooseApproach && <AgileCharter approach={draft.planningApproach} teamView={<TeamPlan team={team} hours={false}/>} items={draft.backlog} start={startDate} sprints={draft.sprints ?? charterSprints(draft.backlog,startDate)} onSprintsChange={sprints=>update('sprints',sprints)} onSprintRemove={number=>persistDraft({...draft,sprints:(draft.sprints ?? charterSprints(draft.backlog,startDate)).filter(s=>s.number!==number),backlog:draft.backlog.map(item=>item.sprintNumber===number?{...item,sprintNumber:null}:item)})} onChange={items=>update('backlog',items)}/>}
-          {agile && includeTimeline && draft.timeline.length>0 && <details className="agile-legacy"><summary>Previously scheduled work ({draft.timeline.length})</summary>
+          {(!agile || (draft.planningApproach && !chooseApproach)) && <WorkflowSettings value={draft.workflowConfig} onChange={value=>update('workflowConfig',value)} method={method} error={configError}/>}
+          {agile && draft.planningApproach && !chooseApproach && <AgileCharter config={draft.workflowConfig} approach={draft.planningApproach} teamView={<TeamPlan team={team} hours={hybrid}/>} items={draft.backlog} start={startDate} sprints={draft.sprints ?? charterSprints(draft.backlog,startDate)} onSprintsChange={sprints=>update('sprints',sprints)} onSprintRemove={number=>persistDraft({...draft,sprints:(draft.sprints ?? charterSprints(draft.backlog,startDate)).filter(s=>s.number!==number),backlog:draft.backlog.map(item=>item.sprintNumber===number?{...item,sprintNumber:null}:item)})} onChange={items=>update('backlog',items)}/>}
+          {agile && !hybrid && includeTimeline && draft.timeline.length>0 && <details className="agile-legacy"><summary>Previously scheduled work ({draft.timeline.length})</summary>
             <ScheduleGrid projectName={name} tasks={draft.timeline} team={team} view="List" edit={openTaskEditor}/></details>}
-          {!agile && <ScheduleGrid views={<nav className="schedule-views" aria-label="Schedule views">
+          {hybrid && <div className="planning-approach-summary"><span>Scheduled work<strong>Milestones and phase commitments</strong></span></div>}
+          {(!agile || hybrid) && <ScheduleGrid views={<nav className="schedule-views" aria-label="Schedule views">
             <button type="button" aria-pressed={!showList} onClick={()=>setShowList(false)}>{methodView==='Sprints'?'Sprint timeline':'Gantt'}</button>
             <button type="button" aria-pressed={showList} onClick={()=>setShowList(true)}>List</button>
           </nav>} actions={workActions} projectName={name} tasks={draft.timeline} team={team}
@@ -522,13 +530,14 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
         </section>
         </>}
         {step === 2 && <section className="studio-sheet charter-review"><header className="sheet-head"><Icon name="fact_check"/><h2>Review project</h2></header>
-          <div className="review-identity"><h3>{name}</h3><span>{team.length} team members · {agile ? draft.backlog.filter(item=>item.itemType==='STORY').length+' stories' : draft.timeline.length+' tasks · '+totalHours(team)+' h planned'}</span></div>
+          <div className="review-identity"><h3>{name}</h3><span>{team.length} team members · {agile ? draft.backlog.filter(item=>item.itemType==='STORY').length+' stories'+(hybrid?' · '+draft.timeline.length+' scheduled items':'') : draft.timeline.length+' tasks · '+totalHours(team)+' h planned'}</span></div>
           <dl>{[['Priority',draft.priority],['Status',draft.status.replace('_',' ')],['Client / business unit',client],['Country',draft.country],['Project reference',reference],['Overview and outcome',description],
             ['Delivery method',deliveryMethodLabel(method)],['Planning approach',agile&&draft.planningApproach?planningApproachLabel(draft.planningApproach):''],['Planned start',startDate],['Target completion',endDate]]
             .filter(([,value])=>value).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
           <h3>Project team</h3>
           {draft.team.length ? <TeamPlan team={team} hours={includeTimeline}/> : <p>No team members assigned.</p>}
-          {agile && <CharterBacklogReview approach={normalizePlanningApproach(draft.planningApproach)} items={draft.backlog} start={startDate} sprints={draft.sprints ?? charterSprints(draft.backlog,startDate)}/>}
+          {draft.workflowConfig && <><h3>Workflow configuration</h3><WorkflowSummary value={draft.workflowConfig}/></>}
+          {agile && <CharterBacklogReview config={draft.workflowConfig} approach={normalizePlanningApproach(draft.planningApproach)} items={draft.backlog} start={startDate} sprints={draft.sprints ?? charterSprints(draft.backlog,startDate)}/>}
           {includeTimeline && <><h3>Scheduled work</h3>
           {draft.timeline.length ? <TaskPlan items={draft.timeline} team={team}/> : <p>No activities planned.</p>}</>}
         </section>}

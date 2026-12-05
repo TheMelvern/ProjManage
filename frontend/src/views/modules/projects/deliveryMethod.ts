@@ -1,14 +1,15 @@
 export const deliveryMethods = [
   { value: 'KANBAN', label: 'Agile' },
   { value: 'WATERFALL', label: 'Waterfall' },
+  { value: 'HYBRID', label: 'Hybrid' },
 ] as const;
 
 export function deliveryMethodLabel(method: unknown) {
-  return method === 'WATERFALL' ? 'Waterfall' : 'Agile';
+  return method === 'HYBRID' ? 'Hybrid' : method === 'WATERFALL' ? 'Waterfall' : 'Agile';
 }
 
 export function deliveryScheduleView(method: unknown) {
-  return method === 'WATERFALL' ? 'Gantt' : 'Sprints';
+  return method === 'WATERFALL' || method === 'HYBRID' ? 'Gantt' : 'Sprints';
 }
 
 export const planningApproaches = [

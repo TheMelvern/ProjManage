@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { isUUID } from 'class-validator';
+import { projectWorkflow, checkWorkflowWork, plannedEstimate } from './project-workflow';
 
 function invalid(message: string): never { throw new BadRequestException(message); }
 
@@ -23,15 +24,18 @@ export function planningNumber(key: string, value: unknown) {
   return value;
 }
 
-export async function checkAgileWorkChange(db: Pick<Prisma.TransactionClient,'task'>, project: {id:string;deliveryMethod:string},
+export async function checkAgileWorkChange(db: Pick<Prisma.TransactionClient,'task'>, project: {id:string;deliveryMethod:string;workflowConfig?:unknown},
   values: Record<string,unknown>, targetId?: string) {
+  const config=projectWorkflow(project.workflowConfig,project.deliveryMethod);
   const hasEstimate = values.storyPoints != null || values.sprintNumber != null;
   const changesHierarchy = 'itemType' in values || 'parentId' in values;
-  if (!hasEstimate && !changesHierarchy) return;
+  if (!hasEstimate && !changesHierarchy && !config && !('plannedHours' in values)) return;
   const agile = project.deliveryMethod !== 'WATERFALL';
-  if (!agile && !hasEstimate) return;
+  if (!agile && !hasEstimate && !config && !('plannedHours' in values)) return;
   const current = targetId ? await db.task.findFirst({where:{id:targetId,projectId:project.id},select:{itemType:true,parentId:true}}) : null;
-  const type = values.itemType ?? current?.itemType;
+  const type = values.itemType ?? current?.itemType ?? 'TASK';
+  checkWorkflowWork(config,type,values);
+  if (values.plannedHours!=null && type==='EPIC') invalid('Estimate executable work instead of the epic');
   if (hasEstimate && (!agile || type !== 'STORY')) invalid('Only Agile stories have story points and a sprint');
   if (!agile || !changesHierarchy) return;
   const parentId = 'parentId' in values ? values.parentId : current?.parentId;
@@ -61,8 +65,9 @@ function agileBacklog(input: unknown) {
     if (typeof priority !== 'string' || !['LOW','MEDIUM','HIGH','CRITICAL'].includes(priority)) invalid('Choose a valid priority');
     const storyPoints = planningNumber('storyPoints', item.storyPoints);
     const sprintNumber = planningNumber('sprintNumber', item.sprintNumber);
-    if (itemType === 'EPIC' && (parentId || storyPoints !== null || sprintNumber !== null)) invalid('Only stories can have an epic, points or sprint');
-    return {id,title:title.trim(),description:description.trim(),itemType,parentId:parentId ?? null,priority,storyPoints,sprintNumber};
+    const plannedHours = plannedEstimate(item.plannedHours);
+    if (itemType === 'EPIC' && (parentId || storyPoints !== null || sprintNumber !== null || plannedHours !== null)) invalid('Only stories can have an epic, points or sprint');
+    return {id,title:title.trim(),description:description.trim(),itemType,parentId:parentId ?? null,priority,storyPoints,sprintNumber,...(plannedHours===null?{}:{plannedHours})};
   });
   const epics = new Set(items.filter(item => item.itemType === 'EPIC').map(item => item.id));
   if (items.some(item => item.parentId && !epics.has(item.parentId))) invalid('Choose an epic in this charter');
@@ -93,7 +98,9 @@ function charterSprints(input: unknown, backlog: ReturnType<typeof agileBacklog>
 
 export async function projectSetup(db: Pick<Prisma.TransactionClient,'membership'>, organizationId: string, input: unknown, method: unknown) {
   const setup = object(input);
+  const workflowConfig = projectWorkflow(setup.workflowConfig,method);
   const backlog = agileBacklog(setup.backlog);
+  for (const item of backlog) checkWorkflowWork(workflowConfig,item.itemType,item);
   const sprints = charterSprints(setup.sprints, backlog);
   if ((backlog.length || sprints?.length) && method === 'WATERFALL') invalid('Agile backlog items require Agile delivery');
   if (!Array.isArray(setup.team) || !Array.isArray(setup.timeline) || setup.team.length > 2000 || setup.timeline.length > 200)
@@ -130,5 +137,5 @@ export async function projectSetup(db: Pick<Prisma.TransactionClient,'membership
     }
     return {title:item.title.trim(),start,end};
   });
-  return {team:team.map(m=>({...m,name:names.get(m.userId)!,plannedHours:timeline.some(t=>t.assigneeId) ? timeline.reduce((sum,t)=>sum+(t.assigneeId===m.userId ? t.plannedHours ?? 0 : 0),0) : m.plannedHours})), timeline, backlog, ...(sprints === undefined ? {} : {sprints})};
+  return {team:team.map(m=>({...m,name:names.get(m.userId)!,plannedHours:timeline.some(t=>t.assigneeId) ? timeline.reduce((sum,t)=>sum+(t.assigneeId===m.userId ? t.plannedHours ?? 0 : 0),0) : m.plannedHours})), timeline, backlog, ...(workflowConfig ? {workflowConfig} : {}), ...(sprints === undefined ? {} : {sprints})};
 }

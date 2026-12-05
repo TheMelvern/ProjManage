@@ -7,6 +7,7 @@ import { PremiumComposeDialog } from '../../../components/PremiumComposeDialog';
 import { SmartSelect } from '../../../components/SmartSelect';
 import { SprintBacklog, type Sprint } from './SprintBacklog';
 import { planningDefaultView, type PlanningApproach } from './deliveryMethod';
+import { estimateValue, estimateUnit, estimateLabel, statusLabel, statusChoices, type WorkflowConfig } from './workflowConfig';
 import './AgileBacklog.css';
 
 export interface AgileItem {
@@ -17,6 +18,7 @@ export interface AgileItem {
   priority: string;
   parentId: string | null;
   storyPoints: number | null;
+  plannedHours?: number | null;
   sprintNumber: number | null;
   status?: string;
   dueDate?: string;
@@ -34,28 +36,32 @@ function sprintDates(start: string | undefined, sprint: number) {
   return format.format(first);
 }
 
-function estimate(items: AgileItem[]) {
-  const total = items.reduce((sum,item) => sum + (item.storyPoints ?? 0),0);
-  const unsized = items.filter(item => item.storyPoints === null).length;
-  const completed = items.filter(item=>item.status==='DONE').reduce((sum,item)=>sum+(item.storyPoints ?? 0),0);
-  const delivered = items.some(item=>item.status) ? ' · '+completed+' pts done' : '';
-  return total + ' pts' + (unsized ? ' · ' + unsized + ' unestimated' : '') + delivered;
+function estimate(items: AgileItem[], config?:WorkflowConfig|null) {
+  if(config?.estimateMode==='NONE') return 'Not estimated';
+  const unit=estimateUnit(config);
+  const total = items.reduce((sum,item) => sum + (estimateValue(item,config) ?? 0),0);
+  const unsized = items.filter(item => estimateValue(item,config) === null).length;
+  const completed = items.filter(item=>item.status==='DONE').reduce((sum,item)=>sum+(estimateValue(item,config) ?? 0),0);
+  const delivered = items.some(item=>item.status) ? ' · '+completed+' '+unit+' done' : '';
+  return total + ' '+unit + (unsized ? ' · ' + unsized + ' unestimated' : '') + delivered;
 }
 
-const flowStatuses = [{value:'TODO',label:'To do'},{value:'IN_PROGRESS',label:'In progress'},{value:'BLOCKED',label:'Blocked'},{value:'DONE',label:'Done'}];
+
 type AgileView = 'backlog'|'epics'|'timeline'|'team'|'queue'|'board';
 const agileTabs: {value:AgileView;label:string}[] = [
   {value:'backlog',label:'Sprints'},{value:'epics',label:'Epics'},{value:'queue',label:'Work queue'},
   {value:'board',label:'Board'},{value:'timeline',label:'Timeline'},{value:'team',label:'Team'}
 ];
 
-export function AgileBacklog({items, start, edit, actions, backlogActions, filter, teamView, sprintView, records, initiallyTimeline=false, approach, pendingView, changeStatus}: {
-  items: AgileItem[]; start?: string; edit?: (item: AgileItem) => void; actions?: ReactNode; backlogActions?: ReactNode; filter?: ReactNode; teamView?: ReactNode; sprintView?:ReactNode; records?:{number:number;name:string;startDate?:string|null}[]; initiallyTimeline?: boolean; approach?:PlanningApproach; pendingView?:ReactNode; changeStatus?:(story:AgileItem,status:string)=>void;
+export function AgileBacklog({items, start, edit, actions, backlogActions, filter, teamView, sprintView, records, initiallyTimeline=false, approach, pendingView, changeStatus, config, honorViews=true}: {
+  config?:WorkflowConfig|null; honorViews?:boolean; items: AgileItem[]; start?: string; edit?: (item: AgileItem) => void; actions?: ReactNode; backlogActions?: ReactNode; filter?: ReactNode; teamView?: ReactNode; sprintView?:ReactNode; records?:{number:number;name:string;startDate?:string|null}[]; initiallyTimeline?: boolean; approach?:PlanningApproach; pendingView?:ReactNode; changeStatus?:(story:AgileItem,status:string)=>void;
 }) {
   const defaultView:AgileView = approach ? planningDefaultView(approach) : sprintView ? 'backlog' : initiallyTimeline ? 'timeline' : 'epics';
-  const [view,setView] = useState<AgileView>(defaultView);
-  const availableTabs = agileTabs.filter(tab=>(tab.value!=='backlog'||sprintView) && (tab.value!=='team'||teamView))
+  const [selectedView,setView] = useState<AgileView>(defaultView);
+  const flowStatuses=statusChoices(config);
+  const availableTabs = agileTabs.filter(tab=>(tab.value!=='backlog'||sprintView) && (tab.value!=='team'||teamView) && (!honorViews||!config||config.views.includes(tab.value)))
     .sort((a,b)=>Number(b.value===defaultView)-Number(a.value===defaultView));
+  const view=availableTabs.some(tab=>tab.value===selectedView)?selectedView:availableTabs[0]?.value ?? 'queue';
   const [query,setQuery] = useState('');
   const [priority,setPriority] = useState('');
   const [collapsed,setCollapsed] = useState<ReadonlySet<string>>(new Set());
@@ -105,29 +111,29 @@ export function AgileBacklog({items, start, edit, actions, backlogActions, filte
           {work.map(story=><article key={story.id} className="agile-flow-story">
             <div className="agile-flow-story-title"><span className="sprint-story-mark" aria-hidden="true"/>{title(story)}</div>
             <small>{epics.find(epic=>epic.id===story.parentId)?.title || 'No epic'} · {priorityLabel(story.priority)} priority</small>
-            <small>{story.storyPoints===null?'Unestimated':story.storyPoints+' pts'} · {records?.find(s=>s.number===story.sprintNumber)?.name ?? sprintLabel(story.sprintNumber)}</small>
+            <small>{estimateLabel(story,config)} · {records?.find(s=>s.number===story.sprintNumber)?.name ?? sprintLabel(story.sprintNumber)}</small>
             {changeStatus ? <SmartSelect ariaLabel={'Status for '+story.title} modelValue={story.status||'TODO'} options={flowStatuses} onChange={value=>changeStatus(story,String(value))}/> : <small>{flowStatuses.find(s=>s.value===(story.status||'TODO'))?.label}</small>}
           </article>)}
         </section>;
       })}
     </section> : view==='timeline' ? <div className="agile-scroll" tabIndex={0} role="region" aria-label="Epic and sprint timeline">
       <table className="agile-matrix"><thead><tr><th scope="col">Epic ID</th><th scope="col">Summary</th>{showUnscheduled && <th scope="col">Unscheduled</th>}{sprints.map(n=>
-        <th key={n} scope="col" title={estimate(stories.filter(story=>story.sprintNumber===n))}>{records?.find(s=>s.number===n)?.name ?? 'Sprint '+n}<small>{records ? sprintDates(records.find(s=>s.number===n)?.startDate ?? '',1) : sprintDates(start,n)}</small></th>)}</tr></thead>
+        <th key={n} scope="col" title={estimate(stories.filter(story=>story.sprintNumber===n),config)}>{records?.find(s=>s.number===n)?.name ?? 'Sprint '+n}<small>{records ? sprintDates(records.find(s=>s.number===n)?.startDate ?? '',1) : sprintDates(start,n)}</small></th>)}</tr></thead>
         <tbody>{filtered.map(group=><tr key={group.epic?.id ?? 'standalone'}><td>{group.epic ? epicKey(group.epic) : '—'}</td>
           <th scope="row">{group.epic ? title(group.epic) : 'No epic'}</th>
-          {showUnscheduled && <td><div className="agile-lane">{group.stories.filter(story=>story.sprintNumber===null).map(story=><div className="agile-card" data-priority={story.priority} key={story.id}>{title(story)}{story.storyPoints!==null && <small>{story.storyPoints} pts</small>}</div>)}</div></td>}
+          {showUnscheduled && <td><div className="agile-lane">{group.stories.filter(story=>story.sprintNumber===null).map(story=><div className="agile-card" data-priority={story.priority} key={story.id}>{title(story)}{estimateValue(story,config)!==null && <small>{estimateLabel(story,config)}</small>}</div>)}</div></td>}
           {sprints.map(n=><td key={n}><div className="agile-lane">{group.stories.filter(story=>story.sprintNumber===n).map(story=>
-            <div className="agile-card" data-priority={story.priority} key={story.id}>{title(story)}{story.storyPoints!==null && <small>{story.storyPoints} pts</small>}</div>)}</div></td>)}
+            <div className="agile-card" data-priority={story.priority} key={story.id}>{title(story)}{estimateValue(story,config)!==null && <small>{estimateLabel(story,config)}</small>}</div>)}</div></td>)}
         </tr>)}</tbody></table>
     </div> : filtered.length>0 && <table className="agile-register" aria-label="Epic backlog">
       <colgroup><col className="agile-name-column"/><col/><col/><col/></colgroup>
-      <thead><tr>{['Epic / Story','Priority','Sprint','Points'].map(label=><th key={label} scope="col">{label}</th>)}</tr></thead>
+      <thead><tr>{['Epic / Story','Priority','Sprint',config?.estimateMode==='HOURS'?'Hours':config?.estimateMode==='NONE'?'Estimate':'Points'].map(label=><th key={label} scope="col">{label}</th>)}</tr></thead>
       {filtered.map(group=>{
         const key = group.epic?.id ?? 'standalone';
         const name = group.epic?.title ?? 'Stories without an epic';
         const expanded = !collapsed.has(key) || Boolean(search || priority);
         const count = group.stories.length;
-        const sizing = group.stories.some(story=>story.storyPoints!==null) ? ' · '+estimate(group.stories) : '';
+        const sizing = group.stories.some(story=>estimateValue(story,config)!==null) ? ' · '+estimate(group.stories,config) : '';
         function toggle() {
           setCollapsed(current=>{
             const next = new Set(current);
@@ -144,10 +150,10 @@ export function AgileBacklog({items, start, edit, actions, backlogActions, filte
             <small>{count} {count===1?'story':'stories'}{sizing}</small>
           </div></th></tr>
           {expanded && group.stories.map(story=><tr className="agile-story-row" key={story.id}>
-            <th scope="row"><div className="agile-story-name">{title(story)}{story.status && <small>{priorityLabel(story.status.replaceAll('_',' '))}</small>}</div></th>
+            <th scope="row"><div className="agile-story-name">{title(story)}{story.status && <small>{config ? statusLabel(story.status,config) : priorityLabel(story.status.replaceAll('_',' '))}</small>}</div></th>
             <td data-label="Priority">{priorityLabel(story.priority)}</td>
             <td data-label="Sprint">{records?.find(s=>s.number===story.sprintNumber)?.name ?? sprintLabel(story.sprintNumber)}</td>
-            <td data-label="Points">{story.storyPoints===null ? 'Unestimated' : story.storyPoints+' pts'}</td>
+            <td data-label="Points">{estimateLabel(story,config)}</td>
           </tr>)}
         </tbody>;
       })}
@@ -157,13 +163,14 @@ export function AgileBacklog({items, start, edit, actions, backlogActions, filte
   </section>;
 }
 
-export function StoryEstimate({points,sprint,setPoints,setSprint,sprintId,sprintError,sprintOptions}:{
+export function StoryEstimate({points,sprint,setPoints,setSprint,sprintId,sprintError,sprintOptions,mode='POINTS',hours='',setHours}:{
+  mode?:WorkflowConfig['estimateMode']; hours?:string; setHours?:(value:string)=>void;
   sprintOptions?:{value:string;label:string}[]; sprintId?: string; sprintError?: string; points:string; sprint:string; setPoints:(value:string)=>void; setSprint:(value:string)=>void;
 }) {
   const estimates = [...new Set([0,1,2,3,5,8,13,21,34,55,89,...(points ? [Number(points)] : [])])].sort((a,b)=>a-b);
-  return <><label>Story points<SmartSelect ariaLabel="Story points" modelValue={points}
+  return <>{mode==='HOURS' ? <label>Planned hours<input aria-label="Planned hours" type="number" min={0} max={100000} step={.25} value={hours} onChange={e=>setHours?.(e.target.value)}/></label> : mode==='POINTS' && <label>Story points<SmartSelect ariaLabel="Story points" modelValue={points}
     options={[{value:'',label:'Unestimated'},...estimates.map(value=>({value:String(value),label:String(value)}))]}
-    onChange={value=>setPoints(String(value))}/></label>
+    onChange={value=>setPoints(String(value))}/></label>}
     {sprintOptions ? <label>Sprint<SmartSelect ariaLabel="Story sprint" modelValue={sprint} options={sprintOptions} onChange={v=>setSprint(String(v))}/></label> :
     <label>Sprint number<input {...(sprintId ? fieldErrorProps(sprintId,sprintError) : {})} type="number" min={1} max={999} step={1} placeholder="Backlog" value={sprint}
       onChange={e=>setSprint(e.target.value)}/>{sprintId && <FieldError fieldId={sprintId} message={sprintError}/>}</label>}</>;
@@ -180,18 +187,21 @@ export function charterSprints(items:AgileItem[], start:string):Sprint[] {
   });
 }
 
-export function CharterBacklogReview({items,start,sprints,approach}:{items:AgileItem[];start:string;sprints:Sprint[];approach?:PlanningApproach}) {
-  return <div className="sprint-workspace"><AgileBacklog key={approach} approach={approach} items={items} start={start} records={sprints}
-    sprintView={<SprintBacklog items={items} sprints={sprints}/>}/></div>;
+export function CharterBacklogReview({items,start,sprints,approach,config}:{config?:WorkflowConfig|null;items:AgileItem[];start:string;sprints:Sprint[];approach?:PlanningApproach}) {
+  return <div className="sprint-workspace"><AgileBacklog key={approach} approach={approach} config={config} honorViews={false} items={items} start={start} records={sprints}
+    sprintView={<SprintBacklog config={config} items={items} sprints={sprints}/>}/></div>;
 }
 
-export function AgileCharter({items,start,onChange,teamView,sprints,onSprintsChange,onSprintRemove,approach}:{approach:PlanningApproach;teamView:ReactNode;items:AgileItem[];start:string;onChange:(items:AgileItem[])=>void;sprints:Sprint[];onSprintsChange:(sprints:Sprint[])=>void;onSprintRemove:(number:number)=>void}) {
+export function AgileCharter({items,start,onChange,teamView,sprints,onSprintsChange,onSprintRemove,approach,config}:{config?:WorkflowConfig|null;approach:PlanningApproach;teamView:ReactNode;items:AgileItem[];start:string;onChange:(items:AgileItem[])=>void;sprints:Sprint[];onSprintsChange:(sprints:Sprint[])=>void;onSprintRemove:(number:number)=>void}) {
   const [draft,setDraft] = useState<AgileItem|null>(null);
   const [invalid,setInvalid] = useState(false);
+  const [hours,setHours]=useState('');
+  const [hoursError,setHoursError]=useState('');
+  const canAddStory=!config||config.workTypes.includes('STORY');
   const fieldId = useId();
   const story = draft?.itemType === 'STORY';
   const existing = items.some(item=>item.id===draft?.id);
-  function open(item: AgileItem) {setInvalid(false);setDraft({...item});}
+  function open(item: AgileItem) {setInvalid(false);setHoursError('');setHours(String(item.plannedHours??''));setDraft({...item});}
   function add(itemType: AgileItem['itemType'], sprintNumber:number|null=null) {
     open({id:crypto.randomUUID(),itemType,title:'',description:'',priority:'MEDIUM',parentId:null,storyPoints:null,sprintNumber});
   }
@@ -203,18 +213,20 @@ export function AgileCharter({items,start,onChange,teamView,sprints,onSprintsCha
       document.getElementById(fieldId + (draft.title.trim().length<2 ? '-title' : '-sprint'))?.focus();
       return;
     }
-    const item = {...draft,title:draft.title.trim()};
+    const amount=hours===''?null:Number(hours);
+    if(story && config?.estimateMode==='HOURS' && amount!==null && (!Number.isFinite(amount)||amount<0||amount>100000||!Number.isInteger(amount*4))){setHoursError('Enter planned hours in quarter-hour increments (0–100,000).');return;}
+    const item = {...draft,title:draft.title.trim(),...(story&&config?.estimateMode==='HOURS'?{plannedHours:amount}:{})};
     onChange(existing ? items.map(other=>other.id===item.id ? item : other) : [...items,item]);
     setDraft(null);
   }
   const nameError = invalid && (draft?.title.trim().length ?? 0)<2 ? 'Enter a title with at least 2 characters.' : undefined;
   const sprintError = invalid && draft?.sprintNumber != null && (!Number.isInteger(draft.sprintNumber) || draft.sprintNumber<1 || draft.sprintNumber>999) ? 'Enter a whole sprint number from 1 to 999.' : undefined;
-  const addEpic = <ActionButton onClick={()=>add('EPIC')}>Add epic</ActionButton>;
-  return <><div className="sprint-workspace"><AgileBacklog key={approach} approach={approach} teamView={teamView} items={items} start={start} records={sprints} edit={open}
-    sprintView={<SprintBacklog items={items} sprints={sprints} draftChange={onSprintsChange} draftRemove={onSprintRemove} edit={open} addStory={number=>add('STORY',number)}/>}
+  const addEpic = <ActionButton disabled={!!config&&!config.workTypes.includes('EPIC')} onClick={()=>add('EPIC')}>Add epic</ActionButton>;
+  return <><div className="sprint-workspace"><AgileBacklog key={approach} approach={approach} config={config} teamView={teamView} items={items} start={start} records={sprints} edit={open}
+    sprintView={<SprintBacklog config={config} items={items} sprints={sprints} draftChange={onSprintsChange} draftRemove={onSprintRemove} edit={open} addStory={canAddStory?number=>add('STORY',number):undefined}/>}
     backlogActions={addEpic} actions={<div className="agile-actions">
     {addEpic}
-    <ActionButton variant="primary" onClick={()=>add('STORY')}>Add story</ActionButton></div>}/></div>
+    <ActionButton disabled={!canAddStory} variant="primary" onClick={()=>add('STORY')}>Add story</ActionButton></div>}/></div>
     {draft && <PremiumComposeDialog open placement="end" title={(existing?'Edit ':'Add ')+(story?'story':'epic')} eyebrow="" onClose={()=>setDraft(null)}
       footer={<>{existing && <ActionButton variant="danger" onClick={()=>{
         onChange(items.filter(item=>item.id!==draft.id).map(item=>item.parentId===draft.id ? {...item,parentId:null} : item));setDraft(null);
@@ -227,8 +239,8 @@ export function AgileCharter({items,start,onChange,teamView,sprints,onSprintsCha
           options={[{value:'',label:'No epic'},...items.filter(item=>item.itemType==='EPIC').map(item=>({value:item.id,label:item.title}))]} onChange={value=>update({parentId:String(value)||null})}/></label>
           <label>Priority<SmartSelect ariaLabel="Story priority" modelValue={draft.priority} options={priorities.map(value=>({value,label:priorityLabel(value)}))}
             onChange={value=>update({priority:String(value)})}/></label>
-          <StoryEstimate points={String(draft.storyPoints ?? '')} sprint={String(draft.sprintNumber ?? '')}
+          <StoryEstimate mode={config?.estimateMode} hours={hours} setHours={value=>{setHours(value);setHoursError('');}} points={String(draft.storyPoints ?? '')} sprint={String(draft.sprintNumber ?? '')}
             setPoints={value=>update({storyPoints:value==='' ? null : Number(value)})} setSprint={value=>update({sprintNumber:value==='' ? null : Number(value)})}
-            sprintOptions={[{value:'',label:'Backlog'},...sprints.map(s=>({value:String(s.number),label:s.name}))]} sprintId={fieldId+'-sprint'} sprintError={sprintError}/></>}
+            sprintOptions={[{value:'',label:'Backlog'},...sprints.map(s=>({value:String(s.number),label:s.name}))]} sprintId={fieldId+'-sprint'} sprintError={sprintError}/>{hoursError&&<p role="alert" className="alert error">{hoursError}</p>}</>}
       </div></PremiumComposeDialog>}</>;
 }
