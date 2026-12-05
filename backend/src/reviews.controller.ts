@@ -1,3 +1,4 @@
+import { captureActiveSprint } from './delivery-metrics';
 import { validateWorkDates, validateWorkAssignee } from './work-planning';
 import { planningApproaches, projectPlanningApproach } from './planning-approach';
 import {randomUUID} from 'crypto';
@@ -300,10 +301,11 @@ export class ReviewsController {
               description: str('description'), dueDate: date('dueDate'), startDate: date('startDate'),
               itemType: str('itemType') || 'TASK', priority: str('priority') || 'MEDIUM', phase: str('phase'),
               parentId: str('parentId'), dependsOnId: str('dependsOnId') } });
+            await captureActiveSprint(tx,project!);
           } else if (review.kind === 'TASK_UPDATE') {
             const current = await tx.task.findFirst({ where: { id: targetId, projectId } });
             assertVersion(current);
-            await tx.task.update({ where: { id: targetId }, data: {
+            const changedTask=await tx.task.update({ where: { id: targetId }, data: {
               title: str('title'), description: values.description === null ? null : str('description'),
               dueDate: values.dueDate === null ? null : date('dueDate'), startDate: values.startDate === null ? null : date('startDate'),
               ...(str('itemType') && str('itemType') !== 'STORY' ? {storyPoints:null,sprintNumber:null,plannedHours:str('itemType')==='EPIC'?null:storyPlan.plannedHours} : storyPlan),
@@ -311,6 +313,8 @@ export class ReviewsController {
               parentId: values.parentId === null ? null : str('parentId'),
               dependsOnId: values.dependsOnId === null ? null : str('dependsOnId'), status: str('status') as any
             } });
+            if(current && current.status!==changedTask.status)await tx.taskStatusEvent.create({data:{taskId:changedTask.id,previous:current.status,next:changedTask.status}});
+            await captureActiveSprint(tx,project!);
           } else if (review.kind === 'RISK_CREATE') {
             await tx.risk.create({ data: { projectId, title: str('title')!,
               description: str('description'), severity: str('severity') as any,
