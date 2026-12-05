@@ -92,3 +92,7 @@
 .agile-flow-queue .agile-flow-story { grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); align-items:center; }
 @container sprint-board (max-width:840px) { .agile-flow-board { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @container sprint-board (max-width:540px) { .agile-flow-board { grid-template-columns:minmax(0,1fr); } .agile-flow-queue .agile-flow-story { grid-template-columns:minmax(0,1fr); } }
+
+.agile-flow-column[data-drop-target="true"]{outline:2px solid var(--pmo-accent);outline-offset:-2px;background:var(--pmo-accent-soft)}
+.agile-flow-story[draggable="true"]{cursor:grab}
+.agile-flow-story[draggable="true"]:active{cursor:grabbing}

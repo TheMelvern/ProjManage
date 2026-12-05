@@ -139,6 +139,7 @@ model Task {
   plannedHours Float?
   durationDays Int?
   storyPoints Int?
+  queueRank Int?
   sprintNumber Int?
   sprint Sprint? @relation(fields: [projectId, sprintNumber], references: [projectId, number], onDelete: NoAction, onUpdate: NoAction)
   @@index([projectId,sprintNumber])

@@ -1,3 +1,4 @@
+import { validateWorkDates } from './work-planning';
 import { planningApproaches, projectPlanningApproach } from './planning-approach';
 import {randomUUID} from 'crypto';
 import { applySprint, numberedSprint, validateSprint } from './project-sprints';
@@ -245,6 +246,7 @@ export class ReviewsController {
           }
           const str = (key: string) => typeof values[key] === 'string' ? String(values[key]) : undefined;
           const date = (key: string) => str(key) ? new Date(str(key)!) : undefined;
+          const queueRank=values.queueRank as number|null|undefined;
           const storyPlan = {
             storyPoints: values.storyPoints as number | null | undefined,
             sprintNumber: values.sprintNumber as number | null | undefined,
@@ -266,6 +268,7 @@ export class ReviewsController {
               await validateSprint(tx,project!,review.kind,values);
             }
             await checkAgileWorkChange(tx,project!,values,review.kind === 'TASK_UPDATE' ? targetId : undefined);
+            await validateWorkDates(tx,projectId,values,review.kind==='TASK_UPDATE'?targetId:undefined);
             // Recheck relationships at approval time, not just when proposed.
             const refs = [str('parentId'), str('dependsOnId')].filter((v): v is string => !!v);
             if (refs.length) {
@@ -292,7 +295,7 @@ export class ReviewsController {
           }
           if (review.kind.startsWith('SPRINT_')) await applySprint(tx,project!,review.kind,values,payload.previousSprint);
           else if (review.kind === 'TASK_CREATE') {
-            await tx.task.create({ data: { projectId, ...storyPlan, title: str('title')!,
+            await tx.task.create({ data: { projectId, ...storyPlan, queueRank, title: str('title')!,
               description: str('description'), dueDate: date('dueDate'), startDate: date('startDate'),
               itemType: str('itemType') || 'TASK', priority: str('priority') || 'MEDIUM', phase: str('phase'),
               parentId: str('parentId'), dependsOnId: str('dependsOnId') } });
@@ -303,7 +306,7 @@ export class ReviewsController {
               title: str('title'), description: values.description === null ? null : str('description'),
               dueDate: values.dueDate === null ? null : date('dueDate'), startDate: values.startDate === null ? null : date('startDate'),
               ...(str('itemType') && str('itemType') !== 'STORY' ? {storyPoints:null,sprintNumber:null,plannedHours:str('itemType')==='EPIC'?null:storyPlan.plannedHours} : storyPlan),
-              itemType: str('itemType'), priority: str('priority'), phase: values.phase === null ? null : str('phase'),
+              queueRank, itemType: str('itemType'), priority: str('priority'), phase: values.phase === null ? null : str('phase'),
               parentId: values.parentId === null ? null : str('parentId'),
               dependsOnId: values.dependsOnId === null ? null : str('dependsOnId'), status: str('status') as any
             } });

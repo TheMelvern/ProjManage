@@ -12,19 +12,21 @@ import './AgileBacklog.css';
 
 export interface AgileItem {
   id: string;
-  itemType: 'EPIC' | 'STORY';
+  itemType: 'EPIC' | 'STORY' | 'TASK' | 'BUG' | 'MILESTONE';
   title: string;
   description: string;
   priority: string;
   parentId: string | null;
   storyPoints: number | null;
   plannedHours?: number | null;
+  queueRank?:number|null;
   sprintNumber: number | null;
   status?: string;
   dueDate?: string;
   assigneeName?: string;
 }
 const priorities = ['CRITICAL','HIGH','MEDIUM','LOW'];
+const queueOrder=(a:AgileItem,b:AgileItem)=>(a.queueRank??Number.MAX_SAFE_INTEGER)-(b.queueRank??Number.MAX_SAFE_INTEGER)||priorities.indexOf(a.priority)-priorities.indexOf(b.priority)||a.title.localeCompare(b.title)||a.id.localeCompare(b.id);
 const priorityLabel = (value: string) => value.slice(0,1) + value.slice(1).toLowerCase();
 const sprintLabel = (sprint: number | null) => sprint === null ? 'Backlog' : 'Sprint ' + sprint;
 
@@ -53,8 +55,8 @@ const agileTabs: {value:AgileView;label:string}[] = [
   {value:'board',label:'Board'},{value:'timeline',label:'Timeline'},{value:'team',label:'Team'}
 ];
 
-export function AgileBacklog({items, start, edit, actions, backlogActions, filter, teamView, sprintView, records, initiallyTimeline=false, approach, pendingView, changeStatus, config, honorViews=true}: {
-  config?:WorkflowConfig|null; honorViews?:boolean; items: AgileItem[]; start?: string; edit?: (item: AgileItem) => void; actions?: ReactNode; backlogActions?: ReactNode; filter?: ReactNode; teamView?: ReactNode; sprintView?:ReactNode; records?:{number:number;name:string;startDate?:string|null}[]; initiallyTimeline?: boolean; approach?:PlanningApproach; pendingView?:ReactNode; changeStatus?:(story:AgileItem,status:string)=>void;
+export function AgileBacklog({items, start, edit, actions, backlogActions, filter, teamView, sprintView, records, initiallyTimeline=false, approach, pendingView, changeStatus, config, honorViews=true, otherWork}: {
+  config?:WorkflowConfig|null; honorViews?:boolean; otherWork?:ReactNode; items: AgileItem[]; start?: string; edit?: (item: AgileItem) => void; actions?: ReactNode; backlogActions?: ReactNode; filter?: ReactNode; teamView?: ReactNode; sprintView?:ReactNode; records?:{number:number;name:string;startDate?:string|null;endDate?:string|null}[]; initiallyTimeline?: boolean; approach?:PlanningApproach; pendingView?:ReactNode; changeStatus?:(story:AgileItem,status:string)=>void;
 }) {
   const defaultView:AgileView = approach ? planningDefaultView(approach) : sprintView ? 'backlog' : initiallyTimeline ? 'timeline' : 'epics';
   const [selectedView,setView] = useState<AgileView>(defaultView);
@@ -62,6 +64,8 @@ export function AgileBacklog({items, start, edit, actions, backlogActions, filte
   const availableTabs = agileTabs.filter(tab=>(tab.value!=='backlog'||sprintView) && (tab.value!=='team'||teamView) && (!honorViews||!config||config.views.includes(tab.value)))
     .sort((a,b)=>Number(b.value===defaultView)-Number(a.value===defaultView));
   const view=availableTabs.some(tab=>tab.value===selectedView)?selectedView:availableTabs[0]?.value ?? 'queue';
+  const [dragged,setDragged]=useState<string|null>(null);
+  const [dropTarget,setDropTarget]=useState<string|null>(null);
   const [query,setQuery] = useState('');
   const [priority,setPriority] = useState('');
   const [collapsed,setCollapsed] = useState<ReadonlySet<string>>(new Set());
@@ -73,7 +77,7 @@ export function AgileBacklog({items, start, edit, actions, backlogActions, filte
   const standalone = stories.filter(story => !epics.some(epic => epic.id === story.parentId));
   const rows = [...groups,...(standalone.length ? [{epic:null,stories:standalone}] : [])];
   const sprints = records ? records.slice(firstSprint-1,firstSprint+7).map(s=>s.number) : Array.from({length:8},(_,i)=>firstSprint+i);
-  const showUnscheduled = sprints.length===0 || Boolean(approach && approach!=='SPRINT');
+  const showUnscheduled = sprints.length===0 || stories.some(story=>story.sprintNumber===null);
   const lastSprint = records?.length ?? Math.max(8,...stories.map(story=>story.sprintNumber ?? 0));
   const search = query.trim().toLowerCase();
   const epicKey = (item: AgileItem) => item.id.slice(0,8).toUpperCase();
@@ -83,6 +87,7 @@ export function AgileBacklog({items, start, edit, actions, backlogActions, filte
       (matchesEpic || story.title.toLowerCase().includes(search)));
     return {...group,stories:matches,visible:matches.length>0 || (!priority && (!search || matchesEpic))};
   }).filter(group=>group.visible);
+  const flowWork=items.filter(item=>item.itemType!=='EPIC'&&(!priority||priority===item.priority)&&(!search||item.title.toLowerCase().includes(search)||epics.some(epic=>epic.id===item.parentId&&(epic.title+' '+epicKey(epic)).toLowerCase().includes(search)))).sort(queueOrder);
   function title(item: AgileItem) {
     if (!edit && item.description) return <details className="agile-description"><summary>{item.title}</summary><p>{item.description}</p></details>;
     return edit ? <button type="button" className="agile-title" onClick={()=>edit(item)}>{item.title}</button> : item.title;
@@ -92,7 +97,7 @@ export function AgileBacklog({items, start, edit, actions, backlogActions, filte
       {availableTabs.map(tab=><button key={tab.value} type="button" aria-pressed={view===tab.value} onClick={()=>setView(tab.value)}>{tab.label}</button>)}
     </nav>{(sprintView || view==='team') && (view==='backlog' ? backlogActions ?? actions : actions)}</div>
     {view==='backlog' ? sprintView : view==='team' ? teamView : <>
-    <div className="agile-filters"><SearchField aria-label="Search epics and stories" placeholder="Search" value={query} onChange={e=>setQuery(e.target.value)}/>
+    <div className="agile-filters"><SearchField aria-label={view==='board'||view==='queue'?'Search work items':'Search epics and stories'} placeholder="Search" value={query} onChange={e=>setQuery(e.target.value)}/>
       <SmartSelect ariaLabel="Filter by priority" modelValue={priority} options={[{value:'',label:'Priority'},...priorities.map(value=>({value,label:priorityLabel(value)}))]} onChange={v=>setPriority(String(v))}/>
       {view==='timeline' && lastSprint>8 && <div className="agile-paging">
         <ActionButton disabled={firstSprint===1} onClick={()=>setFirstSprint(firstSprint-8)}>Previous sprints</ActionButton>
@@ -102,23 +107,23 @@ export function AgileBacklog({items, start, edit, actions, backlogActions, filte
     </div>
     {pendingView}
     {(view==='queue'||view==='board') ? <section className={view==='board'?'agile-flow-board':'agile-flow-queue'} aria-label={view==='board'?'Continuous flow board':'Work queue'}>
-      {(view==='board'?flowStatuses:[{value:'ALL',label:'Prioritized stories'}]).map(column=>{
-        const work=filtered.flatMap(group=>group.stories).sort((a,b)=>priorities.indexOf(a.priority)-priorities.indexOf(b.priority))
+      {(view==='board'?flowStatuses:[{value:'ALL',label:'Ranked work items'}]).map(column=>{
+        const work=flowWork
           .filter(story=>column.value==='ALL'||(story.status||'TODO')===column.value);
-        return <section className="agile-flow-column" key={column.value} aria-label={column.label}>
+        return <section className="agile-flow-column" key={column.value} aria-label={column.label} data-drop-target={dropTarget===column.value&&!!dragged} onDragOver={e=>{if(view==='board'&&changeStatus&&dragged){e.preventDefault();e.dataTransfer.dropEffect='move';setDropTarget(column.value);}}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setDropTarget(null);}} onDrop={e=>{e.preventDefault();const item=flowWork.find(story=>story.id===dragged);setDragged(null);setDropTarget(null);if(item&&changeStatus&&view==='board'&&(item.status||'TODO')!==column.value)changeStatus(item,column.value);}}>
           <header><h3>{column.label}</h3><small>{work.length}</small></header>
-          {!work.length && <p className="agile-empty">No stories</p>}
-          {work.map(story=><article key={story.id} className="agile-flow-story">
+          {!work.length && <p className="agile-empty">No work items</p>}
+          {work.map(story=><article key={story.id} className="agile-flow-story" draggable={view==='board'&&!!changeStatus} onDragStart={e=>{e.dataTransfer.setData('text/plain',story.id);e.dataTransfer.effectAllowed='move';setDragged(story.id);}} onDragEnd={()=>{setDragged(null);setDropTarget(null);}}>
             <div className="agile-flow-story-title"><span className="sprint-story-mark" aria-hidden="true"/>{title(story)}</div>
-            <small>{epics.find(epic=>epic.id===story.parentId)?.title || 'No epic'} · {priorityLabel(story.priority)} priority</small>
-            <small>{estimateLabel(story,config)} · {records?.find(s=>s.number===story.sprintNumber)?.name ?? sprintLabel(story.sprintNumber)}</small>
+            <small>{story.itemType==='STORY'?epics.find(epic=>epic.id===story.parentId)?.title||'No epic':priorityLabel(story.itemType)} · {priorityLabel(story.priority)} priority{story.queueRank!=null?' · Rank '+story.queueRank:''}</small>
+            <small>{story.itemType==='STORY'?estimateLabel(story,config):story.plannedHours==null?'Unestimated':story.plannedHours+' h'} · {story.itemType==='STORY'?(records?.find(s=>s.number===story.sprintNumber)?.name ?? sprintLabel(story.sprintNumber)):(story.dueDate?'Due '+sprintDates(story.dueDate,1):'Unscheduled')}</small>
             {changeStatus ? <SmartSelect ariaLabel={'Status for '+story.title} modelValue={story.status||'TODO'} options={flowStatuses} onChange={value=>changeStatus(story,String(value))}/> : <small>{flowStatuses.find(s=>s.value===(story.status||'TODO'))?.label}</small>}
           </article>)}
         </section>;
       })}
     </section> : view==='timeline' ? <div className="agile-scroll" tabIndex={0} role="region" aria-label="Epic and sprint timeline">
       <table className="agile-matrix"><thead><tr><th scope="col">Epic ID</th><th scope="col">Summary</th>{showUnscheduled && <th scope="col">Unscheduled</th>}{sprints.map(n=>
-        <th key={n} scope="col" title={estimate(stories.filter(story=>story.sprintNumber===n),config)}>{records?.find(s=>s.number===n)?.name ?? 'Sprint '+n}<small>{records ? sprintDates(records.find(s=>s.number===n)?.startDate ?? '',1) : sprintDates(start,n)}</small></th>)}</tr></thead>
+        <th key={n} scope="col" title={estimate(stories.filter(story=>story.sprintNumber===n),config)}>{records?.find(s=>s.number===n)?.name ?? 'Sprint '+n}<small>{records ? [records.find(s=>s.number===n)?.startDate,records.find(s=>s.number===n)?.endDate].filter(Boolean).map(value=>sprintDates(value??'',1)).join(' – ') : sprintDates(start,n)}</small></th>)}</tr></thead>
         <tbody>{filtered.map(group=><tr key={group.epic?.id ?? 'standalone'}><td>{group.epic ? epicKey(group.epic) : '—'}</td>
           <th scope="row">{group.epic ? title(group.epic) : 'No epic'}</th>
           {showUnscheduled && <td><div className="agile-lane">{group.stories.filter(story=>story.sprintNumber===null).map(story=><div className="agile-card" data-priority={story.priority} key={story.id}>{title(story)}{estimateValue(story,config)!==null && <small>{estimateLabel(story,config)}</small>}</div>)}</div></td>}
@@ -160,6 +165,7 @@ export function AgileBacklog({items, start, edit, actions, backlogActions, filte
     </table>}
     {view!=='queue' && view!=='board' && !filtered.length && <p className="agile-empty">{rows.length ? 'No matching epics or stories.' : 'No epics or stories yet.'}</p>}
     </>}
+    {view!=='board'&&view!=='queue'&&view!=='team'&&otherWork}
   </section>;
 }
 
