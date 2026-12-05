@@ -1,6 +1,3 @@
-:root {
-  --pmo-action-radius: 8px;
-}
 .portal-action, .app-shell .app-content button.portal-action {
   display: inline-flex;
   align-items: center;
@@ -8,8 +5,8 @@
   box-sizing: border-box;
   min-height: var(--pmo-control-size, 44px);
   min-width: var(--pmo-control-size, 44px);
-  gap: 6px;
-  padding: 8px 14px;
+  gap: var(--pmo-space-2);
+  padding: var(--pmo-space-2) var(--pmo-space-4);
   border: 1px solid var(--action-border, var(--pmo-border));
   border-radius: var(--pmo-action-radius);
   background: var(--action-fill, var(--pmo-surface));
@@ -36,10 +33,19 @@ button.portal-action:focus-visible { outline: 2px solid var(--pmo-accent); outli
 .portal-action:disabled, .app-shell .app-content button.portal-action:disabled { opacity: .55; cursor: not-allowed; }
 
 .portal-action[data-size=compact], .app-shell .app-content button.portal-action[data-size=compact] {
-  min-height: 30px;
-  min-width: 30px;
-  padding: 4px 9px;
-  border-radius: 4px;
+  min-height: var(--pmo-control-compact);
+  min-width: var(--pmo-control-compact);
+  padding: var(--pmo-space-1) var(--pmo-space-2);
+  border-radius: var(--pmo-radius-control);
   font-size: .8125rem;
   font-weight: 500;
+}
+
+.portal-action[data-size=medium], .app-shell .app-content button.portal-action[data-size=medium] {
+  min-height:var(--pmo-control-medium); min-width:var(--pmo-control-medium);
+  padding:var(--pmo-space-1) var(--pmo-space-3);
+}
+.portal-action[data-variant=tertiary] { --action-fill:transparent; --action-border:transparent; --action-ink:var(--pmo-accent-ink); }
+@media (pointer:coarse) {
+  .portal-action:is([data-size=compact],[data-size=medium]), .app-shell .app-content button.portal-action:is([data-size=compact],[data-size=medium]) { min-height:var(--pmo-control-size); min-width:var(--pmo-control-size); }
 }
