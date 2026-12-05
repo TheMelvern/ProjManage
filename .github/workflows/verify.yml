@@ -45,7 +45,7 @@ jobs:
           set -euo pipefail
           baseline_dir="$RUNNER_TEMP/pmo-astryx-bundle-base"
           mkdir -p "$baseline_dir"
-          git archive "$PMO_ASTRYX_BASE_SHA" frontend | tar -x -C "$baseline_dir"
+          git -C "$GITHUB_WORKSPACE" archive "$PMO_ASTRYX_BASE_SHA" frontend | tar -x -C "$baseline_dir"
           cd "$baseline_dir/frontend"
           npm ci
           npm run build -- --manifest
@@ -278,7 +278,7 @@ jobs:
           set -euo pipefail
           baseline_dir="$RUNNER_TEMP/pmo-astryx-preview-base"
           mkdir -p "$baseline_dir"
-          git archive "$PMO_ASTRYX_BASE_SHA" frontend | tar -x -C "$baseline_dir"
+          git -C "$GITHUB_WORKSPACE" archive "$PMO_ASTRYX_BASE_SHA" frontend | tar -x -C "$baseline_dir"
           cd "$baseline_dir/frontend"
           npm ci
           npm run build
