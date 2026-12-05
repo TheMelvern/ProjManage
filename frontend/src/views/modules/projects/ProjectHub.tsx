@@ -12,8 +12,8 @@ import api from '../../../api/axiosConfig';
 import { PremiumComposeDialog } from '../../../components/PremiumComposeDialog';
 import { SmartDatePicker } from '../../../components/SmartDatePicker';
 import { SmartSelect } from '../../../components/SmartSelect';
-import { statusLabel, statusChoices, type WorkflowConfig } from './workflowConfig';
-import { WorkflowSummary } from './WorkflowSettings';
+import { statusLabel, statusChoices, workflowError, type WorkflowConfig } from './workflowConfig';
+import { WorkflowSettings, WorkflowSummary } from './WorkflowSettings';
 import { DeliveryAnalytics } from './DeliveryAnalytics';
 import { ResourceCapacity } from './ResourceCapacity';
 import './ProjectHub.css';
@@ -137,6 +137,8 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
   const [selected, setSelected] = useState<Task | null>(null);
   const [detail, setDetail] = useState(empty);
   const [approachDraft,setApproachDraft]=useState<PlanningApproach|null>(null);
+  const [workflowOpen,setWorkflowOpen]=useState(false);
+  const [workflowDraft,setWorkflowDraft]=useState<WorkflowConfig|undefined>();
   const [scale, setScale] = useState('month');
   const submitting = useRef(false);
   const agile = project?.deliveryMethod !== 'WATERFALL';
@@ -149,6 +151,8 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
   const agileBacklog = agile && view === 'backlog';
   const approach=normalizePlanningApproach(project?.planningApproach);
   const pendingApproach=pending.find(request=>request.kind==='PROJECT_UPDATE' && request.proposed.planningApproach);
+  const pendingWorkflow=pending.find(request=>request.kind==='PROJECT_UPDATE'&&'workflowConfig' in request.proposed);
+  const configError=workflowError(workflowDraft,project?.deliveryMethod??'KANBAN',tasks.map(task=>({...task,itemType:task.itemType??'TASK'}))) || ((workflowDraft?.estimateMode??'POINTS')!==(config?.estimateMode??'POINTS')&&project?.sprints.some(sprint=>sprint.status==='ACTIVE')?'Complete the active sprint before changing its estimation unit.':'');
   const hours = entries.reduce((sum, entry) => sum + Number(entry.hours), 0);
   const progressItems = agile ? tasks.filter(task=>task.itemType!=='EPIC') : tasks;
   const progress = progressItems.length ? Math.round(100 * progressItems.filter(task=>task.status==='DONE').length/progressItems.length) : 0;
@@ -184,8 +188,7 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
       api.get<{ data: Project }>(path, { signal }),
       api.get<{ data: Entry[] }>(path + '/timesheets', { signal }),
     ]).then(async ([record, time]) => {
-      const reviews = record.data.data.deliveryMethod==='WATERFALL' ? [] :
-        (await api.get<{data:PendingReview[]}>('/reviews',{params:{module:'projects',pendingProject:projectId},signal})).data.data;
+      const reviews = (await api.get<{data:PendingReview[]}>('/reviews',{params:{module:'projects',pendingProject:projectId},signal})).data.data;
       if (signal.aborted) return;
       setPending(reviews);
       setProject(record.data.data);
@@ -260,6 +263,15 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
       setApproachDraft(null);setNotice('Planning approach submitted for independent approval.');setRefresh(value=>value+1);
     } catch(failure) {setError(describe(failure));}
     finally {submitting.current=false;setBusy(false);}
+  }
+
+  async function submitWorkflow(){
+    if(!project||!can('projects.update')||configError||pendingWorkflow||submitting.current||JSON.stringify(workflowDraft??null)===JSON.stringify(config??null))return;
+    submitting.current=true;setBusy(true);setError('');setNotice('');
+    try{
+      await api.post('/reviews/projects',{projectId,workflowConfig:workflowDraft??null,summary:'Change workflow settings for '+project.name});
+      setWorkflowOpen(false);setNotice('Workflow settings submitted for independent approval.');setRefresh(value=>value+1);
+    }catch(failure){setError(describe(failure));}finally{submitting.current=false;setBusy(false);}
   }
 
   async function submitStory(event: FormEvent<HTMLFormElement>) {
@@ -385,6 +397,8 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
           ...(agile ? [['Planning approach',planningApproachLabel(approach)]] : []),
         ].map(([label, value]) => <div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
         {config&&<WorkflowSummary value={config}/>}
+        <div className="planning-approach-summary"><span>{pendingWorkflow?<a href={link('/projects/approvals/'+pendingWorkflow.id)}>Workflow settings change · Pending approval</a>:config?'Custom workflow in use.':'Default workflow in use.'}</span>{can('projects.update')&&<ActionButton disabled={busy||!!pendingWorkflow} onClick={()=>{setWorkflowDraft(config??undefined);setError('');setWorkflowOpen(true);}}>Change workflow settings</ActionButton>}</div>
+        {workflowOpen&&<PremiumComposeDialog open title="Change workflow settings" eyebrow="PROJECTS / WORKFLOW" error={error} onClose={()=>{if(!busy)setWorkflowOpen(false);}} footer={<><ActionButton disabled={busy} onClick={()=>setWorkflowOpen(false)}>Cancel</ActionButton><ActionButton variant="primary" disabled={busy||!!configError||!!pendingWorkflow||JSON.stringify(workflowDraft??null)===JSON.stringify(config??null)} onClick={()=>void submitWorkflow()}>Submit workflow for approval</ActionButton></>}><WorkflowSettings value={workflowDraft} onChange={setWorkflowDraft} method={project.deliveryMethod??'KANBAN'} error={configError}/><p className="hint">Existing work is preserved. The approved configuration remains effective until an independent checker accepts the change.</p></PremiumComposeDialog>}
         {Boolean(project.teamPlan?.length) && <><h3>Project team</h3><TeamPlan team={project.teamPlan!} hours={!agile || project.teamPlan!.some(member=>member.plannedHours>0)} /></>}
         <div className="overview"><h3>Overview</h3><p>{project.description || 'No project overview has been provided.'}</p></div>
         {agile && <div className="planning-approach-summary">

@@ -364,7 +364,10 @@ try {
   const assign=await proposal(maker,'TASK_UPDATE',hybridProject.id,{assigneeId:memberUser.id,plannedHours:24,startDate:'2026-12-14',dueDate:'2026-12-18'},'Allocate dated work',datedCommitment.id);
   const other=await proposal(maker,'TASK_CREATE',hybridProject.id,{title:'Another dated work item',itemType:'TASK',assigneeId:memberUser.id,plannedHours:8,startDate:'2026-12-14',dueDate:'2026-12-18'},'Allocate additional work');
   assert.equal((await request('GET',capacityPath,maker,undefined,200)).data.rows[0].plannedProjectHours,0);
+  assert.ok(!(await request('GET','/notifications',member,undefined,200)).data.items.some(item=>item.kind==='WORK_ASSIGNED'&&item.body==='Release milestone'));
   await approve(checker,assign.id);await approve(checker,other.id);
+  const assignedNotice=(await request('GET','/notifications',member,undefined,200)).data.items.find(item=>item.kind==='WORK_ASSIGNED'&&item.body==='Release milestone');
+  assert.equal(assignedNotice.link,'/projects/'+hybridProject.id+'/workspace?workItem='+datedCommitment.id);
   const assignedStory=await proposal(maker,'TASK_UPDATE',hybridProject.id,{assigneeId:memberUser.id},'Assign undated story',hybridStory.id);
   await approve(checker,assignedStory.id);
   const capacity=(await request('GET',capacityPath,maker,undefined,200)).data;
@@ -383,6 +386,24 @@ try {
   assert.equal((await request('GET','/projects/'+hybridProject.id,maker,undefined,200)).data.tasks.find(item=>item.id===hybridStory.id).queueRank,null);
   await approve(checker,rankReview.id);
   assert.equal((await request('GET','/projects/'+hybridProject.id,maker,undefined,200)).data.tasks.find(item=>item.id===hybridStory.id).queueRank,10);
+  // Workflow amendments are governed and cannot invalidate approved or concurrently submitted work.
+  await request('POST','/reviews/projects',maker,{projectId:hybridProject.id,workflowConfig:{...workflowConfig,estimateMode:'POINTS'},summary:'Incompatible estimate unit'},400);
+  await request('POST','/reviews/projects',maker,{projectId:hybridProject.id,workflowConfig:null,summary:'Incompatible default workflow'},400);
+  const queuedEpic=await proposal(maker,'TASK_CREATE',hybridProject.id,{title:'Epic pending config change',itemType:'EPIC'},'Epic pending configuration change');
+  const changedConfig={...workflowConfig,workTypes:workflowConfig.workTypes.filter(type=>type!=='EPIC'),statusLabels:{...workflowConfig.statusLabels,TODO:'Prepared'}};
+  const configReview=(await request('POST','/reviews/projects',maker,{projectId:hybridProject.id,workflowConfig:changedConfig,summary:'Change hybrid workflow settings'},201)).data;
+  assert.equal((await request('GET','/projects/'+hybridProject.id,maker,undefined,200)).data.workflowConfig.statusLabels.TODO,'Ready');
+  await approve(checker,configReview.id);
+  assert.equal((await request('GET','/projects/'+hybridProject.id,maker,undefined,200)).data.workflowConfig.statusLabels.TODO,'Prepared');
+  await request('POST','/reviews/'+queuedEpic.id+'/decision',checker,{decision:'APPROVED'},400);
+  assert.equal((await db.reviewRequest.findUnique({where:{id:queuedEpic.id}})).status,'PENDING');
+  // SLA is evaluated from the organization policy and pending request timestamp.
+  const slaReview=await proposal(maker,'TASK_CREATE',hybridProject.id,{title:'Old pending work',itemType:'TASK'},'SLA pending fixture');
+  await db.reviewRequest.update({where:{id:slaReview.id},data:{createdAt:new Date(Date.now()-10*86400000)}});
+  const sla=(await request('GET','/reviews?id='+slaReview.id,checker,undefined,200)).data[0];
+  assert.equal(sla.approvalOverdue,true);assert.ok(sla.approvalDueAt);
+  await request('POST','/reviews/'+slaReview.id+'/decision',checker,{decision:'REJECTED',comment:'Close SLA test fixture'},201);
+  assert.equal((await request('GET','/reviews?id='+slaReview.id,checker,undefined,200)).data[0].approvalOverdue,false);
   const waterfallValues={name:'Waterfall planning '+suffix,deliveryMethod:'WATERFALL'};
   const waterfallReview=(await request('POST','/reviews/operations',maker,{kind:'PROJECT_CREATE',values:waterfallValues,summary:'Create Waterfall charter'},201)).data;
   await approve(checker,waterfallReview.id);
@@ -477,6 +498,11 @@ try {
   assert.equal(timeCapacity.approvedHours,7.5);assert.equal(timeCapacity.approvedProjectHours,0);
   const logged=(await request('GET','/projects/'+project.id+'/timesheets',member,undefined,200)).data;
   assert.ok(logged.some(e=>Number(e.hours)===7.5));
+  const firstDay=await proposal(member,'TIMESHEET_CREATE',project.id,{workDate:'2026-10-16T00:00:00Z',hours:13},'First concurrent time entry');
+  const secondDay=await proposal(member,'TIMESHEET_CREATE',hybridProject.id,{workDate:'2026-10-16T15:00:00Z',hours:13},'Second concurrent time entry');
+  const daily=await Promise.all([firstDay,secondDay].map(item=>request('POST','/reviews/'+item.id+'/decision',checker,{decision:'APPROVED'})));
+  assert.deepEqual(daily.map(item=>item.status).sort((a,b)=>a-b),[201,409]);
+  assert.equal(Number((await db.timesheetEntry.aggregate({where:{userId:memberUser.id,workDate:{gte:new Date('2026-10-16'),lt:new Date('2026-10-17')}},_sum:{hours:true}}))._sum.hours),13);
 
   // Executive report publication captures a snapshot and requires a PMO checker.
   const live=(await request('GET','/reports/portfolio',maker,undefined,200)).data;

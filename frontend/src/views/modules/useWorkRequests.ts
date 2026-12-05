@@ -3,6 +3,8 @@ import api from '../../api/axiosConfig';
 
 export interface WorkRequest {
   canDecide?: boolean;
+  approvalOverdue?:boolean;
+  approvalDueAt?:string|null;
   id: string;
   makerId: string | null;
   status: string;
@@ -37,9 +39,9 @@ export function useWorkRequests(userId?: string) {
   const mine = requests.filter(item => item.makerId === userId);
   return {
     loading, error, refresh,
-    checking: requests.filter(item => item.canDecide),
+    checking: requests.filter(item => item.canDecide).sort((a,b)=>Number(!!b.approvalOverdue)-Number(!!a.approvalOverdue)),
     returned: mine.filter(item => item.status === 'RETURNED'),
-    waiting: mine.filter(item => item.status === 'PENDING'),
+    waiting: mine.filter(item => item.status === 'PENDING').sort((a,b)=>Number(!!b.approvalOverdue)-Number(!!a.approvalOverdue)),
     completed: mine.filter(item => item.status !== 'RETURNED' && item.status !== 'PENDING'),
   };
 }

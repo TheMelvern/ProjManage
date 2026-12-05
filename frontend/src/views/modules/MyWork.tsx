@@ -40,6 +40,7 @@ export function MyWork({ userId, resolveLink }: { userId?: string; resolveLink: 
                     <span className="record-state" data-state={item.status}>{label(item.status)}</span>
                   </a>
                   <small>{label(reviewArea(item.kind))} · {new Date(item.createdAt).toLocaleDateString()}</small>
+                  {item.approvalDueAt&&<small style={item.approvalOverdue?{color:'var(--pmo-danger)',fontWeight:600}:undefined}>{item.approvalOverdue?'SLA overdue':'Review due'} · {new Date(item.approvalDueAt).toLocaleDateString()}</small>}
                 </li>
               ))}
             </ul>

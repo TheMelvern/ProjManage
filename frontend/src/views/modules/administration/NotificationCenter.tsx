@@ -114,7 +114,7 @@ export function NotificationCenter({ link }: { link: (path: string) => string })
               {visibleItems.map(item => {
                 const decision = item.kind === 'REVIEW_DECISION';
                 const activity = item.kind === 'ACTIVITY';
-                const kind = activity ? 'Activity' : decision ? 'Decision' : item.kind === 'REVIEW_PENDING' ? 'Needs review' : 'Update';
+                const kind = activity ? 'Activity' : decision ? 'Decision' : item.kind === 'REVIEW_PENDING' ? 'Needs review' : item.kind==='WORK_ASSIGNED'?'Assignment':'Update';
                 return (
                   <article key={item.id} className={item.readAt ? 'item' : 'item unread'}>
                     <div className="record-icon">

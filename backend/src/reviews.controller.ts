@@ -1,3 +1,5 @@
+import { approvalSla } from './approval-policy';
+import { validateWorkflowAmendment } from './project-workflow';
 import { captureActiveSprint } from './delivery-metrics';
 import { validateWorkDates, validateWorkAssignee } from './work-planning';
 import { planningApproaches, projectPlanningApproach } from './planning-approach';
@@ -8,13 +10,14 @@ import { recordActivity } from './portal-activity';
 import { canChangeMembershipStatus, capability, checkerPermission, lockRoleAssignments, lookupRole, membershipPermissions, permissionOverride, reviewViewPermission, unassignedRole } from './role-permissions';
 import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, NotFoundException, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { HealthStatus, MembershipStatus, Prisma, ProjectStatus, ReviewStatus } from '@prisma/client';
-import { IsEmail, IsEnum, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsEnum, IsIn, IsObject, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 import { hash } from 'bcryptjs';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
 import { PrismaService } from './prisma.service';
 import { parseHolidays, workdays } from './workflow-modules.controller';
 import { ThrottleService } from './throttle.service';
 import { EmailTokenService } from './email-token.service';
+import { notifyAssignment } from './work-assignment-notifications';
 import { notifyReviewers, reviewApprovalPath } from './review-notifications';
 import type { Request } from 'express';
 
@@ -33,6 +36,7 @@ class ProjectReviewDto {
   @IsOptional() @IsString() @MaxLength(140) client?: string;
   @IsOptional() @IsString() @MaxLength(1500) description?: string;
   @IsOptional() @IsIn(planningApproaches) planningApproach?: string;
+  @IsOptional() @IsObject() workflowConfig?: Record<string,unknown>|null;
   @IsString() @MinLength(5) @MaxLength(400) summary!: string;
 }
 
@@ -121,8 +125,11 @@ export class ReviewsController {
       where: { id: { in: ids } }, select: { id: true, name: true }
     });
     const names = new Map(users.map(u => [u.id, u.name]));
+    const settings=new Map((await this.prisma.organizationParameter.findMany({where:{organizationId:req.principal.organizationId,key:{in:['leaveApprovalSlaDays','deliveryApprovalSlaDays']}}})).map(row=>[row.key,row.value]));
+    const now=new Date();
     return { success: true, data: requests.map(r => ({
       ...safeRequest(r),
+      ...approvalSla(r.kind,r.createdAt,r.status,settings,now),
       approvalPath: reviewApprovalPath(r.kind, r.id, (r.payload as Prisma.JsonObject)?.key),
       canDecide: r.status === 'PENDING' && r.makerId !== req.principal.userId && allowedKinds.includes(r.kind),
       makerName: r.makerId ? names.get(r.makerId) || 'Unknown member' : 'Applicant',
@@ -134,7 +141,7 @@ export class ReviewsController {
   async submitProject(@Req() req: AuthenticatedRequest, @Body() input: ProjectReviewDto) {
     if (!req.principal.permissions.includes(capability.projectUpdate)) throw new ForbiddenException('Maker permissions required');
     if (input.status === undefined && input.health === undefined && input.name === undefined &&
-      input.client === undefined && input.description === undefined && input.planningApproach === undefined) {
+      input.client === undefined && input.description === undefined && input.planningApproach === undefined && input.workflowConfig===undefined) {
       throw new BadRequestException('Provide at least one project change');
     }
     const project = await this.prisma.project.findFirst({
@@ -142,6 +149,7 @@ export class ReviewsController {
     });
     if (!project) throw new NotFoundException('Project not found');
     if (input.planningApproach !== undefined) projectPlanningApproach(project.deliveryMethod,input.planningApproach);
+    const config=input.workflowConfig===undefined?undefined:await validateWorkflowAmendment(this.prisma,project,input.workflowConfig);
     const change = await this.prisma.reviewRequest.create({
       data: {
         organizationId: req.principal.organizationId,
@@ -151,7 +159,9 @@ export class ReviewsController {
         summary: input.summary.trim(),
         payload: { status: input.status, health: input.health, name: input.name,
           client: input.client, description: input.description,
-          ...(input.planningApproach === undefined ? {} : {projectId:project.id,planningApproach:input.planningApproach}),
+          projectId:project.id,
+          ...(input.planningApproach === undefined ? {} : {planningApproach:input.planningApproach}),
+          ...(config===undefined?{}:{workflowConfig:config}),
           previousStatus: project.status, previousHealth: project.health,
           previousUpdatedAt: project.updatedAt.toISOString() }
       }
@@ -239,7 +249,7 @@ export class ReviewsController {
           'DECISION_CREATE', 'TIMESHEET_CREATE', 'REPORT_PUBLISH'].includes(review.kind)) {
           const values = (payload.values || {}) as Prisma.JsonObject;
           const projectId = String(payload.projectId || '');
-          const project = projectId ? await tx.project.findFirst({
+          let project = projectId ? await tx.project.findFirst({
             where: { id: projectId, organizationId: review.organizationId }
           }) : null;
           if (review.kind !== 'REPORT_PUBLISH' && !project) {
@@ -259,8 +269,11 @@ export class ReviewsController {
             if (!record || record.updatedAt.toISOString() !== version)
               throw new ConflictException('Source record changed. Re-submit your proposal');
           };
-          if (project && (review.kind.startsWith('SPRINT_') || ['TASK_CREATE','TASK_UPDATE'].includes(review.kind)))
+          if (project && (review.kind.startsWith('SPRINT_') || ['TASK_CREATE','TASK_UPDATE'].includes(review.kind))) {
             await tx.$queryRaw`SELECT id FROM "Project" WHERE id=${project.id} FOR UPDATE`;
+            project=await tx.project.findFirst({where:{id:projectId,organizationId:review.organizationId}});
+            if(!project)throw new NotFoundException('Source project no longer exists');
+          }
           if (review.kind === 'TASK_CREATE' || review.kind === 'TASK_UPDATE') {
             if (typeof values.sprintNumber==='number') {
               // Reviews submitted before sprint records existed may reference a new number.
@@ -297,10 +310,11 @@ export class ReviewsController {
           }
           if (review.kind.startsWith('SPRINT_')) await applySprint(tx,project!,review.kind,values,payload.previousSprint);
           else if (review.kind === 'TASK_CREATE') {
-            await tx.task.create({ data: { projectId, ...storyPlan, queueRank, assigneeId:str('assigneeId'), title: str('title')!,
+            const createdTask=await tx.task.create({ data: { projectId, ...storyPlan, queueRank, assigneeId:str('assigneeId'), title: str('title')!,
               description: str('description'), dueDate: date('dueDate'), startDate: date('startDate'),
               itemType: str('itemType') || 'TASK', priority: str('priority') || 'MEDIUM', phase: str('phase'),
               parentId: str('parentId'), dependsOnId: str('dependsOnId') } });
+            if(createdTask.assigneeId)await notifyAssignment(tx,review.organizationId,createdTask,review.makerId);
             await captureActiveSprint(tx,project!);
           } else if (review.kind === 'TASK_UPDATE') {
             const current = await tx.task.findFirst({ where: { id: targetId, projectId } });
@@ -313,6 +327,7 @@ export class ReviewsController {
               parentId: values.parentId === null ? null : str('parentId'),
               dependsOnId: values.dependsOnId === null ? null : str('dependsOnId'), status: str('status') as any
             } });
+            if(changedTask.assigneeId&&changedTask.assigneeId!==current?.assigneeId)await notifyAssignment(tx,review.organizationId,changedTask,review.makerId);
             if(current && current.status!==changedTask.status)await tx.taskStatusEvent.create({data:{taskId:changedTask.id,previous:current.status,next:changedTask.status}});
             await captureActiveSprint(tx,project!);
           } else if (review.kind === 'RISK_CREATE') {
@@ -354,12 +369,18 @@ export class ReviewsController {
               rationale: str('rationale'), decidedBy: str('decidedBy') } });
           } else if (review.kind === 'TIMESHEET_CREATE') {
             if (!review.makerId) throw new BadRequestException('Time entry maker missing');
+            const workDate=date('workDate')!;
+            await tx.$queryRaw`SELECT id FROM "Membership" WHERE "organizationId"=${review.organizationId} AND "userId"=${review.makerId} FOR UPDATE`;
+            const start=new Date(workDate.toISOString().slice(0,10)),end=new Date(start.getTime()+86400000);
+            const logged=await tx.timesheetEntry.aggregate({where:{project:{organizationId:review.organizationId},userId:review.makerId,workDate:{gte:start,lt:end}},_sum:{hours:true}});
+            if(Number(logged._sum.hours??0)+Number(values.hours)>24)throw new ConflictException('Approved time cannot exceed 24 hours per UTC date across projects');
             await tx.timesheetEntry.create({ data: { projectId, userId: review.makerId,
-              workDate: date('workDate')!, hours: Number(values.hours), description: str('description') } });
+              workDate, hours: Number(values.hours), description: str('description') } });
           } else if (review.kind === 'REPORT_PUBLISH') {
             // Approval of the versioned snapshot is recorded in ReviewRequest and AuditEvent.
           }
         } else if (review.kind === 'PROJECT_UPDATE') {
+          await tx.$queryRaw`SELECT id FROM "Project" WHERE id=${review.entityId||''} AND "organizationId"=${review.organizationId} FOR UPDATE`;
           const project = await tx.project.findFirst({ where: { id: review.entityId || '', organizationId: review.organizationId } });
           if (!project) throw new NotFoundException('Target project not found');
           if (project.status !== payload.previousStatus || project.health !== payload.previousHealth ||
@@ -368,11 +389,13 @@ export class ReviewsController {
           }
           const status = payload.status as ProjectStatus | undefined;
           const health = payload.health as HealthStatus | undefined;
+          const config=payload.workflowConfig===undefined?undefined:await validateWorkflowAmendment(tx,project,payload.workflowConfig);
           // Conditional update is atomic even when two independent reviews race.
           const changed = await tx.project.updateMany({ where: { id: project.id, organizationId: review.organizationId, updatedAt: project.updatedAt, status: project.status, health: project.health }, data: { status, health,
             name: typeof payload.name === 'string' ? payload.name : undefined,
             client: typeof payload.client === 'string' ? payload.client : undefined,
             description: typeof payload.description === 'string' ? payload.description : undefined,
+            workflowConfig:config===undefined?undefined:config===null?Prisma.DbNull:config,
             planningApproach: payload.planningApproach === undefined ? undefined : projectPlanningApproach(project.deliveryMethod,payload.planningApproach)
           } });
           if (changed.count !== 1) throw new ConflictException('The source project changed. A new approval must be submitted');
@@ -433,6 +456,7 @@ export class ReviewsController {
           if (req.principal.role !== 'ADMIN') {
             throw new ForbiddenException('Administrator checker required for parameter changes');
           }
+          await lockRoleAssignments(tx,review.organizationId);
           const key = String(payload.key);
           const current = await tx.organizationParameter.findUnique({
             where: { organizationId_key: { organizationId: review.organizationId, key } }
@@ -448,6 +472,7 @@ export class ReviewsController {
         } else if (review.kind === 'LEAVE_REQUEST') {
           // Revalidate against all effective absences at approval time. Pending requests do not consume balance.
           if (!review.makerId) throw new BadRequestException('Leave requester missing');
+          await tx.$queryRaw`SELECT id FROM "Membership" WHERE "organizationId"=${review.organizationId} AND "userId"=${review.makerId} FOR UPDATE`;
           const start = String(payload.startDate), end = String(payload.endDate);
           const dayType = String(payload.dayType || 'FULL');
           const holidaySetting = await tx.organizationParameter.findUnique({
