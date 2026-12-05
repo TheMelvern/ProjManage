@@ -10,11 +10,6 @@ const browser=await browserType.launch({headless:true});
 const prefix=engine==='chromium'?'':engine+'-';
 const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
 const page=await context.newPage();
-const iconDiagnostics=process.env.PMO_ICON_DIAGNOSTICS==='1';
-if(iconDiagnostics)page.on('console',message=>{
-  const text=message.text();
-  if(text.startsWith('[pmo-icon-probe] '))console.log(text);
-});
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 const appearance=()=>page.locator('html').evaluate(el=>({theme:el.dataset.theme,accent:el.dataset.accent}));
 const apply=async(theme,accent)=>{
@@ -48,48 +43,26 @@ async function prepareReferenceCapture(){
   assert.ok(skip.bottom<=0,'Unfocused skip control must remain above the viewport: '+JSON.stringify(skip));
 }
 async function assertAstryxIcons(scope,label){
-  const icons=await scope.locator('.pmo-icon').evaluateAll((nodes,{label,diagnostics})=>{
-    // Opt-in crash diagnostics preserve the same batch and native-read order.
-    const probe=(el,operation,detail={})=>{
-      if(diagnostics)console.info('[pmo-icon-probe] '+JSON.stringify({label,name:el.dataset.icon,operation,...detail}));
-    };
-    return nodes.filter(el=>{
-      probe(el,'wrapperRect');
-      const rect=el.getBoundingClientRect();
-      probe(el,'wrapperStyle');
-      const s=getComputedStyle(el);
-      probe(el,'wrapperStyle.visibility and hiddenAncestor');
-      return rect.width>0&&rect.height>0&&s.visibility!=='hidden'&&!el.closest('[hidden],[inert]');
-    }).map(el=>{
-      probe(el,'svgLookup');
-      const svg=el.querySelector('svg');
-      probe(el,'ownerStyle');
-      const style=getComputedStyle(el);
-      probe(el,'svgRect');
-      const rect=svg?.getBoundingClientRect();
-      probe(el,'shapeLookup');
-      const shapes=svg?[...svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,use')]:[];
-      const painted=shapes.map((shape,index)=>{
-        probe(el,'shapeRect',{index,tag:shape.localName});
-        return shape.getBoundingClientRect();
-      }).filter(box=>box.width>0||box.height>0);
-      probe(el,'shapeUnion');
-      const glyph=painted.length?{
-        width:Math.max(...painted.map(box=>box.right))-Math.min(...painted.map(box=>box.left)),
-        height:Math.max(...painted.map(box=>box.bottom))-Math.min(...painted.map(box=>box.top))
-      }:{width:0,height:0};
-      probe(el,'metadata');
-      const result={name:el.dataset.icon,missing:el.dataset.iconMissing,hidden:el.getAttribute('aria-hidden'),
-        renderer:svg?.getAttribute('data-icon-renderer'),astryx:svg?.classList.contains('astryx-icon'),
-        focusable:svg?.getAttribute('focusable'),tabStop:el.tabIndex>=0||!!el.querySelector('[tabindex]:not([tabindex="-1"])'),
-        width:rect?.width||0,height:rect?.height||0,glyphWidth:glyph.width,glyphHeight:glyph.height,
-        shapeCount:shapes.length,ink:svg?(probe(el,'svgStyle.color'),getComputedStyle(svg).color):'',
-        ownerInk:(probe(el,'ownerStyle.color'),style.color),
-        strokeWidth:svg?(probe(el,'svgStyle.strokeWidth'),parseFloat(getComputedStyle(svg).strokeWidth)):0};
-      probe(el,'complete');
-      return result;
-    });
-  },{label,diagnostics:iconDiagnostics});
+  // Avoid re-resolving the named role in Firefox's main world: https://github.com/microsoft/playwright/issues/43967.
+  const icons=await scope.evaluate(root=>[...root.querySelectorAll('.pmo-icon')].filter(el=>{
+    const rect=el.getBoundingClientRect(),s=getComputedStyle(el);
+    return rect.width>0&&rect.height>0&&s.visibility!=='hidden'&&!el.closest('[hidden],[inert]');
+  }).map(el=>{
+    const svg=el.querySelector('svg'),style=getComputedStyle(el);
+    const rect=svg?.getBoundingClientRect();
+    const shapes=svg?[...svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,use')]:[];
+    const painted=shapes.map(shape=>shape.getBoundingClientRect()).filter(box=>box.width>0||box.height>0);
+    const glyph=painted.length?{
+      width:Math.max(...painted.map(box=>box.right))-Math.min(...painted.map(box=>box.left)),
+      height:Math.max(...painted.map(box=>box.bottom))-Math.min(...painted.map(box=>box.top))
+    }:{width:0,height:0};
+    return {name:el.dataset.icon,missing:el.dataset.iconMissing,hidden:el.getAttribute('aria-hidden'),
+      renderer:svg?.getAttribute('data-icon-renderer'),astryx:svg?.classList.contains('astryx-icon'),
+      focusable:svg?.getAttribute('focusable'),tabStop:el.tabIndex>=0||!!el.querySelector('[tabindex]:not([tabindex="-1"])'),
+      width:rect?.width||0,height:rect?.height||0,glyphWidth:glyph.width,glyphHeight:glyph.height,
+      shapeCount:shapes.length,ink:svg?getComputedStyle(svg).color:'',ownerInk:style.color,
+      strokeWidth:svg?parseFloat(getComputedStyle(svg).strokeWidth):0};
+  }));
   assert.ok(icons.length>0,label+' must exercise rendered icons');
   for(const icon of icons){
     const context=label+' '+icon.name+' '+JSON.stringify(icon);
