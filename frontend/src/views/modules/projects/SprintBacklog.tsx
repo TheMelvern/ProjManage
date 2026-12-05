@@ -5,6 +5,7 @@ import { PremiumComposeDialog } from '../../../components/PremiumComposeDialog';
 import { SmartDatePicker } from '../../../components/SmartDatePicker';
 import { SearchField } from '../../../components/SearchField';
 import type { AgileItem } from './AgileBacklog';
+import { estimateValue,estimateLabel,estimateUnit,statusLabel,type WorkflowConfig } from './workflowConfig';
 import './SprintBacklog.css';
 
 export interface Sprint { number:number; name:string; status:'PLANNED'|'ACTIVE'|'COMPLETED'; startDate?:string|null; endDate?:string|null }
@@ -13,6 +14,7 @@ export interface PendingReview {
   proposed:{targetId?:string; planningApproach?:string; values:{itemType?:string; title?:string; name?:string; sprintNumber?:number|null}};
 }
 interface Props {
+  config?:WorkflowConfig|null;
   filter?:ReactNode;
   visibleIds?:ReadonlySet<string>;
   sprints:Sprint[]; items:AgileItem[];
@@ -27,13 +29,15 @@ interface Props {
   };
 }
 
-const statusLabels:Record<string,string> = {TODO:'To do',IN_PROGRESS:'In progress',BLOCKED:'Blocked',DONE:'Done'};
+
 const lifecycle = {ACTIVE:'Active',PLANNED:'Planned',COMPLETED:'Completed'};
 const order = {ACTIVE:0,PLANNED:1,COMPLETED:2};
 const shortDate = (value:string) => new Date(value).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 
-export function SprintBacklog({filter,visibleIds,sprints,items,workflow,busy=false,canCreate=true,addStory,edit,draftChange,draftRemove}:Props) {
+export function SprintBacklog({filter,visibleIds,sprints,items,workflow,busy=false,canCreate=true,addStory,edit,draftChange,draftRemove,config}:Props) {
   const pending = workflow?.pending ?? [];
+  const unit=estimateUnit(config);
+  const unitLabel=unit==='h'?'hours':'points';
   const [query,setQuery]=useState('');
   const [collapsed,setCollapsed] = useState<ReadonlySet<number|null>>(new Set());
   function toggleGroup(number:number|null) {
@@ -87,9 +91,9 @@ export function SprintBacklog({filter,visibleIds,sprints,items,workflow,busy=fal
       ];
       for (const story of assigned) {
         const bucket = story.status==='DONE' ? 2 : story.status==='IN_PROGRESS' || story.status==='BLOCKED' ? 1 : 0;
-        estimates[bucket].points += story.storyPoints ?? 0;
+        estimates[bucket].points += estimateValue(story,config) ?? 0;
       }
-      const unestimated = assigned.filter(story=>story.storyPoints===null).length;
+      const unestimated = assigned.filter(story=>estimateValue(story,config)===null).length;
       const expanded = !collapsed.has(number);
       const pendingStories = additions.length + pending.filter(review=>review.kind==='TASK_UPDATE' && assigned.some(story=>story.id===review.proposed.targetId)).length;
       const visibleAdditions = visibleIds ? [] : additions.filter(r=>matches(r.proposed.values.title ?? ''));
@@ -103,8 +107,8 @@ export function SprintBacklog({filter,visibleIds,sprints,items,workflow,busy=fal
           <span className="sprint-count" title={unestimated+' unestimated'}>{sprint && lifecycle[sprint.status]+' · '}{assigned.length} {assigned.length===1?'story':'stories'}</span>
           {!expanded && pendingStories>0 && <span className="sprint-count">{pendingStories} pending approval</span>}
           <div className="sprint-actions">
-            <div className="sprint-estimates" aria-label={workflow?'Approved story points':'Story points'}>{estimates.map(({label,tone,points})=>
-              <span key={tone} data-tone={tone} title={label+' · '+points+' pts'} aria-label={label+' · '+points+' points'}>{points}</span>)}</div>
+            {config?.estimateMode!=='NONE'&&<div className="sprint-estimates" aria-label={workflow?'Approved story '+unitLabel:'Story '+unitLabel}>{estimates.map(({label,tone,points})=>
+              <span key={tone} data-tone={tone} title={label+' · '+points+' '+unit} aria-label={label+' · '+points+' '+unitLabel}>{points}</span>)}</div>}
             {(workflow || draftChange) && !sprint && <ActionButton size="compact" disabled={!canCreate || busy || Math.max(0,...sprints.map(s=>s.number))>=999} onClick={()=>openForm(null)}>Create sprint</ActionButton>}
             {workflow && sprint && sprint.status!=='COMPLETED' && <>
               <ActionButton size="compact" disabled={busy || !workflow.canUpdate || transition.length>0 || (sprint.status==='PLANNED' && sprints.some(s=>s.status==='ACTIVE'))}
@@ -126,9 +130,9 @@ export function SprintBacklog({filter,visibleIds,sprints,items,workflow,busy=fal
               {edit ? <button type="button" className="sprint-story-title" aria-label={story.title} onClick={()=>edit(story)}>{titleContent}</button>
                 : <span className="sprint-story-title">{titleContent}</span>}
               {epic && <span className="sprint-epic" title={epic.title}>{epic.title}</span>}
-              <span className="sprint-status" data-tone={story.status}>{statusLabels[story.status ?? 'TODO'] ?? story.status}</span>
+              <span className="sprint-status" data-tone={story.status}>{statusLabel(story.status,config)}</span>
               <span className="sprint-due">{story.dueDate && shortDate(story.dueDate)}</span>
-              <span className="sprint-points" title={story.storyPoints===null?'Unestimated':story.storyPoints+' story points'}>{story.storyPoints ?? '–'}</span>
+              <span className="sprint-points" title={estimateLabel(story,config)}>{estimateValue(story,config) ?? '–'}</span>
               <span className="sprint-avatar" title={assignee ?? 'Unassigned'} aria-label={assignee ?? 'Unassigned'}>{assignee ? assignee.split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase() : <Icon name="person_outline"/>}</span>
               {pending.filter(r=>r.kind==='TASK_UPDATE' && r.proposed.targetId===story.id).map(r=>pendingLink(r,'sprintNumber' in r.proposed.values?'Move to '+label(r.proposed.values.sprintNumber):'Story change'))}
             </div>;
