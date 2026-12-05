@@ -28,6 +28,7 @@ const moduleLabels: Record<ReviewModule, string> = {
   leave: 'Leave', claims: 'Claim', users:'User',parameters:'Parameter',hr:'HR policy',audit:'Audit & Security',
 };
 interface Review {
+  revisedByRequestId?: string | null;
   canDecide?: boolean;
   approvalDueAt?:string|null;
   approvalOverdue?:boolean;
@@ -138,7 +139,7 @@ export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuer
   const reviewable = (review?: Review) => Boolean(review?.canDecide);
   const scoped = reviews.filter(review => scope === 'ALL' || (scope === 'MINE' ? review.makerId === userId : reviewable(review)));
   const visible = scoped.filter(review => filter === 'ALL' || review.status === filter).sort((a,b)=>Number(!!b.approvalOverdue)-Number(!!a.approvalOverdue));
-  const revisionPath = selectedStatus === 'RETURNED' && selected?.makerId === userId ?
+  const revisionPath = selectedStatus === 'RETURNED' && selected?.makerId === userId && !selected?.revisedByRequestId ?
     (selectedKind === 'PROJECT_CREATE' ? '/projects/new' : selectedKind === 'LEAVE_REQUEST' ? '/leave' : '') : '';
   const chips = [
     ...(scope === 'ALL' ? [] : [{ key: 'scope', label: 'Request scope', value: scope === 'MINE' ? 'My requests' : 'Needs my review' }]),
@@ -284,6 +285,7 @@ export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuer
         {selected.comment && <p className="decision-note"><strong>Checker comment</strong><br />{selected.comment}</p>}
         {selected.proposed?.revisesRequestId && <a className="pmo-control quiet" href={link(base + '/' + encodeURIComponent(selected.proposed.revisesRequestId))}>View original request</a>}
         {revisionPath && <a className="pmo-control primary" href={link(revisionPath + '?revise=' + encodeURIComponent(selected.id))}>Revise and resubmit</a>}
+                {selected.revisedByRequestId && <a className="pmo-control quiet" href={link(base+'/'+selected.revisedByRequestId)}>View revised request</a>}
         <div className="approval-record-links">
           {projectId && <a className="pmo-control quiet" href={link('/projects/' + encodeURIComponent(projectId) + '/workspace')}>Open project</a>}
           {role === 'ADMIN' && <a className="pmo-control quiet" href={link('/admin/audit?ref=' + encodeURIComponent(selected.id))}>View audit history</a>}

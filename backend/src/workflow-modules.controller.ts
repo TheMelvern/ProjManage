@@ -247,7 +247,6 @@ export class LeaveController {
   @Post()
   async create(@Req() req: AuthenticatedRequest, @Body() body: LeaveDto) {
     if (!req.principal.permissions.includes(capability.leaveSubmit)) throw new ForbiddenException('Leave submission permission required');
-    if (body.revisesRequestId) await assertReturnedRequest(this.prisma, req.principal, body.revisesRequestId, 'LEAVE_REQUEST');
     const start = new Date(body.startDate), end = new Date(body.endDate);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(body.startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(body.endDate) ||
       !Number.isFinite(start.valueOf()) || !Number.isFinite(end.valueOf()) ||
@@ -265,6 +264,7 @@ export class LeaveController {
     const request=await this.prisma.$transaction(async tx=>{
       // Use the same membership lock as approval to serialize overlap and balance decisions.
       await tx.$queryRaw`SELECT id FROM "Membership" WHERE "organizationId"=${organizationId} AND "userId"=${userId} FOR UPDATE`;
+      if(body.revisesRequestId) await assertReturnedRequest(tx,req.principal,body.revisesRequestId,'LEAVE_REQUEST');
       const settings=await tx.organizationParameter.findMany({where:{organizationId,key:{in:['leavePublicHolidays','leaveAnnualEntitlement','leaveMedicalEntitlement']}}});
       const holidays=parseHolidays(settings.find(row=>row.key==='leavePublicHolidays')?.value);
       if(workdays(body.startDate,body.endDate,dayType,holidays)===0)

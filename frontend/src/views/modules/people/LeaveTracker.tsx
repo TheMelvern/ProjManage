@@ -19,6 +19,7 @@ interface Balance {
   note?: string;
 }
 interface Revision {
+  revisedByRequestId?: string | null;
   id: string;
   kind: string;
   status: string;
@@ -145,7 +146,7 @@ export function LeaveTracker({ request, revise, isAdmin, link }: Props) {
     void api.get<{ data: Revision[] }>('/reviews', { params: { module: 'leave', id: revise }, signal }).then(({ data }) => {
       if (signal.aborted) return;
       const userId = JSON.parse(localStorage.getItem('user') || '{}').id;
-      const item = data.data.find(item => item.kind === 'LEAVE_REQUEST' && item.status === 'RETURNED' && item.makerId === userId);
+      const item = data.data.find(item => item.kind === 'LEAVE_REQUEST' && item.status === 'RETURNED' && !item.revisedByRequestId && item.makerId === userId);
       if (!item?.proposed) throw new Error('The returned leave request could not be loaded.');
       setOriginal(item);
       setDraft({ ...blank, ...item.proposed, dayType: item.proposed.dayType || 'FULL' });

@@ -3,10 +3,11 @@ import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from './prisma.service';
 import { compare } from 'bcryptjs';
 import { lookupRole, unassignedRole } from './role-permissions';
+import { MfaService } from './mfa.service';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly prisma: PrismaService, private readonly jwt: JwtService) {}
+  constructor(private readonly prisma: PrismaService, private readonly jwt: JwtService, private readonly mfa:MfaService) {}
 
   async logout(userId: string) {
     await this.prisma.user.update({ where: { id: userId },
@@ -41,14 +42,34 @@ export class AuthService {
     });
     if (outcome === 'LOCKED') throw new HttpException('Too many failed attempts. Try again after the temporary lock expires.', 429);
     if (outcome !== 'MATCH') throw new UnauthorizedException('Invalid credentials');
+    const authorized=await this.authorizedUser(user.id,user.sessionVersion);
+    if(authorized.user.mfaEnabledAt)
+      return this.mfa.createChallenge(user.id,authorized.membership.organizationId,user.sessionVersion);
+    return this.issueSession(user.id,user.sessionVersion,authorized.membership.organizationId,false);
+  }
+
+  async completeMfa(token:string,code:string){
+    const completed=await this.mfa.completeChallenge(token,code);
+    return this.issueSession(completed.userId,completed.sessionVersion,completed.organizationId,true);
+  }
+
+  private async authorizedUser(userId:string,sessionVersion:number,organizationId?:string){
+    const user=await this.prisma.user.findUnique({where:{id:userId},include:{memberships:true}});
+    if(!user||user.sessionVersion!==sessionVersion)throw new UnauthorizedException('Authentication state changed; sign in again');
     if (!user.emailVerifiedAt) throw new ForbiddenException('Email verification required before sign-in');
-    const membership = user.memberships[0];
+    const membership=organizationId?user.memberships.find(row=>row.organizationId===organizationId):user.memberships[0];
     if (!membership) throw new UnauthorizedException('No organization membership');
     if (membership.status !== 'ACTIVE') throw new ForbiddenException('Your workspace membership is inactive or suspended');
     if (membership.role !== unassignedRole) {
       const role = await lookupRole(this.prisma, membership.organizationId, membership.role);
       if (!role || role.suspended) throw new ForbiddenException('Your workspace role is suspended or unavailable');
     }
+    return {user,membership};
+  }
+
+  private async issueSession(userId:string,sessionVersion:number,organizationId:string,secondFactor:boolean){
+    const {user,membership}=await this.authorizedUser(userId,sessionVersion,organizationId);
+    if(Boolean(user.mfaEnabledAt)!==secondFactor)throw new UnauthorizedException('Authentication state changed; sign in again');
     const configuredSession = await this.prisma.organizationParameter.findUnique({
       where: { organizationId_key: { organizationId: membership.organizationId,
         key: 'sessionTimeoutMinutes' } }
@@ -62,7 +83,8 @@ export class AuthService {
       role: membership.role,
       ver: user.sessionVersion
     }, { expiresIn: sessionMinutes * 60 });
-    await this.prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+    const recorded=await this.prisma.user.updateMany({where:{id:user.id,sessionVersion},data:{lastLoginAt:new Date()}});
+    if(recorded.count!==1)throw new UnauthorizedException('Authentication state changed; sign in again');
     return {
       success: true,
       data: {

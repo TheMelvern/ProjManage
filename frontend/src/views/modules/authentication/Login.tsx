@@ -169,7 +169,7 @@ export function Login({ link, afterSignIn }: Props) {
             <span>{isLoading ? 'Verifying…' : 'Verify and sign in'}</span>
             <Icon name="arrow_forward" />
           </button>
-          <button type="button" className="pmo-control quiet" onClick={cancelMfa}>Use another account</button>
+          <button type="button" className="pmo-control quiet" disabled={isLoading} onClick={cancelMfa}>Use another account</button>
         </form>}
 
         <div className="auth-divider"><span>NEW TO PMO PORTAL?</span></div>

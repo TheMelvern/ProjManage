@@ -49,7 +49,7 @@ export class RaidController {
   @Get()
   async list(@Req() req: AuthenticatedRequest, @Param('projectId') projectId: string) {
     requireReadAccess(req, 'raid.view');
-    await this.projects.findOne(req.principal.organizationId, projectId);
+    await this.projects.assertExists(req.principal.organizationId, projectId);
     const [risks, issues, decisions, actions] = await Promise.all([
       this.prisma.risk.findMany({ where: { projectId }, orderBy: { createdAt: 'desc' } }),
       this.prisma.issue.findMany({ where: { projectId }, orderBy: { createdAt: 'desc' } }),

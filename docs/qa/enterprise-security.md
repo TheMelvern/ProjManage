@@ -1,0 +1,17 @@
+# Enterprise security implementation
+
+The original MFA PR #5 targets the retired Vue frontend. This replacement implements the workflow in React, preserving password-only login for accounts that have not enrolled. The new migrations add shared PostgreSQL rate-limit buckets, authenticator fields, challenge records and hashed recovery codes. Never apply migrations to a live database without the separate release and backup/restore procedures.
+
+Security policy: AES-256-GCM per-user associated data; separate securely provisioned MFA key; 10-minute enrollment bound to current session version; 5-minute challenge bound to user, organization and session version; atomic one-use TOTP time steps and recovery codes; five attempts per challenge and shared per-user/IP rate limits. Enabling or disabling revokes all existing sessions and writes the activity audit in the same transaction. Password reset does not silently disable MFA. Lost authenticator plus exhausted codes requires an independently designed verified recovery process; there is no administrator bypass. Protect the MFA encryption key in the secret manager and encrypted recovery plan; rotation requires a reviewed key migration. Without a configured key enrollment is unavailable and enabled-account login fails closed.
+
+API and browser tests exercise real enrollment, concurrency, challenge replay, expiry, revoked sessions and disable. Browser capture must never include setup secrets or recovery codes. Shared rate-limit tests use two independent service instances on disposable PostgreSQL. Runtime checks reject unsafe production configuration and provide non-sensitive readiness. API response headers prevent caching and framing.
+
+The code is a candidate until exact-head CI succeeds; it is not a penetration test or production deployment. Existing per-project authorization remains organization-scoped by design; finer project membership restrictions require a separately agreed access policy.
+
+## Operational reads and functional follow-through
+
+Tenant-scoped project existence checks no longer load entire task/sprint collections; project summary uses grouped counts; portfolio metrics project only required fields. Additive indexes support existing scoped ordering and review/notification queries. These changes reduce read amplification but do not establish a production throughput or latency SLA. High-volume server pagination is still a future coordinated API/UI change.
+
+Returned charter and leave revisions now serialize on the original request row and permit a single successor, preserving the original review and comments. The review detail displays the successor link and prevents stale revision forms from resubmitting. Legacy duplicates are preserved rather than rewritten; a cancelled successor is not silently reusable. API tests cover simultaneous submissions and correct linkage. Other workflow policy and cross-device draft persistence require separately defined product acceptance criteria.
+
+The verification workflow additionally rehearses a disposable PostgreSQL backup/restore and compares every public table digest, constraints and indexes. See [release and recovery runbook](../operations/release-and-recovery-runbook.md).

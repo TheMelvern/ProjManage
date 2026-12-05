@@ -131,7 +131,6 @@ export class OperationProposalsController {
     if (!req.principal.permissions.includes(makerPermission[kind])) throw new ForbiddenException('Maker permissions required');
     if (input.revisesRequestId) {
       if (kind !== 'PROJECT_CREATE') throw new BadRequestException('This request type does not support revisions');
-      await assertReturnedRequest(this.prisma, req.principal, input.revisesRequestId, kind);
     }
     if (input.setup && kind !== 'PROJECT_CREATE') throw new BadRequestException('Project setup is only available for a new project');
     const setup = input.setup ? await projectSetup(this.prisma, req.principal.organizationId, input.setup, input.values.deliveryMethod) : undefined;
@@ -228,6 +227,7 @@ export class OperationProposalsController {
       }))
     })) : null;
     const review = await this.prisma.$transaction(async tx => {
+      if(input.revisesRequestId && kind==='PROJECT_CREATE') await assertReturnedRequest(tx,req.principal,input.revisesRequestId,kind);
       const created = await tx.reviewRequest.create({
         data: {
           organizationId: req.principal.organizationId, makerId: req.principal.userId,

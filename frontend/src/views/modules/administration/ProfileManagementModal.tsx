@@ -4,6 +4,7 @@ import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
 import { applyAppearance, saveAppearance, APPEARANCE_MODES, ACCENT_COLORS } from '../../../utils/appearance';
 import './ProfileManagementModal.css';
+import { MfaSettings } from './MfaSettings';
 
 export interface Profile {
   id?: string; name?: string; email?: string; avatarDataUrl?: string; organization?: string; role?: string; roleName?: string; permissions?: string[];
@@ -61,6 +62,7 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [appearance, setAppearance] = useState(defaults);
+  const [recoveryPending,setRecoveryPending]=useState(false);
   const appearanceDirty = appearance.themeMode !== savedAppearance.current.themeMode || appearance.accentColor !== savedAppearance.current.accentColor;
   const initials = (name || profile.email || 'PM').split(/[\s@.]+/).slice(0, 2).map(part => part.slice(0, 1).toUpperCase()).join('');
 
@@ -90,7 +92,7 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
   }, []);
 
   function close() {
-    if (!pending.current) onClose();
+    if (!pending.current&&!recoveryPending) onClose();
   }
 
   function handleKey(event: KeyboardEvent<HTMLDivElement>) {
@@ -203,7 +205,7 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
             <h2 id="profile-modal-heading">Profile management</h2>
             <p>Manage your account information and credentials.</p></div>
         </div>
-        <button type="button" className="close-modal" aria-label="Close profile management" disabled={busy} onClick={close}>
+        <button type="button" className="close-modal" aria-label="Close profile management" disabled={busy||recoveryPending} onClick={close}>
           <Icon name="close" />
         </button>
       </header>
@@ -212,7 +214,7 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
         {notice && <p className="profile-message success" role="status">{notice}</p>}
         {loading ? <p role="status">Loading profile…</p> : <>
           <div className="work-actions profile-navigation" role="group" aria-label="Account settings section">
-            {sections.map(item => <button key={item} type="button" className="pmo-control quiet" aria-pressed={section === item} disabled={busy} onClick={() => setSection(item)}>{item}</button>)}
+            {sections.map(item => <button key={item} type="button" className="pmo-control quiet" aria-pressed={section === item} disabled={busy||recoveryPending} onClick={() => setSection(item)}>{item}</button>)}
           </div>
           <section hidden={section !== "Profile"} className="profile-section avatar-section">
             <div className="section-heading"><h3>Profile photo</h3><p>Use a square, clear photo for your workspace identity.</p></div>
@@ -255,7 +257,7 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
             </fieldset>
             <p className="profile-hint">Changes preview instantly. Save to keep them on your account.</p>
           </section>
-          <form hidden={section !== "Security"} id="change-password-form" className="profile-section" onSubmit={changePassword}>
+          <form hidden={section !== "Security"||recoveryPending} id="change-password-form" className="profile-section" onSubmit={changePassword}>
             <div className="section-heading"><h3>Change password</h3><p>For security, changing your password signs out other sessions and this device.</p></div>
             <label htmlFor="profile-current-password">Current password</label>
             <input id="profile-current-password" value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} type="password" autoComplete="current-password" required />
@@ -264,11 +266,12 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
             <label htmlFor="profile-confirm-password">Confirm new password</label>
             <input id="profile-confirm-password" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} type="password" autoComplete="new-password" minLength={12} maxLength={128} required />
           </form>
+          {section==="Security"&&<MfaSettings busy={busy} perform={perform} onRecoveryPending={setRecoveryPending} onSecurityChanged={onPasswordChanged}/>}
         </>}
       </div>
       <footer className="profile-foot">
-        <button type="button" className="pmo-control quiet" disabled={busy} onClick={close}>Close</button>
-        {!loading && (section === "Profile" ?
+        <button type="button" className="pmo-control quiet" disabled={busy||recoveryPending} onClick={close}>Close</button>
+        {!loading&&!recoveryPending && (section === "Profile" ?
           <button type="submit" form="save-profile-form" className="pmo-control primary" disabled={busy || name.trim().length < 2 || name.trim() === profile.name}>Save changes</button>
           : section === "Appearance" ? <button type="button" className="pmo-control primary" disabled={busy || !appearanceDirty} onClick={saveAppearancePreferences}>Save appearance</button>
           : <button type="submit" form="change-password-form" className="pmo-control primary" disabled={busy || !currentPassword || newPassword.length<12 || !confirmPassword}>Update password</button>

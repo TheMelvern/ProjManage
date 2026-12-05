@@ -83,6 +83,7 @@ jobs:
       BOOTSTRAP_ADMIN_EMAIL: admin@pmo.test
       BOOTSTRAP_ADMIN_PASSWORD: local-test-password-12345
       NODE_ENV: test
+      MFA_ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
       RESEND_API_KEY: ci-mock-only-key
       MAIL_FROM: pmo@ci.invalid
       MAIL_API_URL: http://127.0.0.1:39222/emails
@@ -109,6 +110,11 @@ jobs:
           node dist/main.js > /tmp/pmo-api.log 2>&1 &
           node test/integration.mjs
           node test/integrity.mjs
+          node test/security.mjs
+      - name: Rehearse PostgreSQL backup and restore in disposable CI
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: bash scripts/ci-restore-drill.sh
 
   browser-engine:
     runs-on: ubuntu-latest
@@ -140,6 +146,7 @@ jobs:
       BOOTSTRAP_ADMIN_EMAIL: admin@pmo.test
       BOOTSTRAP_ADMIN_PASSWORD: local-test-password-12345
       NODE_ENV: test
+      MFA_ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
       RESEND_API_KEY: ci-mock-only-key
       MAIL_FROM: pmo@ci.invalid
       MAIL_API_URL: http://127.0.0.1:39222/emails
@@ -204,6 +211,14 @@ jobs:
         env:
           PMO_TEST_BROWSER: ${{ matrix.browser }}
         run: node e2e/route-compliance.mjs
+      - name: Seed dedicated authenticator browser fixture
+        working-directory: backend
+        run: node test/seed-mfa-browser.mjs
+      - name: Authenticator lifecycle in actual browser engine
+        working-directory: frontend
+        env:
+          PMO_TEST_BROWSER: ${{ matrix.browser }}
+        run: node e2e/mfa-flow.mjs
       - name: Prepare per-engine evidence
         if: always() && !cancelled()
         working-directory: frontend

@@ -5,7 +5,7 @@ import { lookupRole, membershipPermissions, unassignedRole } from './role-permis
 import type { Request } from 'express';
 
 export interface AuthenticatedRequest extends Request {
-  principal: { userId: string; organizationId: string; role: string; roleName: string; permissions: string[] };
+  principal: { userId: string; organizationId: string; role: string; roleName: string; permissions: string[]; sessionVersion: number };
 }
 
 @Injectable()
@@ -31,7 +31,7 @@ export class AuthGuard implements CanActivate {
         : await lookupRole(this.prisma, membership.organizationId, membership.role);
       if (!role || ('suspended' in role && role.suspended)) throw new Error('Role unavailable');
       req.principal = {
-        userId: claims.sub, organizationId: membership.organizationId, role: membership.role,
+        userId: claims.sub, organizationId: membership.organizationId, role: membership.role, sessionVersion: user.sessionVersion,
         roleName: role.name, permissions: membershipPermissions(role.permissions, membership.permissionOverride),
       };
       return true;

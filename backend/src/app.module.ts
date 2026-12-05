@@ -23,6 +23,7 @@ import { NotificationsController } from './notifications.controller';
 import { ProfileController } from './profile.controller';
 import { EmailService } from './email.service';
 import { EmailTokenService } from './email-token.service';
+import { MfaService } from './mfa.service';
 
 @Module({
   imports: [
@@ -32,12 +33,12 @@ import { EmailTokenService } from './email-token.service';
       useFactory: (config: ConfigService) => {
         const secret = config.get<string>('JWT_SECRET');
         if (!secret || secret.length < 32) throw new Error('JWT_SECRET must have at least 32 characters');
-        return { secret, signOptions: { issuer: 'pmo-portal-local', audience: 'pmo-api' },
-          verifyOptions: { issuer: 'pmo-portal-local', audience: 'pmo-api' } };
+        return { secret, signOptions: { issuer: 'pmo-portal-local', audience: 'pmo-api', algorithm:'HS256' as const },
+          verifyOptions: { issuer: 'pmo-portal-local', audience: 'pmo-api', algorithms:['HS256'] as ['HS256'] } };
       }
     })
   ],
   controllers: [HealthController, AuthController, ProjectsController, CapacityController, DeliveryAnalyticsController, TasksController, ReportsController, RaidController, TimesheetsController, RegistrationController, ReviewsController, ClaimsController, LeaveController, ParametersController, AdministrationController, OperationProposalsController, NotificationsController, ProfileController],
-  providers: [PrismaService, ProjectsService, AuthService, AuthGuard, ThrottleService, EmailService, EmailTokenService]
+  providers: [PrismaService, ProjectsService, AuthService, AuthGuard, ThrottleService, EmailService, EmailTokenService, MfaService]
 })
 export class AppModule {}

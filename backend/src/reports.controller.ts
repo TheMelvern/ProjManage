@@ -30,7 +30,10 @@ export class ReportsController {
     requireReadAccess(req, 'portfolio.view', 'reports.view');
     const projects = await this.prisma.project.findMany({
       where: { organizationId: req.principal.organizationId },
-      include: { tasks: true, risks: true, issues: true, actions: true }, orderBy: { name: 'asc' }
+      select: { id: true, name: true, client: true, status: true, health: true,
+        tasks: { select: { status: true, dueDate: true } }, risks: { select: { status: true, severity: true } },
+        issues: { select: { status: true } }, actions: { select: { status: true, dueDate: true } }
+      }, orderBy: { name: 'asc' }
     });
     const parameter = await this.prisma.organizationParameter.findUnique({
       where: { organizationId_key: { organizationId: req.principal.organizationId,

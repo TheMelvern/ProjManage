@@ -279,6 +279,29 @@ try{
     assert.equal(after.sessionVersion,before.sessionVersion);
     assert.equal(await db.membership.count({where:{userId:before.id}}),membershipCount);
   });
+  await test('Returned project charters permit only one successor under concurrent submission',async()=>{
+    const body={kind:'PROJECT_CREATE',values:{name:'Revision charter',deliveryMethod:'KANBAN'},summary:'Revision charter'};
+    const original=(await req('POST','/reviews/operations',admin,body,201)).data;
+    await req('POST','/reviews/'+original.id+'/decision',checker,{decision:'RETURNED',comment:'Revise charter'},201);
+    const attempts=await Promise.all([0,1].map(i=>req('POST','/reviews/operations',admin,{...body,values:{...body.values,name:'Revision charter '+i},revisesRequestId:original.id})));
+    assert.deepEqual(attempts.map(a=>a.status).sort(),[201,409]);
+    const successor=attempts.find(a=>a.status===201).data;
+    const listed=(await req('GET','/reviews?module=projects&id='+original.id,admin,undefined,200)).data;
+    assert.equal(listed[0].revisedByRequestId,successor.id);
+    assert.equal(listed[0].status,'RETURNED');
+    await req('POST','/reviews/operations',admin,{...body,revisesRequestId:original.id},409);
+  });
+  await test('Returned leave requests permit only one successor even across different dates',async()=>{
+    const d=weekday(2035,0,0), a=weekday(2035,0,1), b=weekday(2035,0,2);
+    const body={type:'UNPAID',startDate:d,endDate:d,dayType:'FULL',reason:'Revision test'};
+    const original=(await req('POST','/leave',member,body,201)).data;
+    await req('POST','/reviews/'+original.id+'/decision',checker,{decision:'RETURNED',comment:'Revise leave dates'},201);
+    const attempts=await Promise.all([a,b].map(day=>req('POST','/leave',member,{...body,startDate:day,endDate:day,revisesRequestId:original.id})));
+    assert.deepEqual(attempts.map(r=>r.status).sort(),[201,409]);
+    const successor=attempts.find(r=>r.status===201).data;
+    const listed=(await req('GET','/reviews?module=leave&id='+original.id,member,undefined,200)).data;
+    assert.equal(listed[0].revisedByRequestId,successor.id);
+  });
   // Check persisted invariants after the full existing API lifecycle and the new regressions.
   await test('Database invariant: task references stay within their project and form an acyclic graph',async()=>{
     const tasks=await db.task.findMany({select:{id:true,projectId:true,parentId:true,dependsOnId:true,startDate:true,dueDate:true}});
