@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, Prisma } from '@prisma/client';
 import bcryptjs from 'bcryptjs';
 import { createServer } from 'node:http';
 
@@ -189,6 +189,24 @@ try {
   const project=projects.find(x=>x.name==='Approved Project '+suffix);
   assert.ok(project,'Project not effective after approval');
   await request('GET','/projects/'+project.id,outsider,undefined,404);
+  // Explicit read revocations apply server-side, including direct API access.
+  const membershipKey={organizationId_userId:{organizationId:organization.id,userId:memberUser.id}};
+  await db.membership.update({where:membershipKey,data:{permissionOverride:['timesheets.submit']}});
+  try {
+    for(const path of ['/projects','/projects/summary','/projects/'+project.id,'/projects/'+project.id+'/tasks',
+      '/projects/'+project.id+'/raid','/reports/portfolio','/reports/published','/reports/projects/'+project.id])
+      await request('GET',path,member,undefined,403);
+    const options=(await request('GET','/projects/options',member,undefined,200)).data;
+    assert.ok(options.some(item=>item.id===project.id));
+    assert.ok(options.every(item=>Object.keys(item).sort().join(',')==='id,name'));
+    await request('GET','/projects/'+project.id+'/timesheets',member,undefined,200);
+    await db.membership.update({where:membershipKey,data:{permissionOverride:['raid.view','portfolio.view']}});
+    await request('GET','/projects/'+project.id+'/raid',member,undefined,200);
+    await request('GET','/reports/portfolio',member,undefined,200);
+    await request('GET','/projects/'+project.id,member,undefined,403);
+    await request('GET','/reports/projects/'+project.id,member,undefined,403);
+  } finally { await db.membership.update({where:membershipKey,data:{permissionOverride:Prisma.DbNull}}); }
+  await request('GET','/projects/'+project.id,member,undefined,200);
   await request('POST','/projects/'+project.id+'/tasks',maker,{title:'Bypass task'},403);
 
   // Charter approval materializes real epics and stories, including an unsized backlog story.
@@ -219,6 +237,7 @@ try {
   assert.equal(replanned.storyPoints,0);
   const sprintOp = (kind,values) => ({kind,projectId:agileProject.id,summary:'Manage integration sprint',values});
   await request('POST','/reviews/operations',maker,sprintOp('SPRINT_CREATE',{name:'Bad dates',startDate:'2026-12-20',dueDate:'2026-12-04'}),400);
+  await request('POST','/reviews/operations',maker,sprintOp('SPRINT_CREATE',{name:'Invalid date',startDate:'2026-99-01'}),400);
   await request('POST','/reviews/operations',maker,sprintOp('SPRINT_COMPLETE',{sprintNumber:2}),409);
   await request('POST','/reviews/operations',maker,sprintOp('TASK_CREATE',{title:'Invalid sprint story',itemType:'STORY',sprintNumber:99}),400);
   const editSprint=await proposal(maker,'SPRINT_EDIT',agileProject.id,{sprintNumber:2,name:'Verification sprint',startDate:'2026-12-04',dueDate:'2026-12-17'},'Schedule verification sprint');
@@ -310,6 +329,24 @@ try {
   assert.equal((await request('GET','/projects/'+project.id,maker,undefined,200)).data.status,'PLANNING');
   await approve(checker,statusReview.id);
   assert.equal((await request('GET','/projects/'+project.id,maker,undefined,200)).data.status,'ACTIVE');
+
+  // Two distinct amendments with the same source version cannot both be applied.
+  const raceA=(await request('POST','/reviews/projects',maker,{projectId:project.id,description:'Concurrent A',summary:'Concurrent amendment A'},201)).data;
+  const raceB=(await request('POST','/reviews/projects',maker,{projectId:project.id,description:'Concurrent B',summary:'Concurrent amendment B'},201)).data;
+  const results=await Promise.all([raceA,raceB].map(review=>request('POST','/reviews/'+review.id+'/decision',checker,{decision:'APPROVED'})));
+  assert.deepEqual(results.map(result=>result.status).sort((a,b)=>a-b),[201,409]);
+  const winner=results.findIndex(result=>result.status===201);
+  assert.equal((await request('GET','/projects/'+project.id,maker,undefined,200)).data.description,winner===0?'Concurrent A':'Concurrent B');
+  const loser=[raceA,raceB][1-winner];
+  assert.equal((await db.reviewRequest.findUnique({where:{id:loser.id}})).status,'PENDING');
+
+  // A large but valid charter remains bounded by domain constraints, not the ordinary 100 KB parser.
+  const largeCharter={kind:'PROJECT_CREATE',summary:'Verify larger valid project charter',values:{name:'Larger charter '+suffix,deliveryMethod:'KANBAN',planningApproach:'FLEXIBLE'},
+    setup:{team:[],timeline:[],sprints:[],backlog:Array.from({length:100},(_,i)=>({id:randomUUID(),itemType:'STORY',title:'Large charter story '+i,description:'測'.repeat(500),priority:'MEDIUM',parentId:null,storyPoints:null,sprintNumber:null}))}};
+  assert.ok(Buffer.byteLength(JSON.stringify(largeCharter))>100*1024);
+  const largeReview=(await request('POST','/reviews/operations',maker,largeCharter,201)).data;
+  await request('POST','/reviews/'+largeReview.id+'/decision',checker,{decision:'REJECTED'},201);
+  assert.ok(!(await request('GET','/projects',maker,undefined,200)).data.some(item=>item.name===largeCharter.values.name));
 
   // Task lifecycle, versioned updates and progress.
   const t=await proposal(maker,'TASK_CREATE',project.id,{title:'Create migration plan'},'Create approved task');
