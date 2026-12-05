@@ -339,7 +339,7 @@ try {
   const datedCommitment=hybridDetail.tasks.find(item=>item.title==='Release milestone');
   const capacityPath='/projects/'+hybridProject.id+'/capacity?week=2026-12-16';
   await request('GET',capacityPath,member,undefined,403);
-  await request('GET',capacityPath,outsider,undefined,404);
+  await request('GET',capacityPath,outsider,undefined,403);
   await request('GET','/projects/'+hybridProject.id+'/capacity?week=2026-99-01',maker,undefined,400);
   await request('POST','/reviews/operations',maker,{kind:'TASK_UPDATE',projectId:hybridProject.id,targetId:datedCommitment.id,summary:'Invalid external assignee',values:{assigneeId:outsiderUser.id}},400);
   const assign=await proposal(maker,'TASK_UPDATE',hybridProject.id,{assigneeId:memberUser.id,plannedHours:24,startDate:'2026-12-14',dueDate:'2026-12-18'},'Allocate dated work',datedCommitment.id);
