@@ -139,7 +139,7 @@
 #app .pmo-astryx-control:has(> button[role=combobox][aria-expanded=true]) {
   border-color:var(--pmo-accent);background:var(--pmo-selection-fill);
 }
-#app .pmo-astryx-control:has(> [aria-invalid=true]) {border-color:var(--pmo-danger);}
+#app .pmo-astryx-control:has(> :is(input,button[role=combobox])[aria-invalid=true]) {border-color:var(--pmo-danger);}
 #app .pmo-astryx-control > :is(input,button[role=combobox]):focus {outline:none;box-shadow:none;}
 #app .pmo-astryx-control:has(> :is(input,button[role=combobox]):not(:disabled):focus) {
   border-color:var(--pmo-focus-color);outline:var(--pmo-field-ring-width) solid var(--pmo-focus-color);outline-offset:0;box-shadow:none;
