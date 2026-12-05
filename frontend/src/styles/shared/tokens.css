@@ -27,6 +27,9 @@
   --pmo-radius-status:4px; --pmo-radius-control:8px; --pmo-radius-card:12px; --pmo-radius-dialog:16px;
   --pmo-control-compact:32px; --pmo-control-medium:36px; --pmo-control-size:44px;
   --pmo-action-radius:var(--pmo-radius-control);
+  --pmo-field-height:var(--pmo-control-size); --pmo-field-padding:8px 12px;
+  --pmo-field-ring-width:1px; --pmo-keyboard-ring-width:2px; --pmo-keyboard-ring-offset:2px;
+  --pmo-control-motion:140ms ease;
   --pmo-overlay-shadow:0 24px 70px rgb(15 23 42 / 18%);
 }
 :root {

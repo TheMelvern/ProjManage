@@ -90,3 +90,39 @@
 :root { --pmo-info:#315fad; --pmo-warning:#a66012; }
 :root[data-theme=dark] { --pmo-danger:#f39bac; --pmo-success:#8bd6af; --pmo-info:#9db9ee; --pmo-warning:#f0c17e; }
 @media (prefers-color-scheme:dark) { :root[data-theme=system] { --pmo-danger:#f39bac; --pmo-success:#8bd6af; --pmo-info:#9db9ee; --pmo-warning:#f0c17e; } }
+
+/* Interaction and semantic state colours are derived from the active theme, not individual pages. */
+:root {
+  --pmo-hover-fill:color-mix(in srgb,var(--pmo-text) 5%,var(--pmo-surface));
+  --pmo-hover-border:color-mix(in srgb,var(--pmo-text) 26%,var(--pmo-border));
+  --pmo-selection-fill:color-mix(in srgb,var(--pmo-accent) 11%,var(--pmo-surface));
+  --pmo-selection-strong:color-mix(in srgb,var(--pmo-accent) 17%,var(--pmo-surface));
+  --pmo-focus-color:var(--pmo-accent);
+  --pmo-disabled-fill:var(--pmo-surface-alt);
+  --pmo-success-soft:color-mix(in srgb,var(--pmo-success) 11%,var(--pmo-surface));
+  --pmo-success-border:color-mix(in srgb,var(--pmo-success) 32%,var(--pmo-border));
+  --pmo-warning-soft:color-mix(in srgb,var(--pmo-warning) 11%,var(--pmo-surface));
+  --pmo-warning-border:color-mix(in srgb,var(--pmo-warning) 32%,var(--pmo-border));
+  --pmo-danger-soft:color-mix(in srgb,var(--pmo-danger) 11%,var(--pmo-surface));
+  --pmo-danger-border:color-mix(in srgb,var(--pmo-danger) 32%,var(--pmo-border));
+  --pmo-info-soft:color-mix(in srgb,var(--pmo-info) 11%,var(--pmo-surface));
+  --pmo-info-border:color-mix(in srgb,var(--pmo-info) 32%,var(--pmo-border));
+  --pmo-on-danger:#fff;
+  --pmo-on-success:#fff;
+  --pmo-on-warning:#fff;
+  --pmo-on-info:#fff;
+  --pmo-violet:#6549a4;
+  --pmo-on-violet:#fff;
+  --pmo-violet-soft:color-mix(in srgb,var(--pmo-violet) 11%,var(--pmo-surface));
+  --pmo-scrim:rgb(12 18 29 / 56%);
+}
+:root[data-theme=dark] {
+  --pmo-on-danger:#101115;--pmo-on-success:#101115;--pmo-on-warning:#101115;--pmo-on-info:#101115;
+  --pmo-violet:#bfaee6;--pmo-on-violet:#101115;
+}
+@media(prefers-color-scheme:dark) {
+  :root[data-theme=system] {
+    --pmo-on-danger:#101115;--pmo-on-success:#101115;--pmo-on-warning:#101115;--pmo-on-info:#101115;
+    --pmo-violet:#bfaee6;--pmo-on-violet:#101115;
+  }
+}

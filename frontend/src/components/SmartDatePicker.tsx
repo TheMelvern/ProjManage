@@ -108,8 +108,12 @@ export function SmartDatePicker({ modelValue = '', id, ariaLabel, min, max, disa
     close();
   }
 
+  useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
+
   return (
-    <div ref={root} className={disabled ? 'date-select disabled' : 'date-select'} onKeyDown={event => {
+    <div ref={root} className={disabled ? 'date-select disabled' : 'date-select'} onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }} onKeyDown={event => {
       if (!open || event.key !== 'Escape') return;
       event.preventDefault();
       event.stopPropagation();
