@@ -3,7 +3,7 @@ import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
 const frontend=process.env.PMO_TEST_FRONTEND_URL||'http://localhost:5174';
 const browser=await chromium.launch({headless:true});
-const context=await browser.newContext({viewport:{width:1440,height:900}});
+const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
 const page=await context.newPage();
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 const appearance=()=>page.locator('html').evaluate(el=>({theme:el.dataset.theme,accent:el.dataset.accent}));
@@ -81,4 +81,4 @@ try{
   await apply(initial.theme,initial.accent);
   assert.deepEqual(errors,[]);
   console.log('UI reference: all twelve accent/theme pairs, focus transfer, selection, modal dismissal, tablet/mobile/narrow and system mode checks passed.');
-}finally{await browser.close();}
+}catch(error){await page.screenshot({path:'test-results/design-system-failure.png',fullPage:true,animations:'disabled'}).catch(()=>{});throw error;}finally{await browser.close();}
