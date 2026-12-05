@@ -36,10 +36,11 @@ interface Entry { id: string; workDate: string; hours: number; userName?: string
 interface Props {
   projectId: string;
   viewQuery?: string;
+  workItemQuery?: string;
   onlyOverdue: boolean;
   create: boolean;
   link: (path: string) => string;
-  patchQuery: (query: { view?: string; work?: string | undefined }) => void;
+  patchQuery: (query: { view?: string; work?: string | undefined; workItem?: string | undefined }) => void;
 }
 const pretty = (value: string) => value.replaceAll('_', ' ').toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase());
 const statusOptions = statuses.map(value => ({ value, label: pretty(value) }));
@@ -107,7 +108,7 @@ function WorkFields({ draft, tasks, selected, update, agile, sprints }: {
   </div>;
 }
 
-export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, patchQuery }: Props) {
+export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, create, link, patchQuery }: Props) {
   const { permissions } = usePortalProfile();
   const can = (key: string) => permissions?.includes(key) ?? true;
   const [project, setProject] = useState<Project | null>(null);
@@ -188,6 +189,25 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
   },[]);
 
   useEffect(() => { if (create) setShowCreate(true); }, [create, projectId]);
+
+  const openedLink = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!workItemQuery) { openedLink.current = undefined; return; }
+    if (!project || loading || openedLink.current === workItemQuery) return;
+    const task = tasks.find(item => item.id === workItemQuery);
+    openedLink.current = workItemQuery;
+    if (task) {
+      setSelected(task);
+      setDetail(taskDraft(task));
+      setError('');
+      setNotice('');
+    } else setNotice('This work item is not available in the current project.');
+  }, [workItemQuery, project, tasks, loading]);
+
+  function closeDetails() {
+    setSelected(null);
+    if (workItemQuery) patchQuery({ workItem: undefined });
+  }
 
   function openDetails(task: Task) {
     if (task.id === 'project-charter') return;
@@ -430,8 +450,8 @@ export function ProjectHub({ projectId, viewQuery, onlyOverdue, create, link, pa
       </section>}
       {selected && <PremiumComposeDialog open title={selected.title}
         eyebrow={pretty(selected.itemType || 'TASK') + ' · ' + pretty(selected.priority || 'MEDIUM')}
-        error={error} onClose={() => { if (!busy) setSelected(null); }} footer={<>
-          <ActionButton disabled={busy} onClick={() => setSelected(null)}>Cancel</ActionButton>
+        error={error} onClose={() => { if (!busy) closeDetails(); }} footer={<>
+          <ActionButton disabled={busy} onClick={closeDetails}>Cancel</ActionButton>
           <ActionButton variant="primary" disabled={busy || !can('tasks.update') || detail.title.trim().length < 2} onClick={saveDetails}>{busy ? 'Submitting…' : 'Submit changes for approval'}</ActionButton>
         </>}>
         {notice && <p role="status" className="alert">{notice}</p>}

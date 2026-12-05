@@ -18,6 +18,24 @@ export class ProjectsService {
     }) };
   }
 
+  async search(organizationId: string, query: string) {
+    // Prisma contains maps to LIKE; escape wildcard characters for literal search.
+    const contains = query.replace(/[\\%_]/g, character => '\\' + character);
+    const match = { contains, mode: 'insensitive' as const };
+    const [projects, tasks] = await Promise.all([
+      this.prisma.project.findMany({
+        where: { organizationId, OR: [{ name: match }, { client: match }] },
+        select: { id: true, name: true }, orderBy: [{ name: 'asc' }, { id: 'asc' }], take: 8
+      }),
+      this.prisma.task.findMany({
+        where: { project: { organizationId }, title: match },
+        select: { id: true, title: true, itemType: true, project: { select: { id: true, name: true } } },
+        orderBy: [{ title: 'asc' }, { id: 'asc' }], take: 8
+      })
+    ]);
+    return { success: true, data: { projects, tasks } };
+  }
+
   async list(organizationId: string) {
     const projects = await this.prisma.project.findMany({
       where: { organizationId },

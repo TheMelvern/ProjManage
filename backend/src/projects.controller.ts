@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, ForbiddenException, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, ForbiddenException, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { IsEnum, IsOptional, IsString, MinLength } from 'class-validator';
 import { HealthStatus, ProjectStatus } from '@prisma/client';
 import { ProjectsService } from './projects.service';
@@ -45,6 +45,14 @@ export class ProjectsController {
   summary(@Req() req: AuthenticatedRequest) {
     requireReadAccess(req, 'projects.view', 'portfolio.view');
     return this.projects.summary(req.principal.organizationId);
+  }
+
+  @Get('search')
+  search(@Req() req: AuthenticatedRequest, @Query('q') query: unknown) {
+    requireReadAccess(req, 'projects.view');
+    if (typeof query !== 'string' || query.trim().length < 2 || query.trim().length > 100)
+      throw new BadRequestException('Search must contain 2 to 100 characters');
+    return this.projects.search(req.principal.organizationId, query.trim());
   }
 
   @Get(':id')

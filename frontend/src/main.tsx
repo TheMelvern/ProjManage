@@ -96,7 +96,7 @@ function ProjectHubRoute() {
   const { id = '' } = useParams();
   const { pathname, search } = useLocation();
   const query = new URLSearchParams(search);
-  return <ProjectHub key={id} projectId={id} viewQuery={query.get('view') ?? undefined}
+  return <ProjectHub key={id} projectId={id} viewQuery={query.get('view') ?? undefined} workItemQuery={query.get('workItem') ?? undefined}
     onlyOverdue={query.get('work') === 'overdue'} create={query.get('create') === '1'} link={link}
     patchQuery={updates => {
       for (const [key, value] of Object.entries(updates)) {

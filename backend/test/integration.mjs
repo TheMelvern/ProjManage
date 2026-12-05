@@ -189,6 +189,12 @@ try {
   const project=projects.find(x=>x.name==='Approved Project '+suffix);
   assert.ok(project,'Project not effective after approval');
   await request('GET','/projects/'+project.id,outsider,undefined,404);
+  const searchPath='/projects/search?q='+encodeURIComponent(project.name);
+  assert.ok((await request('GET',searchPath,maker,undefined,200)).data.projects.some(item=>item.id===project.id));
+  assert.deepEqual((await request('GET',searchPath,outsider,undefined,200)).data,{projects:[],tasks:[]});
+  assert.deepEqual((await request('GET','/projects/search?q=%25%25',maker,undefined,200)).data,{projects:[],tasks:[]});
+  await request('GET','/projects/search?q=x',maker,undefined,400);
+  await request('GET','/projects/search?q=x',null,undefined,401);
   // Explicit read revocations apply server-side, including direct API access.
   const membershipKey={organizationId_userId:{organizationId:organization.id,userId:memberUser.id}};
   await db.membership.update({where:membershipKey,data:{permissionOverride:['timesheets.submit']}});
@@ -196,6 +202,7 @@ try {
     for(const path of ['/projects','/projects/summary','/projects/'+project.id,'/projects/'+project.id+'/tasks',
       '/projects/'+project.id+'/raid','/reports/portfolio','/reports/published','/reports/projects/'+project.id])
       await request('GET',path,member,undefined,403);
+    await request('GET',searchPath,member,undefined,403);
     const options=(await request('GET','/projects/options',member,undefined,200)).data;
     assert.ok(options.some(item=>item.id===project.id));
     assert.ok(options.every(item=>Object.keys(item).sort().join(',')==='id,name'));

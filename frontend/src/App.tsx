@@ -200,7 +200,7 @@ function WorkspaceShell() {
   const pageLabel = navigationGroups.flatMap(group => group.items).find(item => active(item.to))?.label
     ?? (route.pathname.startsWith('/admin/approvals') ? 'Admin approvals' : route.pathname.startsWith('/notifications') ? 'Notifications' : route.pathname === '/demo' ? 'Workspace guide' : 'Workspace');
   const filteredGroups = navigationGroups.map(group=>({...group,items:group.items.filter(item=>matches(group.title+' '+item.label,searchTerm))})).filter(group=>group.items.length);
-  const search = <WorkspaceSearch query={searchTerm} onChange={setSearchTerm} />;
+  const search = <WorkspaceSearch query={searchTerm} onChange={setSearchTerm} canSearchProjects={profile.permissions?.includes('projects.view') === true} link={link} onNavigate={() => { setSearchTerm(''); closeNavigation(); }} />;
 
   return <div className={compact ? 'app-shell navigation-drawer' : collapsed ? 'app-shell sidebar-collapsed' : 'app-shell'} onClick={followLink}>
     <aside id="workspace-navigation" ref={sidebar} inert={compact && !menuOpen}

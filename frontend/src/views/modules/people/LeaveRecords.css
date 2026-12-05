@@ -7,7 +7,7 @@
 .ledger-panel{min-width:0;background:var(--pmo-panel);border:1px solid var(--pmo-border);border-radius:20px;margin-block-start:18px}
 .ledger-panel-heading{padding:18px 20px}
 .ledger-panel-heading h2{display:flex;align-items:center;gap:8px}
-.ledger-actions,.ledger-filters{display:flex;align-items:end;flex-wrap:wrap;gap:8px 12px}
+.ledger-actions,.ledger-filters{display:flex;min-inline-size:0;align-items:end;flex-wrap:wrap;gap:8px 12px}
 .ledger-actions .refresh-ledger{background:transparent}
 .ledger-filters{padding:12px 20px;background:var(--pmo-surface-alt);border-block:1px solid var(--pmo-border)}
 .ledger-filters label{display:grid;gap:4px;font-size:12px;font-weight:650}
@@ -32,7 +32,10 @@
 .ledger-row-actions details { margin-block-start: 5px; cursor: pointer; }
 .ledger-row-actions details p { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media(max-width:600px){
-  .ledger-scroll table { min-width:0; }
+  .ledger-scroll table { min-width:0; max-inline-size:100%; table-layout:fixed; }
+  .ledger-panel-heading > *, .ledger-actions > *, .ledger-filters > *, .ledger-row-actions { min-inline-size:0; max-inline-size:100%; }
+  .ledger-scroll :is(td,th), .ledger-panel-heading { overflow-wrap:anywhere; }
+  .ledger-scroll .record-state { white-space:normal; }
   .ledger-scroll thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   .ledger-scroll :is(tbody,tr) { display:block; }
   .ledger-scroll tr { padding:12px 14px; border-block-start:1px solid var(--pmo-border); }

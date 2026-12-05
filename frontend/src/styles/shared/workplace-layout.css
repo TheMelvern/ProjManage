@@ -705,3 +705,28 @@
     font-size: 16px;
   }
 }
+
+/* Authorized global search: keep the results inside the mobile navigation drawer. */
+.workspace-search-results h3 { margin: 8px 9px 3px; font-size: var(--pmo-type-caption); font-weight: 600; color: var(--pmo-muted); }
+.workspace-search-results a > span { min-width: 0; }
+.workspace-search-results a small { display: block; margin-top: 2px; overflow-wrap: anywhere; }
+.workspace-search-results a:focus-visible { outline: 2px solid var(--pmo-accent); outline-offset: -2px; }
+.app-shell.navigation-drawer .app-sidebar .workspace-search { flex: none; margin: 0 10px 8px; }
+.app-shell.navigation-drawer .app-sidebar .workspace-search-results { inset-inline: 0; width: 100%; min-width: 0; max-height: min(440px,55vh); }
+
+@media (max-width: 600px) {
+  /* A column-direction wrapping flex header can place a full-width action in a second column. */
+  .app-shell .app-content main.leave-screen.operational-page > .operational-heading {
+    display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch;
+    justify-content: stretch; min-width: 0; max-width: 100%;
+  }
+  .app-shell .app-content main.leave-screen.operational-page > .operational-heading > * {
+    min-inline-size: 0; max-inline-size: 100%;
+  }
+  .app-shell .app-content main.leave-screen.operational-page > .operational-heading > .pmo-control {
+    inline-size: 100%; white-space: normal;
+  }
+  .app-shell .app-content .leave-screen > .summary > section + section {
+    border-inline-start: 0; border-block-start: 1px solid var(--pmo-border);
+  }
+}
