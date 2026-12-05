@@ -13,7 +13,7 @@ const requested=process.env.PMO_UI_BASE;
 const base=requested&&!/^0+$/.test(requested)?requested:git('rev-parse','HEAD^').trim();
 assert.match(base,/^[a-f0-9]{40}$/i,'Design check requires an exact base commit SHA');
 git('cat-file','-e',base+'^{commit}');
-const files=git('diff','--name-only','--diff-filter=ACMR',base,'HEAD','--','frontend/src').trim().split('\n').filter(path=>path.endsWith('.css'));
+const files=git('ls-files','--','frontend/src').trim().split('\n').filter(path=>path.endsWith('.css'));
 const foundation=new Set(['frontend/src/styles/shared/tokens.css','frontend/src/styles/shared/themes.css']);
 const focusOwner='frontend/src/styles/shared/field-controls.css';
 const raw=/(?:#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(|\b(?:white|black)\b)/i;
@@ -33,11 +33,10 @@ function violations(path,source){
 }
 let failed=false;
 for(const path of files){
-  let prior='';try{prior=git('show',base+':'+path);}catch{}
-  const old=violations(path,prior),next=violations(path,read(path));
+  const next=violations(path,read(path));
   for(const [key,count] of next){
-    if(count>(old.get(key)??0)){console.error(path+': new visual literal or competing focus override: '+key);failed=true;}
+    if(count>0){console.error(path+': visual literal or competing focus override: '+key);failed=true;}
   }
 }
 assert.ok(!failed,'Use shared visual tokens and the canonical focus rules.');
-console.log('UI contract change gate passed for '+files.length+' changed CSS files. Existing legacy rules still require remediation and browser verification.');
+console.log('UI contract inventory gate passed for '+files.length+' tracked CSS files. Browser verification remains required.');
