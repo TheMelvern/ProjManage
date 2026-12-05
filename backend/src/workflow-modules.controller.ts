@@ -89,7 +89,7 @@ export class ClaimsController {
 }
 
 class ParameterDto {
-  @IsIn(['timezone', 'currency', 'dateFormat', 'fiscalYearStart', 'leaveApprovalSlaDays', 'leaveAnnualEntitlement', 'leaveMedicalEntitlement', 'leavePublicHolidays', 'claimCurrency', 'claimMaximum', 'riskEscalationThreshold', 'sessionTimeoutMinutes'])
+  @IsIn(['timezone', 'currency', 'dateFormat', 'fiscalYearStart', 'leaveApprovalSlaDays', 'leaveAnnualEntitlement', 'leaveMedicalEntitlement', 'leavePublicHolidays', 'claimCurrency', 'claimMaximum', 'riskEscalationThreshold', 'sessionTimeoutMinutes', 'weeklyCapacityHours', 'deliveryApprovalSlaDays'])
   key!: string;
   @IsString() @MinLength(1) @MaxLength(2000) value!: string;
   @IsOptional() @IsString() @MaxLength(400) summary?: string;
@@ -310,6 +310,8 @@ export class ParametersController {
       try { new Intl.DateTimeFormat('en', { timeZone: value }); }
       catch { throw new BadRequestException('Enter a valid IANA time zone'); }
     }
+    if(body.key==='weeklyCapacityHours'&&(!/^\d{1,2}(?:\.\d{1,2})?$/.test(value)||Number(value)<5||Number(value)>80||!Number.isInteger(Number(value)*4)))throw new BadRequestException('Weekly capacity must be 5 to 80 hours in quarter-hour increments');
+    if(body.key==='deliveryApprovalSlaDays'&&(!/^\d{1,2}$/.test(value)||Number(value)<1||Number(value)>90))throw new BadRequestException('Delivery approval SLA must be 1 to 90 days');
     if (body.key === 'leavePublicHolidays') parseHolidays(value);
     if (['leaveAnnualEntitlement', 'leaveMedicalEntitlement', 'leaveApprovalSlaDays'].includes(body.key) &&
         (!/^\d{1,3}$/.test(value) || Number(value) > 366)) {

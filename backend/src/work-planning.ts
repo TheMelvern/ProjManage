@@ -10,3 +10,13 @@ export async function validateWorkDates(db:Pick<Prisma.TransactionClient,'task'>
   if(start&&!Number.isFinite(start.getTime())||end&&!Number.isFinite(end.getTime()))throw new BadRequestException('Invalid work item date');
   if(start&&end&&end<start)throw new BadRequestException('Work item due date must be on or after its start');
 }
+
+export async function validateWorkAssignee(db:Pick<Prisma.TransactionClient,'membership'>,project:{organizationId:string;teamPlan:unknown},values:Record<string,unknown>){
+  if(!('assigneeId' in values)||values.assigneeId===null)return;
+  const id=values.assigneeId;
+  const team=Array.isArray(project.teamPlan)?project.teamPlan:[];
+  if(typeof id!=='string'||!team.some(item=>item&&typeof item==='object'&&item.userId===id))
+    throw new BadRequestException('Choose a member of the approved project team');
+  if(!await db.membership.findFirst({where:{organizationId:project.organizationId,userId:id,status:'ACTIVE'},select:{id:true}}))
+    throw new BadRequestException('The project team member is no longer active');
+}

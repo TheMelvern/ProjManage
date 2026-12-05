@@ -315,7 +315,7 @@ try {
   ]) await request('POST','/reviews/operations',maker,{kind:'PROJECT_CREATE',values,summary:'Reject invalid planning approach'},400);
   const hybridValues={name:'Hybrid delivery '+suffix,deliveryMethod:'HYBRID',planningApproach:'SPRINT'};
   const workflowConfig={workTypes:['EPIC','STORY','TASK','MILESTONE'],statusLabels:{TODO:'Ready',IN_PROGRESS:'Building',BLOCKED:'Waiting',DONE:'Accepted'},estimateMode:'HOURS',views:['backlog','queue','board','timeline']};
-  const hybridSetup={team:[],timeline:[{title:'Release milestone',start:'2026-12-10',end:'2026-12-10'}],backlog:[{...unsized,id:randomUUID(),parentId:null,plannedHours:3.25}],sprints:[],workflowConfig};
+  const hybridSetup={team:[{userId:memberUser.id,plannedHours:24,projectRole:'Engineer'}],timeline:[{title:'Release milestone',start:'2026-12-10',end:'2026-12-10'}],backlog:[{...unsized,id:randomUUID(),parentId:null,plannedHours:3.25}],sprints:[],workflowConfig};
   await request('POST','/reviews/operations',maker,{kind:'PROJECT_CREATE',values:hybridValues,summary:'Invalid workflow',setup:{...hybridSetup,workflowConfig:{...workflowConfig,statusLabels:{TODO:'Ready',IN_PROGRESS:'Ready',BLOCKED:'Waiting',DONE:'Accepted'}}}},400);
   const hybridProposal=(await request('POST','/reviews/operations',maker,{kind:'PROJECT_CREATE',values:hybridValues,summary:'Create hybrid delivery charter',setup:hybridSetup},201)).data;
   assert.ok(!(await request('GET','/projects',maker,undefined,200)).data.some(item=>item.name===hybridValues.name));
@@ -337,6 +337,27 @@ try {
   const afterHours=(await request('GET','/projects/'+hybridProject.id,maker,undefined,200)).data;
   assert.equal(afterHours.tasks.find(item=>item.id===hybridStory.id).plannedHours,4.5);
   const datedCommitment=hybridDetail.tasks.find(item=>item.title==='Release milestone');
+  const capacityPath='/projects/'+hybridProject.id+'/capacity?week=2026-12-16';
+  await request('GET',capacityPath,member,undefined,403);
+  await request('GET',capacityPath,outsider,undefined,403);
+  await request('GET','/projects/'+hybridProject.id+'/capacity?week=2026-99-01',maker,undefined,400);
+  await request('POST','/reviews/operations',maker,{kind:'TASK_UPDATE',projectId:hybridProject.id,targetId:datedCommitment.id,summary:'Invalid external assignee',values:{assigneeId:outsiderUser.id}},400);
+  const assign=await proposal(maker,'TASK_UPDATE',hybridProject.id,{assigneeId:memberUser.id,plannedHours:24,startDate:'2026-12-14',dueDate:'2026-12-18'},'Allocate dated work',datedCommitment.id);
+  const other=await proposal(maker,'TASK_CREATE',hybridProject.id,{title:'Another dated work item',itemType:'TASK',assigneeId:memberUser.id,plannedHours:8,startDate:'2026-12-14',dueDate:'2026-12-18'},'Allocate additional work');
+  assert.equal((await request('GET',capacityPath,maker,undefined,200)).data.rows[0].plannedProjectHours,0);
+  await approve(checker,assign.id);await approve(checker,other.id);
+  const assignedStory=await proposal(maker,'TASK_UPDATE',hybridProject.id,{assigneeId:memberUser.id},'Assign undated story',hybridStory.id);
+  await approve(checker,assignedStory.id);
+  const capacity=(await request('GET',capacityPath,maker,undefined,200)).data;
+  assert.equal(capacity.weekStart,'2026-12-14');assert.equal(capacity.rows[0].availableHours,40);
+  assert.equal(capacity.rows[0].plannedProjectHours,32);
+  assert.equal(capacity.rows[0].remainingPlannedHours,8);
+  assert.equal(capacity.rows[0].unscheduledProjectHours,4.5);
+  const otherProject=await db.project.create({data:{organizationId:organization.id,name:'Other capacity project '+suffix,status:'ACTIVE'}});
+  await db.task.create({data:{projectId:otherProject.id,title:'Other work',assigneeId:memberUser.id,plannedHours:12,startDate:new Date('2026-12-14'),dueDate:new Date('2026-12-18')}});
+  const crossCapacity=(await request('GET',capacityPath,maker,undefined,200)).data.rows[0];
+  assert.equal(crossCapacity.plannedOtherHours,12);
+  assert.equal(crossCapacity.remainingPlannedHours,-4);
   await request('POST','/reviews/operations',maker,{kind:'TASK_UPDATE',projectId:hybridProject.id,targetId:datedCommitment.id,summary:'Invalid partial date',values:{dueDate:'2026-12-09'}},400);
   await request('POST','/reviews/operations',maker,{kind:'TASK_UPDATE',projectId:hybridProject.id,targetId:hybridStory.id,summary:'Invalid rank',values:{queueRank:0}},400);
   const rankReview=await proposal(maker,'TASK_UPDATE',hybridProject.id,{queueRank:10},'Rank hybrid story',hybridStory.id);
@@ -433,6 +454,8 @@ try {
   },'Submit 7.5 hours of project effort');
   await request('POST','/reviews/'+time.id+'/decision',member,{decision:'APPROVED'},403);
   await approve(checker,time.id);
+  const timeCapacity=(await request('GET','/projects/'+hybridProject.id+'/capacity?week=2026-10-15',maker,undefined,200)).data.rows[0];
+  assert.equal(timeCapacity.approvedHours,7.5);assert.equal(timeCapacity.approvedProjectHours,0);
   const logged=(await request('GET','/projects/'+project.id+'/timesheets',member,undefined,200)).data;
   assert.ok(logged.some(e=>Number(e.hours)===7.5));
 
@@ -476,6 +499,8 @@ try {
   await approve(checker,afternoon.id);
   const halfBal=(await request('GET','/leave/balances',member,undefined,200)).data;
   assert.equal(halfBal.used.ANNUAL,beforeBalance.used.ANNUAL+3);
+  const leaveAdjusted=(await request('GET',capacityPath,maker,undefined,200)).data.rows[0];
+  assert.equal(leaveAdjusted.leaveHours,24);assert.equal(leaveAdjusted.availableHours,16);assert.equal(leaveAdjusted.remainingPlannedHours,-28);
 
   // Cancellation is maker-only, only before approval, and must not spend leave balance.
   const cancelling = (await request('POST','/leave',member,{

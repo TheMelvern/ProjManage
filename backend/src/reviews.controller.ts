@@ -1,4 +1,4 @@
-import { validateWorkDates } from './work-planning';
+import { validateWorkDates, validateWorkAssignee } from './work-planning';
 import { planningApproaches, projectPlanningApproach } from './planning-approach';
 import {randomUUID} from 'crypto';
 import { applySprint, numberedSprint, validateSprint } from './project-sprints';
@@ -269,6 +269,7 @@ export class ReviewsController {
             }
             await checkAgileWorkChange(tx,project!,values,review.kind === 'TASK_UPDATE' ? targetId : undefined);
             await validateWorkDates(tx,projectId,values,review.kind==='TASK_UPDATE'?targetId:undefined);
+            await validateWorkAssignee(tx,project!,values);
             // Recheck relationships at approval time, not just when proposed.
             const refs = [str('parentId'), str('dependsOnId')].filter((v): v is string => !!v);
             if (refs.length) {
@@ -295,7 +296,7 @@ export class ReviewsController {
           }
           if (review.kind.startsWith('SPRINT_')) await applySprint(tx,project!,review.kind,values,payload.previousSprint);
           else if (review.kind === 'TASK_CREATE') {
-            await tx.task.create({ data: { projectId, ...storyPlan, queueRank, title: str('title')!,
+            await tx.task.create({ data: { projectId, ...storyPlan, queueRank, assigneeId:str('assigneeId'), title: str('title')!,
               description: str('description'), dueDate: date('dueDate'), startDate: date('startDate'),
               itemType: str('itemType') || 'TASK', priority: str('priority') || 'MEDIUM', phase: str('phase'),
               parentId: str('parentId'), dependsOnId: str('dependsOnId') } });
@@ -306,7 +307,7 @@ export class ReviewsController {
               title: str('title'), description: values.description === null ? null : str('description'),
               dueDate: values.dueDate === null ? null : date('dueDate'), startDate: values.startDate === null ? null : date('startDate'),
               ...(str('itemType') && str('itemType') !== 'STORY' ? {storyPoints:null,sprintNumber:null,plannedHours:str('itemType')==='EPIC'?null:storyPlan.plannedHours} : storyPlan),
-              queueRank, itemType: str('itemType'), priority: str('priority'), phase: values.phase === null ? null : str('phase'),
+              queueRank, assigneeId:values.assigneeId===null?null:str('assigneeId'), itemType: str('itemType'), priority: str('priority'), phase: values.phase === null ? null : str('phase'),
               parentId: values.parentId === null ? null : str('parentId'),
               dependsOnId: values.dependsOnId === null ? null : str('dependsOnId'), status: str('status') as any
             } });
