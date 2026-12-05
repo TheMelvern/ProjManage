@@ -226,14 +226,22 @@ try {
     await html.evaluate((el,values)=>{el.dataset.accent=values.accent;el.dataset.theme=values.theme;},{accent,theme});
     await priority.click();
     const dropdownRing=await focusRing(priority);
+    assert.equal(await page.getByRole('listbox',{name:'Project priority'}).locator('[aria-selected=true] .smart-check').count(),1,'Selected option has one check mark');
     assert.deepEqual(dropdownRing.slice(0,2),['solid','1px']);
     outlines.push(dropdownRing[2]);
     await priority.press('Escape');
     await projectName.focus();
     assert.deepEqual(await focusRing(projectName),dropdownRing,'Text input should use the dropdown focus ring');
     await plannedStart.click();
-    assert.deepEqual(await focusRing(plannedStart),dropdownRing,'Open calendar should keep the same focus ring');
+    const calendar=page.getByRole('dialog',{name:'Planned start date'});
+    await calendar.waitFor();
+    assert.equal(await plannedStart.getAttribute('aria-expanded'),'true');
+    assert.equal(await plannedStart.evaluate(el=>el===document.activeElement),false,'Calendar moves focus to a date');
+    assert.equal((await focusRing(plannedStart))[0],'none','Expanded trigger does not retain focus when a date has focus');
     await page.keyboard.press('Escape');
+    assert.deepEqual(await focusRing(plannedStart),dropdownRing,'Closing calendar restores the common field ring');
+    await initialNext.focus();
+    assert.equal((await focusRing(plannedStart))[0],'none','Blur clears field focus');
   }
   assert.notEqual(outlines[0],outlines[1],'The focus ring should change with appearance');
   await html.evaluate((el,values)=>{el.dataset.accent=values.accent;el.dataset.theme=values.theme;},appearance);
@@ -589,6 +597,7 @@ try {
   await projectResult.waitFor();
   await workspaceSearch.press('ArrowDown');
   assert.equal(await projectResult.evaluate(el=>el===document.activeElement),true,'Keyboard search should focus the first result');
+  assert.equal(await workspaceSearch.locator('..').evaluate(el=>getComputedStyle(el).outlineStyle),'none','Search input wrapper loses focus when result receives focus');
   await projectResult.press('Enter');
   await agilePage.getByRole('heading',{name:'Browser Agile Charter'}).waitFor();
   await workspaceSearch.fill('Verify an email address');

@@ -16,12 +16,18 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - name: Enforce UI design contract on changed styles
+        env:
+          PMO_UI_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node scripts/check-ui-contract.mjs
       - run: npm run typecheck
       - run: npm run build
 
@@ -169,6 +175,7 @@ jobs:
       - name: Browser lifecycle
         working-directory: frontend
         run: |
+          node e2e/design-system.mjs
           node e2e/smoke.mjs
           node e2e/auth-flow.mjs
       - name: Upload visual verification captures
