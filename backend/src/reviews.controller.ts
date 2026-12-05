@@ -126,8 +126,19 @@ export class ReviewsController {
     });
     const names = new Map(users.map(u => [u.id, u.name]));
     const settings=new Map((await this.prisma.organizationParameter.findMany({where:{organizationId:req.principal.organizationId,key:{in:['leaveApprovalSlaDays','deliveryApprovalSlaDays']}}})).map(row=>[row.key,row.value]));
+    const returned = requests.filter(r=>r.status==='RETURNED' && (r.kind==='PROJECT_CREATE'||r.kind==='LEAVE_REQUEST'));
+    const successors = returned.length ? await this.prisma.reviewRequest.findMany({
+      where:{organizationId:req.principal.organizationId, OR:returned.map(r=>({makerId:r.makerId,kind:r.kind,payload:{path:['revisesRequestId'],equals:r.id}}))},
+      select:{id:true,payload:true},orderBy:[{createdAt:'asc'},{id:'asc'}]
+    }) : [];
+    const revisions = new Map<string,string>();
+    for(const successor of successors){
+      const original=(successor.payload as Prisma.JsonObject)?.revisesRequestId;
+      if(typeof original==='string'&&!revisions.has(original))revisions.set(original,successor.id);
+    }
     const now=new Date();
     return { success: true, data: requests.map(r => ({
+      revisedByRequestId: revisions.get(r.id)||null,
       ...safeRequest(r),
       ...approvalSla(r.kind,r.createdAt,r.status,settings,now),
       approvalPath: reviewApprovalPath(r.kind, r.id, (r.payload as Prisma.JsonObject)?.key),

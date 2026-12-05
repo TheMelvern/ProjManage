@@ -25,6 +25,7 @@ interface Member { id:string; name:string; department?:string; status:string }
 interface ProjectError { message: string; items?: string[]; title?: string }
 const blank = { workflowConfig:undefined as WorkflowConfig|undefined, planningApproach:'' as PlanningApproach|'', backlog: [] as AgileItem[], sprints: undefined as Sprint[] | undefined, legacyTimeline:false, team: [] as TeamAllocation[], timeline: [] as TimelineItem[], priority:'MEDIUM', status:'PLANNING', name: '', country: '', client: '', reference: '', description: '', method: 'KANBAN', startDate: '', endDate: '' };
 interface Revision {
+  revisedByRequestId?: string | null;
   id: string;
   kind: string;
   status: string;
@@ -145,7 +146,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
         const { data } = await api.get<{ data: Revision[] }>('/reviews', { params: { module: 'projects', id: revise }, signal });
         if (signal.aborted) return;
         const userId = JSON.parse(localStorage.getItem('user') || '{}').id;
-        const request = data.data.find(item => item.kind === 'PROJECT_CREATE' && item.status === 'RETURNED' && item.makerId === userId);
+        const request = data.data.find(item => item.kind === 'PROJECT_CREATE' && item.status === 'RETURNED' && !item.revisedByRequestId && item.makerId === userId);
         const values = request?.proposed?.values;
         if (!request || !values) throw new Error('The returned charter could not be loaded.');
         const description = values.description || '';
