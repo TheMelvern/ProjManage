@@ -51,6 +51,12 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm audit --omit=dev --audit-level=high
+      - name: Fail on all frontend development and production advisories
+        run: npm audit --audit-level=low
+      - name: Fail on all backend development and production advisories
+        working-directory: backend
+        run: npm audit --audit-level=low
+
 
   backend-smoke:
     runs-on: ubuntu-latest
@@ -97,6 +103,7 @@ jobs:
         run: |
           rm -rf node_modules/.prisma/client
           npm run build
+          node --test test/unit/tooling.test.mjs
       - name: Verify authenticated organization-scoped API
         run: |
           node dist/main.js > /tmp/pmo-api.log 2>&1 &
@@ -167,13 +174,12 @@ jobs:
         working-directory: frontend
         run: |
           npm ci
-          npm install --no-save --no-audit --no-fund playwright
           npx playwright install --with-deps chromium ${{ matrix.browser }}
-          npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund axe-core@4.10.3
       - name: Launch frontend
         working-directory: frontend
         run: |
-          nohup npm run dev -- --host 127.0.0.1 >/tmp/pmo-vite-browser.log 2>&1 &
+          npm run build
+          nohup npm run preview -- --host 127.0.0.1 --port 5174 --strictPort >/tmp/pmo-vite-browser.log 2>&1 &
       - name: Wait for services
         run: |
           for i in $(seq 1 40); do
@@ -228,6 +234,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -263,7 +270,6 @@ jobs:
         working-directory: frontend
         run: |
           npm ci
-          npm install --no-save --no-audit --no-fund playwright
           npx playwright install --with-deps chromium
       - name: Locate passing visual baseline for exact PR base
         id: visual-base
@@ -276,8 +282,29 @@ jobs:
               owner:context.repo.owner,repo:context.repo.repo,workflow_id:'verify.yml',
               branch:base.ref,event:'push',status:'success',head_sha:base.sha,per_page:100
             });
-            const run=data.workflow_runs.find(r=>r.head_sha===base.sha&&r.conclusion==='success');
-            if(!run){core.setFailed('No passing main visual baseline for '+base.sha);return;}
+            let run=data.workflow_runs.find(r=>r.head_sha===base.sha&&r.conclusion==='success');
+            if(!run){
+              // A post-merge browser failure must not make its own corrective PR
+              // impossible to validate. Permit only a fully verified merged PR
+              // whose Git tree is byte-for-byte identical to the exact base.
+              const params={owner:context.repo.owner,repo:context.repo.repo};
+              const {data:baseCommit}=await github.rest.git.getCommit({...params,commit_sha:base.sha});
+              const {data:pulls}=await github.rest.repos.listPullRequestsAssociatedWithCommit({...params,commit_sha:base.sha});
+              for(const pull of pulls.filter(p=>p.merged_at&&p.merge_commit_sha===base.sha)){
+                const {data:candidate}=await github.rest.git.getCommit({...params,commit_sha:pull.head.sha});
+                if(candidate.tree.sha!==baseCommit.tree.sha)continue;
+                const {data:runs}=await github.rest.actions.listWorkflowRuns({...params,workflow_id:'verify.yml',event:'pull_request',status:'success',head_sha:pull.head.sha,per_page:100});
+                for(const candidateRun of runs.workflow_runs.filter(r=>r.head_sha===pull.head.sha&&r.conclusion==='success')){
+                  const {data:checks}=await github.rest.actions.listJobsForWorkflowRun({...params,run_id:candidateRun.id,per_page:100});
+                  if(checks.jobs.length!==7||checks.jobs.some(j=>j.status!=='completed'||j.conclusion!=='success'))continue;
+                  run=candidateRun;
+                  core.info('Using identical-tree verified merged PR #'+pull.number+' baseline: '+pull.head.sha);
+                  break;
+                }
+                if(run)break;
+              }
+            }
+            if(!run){core.setFailed('No passing exact-tree visual baseline for '+base.sha);return;}
             core.setOutput('run-id',String(run.id));
             core.info('Comparing against '+base.sha+' / run '+run.id);
       - name: Download exact-base visual artifacts

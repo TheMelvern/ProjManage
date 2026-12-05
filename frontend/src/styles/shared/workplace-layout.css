@@ -584,6 +584,8 @@
 .account-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .account-identity { display: grid; flex: 1; min-width: 0; text-align: start; }
 .account-identity > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.account-identity strong { color:var(--pmo-text); transition:none; }
+.app-shell .sidebar-bottom .account-trigger[aria-expanded=true] .account-identity strong { color:var(--pmo-accent-ink); }
 .account-identity small { color: var(--pmo-muted); font-size: 11px; }
 .account-options { position: absolute; z-index: 55; inset: auto 0 100%; padding: 4px; border: 1px solid var(--workspace-line); border-radius: 8px; background: var(--pmo-surface); box-shadow: var(--pmo-overlay-shadow); }
 .app-shell.sidebar-collapsed:not(.navigation-drawer) { --workspace-sidebar: 58px; }
