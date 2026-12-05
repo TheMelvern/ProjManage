@@ -42,6 +42,7 @@ export const workplaceGroups: WorkplaceGroup[] = [
     items: [{ to: '/admin/parameters', label: 'Parameters', icon: 'tune' },
       { to: '/admin/users', label: 'Users', icon: 'groups' },
       { to: '/admin/audit', label: 'Audit & Security', icon: 'shield_lock' },
+      { to: '/admin/design-system', label: 'Design system', icon: 'tune' },
     ]
   }
 ];
@@ -56,7 +57,7 @@ export const workplaceRootLinks: WorkplaceLink[] = [
 const viewPermissions: Record<string, string> = {
   '/workplace': 'home.view', '/my-work': 'mywork.view', '/portfolio': 'portfolio.view',
   '/people/setup': 'hr.view', '/admin/parameters': 'parameters.view', '/admin/users': 'users.view',
-  '/admin/audit': 'audit.view', '/admin/approvals': 'adminreviews.view',
+  '/admin/audit': 'audit.view', '/admin/design-system': 'users.view', '/admin/approvals': 'adminreviews.view',
 };
 export function canViewWorkflow(path: string, permissions?: string[]) {
   const owner = path.match(/^(\/admin\/(?:users|parameters|audit)|\/people\/setup)\/approvals(?:\/|$)/)?.[1];

@@ -240,3 +240,7 @@ Per screen, inspect text and icon alignment, spacing, card boundaries, action hi
 ### Current remediation boundary
 
 This specification establishes the target. Existing CSS includes competing legacy action and focus rules, hardcoded status/permission colours and local control geometry. They must be corrected and verified; this file alone does not change the running UI. In particular, review semantic foreground contrast on tinted surfaces, legacy action mappings, composite field focus ownership, selected dropdown/calendar behaviour, mobile layout and the complete route inventory. Track implementation progress separately from this normative document. Production deployment and live-database changes are outside UI conformance verification.
+
+### Interactive reference
+
+The authenticated `/admin/design-system` route (Users read capability) contains interactive examples of the real shared actions, fields, select, date picker, switch, planning cards, dialog, and table treatment. Examples are synthetic and do not persist records or preferences. Inspect them using the current workspace appearance. The reference is not a substitute for inspecting actual business routes.

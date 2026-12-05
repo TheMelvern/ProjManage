@@ -28,6 +28,7 @@ import { PortfolioOverview } from './views/modules/projects/pmoDashboard/Portfol
 import { MyWork } from './views/modules/MyWork';
 import { DemoJourney } from './views/modules/DemoJourney';
 import { WorkplaceHome } from './views/modules/WorkplaceHome';
+import { DesignSystem } from './views/modules/administration/DesignSystem';
 import { SystemErrorBoundary } from './components/SystemErrorBoundary';
 
 function PublicLayout() {
@@ -158,6 +159,7 @@ const router = createHashRouter([
   ] },
   { element: <App />, errorElement: <SystemErrorBoundary />, children: [
     ...Object.entries(aliases).map(([path, to]) => ({ path, element: <Navigate replace to={to} /> })),
+    { path: '/admin/design-system', element: <DesignSystem /> },
     { path: '/notifications', element: <NotificationRoute /> },
     { path: '/workplace', element: <WorkplaceRoute /> },
     { path: '/my-work', element: <MyWorkRoute /> },
