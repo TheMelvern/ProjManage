@@ -331,8 +331,11 @@ export class AdministrationController {
   async roleProposal(@Req() req: AuthenticatedRequest, @Body() body: MembershipProposalDto) {
     if (!req.principal.permissions.includes('users.edit')) throw new ForbiddenException('User edit permission required');
     if (!Array.isArray(body.permissions)) this.admin(req);
-    const review = await this.prisma.$transaction(tx => this.createAccessReview(tx, req, body));
-    await notifyReviewers(this.prisma, req.principal.organizationId, req.principal.userId, review.summary, 'MEMBERSHIP_UPDATE', review.id);
+    const review = await this.prisma.$transaction(async tx => {
+      const created=await this.createAccessReview(tx,req,body);
+      await notifyReviewers(tx,req.principal.organizationId,req.principal.userId,created.summary,'MEMBERSHIP_UPDATE',created.id);
+      return created;
+    });
     return { success: true, data: { id: review.id, status: review.status } };
   }
 

@@ -1,7 +1,7 @@
 import { approvalSla } from './approval-policy';
 import { validateWorkflowAmendment } from './project-workflow';
 import { captureActiveSprint } from './delivery-metrics';
-import { validateWorkDates, validateWorkAssignee } from './work-planning';
+import { validateWorkDates, validateWorkAssignee, validateWorkRelationshipPair } from './work-planning';
 import { planningApproaches, projectPlanningApproach } from './planning-approach';
 import {randomUUID} from 'crypto';
 import { applySprint, numberedSprint, validateSprint } from './project-sprints';
@@ -153,27 +153,30 @@ export class ReviewsController {
     if (!project) throw new NotFoundException('Project not found');
     if (input.planningApproach !== undefined) projectPlanningApproach(project.deliveryMethod,input.planningApproach);
     const config=input.workflowConfig===undefined?undefined:await validateWorkflowAmendment(this.prisma,project,input.workflowConfig);
-    const change = await this.prisma.reviewRequest.create({
-      data: {
-        organizationId: req.principal.organizationId,
-        makerId: req.principal.userId,
-        kind: 'PROJECT_UPDATE',
-        entityId: project.id,
-        summary: input.summary.trim(),
-        payload: { status: input.status, health: input.health, name: input.name?.trim(),
-          client: input.client, description: input.description,
-          projectId:project.id,
-          ...(input.planningApproach === undefined ? {} : {planningApproach:input.planningApproach}),
-          ...(config===undefined?{}:{workflowConfig:config}),
-          previousStatus: project.status, previousHealth: project.health,
-          previousUpdatedAt: project.updatedAt.toISOString() }
-      }
+    const change = await this.prisma.$transaction(async tx => {
+      const created = await tx.reviewRequest.create({
+        data: {
+          organizationId: req.principal.organizationId,
+          makerId: req.principal.userId,
+          kind: 'PROJECT_UPDATE',
+          entityId: project.id,
+          summary: input.summary.trim(),
+          payload: { status: input.status, health: input.health, name: input.name?.trim(),
+            client: input.client, description: input.description,
+            projectId:project.id,
+            ...(input.planningApproach === undefined ? {} : {planningApproach:input.planningApproach}),
+            ...(config===undefined?{}:{workflowConfig:config}),
+            previousStatus: project.status, previousHealth: project.health,
+            previousUpdatedAt: project.updatedAt.toISOString() }
+        }
+      });
+      await recordActivity(tx, {
+        organizationId: req.principal.organizationId, actorId: req.principal.userId,
+        action: 'REVIEW_SUBMITTED', entityType: 'PROJECT_UPDATE', entityId: created.id
+      });
+      await notifyReviewers(tx, req.principal.organizationId, req.principal.userId, created.summary, 'PROJECT_UPDATE', created.id);
+      return created;
     });
-    await recordActivity(this.prisma, {
-      organizationId: req.principal.organizationId, actorId: req.principal.userId,
-      action: 'REVIEW_SUBMITTED', entityType: 'PROJECT_UPDATE', entityId: change.id
-    });
-    await notifyReviewers(this.prisma, req.principal.organizationId, req.principal.userId, change.summary, 'PROJECT_UPDATE', change.id);
     return { success: true, data: safeRequest(change) };
   }
 
@@ -289,6 +292,7 @@ export class ReviewsController {
             await checkAgileWorkChange(tx,project!,values,review.kind === 'TASK_UPDATE' ? targetId : undefined);
             await validateWorkDates(tx,projectId,values,review.kind==='TASK_UPDATE'?targetId:undefined);
             await validateWorkAssignee(tx,project!,values);
+            await validateWorkRelationshipPair(tx,projectId,values,review.kind==='TASK_UPDATE'?targetId:undefined);
             // Recheck relationships at approval time, not just when proposed.
             const refs = [str('parentId'), str('dependsOnId')].filter((v): v is string => !!v);
             if (refs.length) {

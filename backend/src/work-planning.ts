@@ -20,3 +20,12 @@ export async function validateWorkAssignee(db:Pick<Prisma.TransactionClient,'mem
   if(!await db.membership.findFirst({where:{organizationId:project.organizationId,userId:id,status:'ACTIVE'},select:{id:true}}))
     throw new BadRequestException('The project team member is no longer active');
 }
+
+/** Validate the effective pair, including an unchanged link on a partial amendment. */
+export async function validateWorkRelationshipPair(db:Pick<Prisma.TransactionClient,'task'>,projectId:string,values:Record<string,unknown>,targetId?:string){
+  if(!('parentId' in values)&&!('dependsOnId' in values))return;
+  const current=targetId?await db.task.findFirst({where:{projectId,id:targetId},select:{parentId:true,dependsOnId:true}}):null;
+  const parent='parentId' in values?values.parentId:current?.parentId;
+  const dependency='dependsOnId' in values?values.dependsOnId:current?.dependsOnId;
+  if(parent&&dependency&&parent===dependency)throw new BadRequestException('A parent cannot also be a dependency');
+}

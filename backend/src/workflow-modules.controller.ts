@@ -81,9 +81,9 @@ export class ClaimsController {
       });
       await recordActivity(tx, { organizationId, actorId: userId,
         action: 'REVIEW_SUBMITTED', entityType: created.kind, entityId: created.id });
+      await notifyReviewers(tx, organizationId, userId, 'Expense claim awaiting review', created.kind, created.id);
       return created;
     });
-    await notifyReviewers(this.prisma, organizationId, userId, 'Expense claim awaiting review', request.kind, request.id);
     return { success: true, data: { id: request.id, status: request.status } };
   }
 }
@@ -356,16 +356,19 @@ export class ParametersController {
     const current = await this.prisma.organizationParameter.findUnique({
       where: { organizationId_key: { organizationId: req.principal.organizationId, key: body.key } }
     });
-    const review = await this.prisma.reviewRequest.create({
-      data: { organizationId: req.principal.organizationId, makerId: req.principal.userId,
-        kind: 'PARAMETER_UPDATE', entityId: current?.id, summary,
-        payload: { key: body.key, value, previousValue: current?.value ?? null } }
+    const review = await this.prisma.$transaction(async tx => {
+      const created = await tx.reviewRequest.create({
+        data: { organizationId: req.principal.organizationId, makerId: req.principal.userId,
+          kind: 'PARAMETER_UPDATE', entityId: current?.id, summary,
+          payload: { key: body.key, value, previousValue: current?.value ?? null } }
+      });
+      await recordActivity(tx, {
+        organizationId: req.principal.organizationId, actorId: req.principal.userId,
+        action: 'REVIEW_SUBMITTED', entityType: 'PARAMETER_UPDATE', entityId: created.id
+      });
+      await notifyReviewers(tx, req.principal.organizationId, req.principal.userId, created.summary, 'PARAMETER_UPDATE', created.id, body.key);
+      return created;
     });
-    await recordActivity(this.prisma, {
-      organizationId: req.principal.organizationId, actorId: req.principal.userId,
-      action: 'REVIEW_SUBMITTED', entityType: 'PARAMETER_UPDATE', entityId: review.id
-    });
-    await notifyReviewers(this.prisma, req.principal.organizationId, req.principal.userId, review.summary, 'PARAMETER_UPDATE', review.id, body.key);
     return { success: true, data: { id: review.id, status: review.status } };
   }
 }

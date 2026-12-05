@@ -2,7 +2,7 @@ import { projectPlanningApproach } from './planning-approach';
 import { validateSprint } from './project-sprints';
 import { checkAgileWorkChange, planningNumber, projectSetup } from './project-setup';
 import { plannedEstimate } from './project-workflow';
-import { validateWorkDates, validateWorkAssignee } from './work-planning';
+import { validateWorkDates, validateWorkAssignee, validateWorkRelationshipPair } from './work-planning';
 import { recordActivity } from './portal-activity';
 import { makerPermission } from './role-permissions';
 import { riskThreshold, escalatedRiskCount } from './report-metrics';
@@ -53,6 +53,7 @@ function validateValues(kind: Kind, values: Record<string, unknown>): Record<str
   const keys = Object.keys(values);
   if (keys.some(key => !writable[kind].includes(key))) throw new BadRequestException('Unsupported field in proposed change');
   if (kind === 'REPORT_PUBLISH') return {};
+  if (kind.endsWith('_UPDATE') && !keys.length) throw new BadRequestException('Provide at least one proposed change');
   if (kind.endsWith('_CREATE') && !['TIMESHEET_CREATE'].includes(kind)) {
     if (typeof values.title !== 'string' && typeof values.name !== 'string') {
       throw new BadRequestException('A name or title is required');
@@ -126,6 +127,7 @@ export class OperationProposalsController {
   @Post('operations')
   async submit(@Req() req: AuthenticatedRequest, @Body() input: OperationDto) {
     const { kind } = input;
+    if(input.summary.trim().length<5)throw new BadRequestException('Provide a meaningful change rationale');
     if (!req.principal.permissions.includes(makerPermission[kind])) throw new ForbiddenException('Maker permissions required');
     if (input.revisesRequestId) {
       if (kind !== 'PROJECT_CREATE') throw new BadRequestException('This request type does not support revisions');
@@ -153,6 +155,7 @@ export class OperationProposalsController {
       }
     }
     if (kind === 'TASK_CREATE' || kind === 'TASK_UPDATE') {
+      await validateWorkRelationshipPair(this.prisma,input.projectId!,values,kind==='TASK_UPDATE'?input.targetId:undefined);
       const parentId = values.parentId;
       const dependsOnId = values.dependsOnId;
       if (parentId && dependsOnId && parentId === dependsOnId) throw new BadRequestException('A parent cannot also be a dependency');
@@ -224,22 +227,25 @@ export class OperationProposalsController {
         approvedHours: p.timesheets.reduce((sum,t) => sum + Number(t.hours),0)
       }))
     })) : null;
-    const review = await this.prisma.reviewRequest.create({
-      data: {
-        organizationId: req.principal.organizationId, makerId: req.principal.userId,
-        kind, entityId: input.targetId || input.projectId || null,
-        summary: input.summary.trim(),
-        payload: { projectId: input.projectId || null, targetId: input.targetId || null,
-          ...(setup ? { setup } : {}), ...(previousSprint ? {previousSprint} : {}), values: values as Prisma.InputJsonValue, snapshot, previousUpdatedAt: previousUpdatedAt || null,
-          ...(input.revisesRequestId ? { revisesRequestId: input.revisesRequestId } : {}) }
-      }
+    const review = await this.prisma.$transaction(async tx => {
+      const created = await tx.reviewRequest.create({
+        data: {
+          organizationId: req.principal.organizationId, makerId: req.principal.userId,
+          kind, entityId: input.targetId || input.projectId || null,
+          summary: input.summary.trim(),
+          payload: { projectId: input.projectId || null, targetId: input.targetId || null,
+            ...(setup ? { setup } : {}), ...(previousSprint ? {previousSprint} : {}), values: values as Prisma.InputJsonValue, snapshot, previousUpdatedAt: previousUpdatedAt || null,
+            ...(input.revisesRequestId ? { revisesRequestId: input.revisesRequestId } : {}) }
+        }
+      });
+      await recordActivity(tx, {
+        organizationId: req.principal.organizationId, actorId: req.principal.userId,
+        action: 'REVIEW_SUBMITTED', entityType: kind, entityId: created.id
+      });
+      await notifyReviewers(tx, req.principal.organizationId, req.principal.userId,
+        input.summary, kind, created.id);
+      return created;
     });
-    await recordActivity(this.prisma, {
-      organizationId: req.principal.organizationId, actorId: req.principal.userId,
-      action: 'REVIEW_SUBMITTED', entityType: kind, entityId: review.id
-    });
-    await notifyReviewers(this.prisma, req.principal.organizationId, req.principal.userId,
-      input.summary, kind, review.id);
     return { success: true, data: { id: review.id, kind: review.kind, status: review.status } };
   }
 }

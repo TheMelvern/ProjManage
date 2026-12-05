@@ -74,27 +74,33 @@ export class ProfileController {
   async update(@Req() req: AuthenticatedRequest, @Body() body: UpdateProfileDto) {
     const name = body.name.trim().replace(/\s+/g, ' ');
     if (name.length < 2) throw new BadRequestException('Name must contain at least two characters');
-    const user = await this.prisma.user.update({
-      where: { id: req.principal.userId },
-      data: { name }, select: { id: true, name: true, email: true }
-    });
-    await recordActivity(this.prisma, {
-      organizationId: req.principal.organizationId, actorId: req.principal.userId,
-      action: 'PROFILE_UPDATED', entityType: 'USER', entityId: req.principal.userId
+    const user = await this.prisma.$transaction(async tx => {
+      const created = await tx.created.update({
+        where: { id: req.principal.userId },
+        data: { name }, select: { id: true, name: true, email: true }
+      });
+      await recordActivity(tx, {
+        organizationId: req.principal.organizationId, actorId: req.principal.userId,
+        action: 'PROFILE_UPDATED', entityType: 'USER', entityId: req.principal.userId
+      });
+      return created;
     });
     return { success: true, data: { ...user, role: req.principal.role } };
   }
 
   @Patch('appearance')
   async updateAppearance(@Req() req: AuthenticatedRequest, @Body() body: UpdateAppearanceDto) {
-    const user = await this.prisma.user.update({
-      where: { id: req.principal.userId },
-      data: { themeMode: body.themeMode, accentColor: body.accentColor },
-      select: { themeMode: true, accentColor: true }
-    });
-    await recordActivity(this.prisma, {
-      organizationId: req.principal.organizationId, actorId: req.principal.userId,
-      action: 'APPEARANCE_UPDATED', entityType: 'USER', entityId: req.principal.userId
+    const user = await this.prisma.$transaction(async tx => {
+      const created = await tx.created.update({
+        where: { id: req.principal.userId },
+        data: { themeMode: body.themeMode, accentColor: body.accentColor },
+        select: { themeMode: true, accentColor: true }
+      });
+      await recordActivity(tx, {
+        organizationId: req.principal.organizationId, actorId: req.principal.userId,
+        action: 'APPEARANCE_UPDATED', entityType: 'USER', entityId: req.principal.userId
+      });
+      return created;
     });
     return { success: true, data: user };
   }
@@ -114,10 +120,11 @@ export class ProfileController {
     if(!(match[1]==='png'&&png || match[1]==='jpeg'&&jpg || match[1]==='webp'&&webp)) {
       throw new BadRequestException('Invalid profile image content');
     }
-    const user=await this.prisma.user.update({where:{id:req.principal.userId},
-      data:{avatarDataUrl:body.dataUrl},select:{avatarDataUrl:true}});
-    await recordActivity(this.prisma, {organizationId:req.principal.organizationId,
-      actorId:req.principal.userId,action:'PROFILE_AVATAR_UPDATED',entityType:'USER',entityId:req.principal.userId});
+    const user=await this.prisma.$transaction(async tx=>{
+      const created=await tx.user.update({where:{id:req.principal.userId},data:{avatarDataUrl:body.dataUrl},select:{avatarDataUrl:true}});
+      await recordActivity(tx,{organizationId:req.principal.organizationId,actorId:req.principal.userId,action:'PROFILE_AVATAR_UPDATED',entityType:'USER',entityId:req.principal.userId});
+      return created;
+    });
     return {success:true,data:user};
   }
 
