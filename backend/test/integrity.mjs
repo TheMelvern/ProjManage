@@ -150,6 +150,92 @@ try{
     for(const [key,value] of [['riskEscalationThreshold','INVALID'],['sessionTimeoutMinutes','4'],['sessionTimeoutMinutes','481'],['sessionTimeoutMinutes','not-a-number']])
       await req('POST','/admin/parameters/proposals',admin,{key,value,summary:'Invalid approved policy'},400);
   });
+  await test('Directly assigned independent checkers receive their review notification',async()=>{
+    const direct=await user(org.id,'Direct review member','UNASSIGNED');
+    await db.membership.update({where:{organizationId_userId:{organizationId:org.id,userId:direct.u.id}},data:{permissionOverride:['raid.check']}});
+    const review=(await submit('RISK_CREATE',project.id,{title:'Direct checker notification'})).data;
+    const inbox=(await req('GET','/notifications',direct.token,undefined,200)).data;
+    assert.ok(inbox.items.some(item=>item.link.endsWith('/'+review.id)&&item.kind==='REVIEW_PENDING'),'Authorized direct checker was not notified');
+    await req('POST','/reviews/'+review.id+'/decision',direct.token,{decision:'APPROVED'},201);
+  });
+  await test('User access changes preserve independent administrative governance at submission and approval',async()=>{
+    const people=(await req('GET','/admin/users',admin,undefined,200)).data;
+    const target=people.find(x=>x.userId===c.u.id);
+    assert.ok(target);
+    const keys=(await req('GET','/admin/users/capabilities',admin,undefined,200)).data.filter(x=>x.configurable).map(x=>x.key);
+    const body={membershipId:target.membershipId,permissions:keys.filter(key=>key!=='adminreviews.approve'),previousEffectivePermissions:target.permissions,reason:'Remove approval capability'};
+    await req('POST','/admin/users/proposals',admin,body,409);
+    const third=await user(org.id,'Third admin fixture','ADMIN');
+    const pending=(await req('POST','/admin/users/proposals',admin,body,201)).data;
+    // Intervening approved membership status change is represented by the isolated database fixture.
+    await db.membership.update({where:{organizationId_userId:{organizationId:org.id,userId:third.u.id}},data:{status:'SUSPENDED'}});
+    await decision(pending.id,409);
+    assert.equal((await db.reviewRequest.findUnique({where:{id:pending.id}})).status,'PENDING');
+  });
+  await test('Project amendments reject null required fields and whitespace-only names or reasons',async()=>{
+    for(const input of [{status:null},{health:null},{name:null},{name:'  '},{description:'Valid content',summary:'     '}]){
+      await req('POST','/reviews/projects',admin,{projectId:project.id,summary:'Invalid project amendment',...input},400);
+    }
+    await db.project.update({where:{id:project.id},data:{client:'Old client',description:'Old project description'}});
+    const pending=(await req('POST','/reviews/projects',admin,{projectId:project.id,client:null,description:null,summary:'Clear optional project fields'},201)).data;
+    const before=await db.project.findUnique({where:{id:project.id}});
+    assert.equal(before.client,'Old client');
+    await decision(pending.id,201);
+    const after=await db.project.findUnique({where:{id:project.id}});
+    assert.equal(after.client,null);assert.equal(after.description,null);
+  });
+  await test('Approved escalation policy affects live and immutable published report metrics',async()=>{
+    const reportProject=await db.project.create({data:{organizationId:org.id,name:'Escalation fixture'}});
+    await db.risk.createMany({data:[{projectId:reportProject.id,title:'Medium',severity:'MEDIUM'},{projectId:reportProject.id,title:'High',severity:'HIGH'},{projectId:reportProject.id,title:'Low',severity:'LOW'},{projectId:reportProject.id,title:'Closed critical',severity:'CRITICAL',status:'CLOSED'}]});
+    await param('riskEscalationThreshold','MEDIUM');
+    const live=(await req('GET','/reports/portfolio',admin,undefined,200)).data;
+    assert.equal(live.riskEscalationThreshold,'MEDIUM');
+    const row=live.projects.find(x=>x.id===reportProject.id);
+    assert.equal(row.highRisks,1);assert.equal(row.escalatedRisks,2);
+    const pending=(await submit('REPORT_PUBLISH',undefined,{})).data;
+    await param('riskEscalationThreshold','HIGH');
+    await decision(pending.id,201);
+    const released=(await req('GET','/reports/published',admin,undefined,200)).data.find(x=>x.id===pending.id).snapshot;
+    assert.equal(released.riskEscalationThreshold,'MEDIUM');
+    assert.equal(released.projects.find(x=>x.id===reportProject.id).escalatedRisks,2);
+    const later=(await req('GET','/reports/portfolio',admin,undefined,200)).data;
+    assert.equal(later.projects.find(x=>x.id===reportProject.id).escalatedRisks,1);
+  });
+  await test('Team availability retains half-day sessions and actual working dates',async()=>{
+    const from=weekday(year+1,3);
+    const d=new Date(from);d.setUTCDate(d.getUTCDate()+7);const to=date(d);
+    const holiday=new Date(from);holiday.setUTCDate(holiday.getUTCDate()+1);
+    const holidayDay=date(holiday);
+    await param('leavePublicHolidays',holidayDay);
+    const half=(await req('POST','/leave',member,{type:'UNPAID',startDate:from,endDate:from,dayType:'AM',reason:'Morning appointment'},201)).data;
+    await decision(half.id,201);
+    const other=await user(org.id,'Availability member','MEMBER');
+    const full=(await req('POST','/leave',other.token,{type:'UNPAID',startDate:from,endDate:to,dayType:'FULL',reason:'Planned absence'},201)).data;
+    await decision(full.id,201);
+    const records=(await req('GET','/leave/team',checker,undefined,200)).data;
+    assert.equal(records.find(x=>x.id===half.id).dayType,'AM');
+    assert.deepEqual(records.find(x=>x.id===half.id).workingDates,[from]);
+    const working=records.find(x=>x.id===full.id).workingDates;
+    assert.ok(working.includes(from)&&working.includes(to)&&!working.includes(holidayDay));
+    assert.ok(working.every(day=>![0,6].includes(new Date(day).getUTCDay())));
+  });
+  await test('New passwords cannot be silently truncated by bcrypt',async()=>{
+    const p=await user(org.id,'Password length fixture','MEMBER');
+    const overlong='密'.repeat(25);
+    await req('POST','/profile/change-password',p.token,{currentPassword:pw,newPassword:overlong},400);
+    await req('GET','/profile',p.token,undefined,200);
+  });
+  await test('Concurrent password changes cannot both overwrite the proven current credential',async()=>{
+    const p=await user(org.id,'Password race fixture','MEMBER');
+    const changes=['new-integrity-password-A','new-integrity-password-B'];
+    const results=await Promise.all(changes.map(newPassword=>req('POST','/profile/change-password',p.token,{currentPassword:pw,newPassword})));
+    assert.equal(results.filter(x=>x.status===201).length,1);
+    assert.ok(results.every(x=>[201,401,409].includes(x.status)));
+    const final=await db.user.findUnique({where:{id:p.u.id}});
+    assert.equal(final.sessionVersion,p.u.sessionVersion+1);
+    await req('GET','/profile',p.token,undefined,401);
+    await req('POST','/auth/login',null,{email:p.u.email,password:changes[results.findIndex(x=>x.status===201)]},201);
+  });
 }finally{await db.$disconnect();}
 console.log(JSON.stringify({passed,failures},null,2));
 assert.equal(failures.length,0,'System integrity regressions failed');
