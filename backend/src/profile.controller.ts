@@ -75,7 +75,7 @@ export class ProfileController {
     const name = body.name.trim().replace(/\s+/g, ' ');
     if (name.length < 2) throw new BadRequestException('Name must contain at least two characters');
     const user = await this.prisma.$transaction(async tx => {
-      const created = await tx.created.update({
+      const created = await tx.user.update({
         where: { id: req.principal.userId },
         data: { name }, select: { id: true, name: true, email: true }
       });
@@ -91,7 +91,7 @@ export class ProfileController {
   @Patch('appearance')
   async updateAppearance(@Req() req: AuthenticatedRequest, @Body() body: UpdateAppearanceDto) {
     const user = await this.prisma.$transaction(async tx => {
-      const created = await tx.created.update({
+      const created = await tx.user.update({
         where: { id: req.principal.userId },
         data: { themeMode: body.themeMode, accentColor: body.accentColor },
         select: { themeMode: true, accentColor: true }
