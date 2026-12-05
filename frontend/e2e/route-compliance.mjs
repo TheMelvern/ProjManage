@@ -24,7 +24,10 @@ async function shot(page,name){
   captures.push(file);
 }
 async function open(page,path,authenticated=true){
+  // Reload same-document hash navigation to avoid capturing the previous route or a stale profile/theme.
   await page.goto(frontend+'/#'+path,{waitUntil:'domcontentloaded'});
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForLoadState('networkidle',{timeout:20000});
   await page.locator('main').first().waitFor({state:'visible',timeout:15000});
   if(authenticated){
     await page.locator('.app-content').waitFor({state:'visible'});
@@ -124,6 +127,33 @@ for(const name of selected){
       await shot(page,name+' shell search');
       await page.keyboard.press('Escape');
     },page);
+    for(const theme of ['light','dark'])for(const width of [1440,390]){
+      const scope=name+' real dialogs '+theme+' '+width;
+      await check(scope,async()=>{
+        await page.setViewportSize({width,height:844});
+        await open(page,'/admin/users');await appearance(page,theme,'rose');
+        const edit=page.getByRole('button',{name:/Edit access for/}).first();
+        await edit.click();
+        const access=page.getByRole('dialog',{name:'Edit user access'});
+        await access.waitFor();
+        assert.ok(await access.getByRole('switch').count()>0,'Permission switches missing');
+        await audit(page,scope+' edit access');
+        await access.getByRole('button',{name:'Cancel',exact:true}).click();
+        await access.waitFor({state:'hidden'});
+        await page.getByRole('button',{name:'Add user',exact:true}).click();
+        const add=page.getByRole('dialog',{name:'Add user'});
+        await add.waitFor();
+        await audit(page,scope+' add user');
+        await add.getByRole('button',{name:'Cancel',exact:true}).click();
+        await add.waitFor({state:'hidden'});
+        await open(page,'/leave');await appearance(page,theme,'teal');
+        await page.getByRole('button',{name:'Request leave'}).click();
+        const leave=page.getByRole('dialog',{name:'New leave request'});await leave.waitFor();
+        await audit(page,scope+' leave request');
+        await leave.getByRole('button',{name:'Cancel',exact:true}).click();
+        await leave.waitFor({state:'hidden'});
+      },page);
+    }
     for(const width of [768,390,320])for(const theme of ['light','dark']){
       const scope=name+' drawer '+width+' '+theme;
       await check(scope,async()=>{

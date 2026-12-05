@@ -29,7 +29,7 @@
   gap: 5px;
   padding: clamp(10px, 2vw, 18px);
   border: 1px solid var(--pmo-border);
-  border-radius: 16px;
+  border-radius: var(--pmo-radius-card);
   background: var(--pmo-panel);
   color: var(--pmo-muted);
   text-align: start;
@@ -37,10 +37,10 @@
 }
 .approval-total span { font-size: 13px; }
 .approval-total strong { font-size: var(--pmo-type-metric); line-height: 1.1; }
-.approval-total:hover,
+.approval-total:hover { background: var(--pmo-hover-fill); }
 .approval-total[aria-pressed=true] {
-  background: var(--pmo-accent-soft);
-  border-color: var(--pmo-accent-ink);
+  background: var(--pmo-selection-fill);
+  border-color: var(--pmo-accent);
 }
 .review-card {
   min-width: 0;
@@ -98,4 +98,4 @@
 }
 }
 
-.approval-overdue{color:var(--pmo-danger,#b42318)!important;font-weight:600}
+.approval-overdue{color:var(--pmo-danger-ink)!important;font-weight:600}
