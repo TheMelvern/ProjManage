@@ -104,6 +104,9 @@ jobs:
 
   browser-e2e:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     services:
       postgres:
         image: postgres:16
@@ -183,6 +186,33 @@ jobs:
         if: always() && !cancelled()
         working-directory: frontend
         run: node e2e/route-compliance.mjs
+      - name: Locate passing visual baseline for exact PR base
+        id: visual-base
+        if: always() && !cancelled() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const {base}=context.payload.pull_request;
+            const {data}=await github.rest.actions.listWorkflowRuns({
+              owner:context.repo.owner,repo:context.repo.repo,workflow_id:'verify.yml',
+              branch:base.ref,event:'push',status:'success',head_sha:base.sha,per_page:100
+            });
+            const run=data.workflow_runs.find(r=>r.head_sha===base.sha&&r.conclusion==='success');
+            if(!run){core.setFailed('No passing main visual baseline for '+base.sha);return;}
+            core.setOutput('run-id',String(run.id));
+            core.info('Comparing against '+base.sha+' / run '+run.id);
+      - name: Download exact-base visual artifacts
+        if: always() && !cancelled() && steps.visual-base.outputs.run-id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: pmo-browser-captures
+          path: visual-baseline
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.visual-base.outputs.run-id }}
+      - name: Compare complete matching visual inventory
+        if: always() && !cancelled() && steps.visual-base.outputs.run-id != ''
+        working-directory: frontend
+        run: node scripts/compare-captures.mjs ../visual-baseline test-results test-results/visual-comparison.json
       - name: Upload visual verification captures
         if: always()
         uses: actions/upload-artifact@v4
@@ -191,4 +221,5 @@ jobs:
           path: |
             frontend/test-results/*.png
             frontend/test-results/route-compliance/
+            frontend/test-results/visual-comparison.json
           if-no-files-found: ignore

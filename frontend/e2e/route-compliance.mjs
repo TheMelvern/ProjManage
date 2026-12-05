@@ -74,14 +74,15 @@ for(const name of selected){
     await project.waitFor({state:'visible'});
     const projectPath=(await project.getAttribute('href')).split('#')[1];
     assert.ok(projectPath?.startsWith('/projects/')&&projectPath.endsWith('/workspace'),'Expected seeded workspace link');
+    const stablePath=path=>path.replaceAll(projectPath.split('/')[2],'seed-project');
     const projectRoutes=['info','timesheets','capacity','analytics','timeline','backlog','waterfall'].map(view=>projectPath+'?view='+view);
     const detailRoutes=['projects','raid','timesheets','reports'].map(area=>'/'+area+'/detail?projectId='+projectPath.split('/')[2]);
     for(const path of [...routes,...projectRoutes,...detailRoutes])for(const theme of ['light','dark']){
-      const scope=name+' desktop '+path+' '+theme;
+      const scope=name+' desktop '+stablePath(path)+' '+theme;
       await check(scope,async()=>{await page.setViewportSize({width:1440,height:900});await open(page,path);await appearance(page,theme,'blue');await audit(page,scope);},page);
     }
     for(const path of [...routes,...projectRoutes,...detailRoutes])for(const theme of ['light','dark']){
-      const scope=name+' mobile '+path+' '+theme;
+      const scope=name+' mobile '+stablePath(path)+' '+theme;
       await check(scope,async()=>{await page.setViewportSize({width:390,height:844});await open(page,path);await appearance(page,theme,'blue');await audit(page,scope,{axe:true});},page);
     }
     await page.setViewportSize({width:1440,height:900});
