@@ -2,6 +2,7 @@ import { projectPlanningApproach } from './planning-approach';
 import { validateSprint } from './project-sprints';
 import { checkAgileWorkChange, planningNumber, projectSetup } from './project-setup';
 import { plannedEstimate } from './project-workflow';
+import { validateWorkDates } from './work-planning';
 import { recordActivity } from './portal-activity';
 import { makerPermission } from './role-permissions';
 import { BadRequestException, Body, Controller, ForbiddenException, NotFoundException, Post, Req, UseGuards } from '@nestjs/common';
@@ -31,8 +32,8 @@ class OperationDto {
 const writable: Record<Kind, string[]> = {
   SPRINT_CREATE: ['name','startDate','dueDate'], SPRINT_EDIT:['name','sprintNumber','startDate','dueDate'], SPRINT_START:['sprintNumber'], SPRINT_COMPLETE:['sprintNumber'],
   PROJECT_CREATE: ['status','priority','name','country','client','description','startDate','targetEndDate','deliveryMethod','planningApproach'],
-  TASK_CREATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','storyPoints','sprintNumber','plannedHours'],
-  TASK_UPDATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','storyPoints','sprintNumber','plannedHours','status'],
+  TASK_CREATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','storyPoints','sprintNumber','plannedHours','queueRank'],
+  TASK_UPDATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','storyPoints','sprintNumber','plannedHours','queueRank','status'],
   RISK_CREATE: ['title','description','severity','ownerName','mitigation','targetDate'],
   RISK_UPDATE: ['title','description','severity','ownerName','mitigation','targetDate','status'],
   ISSUE_CREATE: ['title','description','severity','ownerName','resolution','targetDate'],
@@ -58,6 +59,10 @@ function validateValues(kind: Kind, values: Record<string, unknown>): Record<str
   }
   const checked: Record<string, string | number | null> = {};
   for (const [key, value] of Object.entries(values)) {
+    if (key === 'queueRank') {
+      if(value!==null&&(typeof value!=='number'||!Number.isInteger(value)||value<1||value>1000000000)) throw new BadRequestException('Queue rank must be a whole number from 1 to 1000000000');
+      checked[key]=value as number|null;continue;
+    }
     if (key === 'plannedHours') { checked[key]=plannedEstimate(value); continue; }
     if (key === 'storyPoints' || key === 'sprintNumber') {
       checked[key] = planningNumber(key, value);
@@ -141,6 +146,7 @@ export class OperationProposalsController {
           previousSprint = await validateSprint(this.prisma,project,kind,values);
         if (kind === 'TASK_CREATE' || kind === 'TASK_UPDATE')
           await checkAgileWorkChange(this.prisma,project,values,kind === 'TASK_UPDATE' ? input.targetId : undefined);
+        if(kind==='TASK_CREATE'||kind==='TASK_UPDATE') await validateWorkDates(this.prisma,project.id,values,kind==='TASK_UPDATE'?input.targetId:undefined);
       }
     }
     if (kind === 'TASK_CREATE' || kind === 'TASK_UPDATE') {
