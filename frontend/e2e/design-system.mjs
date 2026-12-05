@@ -169,7 +169,7 @@ try{
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'Reflow at a 200% equivalent viewport');
   assert.ok(await longAction.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1),'Long action label remains readable without clipping');
   await prepareReferenceCapture();
-  await main.screenshot({path:'test-results/'+prefix+'design-system-reflow.png',animations:'disabled'});
+  await page.screenshot({path:'test-results/'+prefix+'design-system-reflow.png',fullPage:true,animations:'disabled'});
   await longAction.evaluate((el,label)=>{el.textContent=label;},originalActionLabel);
   await main.getByRole('button',{name:'Open preview dialog',exact:true}).click();
   await dialog.waitFor();
