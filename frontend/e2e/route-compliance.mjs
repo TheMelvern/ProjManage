@@ -14,7 +14,7 @@ const routes=['/workplace','/my-work','/portfolio','/projects','/projects/new','
 const accents=['blue','graphite','purple','teal','green','rose'];
 const selected=process.env.PMO_TEST_BROWSER ? [process.env.PMO_TEST_BROWSER] : Object.keys(engines);
 const slug=s=>s.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'');
-const issues=(scope,detail)=>{findings.push({scope,...detail});console.error(scope,detail.rule||detail.message||'');};
+const issues=(scope,detail)=>{const finding={scope,...detail};findings.push(finding);console.error(JSON.stringify(finding));};
 async function appearance(page,theme,accent){
   await page.evaluate(({theme,accent})=>{const el=document.documentElement;el.dataset.theme=theme;el.dataset.accent=accent;el.style.colorScheme=theme==='system'?'light dark':theme;},{theme,accent});
   // Wait for actual computed colours and paints, not merely attribute mutation.
@@ -268,6 +268,6 @@ for(const name of selected){
   }catch(error){issues(name,{rule:'browser-setup-or-lifecycle',message:String(error)});}
   finally{await browser.close();}
 }
-await writeFile(output+'/report.json',JSON.stringify({browsers:selected,findings,captures},null,2));
+await writeFile(output+'/report-'+selected.join('-')+'.json',JSON.stringify({browsers:selected,findings,captures},null,2));
 console.log('Route compliance: '+captures.length+' screenshots, '+findings.length+' findings');
 assert.equal(findings.length,0,'Route compliance findings remain; inspect report.json and screenshots. Do not merge.');

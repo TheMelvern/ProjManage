@@ -102,8 +102,13 @@ jobs:
           node dist/main.js > /tmp/pmo-api.log 2>&1 &
           node test/integration.mjs
 
-  browser-e2e:
+  browser-engine:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    timeout-minutes: 25
     permissions:
       contents: read
       actions: read
@@ -162,7 +167,7 @@ jobs:
         run: |
           npm ci
           npm install --no-save --no-audit --no-fund playwright
-          npx playwright install --with-deps chromium firefox webkit
+          npx playwright install --with-deps chromium ${{ matrix.browser }}
           npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund axe-core@4.10.3
       - name: Launch frontend
         working-directory: frontend
@@ -182,11 +187,83 @@ jobs:
           node e2e/design-system.mjs
           node e2e/smoke.mjs
           node e2e/auth-flow.mjs
-          node e2e/ui-routes.mjs
+      - name: Full Chromium design-contract matrix
+        if: matrix.browser == 'chromium'
+        working-directory: frontend
+        run: node e2e/ui-routes.mjs
       - name: Route design, shell interaction and accessibility matrix
         if: always() && !cancelled()
         working-directory: frontend
+        env:
+          PMO_TEST_BROWSER: ${{ matrix.browser }}
         run: node e2e/route-compliance.mjs
+      - name: Prepare per-engine evidence
+        if: always() && !cancelled()
+        working-directory: frontend
+        run: |
+          mkdir -p /tmp/pmo-browser-captures/route-compliance
+          if [ -d test-results/route-compliance ]; then
+            cp -a test-results/route-compliance/. /tmp/pmo-browser-captures/route-compliance/
+          fi
+          if [ "${{ matrix.browser }}" = "chromium" ]; then
+            find test-results -maxdepth 1 -name '*.png' -exec cp {} /tmp/pmo-browser-captures/ \;
+            if [ -f test-results/ui-route-audit.json ]; then
+              cp test-results/ui-route-audit.json /tmp/pmo-browser-captures/
+            fi
+          fi
+      - name: Upload engine evidence
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pmo-browser-captures-${{ matrix.browser }}
+          path: /tmp/pmo-browser-captures/
+          if-no-files-found: error
+
+  # Keep the established browser-e2e release gate while running engines independently.
+  browser-e2e:
+    needs: browser-engine
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Download all engine evidence
+        uses: actions/download-artifact@v4
+        with:
+          pattern: pmo-browser-captures-*
+          path: frontend/test-results
+          merge-multiple: true
+      - name: Require three complete engine reports and the Chromium contract report
+        working-directory: frontend
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readFile,access} from 'node:fs/promises';
+          for(const browser of ['chromium','firefox','webkit']){
+            const report=JSON.parse(await readFile('test-results/route-compliance/report-'+browser+'.json','utf8'));
+            assert.deepEqual(report.browsers,[browser],'Missing or wrong engine report');
+            assert.equal(report.findings.length,0,browser+' route findings');
+            assert.ok(report.captures.length>100,browser+' screenshot coverage incomplete');
+            for(const file of report.captures)await access(file);
+          }
+          const contract=JSON.parse(await readFile('test-results/ui-route-audit.json','utf8'));
+          assert.equal(contract.failures.length,0,'Chromium UI contract findings');
+          assert.ok(contract.evidence.length>=1044,'Chromium UI contract coverage regressed');
+          NODE
+      - name: Install screenshot comparison runtime
+        if: always() && !cancelled() && github.event_name == 'pull_request'
+        working-directory: frontend
+        run: |
+          npm ci
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
       - name: Locate passing visual baseline for exact PR base
         id: visual-base
         if: always() && !cancelled() && github.event_name == 'pull_request'
@@ -214,8 +291,8 @@ jobs:
         if: always() && !cancelled() && steps.visual-base.outputs.run-id != ''
         working-directory: frontend
         run: node scripts/compare-captures.mjs ../visual-baseline test-results test-results/visual-comparison.json
-      - name: Upload visual verification captures
-        if: always()
+      - name: Upload unified visual verification captures
+        if: always() && !cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: pmo-browser-captures
@@ -224,4 +301,9 @@ jobs:
             frontend/test-results/ui-route-audit.json
             frontend/test-results/route-compliance/
             frontend/test-results/visual-comparison.json
-          if-no-files-found: ignore
+          if-no-files-found: error
+      - name: Require all browser jobs to have passed
+        if: always() && !cancelled()
+        env:
+          BROWSER_RESULT: ${{ needs.browser-engine.result }}
+        run: test "$BROWSER_RESULT" = success
