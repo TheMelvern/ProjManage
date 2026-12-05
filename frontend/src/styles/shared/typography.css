@@ -109,7 +109,7 @@ button, input, select, textarea { font-family: inherit; }
   font-size: var(--pmo-type-body) !important;
   line-height: 1.65;
 }
-.app-shell-login :is(.auth-form, .account-card form) label {
+.app-shell-login :is(.auth-form, .account-card form, .signup-screen form) label {
   font-size: var(--pmo-type-label) !important;
   font-weight: 700 !important;
 }
@@ -148,7 +148,7 @@ button, input, select, textarea { font-family: inherit; }
 }
 @media (max-width: 600px) {
   .app-shell .app-content main :is(input:not([type=checkbox]):not([type=radio]), select, textarea),
-  .app-shell-login :is(.auth-form-card, .account-card) :is(input:not([type=checkbox]), select, textarea) {
+  .app-shell-login :is(.auth-form-card, .account-card, .signup-screen) :is(input:not([type=checkbox]), select, textarea) {
     font-size: 16px !important;
   }
 }
