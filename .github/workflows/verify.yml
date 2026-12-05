@@ -335,6 +335,7 @@ jobs:
           PMO_TEST_BROWSER: ${{ matrix.browser }}
           PMO_TEST_FRONTEND_URL: http://localhost:5174
           PMO_ASTRYX_MODE: pilot
+          DEBUG: 'pw:browser'
           PMO_ASTRYX_APP_SHA: ${{ env.PMO_ASTRYX_CANDIDATE_SHA }}
         run: node e2e/astryx-pilot.mjs
       - name: Prepare per-engine evidence

@@ -188,6 +188,7 @@ export function PmoAstryxTextInput({
 }: PmoAstryxTextInputProps) {
   const native = { id, placeholder, disabled, required, minLength, maxLength };
   return <TextInput {...props} {...native} size="lg" isDisabled={disabled} isRequired={required}
+    startIcon={props.type === 'search' ? <Icon name="search" /> : undefined}
     containerClassName="pmo-astryx-field" controlClassName="pmo-astryx-control"
     status={error ? { type: 'error', message: error } : undefined} statusVariant="detached" />;
 }

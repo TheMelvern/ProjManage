@@ -19,7 +19,7 @@ const axePath=require.resolve('axe-core/axe.min.js');
 const report={
   schemaVersion:1,browser:engine,mode,appCommit,route:'/projects',
   editPresentation:mode==='baseline'?'inline':'dialog',
-  fixture:{},appearance:[],checks:[],findings:[],captures:[],accessibility:[],
+  fixture:{},appearance:[],checks:[],findings:[],captures:[],accessibility:[],runtimeErrors:[],
   limits:[
     'Scoped pilot evidence for the project directory and its existing quick-view workflow.',
     'Automated accessibility checks and keyboard coverage do not establish full WCAG conformance.',
@@ -27,7 +27,7 @@ const report={
   ]
 };
 let browser,page,currentCheck='setup',projects,target,makerToken,checkerToken;
-const runtimeErrors=[];
+const runtimeErrors=report.runtimeErrors;
 const themes=['light','dark'],accents=['blue','graphite','purple','teal','green','rose'];
 const viewportCases=[
   ...themes.flatMap(theme=>accents.map(accent=>({theme,accent,width:1440,height:900}))),
@@ -61,6 +61,7 @@ async function login(email){
   const signedIn=await context.newPage();
   signedIn.setDefaultTimeout(15000);
   signedIn.on('pageerror',error=>runtimeErrors.push({message:error.message,url:signedIn.url()}));
+  signedIn.on('crash',()=>runtimeErrors.push({event:'crash',check:currentCheck,message:'Browser page crashed',url:signedIn.url()}));
   await signedIn.goto(frontend+'/#/login',{waitUntil:'networkidle'});
   await signedIn.getByPlaceholder('name@company.com').fill(email);
   await signedIn.getByPlaceholder('••••••••').fill(password);
@@ -124,6 +125,14 @@ async function origin(on,{modal=false}={}){
     if(!modal&&document.activeElement instanceof HTMLElement)document.activeElement.blur();
     window.scrollTo({top:0,left:0,behavior:'instant'});
   },modal);
+  if(!modal&&mode==='pilot'){
+    const viewport=on.getByTestId('project-directory-table').getByRole('group',{name:'Active projects',exact:true});
+    if(await viewport.count()){
+      await viewport.evaluate(el=>el.scrollTo({left:0,top:0,behavior:'instant'}));
+      await paint(on);
+      assert.equal(await viewport.evaluate(el=>el.scrollLeft),0,'Resting directory captures reset local horizontal scroll');
+    }
+  }
   await settleAppearance(on);
   await paint(on);
   assert.deepEqual(await on.evaluate(()=>[scrollX,scrollY]),[0,0],'Capture starts at document origin');
@@ -256,6 +265,72 @@ async function nativeDisabled(control,label){
   await control.evaluate(el=>el.focus());
   assert.equal(await control.evaluate(el=>el===document.activeElement),false,label+' cannot take focus');
 }
+async function narrowDirectory(on,width){
+  const viewport=on.getByTestId('project-directory-table').getByRole('group',{name:'Active projects',exact:true});
+  await viewport.waitFor();
+  const geometry=await viewport.evaluate(el=>({width:el.clientWidth,scrollWidth:el.scrollWidth,tabIndex:el.tabIndex}));
+  const overflowing=geometry.scrollWidth>geometry.width+1;
+  if(width<=390)assert.ok(overflowing,'Narrow tables must preserve their columns in a local scroll viewport: '+JSON.stringify(geometry));
+  const buttons=await viewport.getByRole('button',{name:/^Quick view /}).evaluateAll(elements=>elements.map(el=>{
+    const style=getComputedStyle(el),rect=el.getBoundingClientRect();
+    const canvas=document.createElement('canvas'),context=canvas.getContext('2d');
+    context.font=[style.fontStyle,style.fontWeight,style.fontSize,style.fontFamily].join(' ');
+    const wordWidth=Math.max(...el.textContent.trim().split(/\s+/).map(word=>context.measureText(word).width));
+    const horizontal=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight)+parseFloat(style.borderLeftWidth)+parseFloat(style.borderRightWidth);
+    const vertical=parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)+parseFloat(style.borderTopWidth)+parseFloat(style.borderBottomWidth);
+    const lineHeight=parseFloat(style.lineHeight)||parseFloat(style.fontSize)*1.25;
+    return {width:rect.width,height:rect.height,minWordWidth:wordWidth+horizontal,maxTwoLineHeight:2*lineHeight+vertical};
+  }));
+  assert.equal(buttons.length,10,'All ten page actions remain present');
+  for(const button of buttons){
+    assert.ok(button.width+1>=Math.max(44,button.minWordWidth),'Quick view must fit whole words: '+JSON.stringify(button));
+    assert.ok(button.height>=44&&button.height<=Math.max(44,button.maxTwoLineHeight)+1,
+      'Quick view must remain a usable one- or two-line action: '+JSON.stringify(button));
+  }
+  const health=await viewport.locator('[data-state]').evaluateAll(elements=>elements.map(el=>{
+    const cell=el.closest('td,[role=cell]'),rect=el.getBoundingClientRect(),boundary=cell?.getBoundingClientRect();
+    return {text:el.textContent.trim(),client:el.clientWidth,scroll:el.scrollWidth,left:rect.left,right:rect.right,
+      cellLeft:boundary?.left,cellRight:boundary?.right};
+  }));
+  assert.equal(health.length,10,'Health remains present for every visible record');
+  for(const item of health){
+    assert.ok(['Unknown','On track','At risk','Critical'].includes(item.text),'Health retains a readable text label');
+    assert.ok(item.scroll<=item.client+1&&item.left>=item.cellLeft-1&&item.right<=item.cellRight+1,
+      'Health is not clipped inside its column: '+JSON.stringify(item));
+  }
+  if(overflowing){
+    assert.equal(geometry.tabIndex,0,'The named local scroll viewport is keyboard reachable');
+    await viewport.evaluate(el=>el.scrollTo({left:0,top:0,behavior:'instant'}));
+    await viewport.focus();
+    assert.ok(await viewport.evaluate(el=>el===document.activeElement));
+    const element=await viewport.elementHandle();
+    assert.ok(element,'The local scroll viewport remains mounted');
+    try{
+      await on.keyboard.press('ArrowRight');
+      await on.waitForFunction(el=>el.scrollLeft>0,element);
+    }finally{await element.dispose();}
+    await viewport.evaluate(el=>el.scrollTo({left:0,top:0,behavior:'instant'}));
+    await viewport.focus();
+    const first=quick(on);
+    let reached=false;
+    for(let index=0;index<8&&!reached;index++){
+      await on.keyboard.press('Tab');
+      reached=await first.evaluate(el=>el===document.activeElement);
+      assert.ok(await viewport.evaluate(el=>el.contains(document.activeElement)),'Tab remains in the table until its first action is reached');
+    }
+    assert.ok(reached,'A row action is reachable with Tab from the scroll viewport');
+    const action=await first.boundingBox(),bounds=await viewport.boundingBox();
+    assert.ok(action&&bounds&&action.x>=bounds.x-1&&action.x+action.width<=bounds.x+bounds.width+1,
+      'Keyboard navigation scrolls the row action into view');
+  }
+  await viewport.evaluate(el=>{
+    if(el.contains(document.activeElement)&&document.activeElement instanceof HTMLElement)document.activeElement.blur();
+    el.scrollTo({left:0,top:0,behavior:'instant'});
+  });
+  await paint(on);
+  assert.equal(await viewport.evaluate(el=>el.scrollLeft),0,'Reflow probes leave a stable directory capture origin');
+  await layout(on,'narrow project directory');
+}
 async function rowNames(on=page){
   return table(on).getByRole('link').evaluateAll(links=>links.map(link=>link.getAttribute('aria-label')));
 }
@@ -308,7 +383,10 @@ try{
       const label=item.theme+'-'+item.accent+'-'+item.width;
       await page.setViewportSize({width:item.width,height:item.height});
       await appearance(page,item.theme,item.accent);
-      if(mode==='pilot')await inputTheme(page,search(page));
+      if(mode==='pilot'){
+        await inputTheme(page,search(page));
+        if(item.width<=768)await narrowDirectory(page,item.width);
+      }
       const directory=await capture(page,'directory-'+label);
       await accessibility(page,'directory '+label);
       if(mode==='pilot')await popupTheme(page);
@@ -375,8 +453,10 @@ try{
       const dialog=projectDialog();await dialog.waitFor();
       assert.ok(await dialog.evaluate(el=>el.contains(document.activeElement)),'Opening the dialog moves focus inside');
       assert.equal(await opener.getAttribute('aria-expanded'),'true');
+      // Use a conservative DOM upper bound, avoiding a layout query during native
+      // dialog activation. Every actual Tab below must still remain in the modal.
       const count=await dialog.locator('button,a[href],input,select,textarea,[tabindex]').evaluateAll(elements=>
-        elements.filter(el=>!el.matches(':disabled,[aria-disabled="true"],[tabindex="-1"]')&&el.getClientRects().length).length);
+        elements.filter(el=>!el.matches(':disabled,[aria-disabled="true"]')&&el.tabIndex>=0).length);
       for(const key of ['Tab','Shift+Tab']){
         for(let index=0;index<count+2;index++){
           await page.keyboard.press(key);
@@ -403,7 +483,9 @@ try{
       const child=page.getByRole('dialog',{name:'New delivery task',exact:true});
       await child.waitFor();
       assert.ok(await child.evaluate(el=>el.contains(document.activeElement)),'Nested dialog takes focus');
-      const title=child.getByLabel('New task',{exact:true});
+      // Astryx includes the visible required marker in the associated label.
+      const title=child.getByLabel('New task');
+      assert.equal(await title.count(),1,'Task title retains one associated label');
       const submit=child.getByRole('button',{name:'Submit task',exact:true});
       await nativeDisabled(submit,'Empty task submit');
       await title.fill('x');

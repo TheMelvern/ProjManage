@@ -1,6 +1,7 @@
 /* Shared pilot adapters. PMO tokens own appearance; upstream owns semantics. */
 #app .pmo-astryx-scope {display:contents;}
 #app .pmo-astryx-field {min-inline-size:0;gap:var(--pmo-space-2);}
+#app .pmo-astryx-control .pmo-icon {font-size:var(--pmo-space-4);}
 #app .pmo-astryx-field label {color:var(--pmo-field-label);font-size:var(--pmo-type-label);font-weight:var(--pmo-weight-semibold);line-height:var(--pmo-line-body);}
 #app .pmo-astryx-control {
   box-sizing:border-box;min-inline-size:0;min-block-size:var(--pmo-field-height);height:auto;

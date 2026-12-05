@@ -27,6 +27,12 @@
     max-inline-size: 100%;
   }
 
+  .project-directory-table,
+  .project-directory-table .astryx-table-scroll-wrapper {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
   .project-directory-identity {
     display: grid;
     min-inline-size: 0;

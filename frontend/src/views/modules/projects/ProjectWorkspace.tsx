@@ -10,7 +10,7 @@ import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
 import { FilterSummary } from '../../../components/FilterSummary';
 import { SmartDatePicker } from '../../../components/SmartDatePicker';
-import { Table, proportional, useTableSortable, type TableColumn, type TableSortState } from '@astryxdesign/core/Table';
+import { Table, pixel, proportional, useTableSortable, type TableColumn, type TableSortState } from '@astryxdesign/core/Table';
 import {
   PmoAstryxProvider, PmoAstryxButton, PmoAstryxTextInput, PmoAstryxSelector, PmoAstryxDialog,
 } from '../../../components/astryx/PmoAstryx';
@@ -202,9 +202,10 @@ export function ProjectWorkspace({ link }: { link: (path: string) => string }) {
     }
   }
 
+  // Keep cells readable; Table owns the named scroll viewport on narrow screens.
   const columns: TableColumn<Project>[] = [
     {
-      key: 'name', header: 'Project', sortable: true, width: proportional(2),
+      key: 'name', header: 'Project', sortable: true, width: proportional(1, { minWidth: 248 }),
       renderCell: item => <div className="project-directory-identity">
         <a href={link(projectPath(item.id))} aria-label={item.name}
           data-testid={'project-workspace-link-' + item.id}>{item.name}</a>
@@ -213,23 +214,23 @@ export function ProjectWorkspace({ link }: { link: (path: string) => string }) {
       </div>,
     },
     {
-      key: 'health', header: 'Health',
+      key: 'health', header: 'Health', width: pixel(120),
       renderCell: item => <span className="record-state" data-state={item.health}>
         {healthOptions.find(option => option.value === item.health && item.health)?.label ?? formatLabel(item.health || 'UNKNOWN')}
       </span>,
     },
     {
-      key: 'targetEndDate', header: 'Target date',
+      key: 'targetEndDate', header: 'Target date', width: pixel(136),
       renderCell: item => item.targetEndDate
         ? <time dateTime={item.targetEndDate}>{requestDate.format(new Date(item.targetEndDate))}</time>
         : 'Not set',
     },
     {
-      key: 'tasks', header: 'Work items', align: 'end',
+      key: 'tasks', header: 'Work items', align: 'end', width: pixel(104),
       renderCell: item => <span className="project-directory-number">{item._count?.tasks ?? 0}</span>,
     },
     {
-      key: 'actions', header: 'Actions',
+      key: 'actions', header: 'Actions', width: pixel(128),
       renderCell: item => <PmoAstryxButton label="Quick view" variant="tertiary"
         aria-label={'Quick view ' + item.name} aria-haspopup="dialog"
         aria-expanded={quickViewOpen && item.id === selectedId}
@@ -282,9 +283,11 @@ export function ProjectWorkspace({ link }: { link: (path: string) => string }) {
             {visible.length === 0 ? <EmptyState icon="search" title="No matching projects" description="Try another project name, client, or health status.">
               <PmoAstryxButton label="Clear filters" variant="tertiary" onClick={clearFilters} />
             </EmptyState> : <>
-              <Table aria-label="Active projects" data={pageProjects} columns={columns} idKey="id"
-                rowIndexStart={pageStart + 1} rowCount={visible.length}
-                plugins={{ sort: sortPlugin }} density="balanced" textOverflow="wrap" hasHover />
+              <div className="project-directory-table" data-testid="project-directory-table">
+                <Table aria-label="Active projects" data={pageProjects} columns={columns} idKey="id"
+                  rowIndexStart={pageStart + 1} rowCount={visible.length}
+                  plugins={{ sort: sortPlugin }} density="balanced" textOverflow="wrap" hasHover />
+              </div>
               {visible.length > projectPageSize && <nav className="project-directory-pagination" aria-label="Project pages">
                 <p role="status">Showing {pageStart + 1}–{Math.min(pageStart + projectPageSize, visible.length)} of {visible.length} projects</p>
                 <div className="project-directory-page-actions">
