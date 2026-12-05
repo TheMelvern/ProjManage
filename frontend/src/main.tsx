@@ -6,6 +6,8 @@ import {
 } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import './styles/shared/tailwind.css';
+import './styles/shared/tokens.css';
+import './styles/shared/themes.css';
 import './styles/shared/app.css';
 import './styles/shared/typography.css';
 import './styles/shared/adaptive-premium.css';

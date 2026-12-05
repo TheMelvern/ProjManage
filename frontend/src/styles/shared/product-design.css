@@ -1,30 +1,4 @@
 /* Shared product surfaces and layout. Appearance colors remain user-selectable. */
-:root {
-  --product-sidebar: 232px;
-  --product-gutter: clamp(20px, 3vw, 40px);
-  --product-radius: 16px;
-  --product-line: 1.5;
-  --product-panel-space: 24px;
-}
-:root[data-theme=light], :root[data-theme=system] {
-  --pmo-shadow: none;
-}
-:root[data-theme=light] {
-  --pmo-canvas: #f5f5f7;
-  --pmo-text: #1d1d1f;
-  --pmo-muted: #56565e;
-  --pmo-border: #dedee3;
-  --pmo-sidebar: #f0f0f2;
-}
-@media (prefers-color-scheme: light) {
-  :root[data-theme=system] {
-    --pmo-canvas: #f5f5f7;
-    --pmo-text: #1d1d1f;
-    --pmo-muted: #56565e;
-    --pmo-border: #dedee3;
-    --pmo-sidebar: #f0f0f2;
-  }
-}
 .app-shell .app-sidebar {
   width: var(--product-sidebar);
   box-shadow: none;
@@ -224,7 +198,6 @@
   .app-shell .app-sidebar {width:min(86vw, 288px)}
 }
 @media (max-width:600px) {
-  :root {--product-gutter:16px;--product-panel-space:16px}
   .app-shell .app-content main h1 {font-size:28px;line-height:34px}
   .app-shell .app-content .workspace-header {align-items:flex-start;flex-direction:column;gap:12px}
   .app-shell .requests .request-row {grid-template-columns:32px minmax(0,1fr) auto;gap:4px 8px}
@@ -349,21 +322,6 @@
   min-block-size:44px;
 }
 
-/* Action colors are paired so a different accent updates fill, ink and tint together. */
-:root {
-  --pmo-accent-ink:color-mix(in srgb,var(--pmo-accent) 83%,#000);
-  --pmo-action-tint:color-mix(in srgb,var(--pmo-accent) 7%,var(--pmo-panel));
-  --pmo-accent-soft:var(--pmo-action-tint);
-  --pmo-action-border:color-mix(in srgb,var(--pmo-accent) 24%,var(--pmo-panel));
-}
-:root[data-theme=dark] {
-  --pmo-accent-ink:var(--pmo-accent);
-}
-@media(prefers-color-scheme:dark) {
-  :root[data-theme=system] {
-    --pmo-accent-ink:var(--pmo-accent);
-  }
-}
 .app-shell .app-content .hub-tabs :is(a,button):not(.selected,.active):not(:hover) {color:var(--pmo-muted)}
 .app-shell .app-content .queue-record {color:var(--pmo-accent-ink)}
 .app-shell .app-content :is(.availability .controls,.portfolio-header .header-actions) button,
@@ -554,8 +512,8 @@
 .smart-select .smart-trigger,
 .app-shell .app-content .smart-select .smart-trigger {
   display:flex; align-items:center; justify-content:space-between; gap:10px;
-  inline-size:100%; min-block-size:44px; padding:8px 11px;
-  border:1px solid var(--pmo-border); border-radius:10px;
+  inline-size:100%; min-block-size:var(--pmo-control-size); padding:var(--pmo-space-2) var(--pmo-space-3);
+  border:1px solid var(--pmo-border); border-radius:var(--pmo-radius-control);
   background:var(--pmo-input); color:var(--pmo-text);
   font-size:var(--pmo-type-body); font-weight:400; text-align:start; cursor:pointer;
 }
