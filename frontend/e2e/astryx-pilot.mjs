@@ -521,6 +521,18 @@ try{
         .map(id=>document.getElementById(id)?.textContent||'').join(' '));
       assert.match(description,/Enter at least two characters for the task name/,'Invalid state describes how to correct it');
       await nativeDisabled(submit,'Invalid task submit');
+      await title.focus();await settleAppearance(page);
+      const invalidFocus=await title.evaluate(el=>{
+        const control=el.closest('.pmo-astryx-control'),style=getComputedStyle(control);
+        const probe=document.createElement('span');probe.hidden=true;probe.style.color='var(--pmo-danger)';control.appendChild(probe);
+        const result={focused:el===document.activeElement,border:style.borderTopColor,outline:style.outlineColor,
+          outlineStyle:style.outlineStyle,outlineWidth:style.outlineWidth,danger:getComputedStyle(probe).color};
+        probe.remove();return result;
+      });
+      assert.ok(invalidFocus.focused,'Invalid task field is actually focused');
+      assert.equal(invalidFocus.border,invalidFocus.danger,'Focused invalid task border uses the danger color');
+      assert.equal(invalidFocus.outline,invalidFocus.danger,'Focused invalid task outline uses the danger color');
+      assert.equal(invalidFocus.outlineStyle,'solid');assert.equal(invalidFocus.outlineWidth,'1px');
       await capture(page,'task-invalid',{modal:true});await accessibility(page,'task invalid');
       await title.fill('Pilot unsaved task');
       assert.ok([null,'false'].includes(await title.getAttribute('aria-invalid')));

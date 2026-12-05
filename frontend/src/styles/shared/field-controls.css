@@ -144,7 +144,7 @@
 #app .pmo-astryx-control:has(> :is(input,button[role=combobox]):not(:disabled):focus) {
   border-color:var(--pmo-focus-color);outline:var(--pmo-field-ring-width) solid var(--pmo-focus-color);outline-offset:0;box-shadow:none;
 }
-#app .pmo-astryx-control:has(> [aria-invalid=true]:not(:disabled):focus) {
+#app .pmo-astryx-control:has(> :is(input,button[role=combobox]):where([aria-invalid=true]):not(:disabled):focus) {
   border-color:var(--pmo-danger);outline-color:var(--pmo-danger);
 }
 @media(forced-colors:active) {
