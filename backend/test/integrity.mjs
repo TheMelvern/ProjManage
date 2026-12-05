@@ -29,7 +29,7 @@ function weekday(year,month,ordinal=0){
 }
 let org,other,admin,checker,member,memberRow,outsider,project,memberKey;
 async function user(organizationId,label,role){
-  const u=await db.user.create({data:{email:label+'-'+suffix+'@pmo.test',name:label,passwordHash:await hash(pw,12),emailVerifiedAt:new Date()}});
+  const u=await db.user.create({data:{email:label.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+suffix+'@pmo.test',name:label,passwordHash:await hash(pw,12),emailVerifiedAt:new Date()}});
   await db.membership.create({data:{organizationId,userId:u.id,role}});
   const token=(await req('POST','/auth/login',null,{email:u.email,password:pw},201)).data.accessToken;
   return {u,token};
