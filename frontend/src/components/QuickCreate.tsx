@@ -38,7 +38,7 @@ export function QuickCreate({ permissions, role, projectId, link }: Props) {
         setOpen(false);
         trigger.current?.focus();
       }}>
-      <button ref={trigger} type="button" className="pmo-control create-trigger" aria-label="Create"
+      <button ref={trigger} type="button" className="create-trigger" aria-label="Create"
         aria-controls="quick-create-options" aria-expanded={open} onClick={() => setOpen(!open)}>
         <Icon name="add" />
         <span className="create-label">Create</span>

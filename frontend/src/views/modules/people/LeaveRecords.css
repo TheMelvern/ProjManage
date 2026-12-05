@@ -4,11 +4,11 @@
 .ledger-panel-heading p,.ledger-empty p,.ledger-policy p{margin:4px 0 0;color:var(--pmo-muted)}
 .ledger-actions .pmo-control{gap:6px;white-space:nowrap}
 .pmo-control .pmo-icon{font-size:18px}
-.ledger-panel{min-width:0;background:var(--pmo-panel);border:1px solid var(--pmo-border);border-radius:var(--pmo-radius-card);margin-block-start:18px}
+.ledger-panel{min-width:0;background:var(--pmo-panel);border:1px solid var(--pmo-border);border-radius:var(--pmo-radius-card);margin-block-start:var(--pmo-space-4)}
 .ledger-panel-heading{padding:18px 20px}
 .ledger-panel-heading h2{display:flex;align-items:center;gap:8px}
 .ledger-actions,.ledger-filters{display:flex;min-inline-size:0;align-items:end;flex-wrap:wrap;gap:8px 12px}
-.ledger-actions .refresh-ledger{background:transparent}
+
 .ledger-filters{padding:12px 20px;background:var(--pmo-surface-alt);border-block:1px solid var(--pmo-border)}
 .ledger-filters label{display:grid;gap:4px;font-size:12px;font-weight:650}
 .ledger-count{margin-inline-start:auto;align-self:center;font-size:12px;color:var(--pmo-muted)}

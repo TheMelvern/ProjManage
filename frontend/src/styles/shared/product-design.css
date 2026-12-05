@@ -46,7 +46,7 @@
   align-items: center;
   padding: 0;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--pmo-radius-control);
   color: var(--pmo-text);
   background: transparent;
   box-shadow: none;
@@ -56,10 +56,7 @@
 .app-shell .app-topbar :is(.menu-toggle, .notification-shortcut, .profile-badge-button):is(:hover, [aria-expanded=true]) {
   background: color-mix(in srgb, var(--pmo-text) 7%, transparent);
 }
-.app-shell .app-topbar button:focus-visible {
-  outline: 2px solid var(--pmo-accent-ink);
-  outline-offset: 1px;
-}
+
 .app-topbar :is(.menu-toggle, .notification-shortcut) .pmo-icon {
   font-size: 18px;
 }
@@ -166,7 +163,7 @@
 .record-icon {display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:8px;background:var(--pmo-accent-soft);color:var(--pmo-accent);font-size:19px}
 .request-row strong {font-size:14px;overflow-wrap:anywhere}
 .request-row time,.request-row .row-arrow {font-size:12px;color:var(--pmo-muted)}
-.record-state {display:inline-flex;white-space:nowrap;width:max-content;align-items:center;padding:3px 9px;border-radius:20px;background:var(--pmo-surface-alt);border:1px solid var(--pmo-border);font-size:12px;font-weight:650}
+.record-state {display:inline-flex;white-space:nowrap;width:max-content;align-items:center;padding:var(--pmo-space-1) var(--pmo-space-2);border-radius:var(--pmo-radius-status);background:var(--pmo-surface-alt);border:1px solid var(--pmo-border);font-size:12px;font-weight:650}
 .record-state[data-state=PENDING] {background:var(--pmo-warning-soft);color:var(--pmo-warning-ink);border-color:var(--pmo-warning-border)}
 .app-shell .app-content .empty-project-landing {
   display:flex;gap:14px;align-items:center;text-align:start;
@@ -220,9 +217,9 @@
 .project-identity small,.project-target {color:var(--pmo-muted);font-size:12px}
 .project-arrow {font-size:18px;color:var(--pmo-muted)}
 .project-quick-view {min-height:44px;padding:6px 10px;border:0;border-radius:8px;background:var(--pmo-surface-alt);color:var(--pmo-accent);white-space:nowrap}
-.record-state[data-state=GREEN] {background:var(--pmo-success-soft);color:var(--pmo-success-ink);border-color:var(--pmo-success-border)}
-.record-state[data-state=AMBER] {background:var(--pmo-warning-soft);color:var(--pmo-warning-ink);border-color:var(--pmo-warning-border)}
-.record-state[data-state=RED] {background:var(--pmo-danger-soft);color:var(--pmo-danger-ink);border-color:var(--pmo-danger-border)}
+.record-state:is([data-state=GREEN],[data-state=APPROVED],[data-state=DONE]) {background:var(--pmo-success-soft);color:var(--pmo-success-ink);border-color:var(--pmo-success-border)}
+.record-state:is([data-state=AMBER],[data-state=RETURNED]) {background:var(--pmo-warning-soft);color:var(--pmo-warning-ink);border-color:var(--pmo-warning-border)}
+.record-state:is([data-state=RED],[data-state=REJECTED],[data-state=BLOCKED]) {background:var(--pmo-danger-soft);color:var(--pmo-danger-ink);border-color:var(--pmo-danger-border)}
 .app-shell .app-content :is(.audit-screen,.users-screen) .scroll th {font-size:12px;line-height:16px}
 .app-shell .app-content :is(.audit-screen,.users-screen) .scroll td {font-size:13px;line-height:20px}
 .app-shell .app-content .audit-screen .action {font-size:12px}
@@ -525,7 +522,7 @@
   position:absolute; inset-block-start:calc(100% + 5px); inset-inline:0; min-inline-size:min(100%,140px);
   overflow:auto; overscroll-behavior:contain; scroll-padding:5px; padding:5px;
   border:1px solid var(--pmo-border); border-radius:6px;
-  background:var(--pmo-panel); color:var(--pmo-text); box-shadow:var(--pmo-shadow);
+  background:var(--pmo-panel); color:var(--pmo-text); box-shadow:var(--pmo-overlay-shadow);
 }
 .smart-select .smart-menu.opens-up,
 .app-shell .app-content .smart-select .smart-menu.opens-up {

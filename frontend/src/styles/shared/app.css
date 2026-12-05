@@ -4,7 +4,7 @@ html,body,#app{margin:0;min-height:100%;width:100%;background:var(--pmo-accent-s
 button,input,textarea,select{font:inherit}
 
 .app-shell{display:flex;min-height:100vh}
-.app-sidebar{width:245px;background:var(--pmo-sidebar);color:var(--pmo-muted);flex:none;position:fixed;top:0;left:0;bottom:0;height:100dvh;min-height:0;overflow:hidden;z-index:20;display:flex;flex-direction:column}
+.app-sidebar{width:245px;background:var(--pmo-sidebar);color:var(--pmo-text);flex:none;position:fixed;top:0;left:0;bottom:0;height:100dvh;min-height:0;overflow:hidden;z-index:20;display:flex;flex-direction:column}
 .app-brand{display:flex;align-items:center;gap:12px;padding:27px 22px;font-size:19px;font-weight:750}
 .brand-symbol{width:35px;height:35px;border-radius:11px;display:grid;place-items:center;background:var(--pmo-accent);color:var(--pmo-on-accent)}
 .nav-category{padding:13px 22px;margin:14px 0 5px;font-size:10px;letter-spacing:.14em;color:var(--pmo-accent-ink);font-weight:800}
@@ -17,7 +17,7 @@ button,input,textarea,select{font:inherit}
 .sidebar-bottom{flex:0 0 auto;margin-top:auto;padding:14px 12px 22px;border-top:1px solid var(--pmo-border)}
 .sidebar-signout{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:13px 14px;border:0;border-radius:11px;background:transparent;color:var(--pmo-muted);font-size:13px;font-weight:650;cursor:pointer;transition:background .15s ease,color .15s ease}
 .sidebar-signout .pmo-icon{font-size:21px}
-.sidebar-signout:hover{background:var(--pmo-surface-alt);color:var(--pmo-text)}
+.sidebar-signout:hover{background:var(--pmo-hover-fill);color:var(--pmo-text)}
 
 .app-content{margin-left:245px;min-width:0;flex:1}
 .app-topbar{min-height:68px;background:var(--pmo-surface);border-bottom:1px solid var(--pmo-border);display:flex;align-items:center;gap:16px;justify-content:space-between;padding:0 28px}
@@ -38,12 +38,12 @@ button,input,textarea,select{font:inherit}
 .notification-count{position:absolute;top:-6px;right:-7px;min-width:19px;height:19px;display:inline-grid;place-items:center;background:var(--pmo-danger);color:var(--pmo-on-danger);border-radius:10px;padding:0 4px;font-size:10px;font-weight:800}
 
 .profile-badge-button{border:2px solid var(--pmo-surface);cursor:pointer;padding:0;font:inherit;transition:box-shadow .15s ease,transform .15s ease}
-.profile-badge-button:hover{box-shadow:0 0 0 3px color-mix(in srgb, var(--pmo-accent) 18%, transparent);transform:translateY(-1px)}
+.profile-badge-button:hover{background:var(--pmo-hover-fill)}
 
 /* Topbar activity preview and profile image */
 .notification-anchor{position:relative}
 .notification-shortcut{border:0;cursor:pointer}
-.notification-popover{position:absolute;right:0;top:calc(100% + 14px);width:min(385px,calc(100vw - 30px));max-height:min(520px,75vh);overflow:hidden;display:flex;flex-direction:column;background:var(--pmo-surface);border:1px solid var(--pmo-border);border-radius:var(--pmo-radius-dialog);box-shadow:var(--pmo-overlay-shadow);z-index:60;color:var(--pmo-text)}
+.notification-popover{position:absolute;right:0;top:calc(100% + 14px);width:min(385px,calc(100vw - 30px));max-height:min(520px,75vh);overflow:hidden;display:flex;flex-direction:column;background:var(--pmo-panel);border:1px solid var(--pmo-border);border-radius:var(--pmo-radius-control);box-shadow:var(--pmo-overlay-shadow);z-index:60;color:var(--pmo-text)}
 .notification-popover-head{display:flex;align-items:center;justify-content:space-between;padding:19px;border-bottom:1px solid var(--pmo-border);font-size:14px}
 .notification-popover-head span{font-size:11px;color:var(--pmo-muted)}
 .notification-popover-list{overflow:auto}

@@ -145,5 +145,5 @@
   }
 }
 
-/* Appearance swatches use a stable dark-on-light or light-on-dark check independent of the current accent. */
-:root { --pmo-on-swatch:#fff; }
+/* Accent chooser samples the fixed light palette even in dark mode. */
+:root{--pmo-swatch-on-light:#fff}

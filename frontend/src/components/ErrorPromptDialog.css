@@ -31,8 +31,8 @@
   width:var(--pmo-control-size);
   height:var(--pmo-control-size);
   border-radius:var(--pmo-radius-card);
-  color:var(--pmo-danger);
-  background:color-mix(in srgb,var(--pmo-danger) 10%,var(--pmo-surface));
+  color:var(--pmo-danger-ink);
+  background:color-mix(in srgb,var(--pmo-danger-ink) 10%,var(--pmo-surface));
 }
 .error-prompt-icon .pmo-icon,
 .error-prompt-icon svg {
