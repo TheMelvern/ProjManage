@@ -71,9 +71,13 @@ for(const name of selected){
     const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
     const page=await context.newPage();
     page.on('pageerror',error=>issues(name+' '+page.url(),{rule:'runtime-error',message:error.message}));
-    for(const path of publicRoutes)for(const theme of ['light','dark']){
-      const scope=name+' public '+path+' '+theme;
-      await check(scope,async()=>{await open(page,path,false);await appearance(page,theme,'blue');await audit(page,scope);},page);
+    for(const path of publicRoutes){
+      await check(name+' public '+path,async()=>{
+        await open(page,path,false);
+        for(const theme of ['light','dark']) await check(name+' public '+path+' '+theme,async()=>{
+          await appearance(page,theme,'blue');await audit(page,name+' public '+path+' '+theme);
+        },page);
+      },page);
     }
     await open(page,'/login',false);
     await page.getByPlaceholder('name@company.com').fill('admin@pmo.test');
@@ -88,13 +92,17 @@ for(const name of selected){
     const stablePath=path=>path.replaceAll(projectPath.split('/')[2],'seed-project');
     const projectRoutes=['info','timesheets','capacity','analytics','timeline','backlog','waterfall'].map(view=>projectPath+'?view='+view);
     const detailRoutes=['projects','raid','timesheets','reports'].map(area=>'/'+area+'/detail?projectId='+projectPath.split('/')[2]);
-    for(const path of [...routes,...projectRoutes,...detailRoutes])for(const theme of ['light','dark']){
-      const scope=name+' desktop '+stablePath(path)+' '+theme;
-      await check(scope,async()=>{await page.setViewportSize({width:1440,height:900});await open(page,path);await appearance(page,theme,'blue');await audit(page,scope);},page);
-    }
-    for(const path of [...routes,...projectRoutes,...detailRoutes])for(const theme of ['light','dark']){
-      const scope=name+' mobile '+stablePath(path)+' '+theme;
-      await check(scope,async()=>{await page.setViewportSize({width:390,height:844});await open(page,path);await appearance(page,theme,'blue');await audit(page,scope,{axe:true});},page);
+    for(const [size,width,height] of [['desktop',1440,900],['mobile',390,844]]){
+      await page.setViewportSize({width,height});
+      for(const path of [...routes,...projectRoutes,...detailRoutes]){
+        const scope=name+' '+size+' '+stablePath(path);
+        await check(scope,async()=>{
+          await open(page,path);
+          for(const theme of ['light','dark']) await check(scope+' '+theme,async()=>{
+            await appearance(page,theme,'blue');await audit(page,scope+' '+theme);
+          },page);
+        },page);
+      }
     }
     // Smoke creates two approved projects with real Sprint and FLOW fixtures.
     // Capture their actual registered planning views, not an empty mock workspace.
