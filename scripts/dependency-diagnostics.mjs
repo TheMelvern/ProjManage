@@ -22,6 +22,23 @@ for(const area of ['frontend','backend']){
     const before=run(['audit','--json'],dir).parsed;
     console.log('PMO_AUDIT_BEFORE '+JSON.stringify({area,...summarize(before)}));
     for(const file of ['package.json','package-lock.json'])await copyFile(join(dir,file),join(scratch,file));
+    // Explicit, reviewed major changes: Vite 8 is the registry audit's patched
+    // recommendation; the backend has no checked-in Jest suites and can compile
+    // its existing decorator-enabled TypeScript directly without the Nest CLI.
+    const manifest=JSON.parse(await readFile(join(scratch,'package.json'),'utf8'));
+    if(area==='frontend'){
+      manifest.devDependencies.vite='8.4.1';
+      manifest.devDependencies['axe-core']='4.10.3';
+    }else{
+      for(const name of ['@nestjs/cli','jest','@types/jest','ts-node'])delete manifest.devDependencies[name];
+      manifest.scripts.build='node scripts/build.mjs';
+      manifest.scripts.dev='node scripts/dev.mjs';
+      manifest.scripts.test='node --test test/unit/*.test.mjs';
+      manifest.scripts['test:integration']='node test/integration.mjs && node test/integrity.mjs';
+    }
+    await writeFile(join(scratch,'package.json'),JSON.stringify(manifest,null,2)+'\n');
+    const install=run(['install','--package-lock-only','--ignore-scripts','--no-audit','--no-fund','--json'],scratch);
+    assert.equal(install.status,0,'Explicit dependency proposal failed');
     // Generate a proposal only. Never execute dependency lifecycle scripts or force
     // semver-breaking upgrades. CI does not mutate the checked-out source.
     const fix=run(['audit','fix','--package-lock-only','--ignore-scripts','--no-fund','--json'],scratch);
