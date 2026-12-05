@@ -210,7 +210,7 @@ export class ReviewsController {
             country: typeof values.country === 'string' ? values.country : undefined,
             client: typeof values.client === 'string' ? values.client : undefined,
             description: typeof values.description === 'string' ? values.description : undefined,
-            deliveryMethod: ['WATERFALL','KANBAN'].includes(String(values.deliveryMethod)) ? String(values.deliveryMethod) : 'KANBAN',
+            deliveryMethod: ['WATERFALL','KANBAN','HYBRID'].includes(String(values.deliveryMethod)) ? String(values.deliveryMethod) : 'KANBAN',
             planningApproach: projectPlanningApproach(values.deliveryMethod,values.planningApproach),
             startDate: typeof values.startDate === 'string' ? new Date(values.startDate) : undefined,
             targetEndDate: typeof values.targetEndDate === 'string' ? new Date(values.targetEndDate) : undefined

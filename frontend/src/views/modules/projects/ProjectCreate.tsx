@@ -78,7 +78,8 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   const [approachChoice,setApproachChoice]=useState<PlanningApproach|''>('');
   const [showList,setShowList] = useState(false);
   const agile = method !== 'WATERFALL';
-  const includeTimeline = !agile || draft.legacyTimeline;
+  const hybrid = method === 'HYBRID';
+  const includeTimeline = !agile || hybrid || draft.legacyTimeline;
   const methodView = deliveryScheduleView(method);
   const scheduleView = showList ? 'List' : methodView;
   const [editing,setEditing] = useState<number | null>(null);
@@ -463,10 +464,11 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
               <ActionButton variant="primary" disabled={!approachChoice} onClick={()=>{if(approachChoice){update('planningApproach',approachChoice);setChooseApproach(false);}}}>Use selected approach</ActionButton>
             </div>
           </> : agile && <div className="planning-approach-summary"><span>Planning approach<strong>{planningApproachLabel(draft.planningApproach)}</strong></span><ActionButton onClick={()=>{setApproachChoice(draft.planningApproach);setChooseApproach(true);}}>Change planning approach</ActionButton></div>}
-          {agile && draft.planningApproach && !chooseApproach && <AgileCharter approach={draft.planningApproach} teamView={<TeamPlan team={team} hours={false}/>} items={draft.backlog} start={startDate} sprints={draft.sprints ?? charterSprints(draft.backlog,startDate)} onSprintsChange={sprints=>update('sprints',sprints)} onSprintRemove={number=>persistDraft({...draft,sprints:(draft.sprints ?? charterSprints(draft.backlog,startDate)).filter(s=>s.number!==number),backlog:draft.backlog.map(item=>item.sprintNumber===number?{...item,sprintNumber:null}:item)})} onChange={items=>update('backlog',items)}/>}
-          {agile && includeTimeline && draft.timeline.length>0 && <details className="agile-legacy"><summary>Previously scheduled work ({draft.timeline.length})</summary>
+          {agile && draft.planningApproach && !chooseApproach && <AgileCharter approach={draft.planningApproach} teamView={<TeamPlan team={team} hours={hybrid}/>} items={draft.backlog} start={startDate} sprints={draft.sprints ?? charterSprints(draft.backlog,startDate)} onSprintsChange={sprints=>update('sprints',sprints)} onSprintRemove={number=>persistDraft({...draft,sprints:(draft.sprints ?? charterSprints(draft.backlog,startDate)).filter(s=>s.number!==number),backlog:draft.backlog.map(item=>item.sprintNumber===number?{...item,sprintNumber:null}:item)})} onChange={items=>update('backlog',items)}/>}
+          {agile && !hybrid && includeTimeline && draft.timeline.length>0 && <details className="agile-legacy"><summary>Previously scheduled work ({draft.timeline.length})</summary>
             <ScheduleGrid projectName={name} tasks={draft.timeline} team={team} view="List" edit={openTaskEditor}/></details>}
-          {!agile && <ScheduleGrid views={<nav className="schedule-views" aria-label="Schedule views">
+          {hybrid && <div className="planning-approach-summary"><span>Scheduled work<strong>Milestones and phase commitments</strong></span></div>}
+          {(!agile || hybrid) && <ScheduleGrid views={<nav className="schedule-views" aria-label="Schedule views">
             <button type="button" aria-pressed={!showList} onClick={()=>setShowList(false)}>{methodView==='Sprints'?'Sprint timeline':'Gantt'}</button>
             <button type="button" aria-pressed={showList} onClick={()=>setShowList(true)}>List</button>
           </nav>} actions={workActions} projectName={name} tasks={draft.timeline} team={team}
@@ -522,7 +524,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
         </section>
         </>}
         {step === 2 && <section className="studio-sheet charter-review"><header className="sheet-head"><Icon name="fact_check"/><h2>Review project</h2></header>
-          <div className="review-identity"><h3>{name}</h3><span>{team.length} team members · {agile ? draft.backlog.filter(item=>item.itemType==='STORY').length+' stories' : draft.timeline.length+' tasks · '+totalHours(team)+' h planned'}</span></div>
+          <div className="review-identity"><h3>{name}</h3><span>{team.length} team members · {agile ? draft.backlog.filter(item=>item.itemType==='STORY').length+' stories'+(hybrid?' · '+draft.timeline.length+' scheduled items':'') : draft.timeline.length+' tasks · '+totalHours(team)+' h planned'}</span></div>
           <dl>{[['Priority',draft.priority],['Status',draft.status.replace('_',' ')],['Client / business unit',client],['Country',draft.country],['Project reference',reference],['Overview and outcome',description],
             ['Delivery method',deliveryMethodLabel(method)],['Planning approach',agile&&draft.planningApproach?planningApproachLabel(draft.planningApproach):''],['Planned start',startDate],['Target completion',endDate]]
             .filter(([,value])=>value).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>

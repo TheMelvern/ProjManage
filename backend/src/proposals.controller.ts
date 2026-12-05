@@ -78,7 +78,7 @@ function validateValues(kind: Kind, values: Record<string, unknown>): Record<str
     if (clean.length > 1500) throw new BadRequestException('Field exceeds maximum size');
     if (['name','title'].includes(key) && (clean.length < 2 || clean.length > 200)) throw new BadRequestException('Name/title must have 2–200 characters');
     if (key === 'country' && clean.length > 100) throw new BadRequestException('Country exceeds 100 characters');
-    if (key === 'deliveryMethod' && !['KANBAN','WATERFALL'].includes(clean)) throw new BadRequestException('Invalid delivery method');
+    if (key === 'deliveryMethod' && !['KANBAN','WATERFALL','HYBRID'].includes(clean)) throw new BadRequestException('Invalid delivery method');
     if (key === 'itemType' && !['EPIC','STORY','TASK','BUG','MILESTONE'].includes(clean)) throw new BadRequestException('Invalid work item type');
     if (key === 'priority' && !['LOW','MEDIUM','HIGH','CRITICAL'].includes(clean)) throw new BadRequestException('Invalid priority');
     if (['parentId','dependsOnId'].includes(key) && !/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(clean)) throw new BadRequestException('Invalid task reference');

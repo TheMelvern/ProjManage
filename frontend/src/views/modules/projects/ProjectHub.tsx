@@ -130,13 +130,14 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
   const [scale, setScale] = useState('month');
   const submitting = useRef(false);
   const agile = project?.deliveryMethod !== 'WATERFALL';
-  const workspaceTabs = tabs.filter(([key])=>!agile || (key!=='waterfall' && key!=='timeline'));
+  const hybrid = project?.deliveryMethod === 'HYBRID';
+  const workspaceTabs = tabs.filter(([key])=>!agile || hybrid || (key!=='waterfall' && key!=='timeline'));
   const view = workspaceTabs.find(([key]) => key === viewQuery)?.[0] ?? (agile ? 'backlog' : 'waterfall');
   const agileBacklog = agile && view === 'backlog';
   const approach=normalizePlanningApproach(project?.planningApproach);
   const pendingApproach=pending.find(request=>request.kind==='PROJECT_UPDATE' && request.proposed.planningApproach);
   const hours = entries.reduce((sum, entry) => sum + Number(entry.hours), 0);
-  const progressItems = agile ? tasks.filter(task=>task.itemType==='STORY') : tasks;
+  const progressItems = hybrid ? tasks.filter(task=>task.itemType!=='EPIC') : agile ? tasks.filter(task=>task.itemType==='STORY') : tasks;
   const progress = progressItems.length ? Math.round(100 * progressItems.filter(task=>task.status==='DONE').length/progressItems.length) : 0;
   const phases = [...new Set(tasks.map(task => task.phase || 'Unassigned'))];
   const visible = onlyOverdue ? tasks.filter(task => task.dueDate && stamp(task.dueDate) < Date.now() && task.status !== 'DONE') : tasks;
@@ -344,11 +345,11 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
       {!agileBacklog && <section className="insights">
         <article><small>Delivery method</small><strong>{deliveryMethodLabel(project.deliveryMethod)}</strong></article>
         <article><small>Work items</small><strong>{tasks.length}</strong></article>
-        <article><small>{agile?'Stories completed':'Completed'}</small><strong>{progressItems.length ? progress+'%' : '—'}</strong><progress aria-label={agile?'Stories completed':'Tasks completed'} value={progress} max={100}/></article>
+        <article><small>{agile&&!hybrid?'Stories completed':'Completed'}</small><strong>{progressItems.length ? progress+'%' : '—'}</strong><progress aria-label={agile&&!hybrid?'Stories completed':'Tasks completed'} value={progress} max={100}/></article>
         <article><small>Approved time</small><strong>{hours.toFixed(1)} h</strong></article>
       </section>}
       <nav className="hub-tabs" aria-label="Project workspace views">{workspaceTabs.map(([key, label]) => <button key={key} type="button"
-        className={view === key ? 'active' : undefined} aria-pressed={view === key} onClick={() => patchQuery({ view: key })}>{label}</button>)}</nav>
+        className={view === key ? 'active' : undefined} aria-pressed={view === key} onClick={() => patchQuery({ view: key })}>{hybrid && key==='waterfall' ? 'Delivery phases' : label}</button>)}</nav>
       {view === 'info' && <section className="panel">
         <div className="section-title"><h2>Project information</h2><span>Approved project charter</span></div>
         <div className="information">{[
@@ -407,7 +408,7 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
       </section>}
       {(view === 'backlog' || view === 'waterfall') && <section className={agileBacklog ? "sprint-workspace" : "panel"}>
         {!agileBacklog && <div className="section-title"><div>
-          <h2>{view === 'backlog' ? 'Work item backlog' : 'Waterfall delivery phases'}</h2>
+          <h2>{view === 'backlog' ? 'Work item backlog' : hybrid ? 'Scheduled delivery phases' : 'Waterfall delivery phases'}</h2>
           <p className="hint">Epics, stories, tasks, bugs and milestones use one approved work-item register.</p>
         </div><ActionButton variant="primary" disabled={!can('tasks.create')} onClick={() => setShowCreate(current => !current)}>{showCreate ? 'Close creation' : '+ New work item'}</ActionButton></div>}
         <PremiumComposeDialog open={showCreate && can('tasks.create')} title="Create a work item" eyebrow="PROJECTS / NEW WORK"

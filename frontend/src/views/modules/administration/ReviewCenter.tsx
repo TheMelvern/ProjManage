@@ -82,7 +82,7 @@ function valueLabel(key: string, value: unknown) {
   if (key === 'sprintNumber' && typeof value === 'number') return 'Sprint '+value;
   if (value == null || value === '') return '—';
   if (key === 'planningApproach') return planningApproachLabel(value);
-  if (key === 'deliveryMethod' && (value === 'KANBAN' || value === 'WATERFALL')) return deliveryMethodLabel(value);
+  if (key === 'deliveryMethod' && (value === 'KANBAN' || value === 'WATERFALL' || value === 'HYBRID')) return deliveryMethodLabel(value);
   const text = String(value);
   return /date$/i.test(key) && /^\d{4}-\d{2}-\d{2}/.test(text) ? text.slice(0, 10) : text;
 }

@@ -313,6 +313,16 @@ try {
     {name:'Invalid approach '+suffix,deliveryMethod:'KANBAN',planningApproach:'UNKNOWN'},
     {name:'Waterfall with Agile approach '+suffix,deliveryMethod:'WATERFALL',planningApproach:'FLOW'}
   ]) await request('POST','/reviews/operations',maker,{kind:'PROJECT_CREATE',values,summary:'Reject invalid planning approach'},400);
+  const hybridValues={name:'Hybrid delivery '+suffix,deliveryMethod:'HYBRID',planningApproach:'SPRINT'};
+  const hybridProposal=(await request('POST','/reviews/operations',maker,{kind:'PROJECT_CREATE',values:hybridValues,summary:'Create hybrid delivery charter',setup:{team:[],timeline:[{title:'Release milestone',start:'2026-12-10',end:'2026-12-10'}],backlog:[{...unsized,id:randomUUID(),parentId:null}],sprints:[]}},201)).data;
+  assert.ok(!(await request('GET','/projects',maker,undefined,200)).data.some(item=>item.name===hybridValues.name));
+  await approve(checker,hybridProposal.id);
+  const hybridProject=(await request('GET','/projects',maker,undefined,200)).data.find(item=>item.name===hybridValues.name);
+  assert.equal(hybridProject.deliveryMethod,'HYBRID');
+  assert.equal(hybridProject.planningApproach,'SPRINT');
+  const hybridDetail=(await request('GET','/projects/'+hybridProject.id,maker,undefined,200)).data;
+  assert.ok(hybridDetail.tasks.some(item=>item.title==='Release milestone'&&item.startDate.slice(0,10)==='2026-12-10'));
+  assert.ok(hybridDetail.tasks.some(item=>item.itemType==='STORY'));
   const waterfallValues={name:'Waterfall planning '+suffix,deliveryMethod:'WATERFALL'};
   const waterfallReview=(await request('POST','/reviews/operations',maker,{kind:'PROJECT_CREATE',values:waterfallValues,summary:'Create Waterfall charter'},201)).data;
   await approve(checker,waterfallReview.id);
