@@ -1,8 +1,9 @@
 import { recordActivity } from './portal-activity';
 import { capability } from './role-permissions';
-import { BadRequestException, ForbiddenException, Param, Body, Controller, Get, Patch, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Param, Body, Controller, Get, Patch, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { IsIn, IsString, MaxLength, MinLength } from 'class-validator';
 import { compare, hash } from 'bcryptjs';
+import { validateNewPassword } from './password-policy';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
 import { PrismaService } from './prisma.service';
 
@@ -73,27 +74,33 @@ export class ProfileController {
   async update(@Req() req: AuthenticatedRequest, @Body() body: UpdateProfileDto) {
     const name = body.name.trim().replace(/\s+/g, ' ');
     if (name.length < 2) throw new BadRequestException('Name must contain at least two characters');
-    const user = await this.prisma.user.update({
-      where: { id: req.principal.userId },
-      data: { name }, select: { id: true, name: true, email: true }
-    });
-    await recordActivity(this.prisma, {
-      organizationId: req.principal.organizationId, actorId: req.principal.userId,
-      action: 'PROFILE_UPDATED', entityType: 'USER', entityId: req.principal.userId
+    const user = await this.prisma.$transaction(async tx => {
+      const created = await tx.user.update({
+        where: { id: req.principal.userId },
+        data: { name }, select: { id: true, name: true, email: true }
+      });
+      await recordActivity(tx, {
+        organizationId: req.principal.organizationId, actorId: req.principal.userId,
+        action: 'PROFILE_UPDATED', entityType: 'USER', entityId: req.principal.userId
+      });
+      return created;
     });
     return { success: true, data: { ...user, role: req.principal.role } };
   }
 
   @Patch('appearance')
   async updateAppearance(@Req() req: AuthenticatedRequest, @Body() body: UpdateAppearanceDto) {
-    const user = await this.prisma.user.update({
-      where: { id: req.principal.userId },
-      data: { themeMode: body.themeMode, accentColor: body.accentColor },
-      select: { themeMode: true, accentColor: true }
-    });
-    await recordActivity(this.prisma, {
-      organizationId: req.principal.organizationId, actorId: req.principal.userId,
-      action: 'APPEARANCE_UPDATED', entityType: 'USER', entityId: req.principal.userId
+    const user = await this.prisma.$transaction(async tx => {
+      const created = await tx.user.update({
+        where: { id: req.principal.userId },
+        data: { themeMode: body.themeMode, accentColor: body.accentColor },
+        select: { themeMode: true, accentColor: true }
+      });
+      await recordActivity(tx, {
+        organizationId: req.principal.organizationId, actorId: req.principal.userId,
+        action: 'APPEARANCE_UPDATED', entityType: 'USER', entityId: req.principal.userId
+      });
+      return created;
     });
     return { success: true, data: user };
   }
@@ -113,10 +120,11 @@ export class ProfileController {
     if(!(match[1]==='png'&&png || match[1]==='jpeg'&&jpg || match[1]==='webp'&&webp)) {
       throw new BadRequestException('Invalid profile image content');
     }
-    const user=await this.prisma.user.update({where:{id:req.principal.userId},
-      data:{avatarDataUrl:body.dataUrl},select:{avatarDataUrl:true}});
-    await recordActivity(this.prisma, {organizationId:req.principal.organizationId,
-      actorId:req.principal.userId,action:'PROFILE_AVATAR_UPDATED',entityType:'USER',entityId:req.principal.userId});
+    const user=await this.prisma.$transaction(async tx=>{
+      const created=await tx.user.update({where:{id:req.principal.userId},data:{avatarDataUrl:body.dataUrl},select:{avatarDataUrl:true}});
+      await recordActivity(tx,{organizationId:req.principal.organizationId,actorId:req.principal.userId,action:'PROFILE_AVATAR_UPDATED',entityType:'USER',entityId:req.principal.userId});
+      return created;
+    });
     return {success:true,data:user};
   }
 
@@ -132,11 +140,13 @@ export class ProfileController {
     if (body.currentPassword === body.newPassword) {
       throw new UnauthorizedException('New password must differ from your current password');
     }
+    validateNewPassword(body.newPassword);
     const passwordHash = await hash(body.newPassword, 12);
     await this.prisma.$transaction(async tx => {
-      await tx.user.update({ where: { id: user.id }, data: {
-        passwordHash, sessionVersion: { increment: 1 }, failedLogins: 0, lockedUntil: null
-      } });
+      const changed=await tx.user.updateMany({where:{id:user.id,passwordHash:user.passwordHash},data:{
+        passwordHash,sessionVersion:{increment:1},failedLogins:0,lockedUntil:null
+      }});
+      if(changed.count!==1)throw new ConflictException('Your password has changed. Sign in again.');
       await recordActivity(tx, {
         organizationId: req.principal.organizationId, actorId: req.principal.userId,
         action: 'PASSWORD_CHANGED', entityType: 'USER', entityId: user.id

@@ -101,6 +101,7 @@ jobs:
         run: |
           node dist/main.js > /tmp/pmo-api.log 2>&1 &
           node test/integration.mjs
+          node test/integrity.mjs
 
   browser-engine:
     runs-on: ubuntu-latest

@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { randomBytes, createHash } from 'node:crypto';
 import { hash } from 'bcryptjs';
+import { validateNewPassword } from './password-policy';
 import { PrismaService } from './prisma.service';
 import { EmailService } from './email.service';
 
@@ -50,6 +51,7 @@ export class EmailTokenService {
 
   async resetPassword(token: string, password: string, purpose: 'RESET' | 'INVITE' = 'RESET') {
     const tokenHash = this.digest(token);
+    validateNewPassword(password);
     const passwordHash = await hash(password, 12);
     await this.prisma.$transaction(async tx => {
       const record = await tx.emailToken.findUnique({ where: { tokenHash } });

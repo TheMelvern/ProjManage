@@ -1,4 +1,5 @@
 import { capability } from './role-permissions';
+import { requireReadAccess } from './read-access';
 import { BadRequestException, Body, Controller, ForbiddenException, Get, Param, Post, Req, UseGuards } from '@nestjs/common';
 import { IsISO8601, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
 import { PrismaService } from './prisma.service';
@@ -18,6 +19,7 @@ export class TimesheetsController {
 
   @Get()
   async list(@Req() req: AuthenticatedRequest, @Param('projectId') projectId: string) {
+    requireReadAccess(req, capability.timeSubmit, capability.time, capability.timeCheck);
     await this.projects.findOne(req.principal.organizationId, projectId);
     const isManager = req.principal.permissions.includes(capability.time);
     const entries = await this.prisma.timesheetEntry.findMany({

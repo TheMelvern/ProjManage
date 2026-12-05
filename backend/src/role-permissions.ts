@@ -1,4 +1,5 @@
 import { MembershipStatus, Prisma } from '@prisma/client';
+import { ConflictException } from '@nestjs/common';
 
 export function canChangeMembershipStatus(current: MembershipStatus, next: MembershipStatus) {
   return current === next || (current === 'ACTIVE' ? next === 'SUSPENDED' : next === 'ACTIVE');
@@ -170,4 +171,22 @@ export async function lockRoleAssignments(tx: Prisma.TransactionClient, organiza
   await tx.$queryRaw<{ id: string }[]>`
     SELECT "id" FROM "Organization" WHERE "id" = ${organizationId} FOR NO KEY UPDATE
   `;
+}
+
+
+// An active role label alone is not enough to preserve independent access governance.
+const adminGovernancePermissions=['users.view','users.edit','adminreviews.view','adminreviews.approve'];
+const administratorBase=systemRoles.find(role=>role.id==='ADMIN')!.permissions;
+function effectiveAdministrator(role:string,status:MembershipStatus,override:unknown){
+  return role==='ADMIN'&&status==='ACTIVE'&&adminGovernancePermissions.every(key=>membershipPermissions(administratorBase,override).includes(key));
+}
+export async function assertAdminContinuity(tx:Prisma.TransactionClient,organizationId:string,
+  current:{id:string;role:string;status:MembershipStatus;permissionOverride:unknown},
+  next:{role:string;status:MembershipStatus;permissionOverride:unknown}){
+  if(!effectiveAdministrator(current.role,current.status,current.permissionOverride)||
+      effectiveAdministrator(next.role,next.status,next.permissionOverride))return;
+  const others=await tx.membership.findMany({where:{organizationId,role:'ADMIN',status:'ACTIVE',id:{not:current.id}},
+    select:{role:true,status:true,permissionOverride:true}});
+  if(others.filter(member=>effectiveAdministrator(member.role,member.status,member.permissionOverride)).length<2)
+    throw new ConflictException('At least two active administrators with independent access approval and management permissions must remain');
 }

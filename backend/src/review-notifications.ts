@@ -1,4 +1,4 @@
-import { checkerPermission, listWorkspaceRoles, membershipPermissions } from './role-permissions';
+import { checkerPermission, listWorkspaceRoles, membershipPermissions, unassignedRole } from './role-permissions';
 import { PrismaService } from './prisma.service';
 
 /** Return the module-owned approval tab for a review category. */
@@ -39,15 +39,15 @@ export async function notifyReviewers(
   const reviewers = await prisma.membership.findMany({
     where: {
       organizationId,
-      status:'ACTIVE', role:{in:[...eligibleRoles.keys()]},
+      status:'ACTIVE', role:{in:[...eligibleRoles.keys(),unassignedRole]},
       ...(makerId ? { userId: { not: makerId } } : {})
     },
     select: { userId: true,role:true,permissionOverride:true }
   });
   const eligible=reviewers.filter(member=>{
     const role=eligibleRoles.get(member.role);
-    if(!role)return false;
-    const effective=membershipPermissions(role.permissions,member.permissionOverride);
+    if(!role&&member.role!==unassignedRole)return false;
+    const effective=membershipPermissions(role?.permissions??[],member.permissionOverride);
     return required==='workspace.check'?member.role==='ADMIN'&&effective.includes('adminreviews.approve'):effective.includes(required);
   });
   if (!eligible.length) return 0;

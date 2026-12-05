@@ -2,11 +2,12 @@ import { projectPlanningApproach } from './planning-approach';
 import { validateSprint } from './project-sprints';
 import { checkAgileWorkChange, planningNumber, projectSetup } from './project-setup';
 import { plannedEstimate } from './project-workflow';
-import { validateWorkDates, validateWorkAssignee } from './work-planning';
+import { validateWorkDates, validateWorkAssignee, validateWorkRelationshipPair } from './work-planning';
 import { recordActivity } from './portal-activity';
 import { makerPermission } from './role-permissions';
+import { riskThreshold, escalatedRiskCount } from './report-metrics';
 import { BadRequestException, Body, Controller, ForbiddenException, NotFoundException, Post, Req, UseGuards } from '@nestjs/common';
-import { IsIn, IsObject, IsOptional, IsString, MaxLength, MinLength, IsUUID } from 'class-validator';
+import { IsIn, IsObject, IsOptional, IsString, MaxLength, MinLength, IsUUID, isISO8601 } from 'class-validator';
 import { Prisma } from '@prisma/client';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
 import { PrismaService } from './prisma.service';
@@ -44,7 +45,7 @@ const writable: Record<Kind, string[]> = {
   TIMESHEET_CREATE: ['workDate','hours','description'],
   REPORT_PUBLISH: []
 };
-const statusValues = ['TODO','IN_PROGRESS','BLOCKED','DONE','OPEN','CLOSED'] as const;
+const statusValues = ['OPEN','IN_PROGRESS','CLOSED'] as const;
 const severityValues = ['LOW','MEDIUM','HIGH','CRITICAL'];
 
 function validateValues(kind: Kind, values: Record<string, unknown>): Record<string, string | number | null> {
@@ -52,6 +53,7 @@ function validateValues(kind: Kind, values: Record<string, unknown>): Record<str
   const keys = Object.keys(values);
   if (keys.some(key => !writable[kind].includes(key))) throw new BadRequestException('Unsupported field in proposed change');
   if (kind === 'REPORT_PUBLISH') return {};
+  if (kind.endsWith('_UPDATE') && !keys.length) throw new BadRequestException('Provide at least one proposed change');
   if (kind.endsWith('_CREATE') && !['TIMESHEET_CREATE'].includes(kind)) {
     if (typeof values.title !== 'string' && typeof values.name !== 'string') {
       throw new BadRequestException('A name or title is required');
@@ -92,7 +94,7 @@ function validateValues(kind: Kind, values: Record<string, unknown>): Record<str
     if (['parentId','dependsOnId'].includes(key) && !/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(clean)) throw new BadRequestException('Invalid task reference');
     if (key === 'status' && (kind === 'TASK_UPDATE' ? !['TODO','IN_PROGRESS','BLOCKED','DONE'].includes(clean) : !(kind === 'PROJECT_CREATE' ? ['PLANNING','ACTIVE','ON_HOLD','COMPLETED','CANCELLED'].includes(clean) : statusValues.includes(clean as typeof statusValues[number])))) throw new BadRequestException('Invalid status');
     if (key === 'severity' && !severityValues.includes(clean)) throw new BadRequestException('Invalid severity');
-    if (['dueDate','targetDate','startDate','targetEndDate','workDate'].includes(key) && (!Number.isFinite(Date.parse(clean)))) {
+    if (['dueDate','targetDate','startDate','targetEndDate','workDate'].includes(key) && (!isISO8601(clean,{strict:true,strictSeparator:true}) || !Number.isFinite(Date.parse(clean)))) {
       throw new BadRequestException('Invalid date');
     }
     checked[key] = clean;
@@ -109,7 +111,8 @@ function validateValues(kind: Kind, values: Record<string, unknown>): Record<str
     if (typeof checked.workDate !== 'string' || typeof checked.hours !== 'number') {
       throw new BadRequestException('Work date and hours are required');
     }
-    if (new Date(checked.workDate).getTime() > Date.now() + 86400000) {
+    // Daily timesheet aggregation is defined in UTC. Permit any time on today's UTC date, never tomorrow.
+    if (new Date(checked.workDate).toISOString().slice(0,10) > new Date().toISOString().slice(0,10)) {
       throw new BadRequestException('Future time entries are not permitted');
     }
   }
@@ -124,6 +127,7 @@ export class OperationProposalsController {
   @Post('operations')
   async submit(@Req() req: AuthenticatedRequest, @Body() input: OperationDto) {
     const { kind } = input;
+    if(input.summary.trim().length<5)throw new BadRequestException('Provide a meaningful change rationale');
     if (!req.principal.permissions.includes(makerPermission[kind])) throw new ForbiddenException('Maker permissions required');
     if (input.revisesRequestId) {
       if (kind !== 'PROJECT_CREATE') throw new BadRequestException('This request type does not support revisions');
@@ -151,6 +155,7 @@ export class OperationProposalsController {
       }
     }
     if (kind === 'TASK_CREATE' || kind === 'TASK_UPDATE') {
+      await validateWorkRelationshipPair(this.prisma,input.projectId!,values,kind==='TASK_UPDATE'?input.targetId:undefined);
       const parentId = values.parentId;
       const dependsOnId = values.dependsOnId;
       if (parentId && dependsOnId && parentId === dependsOnId) throw new BadRequestException('A parent cannot also be a dependency');
@@ -194,6 +199,9 @@ export class OperationProposalsController {
       if (!record) throw new NotFoundException('Target record not found');
       previousUpdatedAt = record.updatedAt.toISOString();
     }
+    const setting=kind==='REPORT_PUBLISH'?await this.prisma.organizationParameter.findUnique({where:{organizationId_key:{organizationId:req.principal.organizationId,key:'riskEscalationThreshold'}}}):null;
+    const threshold=riskThreshold(setting?.value);
+    const generatedAt=new Date();
     const snapshot = kind === 'REPORT_PUBLISH' ? await this.prisma.project.findMany({
       where: { organizationId: req.principal.organizationId },
       select: { id: true, name: true, status: true, health: true, client: true,
@@ -204,35 +212,40 @@ export class OperationProposalsController {
         timesheets: { select: { hours: true } } },
       orderBy: { name: 'asc' }
     }).then(projects => ({
-      generatedAt: new Date().toISOString(),
+      generatedAt: generatedAt.toISOString(),
+      riskEscalationThreshold:threshold,
       projects: projects.map(p => ({
         id: p.id, name: p.name, client: p.client, status: p.status, health: p.health,
         totalTasks: p.tasks.length, completedTasks: p.tasks.filter(t => t.status === 'DONE').length,
         progressPercent: p.tasks.length ? Math.round(p.tasks.filter(t => t.status === 'DONE').length / p.tasks.length * 100) : 0,
-        overdueTasks: p.tasks.filter(t => t.status !== 'DONE' && t.dueDate && t.dueDate < new Date()).length,
+        overdueTasks: p.tasks.filter(t => t.status !== 'DONE' && t.dueDate && t.dueDate < generatedAt).length,
         highRisks: p.risks.filter(r => r.status !== 'CLOSED' && ['HIGH','CRITICAL'].includes(r.severity)).length,
+        escalatedRisks:escalatedRiskCount(p.risks,threshold),
         openRisks: p.risks.filter(r => r.status !== 'CLOSED').length,
         openIssues: p.issues.filter(i => i.status !== 'CLOSED').length,
-        overdueActions: p.actions.filter(a => a.status !== 'CLOSED' && a.dueDate && a.dueDate < new Date()).length,
+        overdueActions: p.actions.filter(a => a.status !== 'CLOSED' && a.dueDate && a.dueDate < generatedAt).length,
         approvedHours: p.timesheets.reduce((sum,t) => sum + Number(t.hours),0)
       }))
     })) : null;
-    const review = await this.prisma.reviewRequest.create({
-      data: {
-        organizationId: req.principal.organizationId, makerId: req.principal.userId,
-        kind, entityId: input.targetId || input.projectId || null,
-        summary: input.summary.trim(),
-        payload: { projectId: input.projectId || null, targetId: input.targetId || null,
-          ...(setup ? { setup } : {}), ...(previousSprint ? {previousSprint} : {}), values: values as Prisma.InputJsonValue, snapshot, previousUpdatedAt: previousUpdatedAt || null,
-          ...(input.revisesRequestId ? { revisesRequestId: input.revisesRequestId } : {}) }
-      }
+    const review = await this.prisma.$transaction(async tx => {
+      const created = await tx.reviewRequest.create({
+        data: {
+          organizationId: req.principal.organizationId, makerId: req.principal.userId,
+          kind, entityId: input.targetId || input.projectId || null,
+          summary: input.summary.trim(),
+          payload: { projectId: input.projectId || null, targetId: input.targetId || null,
+            ...(setup ? { setup } : {}), ...(previousSprint ? {previousSprint} : {}), values: values as Prisma.InputJsonValue, snapshot, previousUpdatedAt: previousUpdatedAt || null,
+            ...(input.revisesRequestId ? { revisesRequestId: input.revisesRequestId } : {}) }
+        }
+      });
+      await recordActivity(tx, {
+        organizationId: req.principal.organizationId, actorId: req.principal.userId,
+        action: 'REVIEW_SUBMITTED', entityType: kind, entityId: created.id
+      });
+      await notifyReviewers(tx, req.principal.organizationId, req.principal.userId,
+        input.summary, kind, created.id);
+      return created;
     });
-    await recordActivity(this.prisma, {
-      organizationId: req.principal.organizationId, actorId: req.principal.userId,
-      action: 'REVIEW_SUBMITTED', entityType: kind, entityId: review.id
-    });
-    await notifyReviewers(this.prisma, req.principal.organizationId, req.principal.userId,
-      input.summary, kind, review.id);
     return { success: true, data: { id: review.id, kind: review.kind, status: review.status } };
   }
 }

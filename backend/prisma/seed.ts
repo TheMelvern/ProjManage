@@ -7,12 +7,13 @@ async function main() {
   const email = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.BOOTSTRAP_ADMIN_PASSWORD;
   const orgName = process.env.BOOTSTRAP_ORGANIZATION_NAME || 'PMO Development';
-  if (!email || !password || password.length < 12) {
-    throw new Error('Set BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD (minimum 12 characters)');
+  if (!email || !password || password.length < 12 || Buffer.byteLength(password,'utf8')>72) {
+    throw new Error('Set BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD (minimum 12 characters, maximum 72 UTF-8 bytes)');
   }
   const user = await prisma.user.upsert({
     where: { email },
-    update: { passwordHash: await hash(password, 12) },
+    // Bootstrap provisions new accounts only. Password reset must use the audited account flow.
+    update: {},
     create: { email, name: 'PMO Administrator', passwordHash: await hash(password, 12), emailVerifiedAt: new Date() }
   });
   const existing = await prisma.membership.findFirst({
@@ -29,7 +30,7 @@ async function main() {
   const reviewerEmail = process.env.BOOTSTRAP_REVIEWER_EMAIL?.trim().toLowerCase();
   const reviewerPassword = process.env.BOOTSTRAP_REVIEWER_PASSWORD;
   if (reviewerEmail || reviewerPassword) {
-    if (!reviewerEmail || !reviewerPassword || reviewerPassword.length < 12 || reviewerEmail === email) {
+    if (!reviewerEmail || !reviewerPassword || reviewerPassword.length < 12 || Buffer.byteLength(reviewerPassword,'utf8')>72 || reviewerEmail === email) {
       throw new Error('Set a distinct BOOTSTRAP_REVIEWER_EMAIL and a password of at least 12 characters');
     }
     const targetOrg = existing?.organization || await prisma.membership.findFirst({

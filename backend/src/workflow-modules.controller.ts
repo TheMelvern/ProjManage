@@ -81,9 +81,9 @@ export class ClaimsController {
       });
       await recordActivity(tx, { organizationId, actorId: userId,
         action: 'REVIEW_SUBMITTED', entityType: created.kind, entityId: created.id });
+      await notifyReviewers(tx, organizationId, userId, 'Expense claim awaiting review', created.kind, created.id);
       return created;
     });
-    await notifyReviewers(this.prisma, organizationId, userId, 'Expense claim awaiting review', request.kind, request.id);
     return { success: true, data: { id: request.id, status: request.status } };
   }
 }
@@ -120,6 +120,19 @@ export function workdays(start: string, end: string, dayType = 'FULL', holidays:
     if (weekday !== 0 && weekday !== 6 && !excluded.has(new Date(day).toISOString().slice(0,10))) count++;
   }
   return dayType !== 'FULL' && start === end ? count / 2 : count;
+}
+
+// Calendar presentation must use the same effective weekday/holiday policy as balance and capacity.
+function absenceWorkingDates(start:string,end:string,holidays:readonly string[]){
+  const first=Date.parse(start+'T00:00:00.000Z'),last=Date.parse(end+'T00:00:00.000Z');
+  if(!Number.isFinite(first)||!Number.isFinite(last)||last<first)return [];
+  const excluded=new Set(holidays),result:string[]=[];
+  // Leave requests are limited to 60 days; cap legacy malformed ranges defensively.
+  for(let t=first;t<=last&&t-first<=366*86400000;t+=86400000){
+    const d=new Date(t),key=d.toISOString().slice(0,10);
+    if(d.getUTCDay()!==0&&d.getUTCDay()!==6&&!excluded.has(key))result.push(key);
+  }
+  return result;
 }
 
 @Controller('leave')
@@ -195,11 +208,15 @@ export class LeaveController {
       select: { id: true, name: true }
     });
     const names = new Map(people.map(p => [p.id, p.name]));
+    const policy=await this.prisma.organizationParameter.findUnique({where:{organizationId_key:{organizationId:req.principal.organizationId,key:'leavePublicHolidays'}}});
+    const holidays=parseHolidays(policy?.value);
     return { success: true, data: records.map(r => ({
       id: r.id, employeeId: r.makerId, employeeName: names.get(r.makerId || '') || 'Unknown',
       type: (r.payload as Prisma.JsonObject).type,
       startDate: (r.payload as Prisma.JsonObject).startDate,
-      endDate: (r.payload as Prisma.JsonObject).endDate
+      endDate: (r.payload as Prisma.JsonObject).endDate,
+      dayType: (r.payload as Prisma.JsonObject).dayType || 'FULL',
+      workingDates: absenceWorkingDates(String((r.payload as Prisma.JsonObject).startDate),String((r.payload as Prisma.JsonObject).endDate),holidays)
     })) };
   }
 
@@ -232,53 +249,62 @@ export class LeaveController {
     if (!req.principal.permissions.includes(capability.leaveSubmit)) throw new ForbiddenException('Leave submission permission required');
     if (body.revisesRequestId) await assertReturnedRequest(this.prisma, req.principal, body.revisesRequestId, 'LEAVE_REQUEST');
     const start = new Date(body.startDate), end = new Date(body.endDate);
-    if (!Number.isFinite(start.valueOf()) || !Number.isFinite(end.valueOf()) || end < start) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(body.startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(body.endDate) ||
+      !Number.isFinite(start.valueOf()) || !Number.isFinite(end.valueOf()) ||
+      start.toISOString().slice(0,10)!==body.startDate || end.toISOString().slice(0,10)!==body.endDate || end < start) {
       throw new BadRequestException('End date must be on or after start date');
     }
     if ((end.getTime() - start.getTime()) / 86400000 > 60) {
       throw new BadRequestException('Requests longer than 60 days must be handled by HR');
     }
     const dayType = body.dayType || 'FULL';
-    const policy = await this.prisma.organizationParameter.findUnique({
-      where: { organizationId_key: { organizationId: req.principal.organizationId, key: 'leavePublicHolidays' } }
-    });
-    const holidays = parseHolidays(policy?.value);
     if (dayType !== 'FULL' && body.startDate !== body.endDate) {
       throw new BadRequestException('Half-day leave must start and end on the same day');
     }
-    if (workdays(body.startDate, body.endDate, dayType, holidays) === 0) {
-      throw new BadRequestException('A leave request must include at least one weekday');
-    }
-    const overlapping = await this.prisma.reviewRequest.findMany({
-      where: { organizationId: req.principal.organizationId, makerId: req.principal.userId,
-        kind: 'LEAVE_REQUEST', status: { in: ['PENDING', 'APPROVED'] } }
+    const {organizationId,userId}=req.principal;
+    const request=await this.prisma.$transaction(async tx=>{
+      // Use the same membership lock as approval to serialize overlap and balance decisions.
+      await tx.$queryRaw`SELECT id FROM "Membership" WHERE "organizationId"=${organizationId} AND "userId"=${userId} FOR UPDATE`;
+      const settings=await tx.organizationParameter.findMany({where:{organizationId,key:{in:['leavePublicHolidays','leaveAnnualEntitlement','leaveMedicalEntitlement']}}});
+      const holidays=parseHolidays(settings.find(row=>row.key==='leavePublicHolidays')?.value);
+      if(workdays(body.startDate,body.endDate,dayType,holidays)===0)
+        throw new BadRequestException('A leave request must include at least one weekday');
+      const overlapping=await tx.reviewRequest.findMany({where:{organizationId,makerId:userId,kind:'LEAVE_REQUEST',status:{in:['PENDING','APPROVED']}}});
+      if(overlapping.some(record=>{
+        const p=record.payload as Prisma.JsonObject;
+        if(String(p.startDate)>body.endDate||String(p.endDate)<body.startDate)return false;
+        if(body.startDate===body.endDate&&String(p.startDate)===String(p.endDate)&&dayType!=='FULL'&&String(p.dayType||'FULL')!=='FULL'&&dayType!==String(p.dayType))return false;
+        return true;
+      }))throw new BadRequestException('This request overlaps an existing pending or approved absence');
+      if(body.type==='ANNUAL'||body.type==='MEDICAL'){
+        const fallback=body.type==='ANNUAL'?18:14;
+        const key=body.type==='ANNUAL'?'leaveAnnualEntitlement':'leaveMedicalEntitlement';
+        const configured=Number(settings.find(row=>row.key===key)?.value??fallback);
+        const entitlement=Number.isFinite(configured)&&configured>=0?configured:fallback;
+        // Use each requested calendar year, exactly as the independent approval does.
+        for(let year=Number(body.startDate.slice(0,4));year<=Number(body.endDate.slice(0,4));year++){
+          const lower=body.startDate<year+'-01-01'?year+'-01-01':body.startDate;
+          const upper=body.endDate>year+'-12-31'?year+'-12-31':body.endDate;
+          const used=overlapping.reduce((total,record)=>{
+            if(record.status!=='APPROVED')return total;
+            const p=record.payload as Prisma.JsonObject;
+            if(p.type!==body.type)return total;
+            const a=String(p.startDate),b=String(p.endDate);
+            const from=a<year+'-01-01'?year+'-01-01':a,to=b>year+'-12-31'?year+'-12-31':b;
+            return total+(from<=to?workdays(from,to,String(p.dayType||'FULL'),holidays):0);
+          },0);
+          if(used+workdays(lower,upper,dayType,holidays)>entitlement)
+            throw new BadRequestException('Insufficient approved leave balance for '+year);
+        }
+      }
+      const created=await tx.reviewRequest.create({data:{organizationId,makerId:userId,kind:'LEAVE_REQUEST',
+        summary:body.type+' leave: '+body.startDate+' to '+body.endDate,
+        payload:{type:body.type,startDate:body.startDate,endDate:body.endDate,reason:body.reason,dayType,
+          ...(body.revisesRequestId?{revisesRequestId:body.revisesRequestId}:{})}}});
+      await recordActivity(tx,{organizationId,actorId:userId,action:'REVIEW_SUBMITTED',entityType:'LEAVE_REQUEST',entityId:created.id});
+      await notifyReviewers(tx,organizationId,userId,created.summary,'LEAVE_REQUEST',created.id);
+      return created;
     });
-    if (overlapping.some(r => {
-      const p = r.payload as Prisma.JsonObject;
-      if (String(p.startDate) > body.endDate || String(p.endDate) < body.startDate) return false;
-      // Opposite AM/PM sessions on a single date may coexist.
-      if (body.startDate === body.endDate && String(p.startDate) === String(p.endDate) &&
-        dayType !== 'FULL' && String(p.dayType || 'FULL') !== 'FULL' &&
-        dayType !== String(p.dayType)) return false;
-      return true;
-    })) throw new BadRequestException('This request overlaps an existing pending or approved absence');
-    const balances = await this.balances(req);
-    const remaining = balances.data.remaining as Record<string, number>;
-    if (['ANNUAL', 'MEDICAL'].includes(body.type) &&
-      workdays(body.startDate, body.endDate, dayType, holidays) > (remaining[body.type] ?? 0)) {
-      throw new BadRequestException('Insufficient approved leave balance');
-    }
-    const request = await this.prisma.reviewRequest.create({
-      data: { organizationId: req.principal.organizationId, makerId: req.principal.userId,
-        kind: 'LEAVE_REQUEST', summary: body.type + ' leave: ' + body.startDate + ' to ' + body.endDate,
-        payload: { type: body.type, startDate: body.startDate, endDate: body.endDate, reason: body.reason, dayType,
-          ...(body.revisesRequestId ? { revisesRequestId: body.revisesRequestId } : {}) } }
-    });
-    await recordActivity(this.prisma, {
-      organizationId: req.principal.organizationId, actorId: req.principal.userId,
-      action: 'REVIEW_SUBMITTED', entityType: 'LEAVE_REQUEST', entityId: request.id
-    });
-    await notifyReviewers(this.prisma, req.principal.organizationId, req.principal.userId, request.summary, 'LEAVE_REQUEST', request.id);
     return { success: true, data: { id: request.id, status: request.status } };
   }
 }
@@ -317,6 +343,10 @@ export class ParametersController {
         (!/^\d{1,3}$/.test(value) || Number(value) > 366)) {
       throw new BadRequestException('Enter a whole number from 0 to 366.');
     }
+    if (body.key==='riskEscalationThreshold'&&!['LOW','MEDIUM','HIGH','CRITICAL'].includes(value))
+      throw new BadRequestException('Choose LOW, MEDIUM, HIGH or CRITICAL');
+    if (body.key==='sessionTimeoutMinutes'&&(!/^\d{1,3}$/.test(value)||Number(value)<5||Number(value)>480))
+      throw new BadRequestException('Session duration must be a whole number from 5 to 480 minutes');
     if (body.key === 'claimCurrency' && !claimCurrencies.includes(value)) {
       throw new BadRequestException('Choose a supported claim currency.');
     }
@@ -326,16 +356,19 @@ export class ParametersController {
     const current = await this.prisma.organizationParameter.findUnique({
       where: { organizationId_key: { organizationId: req.principal.organizationId, key: body.key } }
     });
-    const review = await this.prisma.reviewRequest.create({
-      data: { organizationId: req.principal.organizationId, makerId: req.principal.userId,
-        kind: 'PARAMETER_UPDATE', entityId: current?.id, summary,
-        payload: { key: body.key, value, previousValue: current?.value ?? null } }
+    const review = await this.prisma.$transaction(async tx => {
+      const created = await tx.reviewRequest.create({
+        data: { organizationId: req.principal.organizationId, makerId: req.principal.userId,
+          kind: 'PARAMETER_UPDATE', entityId: current?.id, summary,
+          payload: { key: body.key, value, previousValue: current?.value ?? null } }
+      });
+      await recordActivity(tx, {
+        organizationId: req.principal.organizationId, actorId: req.principal.userId,
+        action: 'REVIEW_SUBMITTED', entityType: 'PARAMETER_UPDATE', entityId: created.id
+      });
+      await notifyReviewers(tx, req.principal.organizationId, req.principal.userId, created.summary, 'PARAMETER_UPDATE', created.id, body.key);
+      return created;
     });
-    await recordActivity(this.prisma, {
-      organizationId: req.principal.organizationId, actorId: req.principal.userId,
-      action: 'REVIEW_SUBMITTED', entityType: 'PARAMETER_UPDATE', entityId: review.id
-    });
-    await notifyReviewers(this.prisma, req.principal.organizationId, req.principal.userId, review.summary, 'PARAMETER_UPDATE', review.id, body.key);
     return { success: true, data: { id: review.id, status: review.status } };
   }
 }
