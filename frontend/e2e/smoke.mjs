@@ -673,6 +673,17 @@ try {
   await agilePage.reload();
   await unscheduled.getByRole('button',{name:'Confirm pilot enrollment'}).waitFor();
   await pilot.getByText(/Completed.*0 stories/).waitFor();
+  await agilePage.getByRole('button',{name:'Analytics',exact:true}).click();
+  const measuredAnalytics=agilePage.getByRole('region',{name:'Delivery analytics'});
+  await measuredAnalytics.getByRole('combobox',{name:'Analytics sprint'}).click();
+  await measuredAnalytics.getByRole('option',{name:'Onboarding pilot',exact:true}).click();
+  await measuredAnalytics.getByRole('img',{name:/Burndown for Onboarding pilot/}).waitFor();
+  await measuredAnalytics.getByRole('region',{name:'Sprint velocity'}).getByText('Onboarding pilot',{exact:false}).waitFor();
+  await agilePage.screenshot({path:'test-results/project-analytics-sprint-desktop.png',animations:'disabled'});
+  await agilePage.setViewportSize({width:390,height:844});
+  await agilePage.screenshot({path:'test-results/project-analytics-sprint-mobile.png',fullPage:true,animations:'disabled'});
+  assert.ok(await agilePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Analytics must fit a mobile viewport');
+  await agilePage.setViewportSize({width:1440,height:900});
   await agilePage.getByRole('button',{name:'Project info',exact:true}).click();
   await agilePage.getByRole('button',{name:'Change planning approach',exact:true}).click();
   await agilePage.getByRole('dialog',{name:'Change planning approach'}).getByRole('radio',{name:'Continuous flow',exact:true}).check();
