@@ -10,6 +10,10 @@
 #app :is(input[type=checkbox],input[type=radio]) {
   accent-color:var(--pmo-accent);
 }
+/* Preserve the native clear affordance for legacy search fields. */
+#app input[type=search]:not(:where(.pmo-astryx-field *))::-webkit-search-cancel-button {
+  -webkit-appearance:revert;
+}
 #app :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit],[type=reset],[type=hidden]),select,textarea,.smart-trigger,.date-trigger):not(:where([data-field-focus] *, .pmo-astryx-field *, .workspace-search *, .search-field-shell *, .input-wrap *, .schedule-utilities > select)) {
   box-sizing:border-box;
   min-inline-size:0;

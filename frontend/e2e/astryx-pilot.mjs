@@ -225,6 +225,62 @@ async function accessibility(on,state){
   report.accessibility.push({state,violations});
   assert.deepEqual(violations,[],state+' accessibility findings: '+JSON.stringify(violations));
 }
+async function workspaceSearchClearing(on){
+  const field=on.getByRole('searchbox',{name:'Search workspace',exact:true});
+  const results=on.getByRole('region',{name:'Search results',exact:true});
+  // Exact-base captures show the native cancel affordance in Chromium/WebKit,
+  // but not Firefox. All engines must retain the existing Escape interaction.
+  const evidence={nativePointer:engine==='firefox'?'not-present-in-baseline':'pending',escape:'pending'};
+  report.workspaceSearchClear=evidence;
+  let phase='prepare live results';
+  const populate=async()=>{
+    await field.fill('Pilot project 12');
+    await results.getByRole('link',{name:target.name,exact:true}).waitFor();
+    assert.equal(await field.inputValue(),'Pilot project 12','Workspace search retains the typed query');
+  };
+  const requireCleared=async method=>{
+    const element=await field.elementHandle();
+    assert.ok(element,'Workspace search remains mounted after '+method);
+    try{await on.waitForFunction(el=>el.value==='',element,{timeout:5000});}
+    finally{await element.dispose();}
+    assert.equal(await field.inputValue(),'',method+' clears the workspace query');
+    await results.waitFor({state:'hidden'});
+    assert.equal(await results.count(),0,method+' removes the stale search results');
+    assert.ok(await field.evaluate(el=>el===document.activeElement),method+' retains focus in the searchbox');
+  };
+  try{
+    await field.waitFor();assert.equal(await field.getAttribute('type'),'search');
+    await populate();
+    if(engine!=='firefox'){
+      phase='native pointer clear';
+      await field.focus();await field.hover();await settleAppearance(on);
+      const metrics=await field.evaluate(el=>{
+        const style=getComputedStyle(el);
+        return {width:el.clientWidth,height:el.clientHeight,fontSize:parseFloat(style.fontSize),
+          paddingLeft:parseFloat(style.paddingLeft),paddingRight:parseFloat(style.paddingRight),direction:style.direction};
+      });
+      const inset=metrics.fontSize/2+1;
+      const position={x:metrics.direction==='rtl'?metrics.paddingLeft+inset:metrics.width-metrics.paddingRight-inset,
+        y:metrics.height/2};
+      assert.ok(position.x>0&&position.x<metrics.width&&position.y>0,'Native clear click lies inside the actual input');
+      evidence.geometry={...metrics,position};
+      // This must activate the browser's real cancel affordance. Do not assign
+      // a value, dispatch synthetic input events, or substitute another control.
+      await field.click({position});
+      await requireCleared('Native pointer clear');
+      evidence.nativePointer='passed';
+      await populate();
+    }
+    phase='Escape clear';
+    await field.press('Escape');await requireCleared('Escape');
+    evidence.escape='passed';
+    await field.evaluate(el=>el.blur());await settleAppearance(on);
+    assert.deepEqual(await rowNames(),names(projects.slice(0,10)),'Global search clearing preserves the pilot directory state');
+  }catch(error){
+    evidence.failure={phase,message:String(error)};
+    throw new Error('Workspace search clear regression ('+phase+'): '+String(error),{cause:error});
+  }
+}
 async function inputTheme(on,field){
   // Callers can arrive from a real search interaction; establish the resting
   // state before sampling it, then retain the separate focus and blur checks.
@@ -505,6 +561,7 @@ try{
         assert.equal(new URL(await table(page).getByRole('link',{name:project.name,exact:true}).getAttribute('href'),frontend).hash,
           '#/projects/'+encodeURIComponent(project.id)+'/workspace','Existing project workspace URL is preserved');
       }
+      await workspaceSearchClearing(page);
     });
     await check('dialog-keyboard',async()=>{
       await search(page).fill(target.name);

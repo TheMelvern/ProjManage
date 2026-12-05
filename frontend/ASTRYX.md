@@ -25,6 +25,7 @@ Do not run `astryx init` over the repository instructions. It may replace guidan
 - Field-family styling uses `containerClassName` and `controlClassName`; a root `className` is not their styling contract.
 - Astryx `isDisabled` alone retains a focusable control. Our adapters also pass native `disabled`; retain the browser assertions for tab order and blocked activation.
 - The actual input or combobox trigger drives its visual box's focus state. Focus on another control must clear that ring.
+- The eager Astryx reset suppresses native search cancel buttons. `field-controls.css` restores the browser's clear affordance for legacy search inputs outside `.pmo-astryx-field`. Retain real pointer-clear checks in Chromium/WebKit and keyboard clearing in Firefox when changing this boundary.
 - Both modal levels use the same native dialog adapter. Escape dismisses the nearest popup first, then the nearest eligible dialog. Busy submission locks dismissal.
 - Status/health changes and tasks remain proposals for independent approval. Never update the displayed approved project optimistically as if a proposal were committed.
 
