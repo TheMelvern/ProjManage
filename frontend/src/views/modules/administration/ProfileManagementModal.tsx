@@ -240,7 +240,7 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
             <div className="section-heading"><h3>Appearance</h3><p>Your theme follows you across modules and devices after sign-in.</p></div>
             <fieldset className="appearance-fieldset"><legend>Display mode</legend>
               <div className="appearance-options">
-                {modes.map(mode => <button key={mode.value} type="button" disabled={busy} aria-pressed={appearance.themeMode === mode.value} onClick={() => chooseAppearance("themeMode", mode.value)}>
+                {modes.map(mode => <button key={mode.value} type="button" className="pmo-control" disabled={busy} aria-pressed={appearance.themeMode === mode.value} onClick={() => chooseAppearance("themeMode", mode.value)}>
                   <Icon name={mode.icon} />{mode.label}
                 </button>)}
               </div>
@@ -271,7 +271,7 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
         {!loading && (section === "Profile" ?
           <button type="submit" form="save-profile-form" className="pmo-control primary" disabled={busy || name.trim().length < 2 || name.trim() === profile.name}>Save changes</button>
           : section === "Appearance" ? <button type="button" className="pmo-control primary" disabled={busy || !appearanceDirty} onClick={saveAppearancePreferences}>Save appearance</button>
-          : <button type="submit" form="change-password-form" className="pmo-control" disabled={busy || !currentPassword || newPassword.length<12 || !confirmPassword}>Update password</button>
+          : <button type="submit" form="change-password-form" className="pmo-control primary" disabled={busy || !currentPassword || newPassword.length<12 || !confirmPassword}>Update password</button>
         )}
       </footer>
     </section>

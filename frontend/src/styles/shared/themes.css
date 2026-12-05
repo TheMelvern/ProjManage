@@ -144,3 +144,6 @@
     --pmo-warning-ink:var(--pmo-warning);--pmo-info-ink:var(--pmo-info);
   }
 }
+
+/* Accent chooser samples the fixed light palette even in dark mode. */
+:root{--pmo-swatch-on-light:#fff}
