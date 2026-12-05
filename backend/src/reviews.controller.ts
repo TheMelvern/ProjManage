@@ -63,20 +63,18 @@ export class RegistrationController {
     const email = input.email.trim().toLowerCase();
     const org = await this.prisma.organization.findFirst({ where: { name: { equals: input.organization.trim(), mode: 'insensitive' } } });
     if (!org) throw new BadRequestException('Organization not found. Ask your administrator for the correct organization name.');
-    const existing = await this.prisma.user.findUnique({ where: { email } });
-    if (existing) throw new ConflictException('This email already has an account. Sign in or contact your administrator.');
-    const pending = await this.prisma.reviewRequest.findFirst({
-      where: { organizationId: org.id, kind: 'REGISTRATION', status: 'PENDING', summary: email }
-    });
-    if (pending) throw new ConflictException('A registration request for this email is pending approval');
     const passwordHash = await hash(input.password, 12);
-    const request = await this.prisma.reviewRequest.create({
-      data: {
-        organizationId: org.id, kind: 'REGISTRATION', summary: email,
-        payload: { email, name: input.name.trim(), passwordHash }
-      }
+    const request = await this.prisma.$transaction(async tx=>{
+      await lockRoleAssignments(tx,org.id);
+      const existing=await tx.user.findUnique({where:{email}});
+      if(existing)throw new ConflictException('This email already has an account. Sign in or contact your administrator.');
+      const pending=await tx.reviewRequest.findFirst({where:{organizationId:org.id,kind:'REGISTRATION',status:'PENDING',summary:email}});
+      if(pending)throw new ConflictException('A registration request for this email is pending approval');
+      const created=await tx.reviewRequest.create({data:{organizationId:org.id,kind:'REGISTRATION',summary:email,
+        payload:{email,name:input.name.trim(),passwordHash}}});
+      await notifyReviewers(tx,org.id,null,'New account registration awaiting approval','REGISTRATION',created.id);
+      return created;
     });
-    await notifyReviewers(this.prisma, org.id, null, 'New account registration awaiting approval', 'REGISTRATION', request.id);
     return { success: true, data: { id: request.id, status: request.status, message: 'Registration submitted for administrator approval' } };
   }
 }
