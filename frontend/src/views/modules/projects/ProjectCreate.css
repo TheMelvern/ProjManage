@@ -110,7 +110,7 @@
 .work-split{position:relative;color:var(--pmo-on-accent);background:var(--pmo-accent);border-radius:var(--pmo-action-radius)}
 .work-split summary{display:inline-flex;align-items:center;gap:5px;min-height:34px;background:transparent;color:inherit;border:0;font:inherit;font-size:13px;padding:5px 10px;cursor:pointer}
 .app-shell .app-content .work-split .portal-action {border-start-end-radius:0;border-end-end-radius:0}
-.work-split summary{min-height:var(--pmo-control-size);padding:5px;border-left:1px solid #ffffff55}.work-split summary svg,.work-primary svg{width:15px;height:15px}
+.work-split summary{min-height:var(--pmo-control-size);padding:5px;border-left:1px solid color-mix(in srgb,var(--pmo-on-accent) 33%,transparent)}.work-split summary svg,.work-primary svg{width:15px;height:15px}
 .work-split details>button{position:absolute;inset-inline-end:0;top:calc(100% + 3px);width:max-content;padding:8px 14px;z-index:8;border:1px solid var(--pmo-border);border-radius:6px;background:var(--pmo-surface);color:var(--pmo-text);cursor:pointer}
 
 
@@ -155,7 +155,7 @@
   background:var(--pmo-panel);
   border:1px solid var(--pmo-border);
   border-radius:14px;
-  box-shadow:0 1px 2px rgb(0 0 0 / 2%);
+  box-shadow:none;
 }
 .setup-studio .project-info-card-head {
   display:flex;
@@ -411,7 +411,7 @@
   background:var(--pmo-panel);
   border:1px solid var(--pmo-border);
   border-radius:16px;
-  box-shadow:0 14px 38px rgb(15 23 42 / 7%),0 2px 8px rgb(15 23 42 / 4%);
+  box-shadow:var(--pmo-shadow);
 }
 .setup-studio .project-composer-head {
   display:flex;
@@ -636,7 +636,7 @@
   border:1px solid var(--pmo-border);
   border-radius:12px;
   background:var(--pmo-panel);
-  box-shadow:0 18px 40px rgb(15 23 42 / 16%);
+  box-shadow:var(--pmo-overlay-shadow);
 }
 .setup-studio .compact-member-picker .member-search {
   max-width:none;
@@ -712,7 +712,7 @@
   max-height:420px;
   padding:10px;
   border-radius:14px;
-  box-shadow:0 16px 34px rgb(15 23 42 / 14%),0 2px 8px rgb(15 23 42 / 6%);
+  box-shadow:var(--pmo-overlay-shadow);
 }
 .setup-studio .member-picker-head {
   display:flex;

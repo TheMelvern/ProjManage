@@ -144,3 +144,6 @@
     --pmo-warning-ink:var(--pmo-warning);--pmo-info-ink:var(--pmo-info);
   }
 }
+
+/* Appearance swatches use a stable dark-on-light or light-on-dark check independent of the current accent. */
+:root { --pmo-on-swatch:#fff; }
