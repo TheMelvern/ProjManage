@@ -24,7 +24,7 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
-      - name: Enforce UI design contract on changed styles
+      - name: Enforce UI design contract on all styles
         env:
           PMO_UI_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/check-ui-contract.mjs
@@ -159,7 +159,7 @@ jobs:
         run: |
           npm ci
           npm install --no-save --no-audit --no-fund playwright
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium firefox webkit
       - name: Launch frontend
         working-directory: frontend
         run: |
@@ -179,6 +179,14 @@ jobs:
           node e2e/smoke.mjs
           node e2e/auth-flow.mjs
           node e2e/ui-routes.mjs
+      - name: Cross-browser UI verification
+        working-directory: frontend
+        run: |
+          set -e
+          PMO_UI_BROWSER=firefox node e2e/design-system.mjs
+          PMO_UI_BROWSER=firefox node e2e/ui-routes.mjs
+          PMO_UI_BROWSER=webkit node e2e/design-system.mjs
+          PMO_UI_BROWSER=webkit node e2e/ui-routes.mjs
       - name: Upload visual verification captures
         if: always()
         uses: actions/upload-artifact@v4
@@ -186,5 +194,5 @@ jobs:
           name: pmo-browser-captures
           path: |
             frontend/test-results/*.png
-            frontend/test-results/ui-route-audit.json
+            frontend/test-results/*ui-route-audit.json
           if-no-files-found: ignore

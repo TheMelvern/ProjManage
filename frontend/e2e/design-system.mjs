@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
-import {chromium} from 'playwright';
+import {chromium,firefox,webkit} from 'playwright';
 const frontend=process.env.PMO_TEST_FRONTEND_URL||'http://localhost:5174';
-const browser=await chromium.launch({headless:true});
+const engine=process.env.PMO_UI_BROWSER||'chromium';
+const browserType={chromium,firefox,webkit}[engine];
+assert.ok(browserType,'Unsupported browser engine '+engine);
+const browser=await browserType.launch({headless:true});
+const prefix=engine==='chromium'?'':engine+'-';
 const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
 const page=await context.newPage();
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -60,7 +64,7 @@ try{
     await page.keyboard.press('Escape');assert.equal(await date.getAttribute('aria-expanded'),'false');
     assert.ok(await date.evaluate(el=>el===document.activeElement));
     await page.evaluate(()=>document.activeElement?.blur());
-    await main.screenshot({path:'test-results/design-system-'+theme+'-'+accent+'.png',animations:'disabled'});
+    await main.screenshot({path:'test-results/'+prefix+'design-system-'+theme+'-'+accent+'.png',animations:'disabled'});
   }
   await apply('light','blue');
   const toggle=main.getByRole('button',{name:'Toggle action'});
@@ -74,11 +78,42 @@ try{
   for(const width of [768,390,320])for(const theme of ['light','dark']){
     await page.setViewportSize({width,height:844});await apply(theme,'blue');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Design system must fit '+width+' '+theme);
-    await page.screenshot({path:'test-results/design-system-'+width+'-'+theme+'.png',fullPage:true,animations:'disabled'});
+    await page.screenshot({path:'test-results/'+prefix+'design-system-'+width+'-'+theme+'.png',fullPage:true,animations:'disabled'});
   }
   await page.setViewportSize({width:1440,height:900});
   for(const theme of ['light','dark']){await page.emulateMedia({colorScheme:theme});await apply('system','purple');assert.ok(contrast((await style(primary)).fill,(await style(primary)).ink)>=4.5,'System theme '+theme);}
+  await apply('light','blue');
+  const readOnly=main.getByRole('textbox',{name:'Read-only field'});
+  assert.equal(await readOnly.getAttribute('readonly'),'');
+  const disabled=main.getByRole('textbox',{name:'Disabled field'});
+  assert.ok(await disabled.isDisabled());
+  const disabledSelect=main.getByRole('combobox',{name:'Disabled preview select'});
+  assert.ok(await disabledSelect.isDisabled());
+  const check=main.getByRole('checkbox',{name:'Include work'});
+  await check.focus();await page.keyboard.press('Space');assert.equal(await check.isChecked(),false);
+  const switchControl=main.getByRole('switch',{name:'Enable setting'});
+  await switchControl.focus();const wasChecked=await switchControl.isChecked();
+  await page.keyboard.press('Space');assert.equal(await switchControl.isChecked(),!wasChecked);
+  await main.getByRole('radio',{name:'Option two'}).check();
+  assert.ok(await main.getByRole('radio',{name:'Option two'}).isChecked());
+  await invalid.fill('Valid project');assert.notEqual(await invalid.getAttribute('aria-invalid'),'true');
+  await invalid.fill('');assert.equal(await invalid.getAttribute('aria-invalid'),'true');
+  await input.fill('A very long project title for responsive wrapping and keyboard editing');
+  await page.setViewportSize({width:720,height:450}); // 1440x900 at 200% equivalent CSS viewport.
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Reflow at a 200% equivalent viewport');
+  await main.getByRole('button',{name:'Open preview dialog'}).click();await dialog.waitFor();
+  for(let i=0;i<10;i++){await page.keyboard.press('Tab');assert.ok(await dialog.evaluate(el=>el.contains(document.activeElement)),'Dialog traps forward keyboard focus');}
+  await page.keyboard.press('Shift+Tab');assert.ok(await dialog.evaluate(el=>el.contains(document.activeElement)),'Dialog traps backward keyboard focus');
+  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+  assert.ok(await main.getByRole('button',{name:'Open preview dialog'}).evaluate(el=>el===document.activeElement));
+  if(engine==='chromium'){
+    await page.emulateMedia({forcedColors:'active'});
+    await input.focus();assert.equal((await style(input)).outline,'solid');assert.equal((await style(input)).ring,'1px');
+    await page.keyboard.press('Tab');await primary.focus();assert.equal((await style(primary)).ring,'2px');
+    await page.screenshot({path:'test-results/design-system-forced-colors.png',animations:'disabled'});
+    await page.emulateMedia({forcedColors:'none'});
+  }
   await apply(initial.theme,initial.accent);
   assert.deepEqual(errors,[]);
-  console.log('UI reference: all twelve accent/theme pairs, focus transfer, selection, modal dismissal, tablet/mobile/narrow and system mode checks passed.');
-}catch(error){await page.screenshot({path:'test-results/design-system-failure.png',fullPage:true,animations:'disabled'}).catch(()=>{});throw error;}finally{await browser.close();}
+  console.log(engine+' UI reference: all twelve accent/theme pairs, focus transfer, selection, modal dismissal, tablet/mobile/narrow and system mode checks passed.');
+}catch(error){await page.screenshot({path:'test-results/'+prefix+'design-system-failure.png',fullPage:true,animations:'disabled'}).catch(()=>{});throw error;}finally{await browser.close();}

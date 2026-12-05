@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
-import {chromium} from 'playwright';
+import {chromium,firefox,webkit} from 'playwright';
 
 const frontend=process.env.PMO_TEST_FRONTEND_URL||'http://localhost:5174';
 const base=process.env.PMO_TEST_API_URL||'http://127.0.0.1:3000/api';
-const browser=await chromium.launch({headless:true});
+const engine=process.env.PMO_UI_BROWSER||'chromium';
+const browserType={chromium,firefox,webkit}[engine];
+assert.ok(browserType,'Unsupported browser engine '+engine);
+const browser=await browserType.launch({headless:true});
+const prefix=engine==='chromium'?'':engine+'-';
 const evidence=[], failures=[];
 const themes=['light','dark'],accents=['blue','graphite','purple','teal','green','rose'];
 const widths=[1440,768,390,320];
@@ -33,7 +37,7 @@ async function inspect(route,theme,accent,width,capture){
   // Wait for the changed appearance to reach a painted, settled state. Do not sample the old surface against the new foreground.
   await page.evaluate(async()=>{
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-    await Promise.allSettled(document.getAnimations().filter(animation=>animation instanceof CSSTransition).map(animation=>animation.finished));
+    await Promise.allSettled(document.getAnimations().filter(animation=>typeof CSSTransition!=='undefined'&&animation instanceof CSSTransition).map(animation=>animation.finished));
     await new Promise(resolve=>requestAnimationFrame(resolve));
   });
   const info=await page.evaluate(()=>{
@@ -70,7 +74,7 @@ async function inspect(route,theme,accent,width,capture){
   if(info.lowContrast.length)failures.push({key,kind:'control contrast',items:info.lowContrast});
   if(info.geometry.length)failures.push({key,kind:'action geometry',items:info.geometry});
   evidence.push({route,theme,accent,width,...info});
-  if(capture)await page.screenshot({path:'test-results/ui-route-'+slug(route)+'-'+theme+'-'+width+'.png',animations:'disabled'});
+  if(capture)await page.screenshot({path:'test-results/'+prefix+'ui-route-'+slug(route)+'-'+theme+'-'+width+'.png',animations:'disabled'});
 }
 async function audit(route){
   await page.setViewportSize({width:1440,height:900});
@@ -78,7 +82,7 @@ async function audit(route){
   // Every route gets the complete appearance palette at desktop size and both themes at four widths.
   for(const theme of themes)for(const accent of accents)await inspect(route,theme,accent,1440,accent==='blue');
   for(const width of widths.slice(1))for(const theme of themes)await inspect(route,theme,'blue',width,width===390);
-  console.log('UI route matrix: '+route);
+  console.log(engine+' UI route matrix: '+route);
 }
 try{
   await mkdir('test-results',{recursive:true});
@@ -103,9 +107,11 @@ try{
     for(const view of views)await audit('/projects/'+project.id+'/workspace?view='+view);
   }
   assert.deepEqual(errors,[],'Unexpected browser runtime exceptions');
+  assert.equal(new Set(evidence.map(row=>row.route)).size,58,'All expected route and workspace variants must be audited');
+  assert.equal(evidence.length,1044,'All appearance and viewport checks must be recorded');
 }catch(error){failures.push({kind:'route execution',message:String(error),route:await page.evaluate(()=>location.hash).catch(()=>'' )});}
 finally{
-  await writeFile('test-results/ui-route-audit.json',JSON.stringify({evidence,failures,browser:'chromium',note:'Admin route resting-state and control contract matrix; no production data or full accessibility certification.'},null,2));
+  await writeFile('test-results/'+prefix+'ui-route-audit.json',JSON.stringify({evidence,failures,browser:engine,note:'Admin route resting-state and control contract matrix; no production data or full accessibility certification.'},null,2));
   await browser.close();
 }
 console.log('UI route audit: '+evidence.length+' matrix checks; '+failures.length+' findings');
