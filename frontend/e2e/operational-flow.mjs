@@ -69,6 +69,82 @@ async function assertApprovalLayout(page,state){
     }
   }
 }
+// Expanded actions retain their state treatment after keyboard focus moves away.
+async function assertWorkspaceDisclosure(page){
+  const trigger=page.getByRole('button',{name:'Workspace draft',exact:true});
+  const panel=page.locator('.workspace-draft-panel');
+  const field=page.getByRole('textbox',{name:'Project name',exact:true});
+  const panelId=await panel.getAttribute('id');
+  assert.ok(panelId,'Workspace draft panel needs an ID');
+  assert.equal(await trigger.getAttribute('aria-controls'),panelId,'Disclosure must identify its panel');
+  const original=await page.locator('html').evaluate(el=>({
+    theme:el.getAttribute('data-theme'),accent:el.getAttribute('data-accent'),scheme:el.style.colorScheme
+  }));
+  const settle=()=>page.evaluate(async()=>{
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    await Promise.allSettled(document.getAnimations().filter(animation=>typeof CSSTransition!=='undefined'&&animation instanceof CSSTransition).map(animation=>animation.finished));
+  });
+  const sample=async()=>{
+    await settle();
+    return trigger.evaluate(el=>{
+      const style=getComputedStyle(el),probe=document.createElement('span');
+      probe.hidden=true;el.appendChild(probe);
+      const token=name=>{probe.style.color='var('+name+')';return getComputedStyle(probe).color;};
+      const result={expanded:el.getAttribute('aria-expanded'),focused:el===document.activeElement,
+        fill:style.backgroundColor,ink:style.color,border:style.borderTopColor,outline:style.outlineStyle,
+        tokens:{fill:token('--pmo-selection-fill'),hover:token('--pmo-selection-strong'),
+          ink:token('--pmo-accent-ink'),border:token('--pmo-accent'),
+          neutralFill:token('--action-fill'),neutralInk:token('--action-ink'),neutralBorder:token('--action-border')}};
+      probe.remove();return result;
+    });
+  };
+  const expectStyle=(state,expanded,hover,label)=>{
+    assert.equal(state.expanded,String(expanded),label+' expanded semantics');
+    assert.deepEqual([state.fill,state.ink,state.border],expanded
+      ?[hover?state.tokens.hover:state.tokens.fill,state.tokens.ink,state.tokens.border]
+      :[state.tokens.neutralFill,state.tokens.neutralInk,state.tokens.neutralBorder],label+' canonical colours');
+  };
+  try{
+    for(const theme of ['light','dark'])for(const accent of ['blue','graphite','purple','teal','green','rose']){
+      const label=selected+' workspace draft '+theme+'/'+accent;
+      await page.locator('html').evaluate((el,p)=>{
+        el.dataset.theme=p.theme;el.dataset.accent=p.accent;el.style.colorScheme=p.theme;
+      },{theme,accent});
+      await page.mouse.move(0,0);await field.focus();
+      assert.equal(await panel.evaluate(el=>el.hidden),true,label+' starts hidden');
+      assert.equal(await panel.isVisible(),false,label+' collapsed panel is not rendered');
+      expectStyle(await sample(),false,false,label+' collapsed');
+      await trigger.focus();await trigger.press('Enter');
+      await panel.waitFor({state:'visible'});
+      assert.equal(await panel.evaluate(el=>el.hidden),false,label+' keyboard opening reveals panel');
+      expectStyle(await sample(),true,false,label+' keyboard open');
+      await field.focus();
+      const unfocused=await sample();
+      expectStyle(unfocused,true,false,label+' focus away');
+      assert.equal(unfocused.focused,false,label+' trigger releases focus');
+      assert.equal(unfocused.outline,'none',label+' expanded state must not retain a focus outline');
+      await trigger.hover();
+      expectStyle(await sample(),true,true,label+' expanded hover');
+      await page.mouse.move(0,0);
+      await trigger.focus();await trigger.press('Space');
+      await panel.waitFor({state:'hidden'});await field.focus();
+      assert.equal(await panel.evaluate(el=>el.hidden),true,label+' collapse restores hidden state');
+      expectStyle(await sample(),false,false,label+' collapsed again');
+    }
+  }finally{
+    await page.locator('html').evaluate((el,p)=>{
+      for(const [name,value] of [['data-theme',p.theme],['data-accent',p.accent]]){
+        if(value===null)el.removeAttribute(name);else el.setAttribute(name,value);
+      }
+      el.style.colorScheme=p.scheme;
+    },original);
+    await settle();
+  }
+  await trigger.focus();await trigger.press('Enter');
+  await panel.waitFor({state:'visible'});await field.focus();
+  await page.evaluate(()=>window.scrollTo(0,0));
+  console.log('PASS '+selected+' workspace draft keyboard disclosure, focus transfer and twelve appearance pairs');
+}
 try{
   const context=await newContext(),page=await login(context);
   await open(page,'/projects/approvals?scope=CHECK&status=PENDING','Project approvals');
@@ -99,7 +175,7 @@ try{
   await page.setViewportSize(viewport);
   await open(page,'/projects/new','Create a project');
   await page.getByRole('textbox',{name:'Project name',exact:true}).fill('Private operational draft');
-  await page.getByText('Workspace draft',{exact:true}).click();
+  await assertWorkspaceDisclosure(page);
   await page.getByRole('button',{name:'Save to workspace',exact:true}).click();
   await page.getByText('Workspace draft saved. You can load it on another device.',{exact:true}).waitFor();
   await capture(page,'saved-draft-desktop');
