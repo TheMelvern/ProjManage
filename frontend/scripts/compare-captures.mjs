@@ -14,17 +14,42 @@ async function files(root,dir=root){
   }
   return result.sort();
 }
-const before=await files(baseline),after=await files(candidate);
-assert.ok(before.length>0,'Passing base artifact has no PNGs');
-assert.ok(after.length>0,'Candidate has no PNGs');
-const afterSet=new Set(after),beforeSet=new Set(before);
-const missing=before.filter(n=>!afterSet.has(n)),added=after.filter(n=>!beforeSet.has(n));
+// The PR49 matrix included random seeded UUIDs in project screenshot filenames.
+ // Normalize only those proven by the captured route report, using the actual project heading.
+const slug=path=>path.replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'');
+async function inventory(root){
+  const names=await files(root),mapping=new Map();
+  const manifestPath=join(root,'ui-route-audit.json');
+  let audit;
+  try{audit=JSON.parse(await readFile(manifestPath,'utf8'));}catch(error){if(error.code!=='ENOENT')throw error;}
+  for(const evidence of audit?.evidence??[]){
+    if(evidence.accent!=='blue'||![1440,390].includes(evidence.width))continue;
+    const project=evidence.route.match(/^\/projects\/([^/]+)\/workspace(?:\?|$)/);
+    if(!project)continue;
+    assert.ok(evidence.heading&&evidence.heading!=='Project workspace','Unresolved project heading in route capture '+evidence.route);
+    const name='ui-route-'+slug(evidence.route)+'-'+evidence.theme+'-'+evidence.width+'.png';
+    const key='ui-route-'+slug(evidence.route.replace('/projects/'+project[1]+'/', '/projects/fixture-'+slug(evidence.heading)+'/'))+'-'+evidence.theme+'-'+evidence.width+'.png';
+    mapping.set(name,key);
+  }
+  const result=new Map();
+  for(const name of names){
+    const key=mapping.get(name)??name;
+    assert.ok(!result.has(key),'Ambiguous screenshot identity '+key);
+    result.set(key,name);
+  }
+  return result;
+}
+const before=await inventory(baseline),after=await inventory(candidate);
+assert.ok(before.size>0,'Passing base artifact has no PNGs');
+assert.ok(after.size>0,'Candidate has no PNGs');
+const missing=[...before.keys()].filter(n=>!after.has(n)),added=[...after.keys()].filter(n=>!before.has(n));
 const pairs=[];
 const browser=await chromium.launch({headless:true});
 try{
   const page=await browser.newPage();
-  for(const name of before.filter(n=>afterSet.has(n))){
-    const [a,b]=await Promise.all([readFile(join(baseline,name)),readFile(join(candidate,name))]);
+  for(const name of [...before.keys()].filter(n=>after.has(n))){
+    const baselineFile=before.get(name),candidateFile=after.get(name);
+    const [a,b]=await Promise.all([readFile(join(baseline,baselineFile)),readFile(join(candidate,candidateFile))]);
     const result=await page.evaluate(async({a,b})=>{
       const load=src=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src='data:image/png;base64,'+src;});
       const [x,y]=await Promise.all([load(a),load(b)]);
@@ -38,10 +63,10 @@ try{
       }
       return {before:[x.width,x.height],after:[y.width,y.height],changedPixelPercent:Math.round(changed/(width*height)*10000)/100,meanAbsoluteRgbDelta:Math.round(total/(width*height*3)*100)/100};
     },{a:a.toString('base64'),b:b.toString('base64')});
-    pairs.push({name,...result});
+    pairs.push({name,baselineFile,candidateFile,...result});
   }
 }finally{await browser.close();}
-const report={baselineCount:before.length,candidateCount:after.length,matching:pairs.length,missing,added,pairs,requiresVisualReview:true,method:'Overlapping top-left pixels; RGB delta >12; size changes separately recorded. Dynamic content and intentional layout changes require inspection.'};
+const report={baselineCount:before.size,candidateCount:after.size,matching:pairs.length,missing,added,pairs,requiresVisualReview:true,method:'Overlapping top-left pixels; RGB delta >12; size changes separately recorded. Dynamic project UUIDs are normalized by audited project heading; dynamic content and intentional layout changes require inspection.'};
 await writeFile(reportArg,JSON.stringify(report,null,2));
 console.log('Visual inventory: '+pairs.length+' paired, '+missing.length+' missing, '+added.length+' added.');
 for(const p of pairs.filter(x=>x.changedPixelPercent>0||x.before.join()!==x.after.join()))console.log(p.name+' '+p.changedPixelPercent+'% '+p.before.join('x')+' -> '+p.after.join('x'));
