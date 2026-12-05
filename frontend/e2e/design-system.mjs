@@ -1,18 +1,47 @@
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
-import {chromium} from 'playwright';
+import {chromium,firefox,webkit} from 'playwright';
+import {settleAppearance} from './appearance.mjs';
 const frontend=process.env.PMO_TEST_FRONTEND_URL||'http://localhost:5174';
-const browser=await chromium.launch({headless:true});
+const engine=process.env.PMO_TEST_BROWSER||'chromium';
+const browserType={chromium,firefox,webkit}[engine];
+assert.ok(browserType,'Unsupported browser engine '+engine);
+const browser=await browserType.launch({headless:true});
+const prefix=engine==='chromium'?'':engine+'-';
 const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
 const page=await context.newPage();
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 const appearance=()=>page.locator('html').evaluate(el=>({theme:el.dataset.theme,accent:el.dataset.accent}));
-const apply=(theme,accent)=>page.locator('html').evaluate((el,p)=>{el.dataset.theme=p.theme;el.dataset.accent=p.accent;el.style.colorScheme=p.theme==='system'?'light dark':p.theme;},{theme,accent});
+const apply=async(theme,accent)=>{
+  await page.locator('html').evaluate((el,p)=>{el.dataset.theme=p.theme;el.dataset.accent=p.accent;el.style.colorScheme=p.theme==='system'?'light dark':p.theme;},{theme,accent});
+  await settleAppearance(page);
+};
 const style=control=>control.evaluate(el=>{const s=getComputedStyle(el);return {fill:s.backgroundColor,ink:s.color,border:s.borderTopColor,radius:s.borderTopLeftRadius,font:s.fontSize,height:el.getBoundingClientRect().height,outline:s.outlineStyle,ring:s.outlineWidth,offset:s.outlineOffset,ringColour:s.outlineColor,shadow:s.boxShadow};});
 const resolve=token=>page.evaluate(token=>{const e=document.createElement('span');e.style.color='var(--pmo-'+token+')';document.getElementById('app').appendChild(e);const c=getComputedStyle(e).color;e.remove();return c;},token);
 const channels=s=>{const value=s.match(/-?\d*\.?\d+/g)?.map(Number);assert.ok(value&&value.length>=3,'Unresolved colour: '+s);return s.startsWith('color(srgb')?value.slice(0,3):value.slice(0,3).map(x=>x/255);};
 const luminance=s=>channels(s).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
 const contrast=(a,b)=>{const [high,low]=[luminance(a),luminance(b)].sort((a,b)=>b-a);return(high+.05)/(low+.05);};
+const skipState=()=>page.getByRole('button',{name:'Skip to main content',exact:true}).evaluate(el=>{
+  const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
+  return {focused:el===document.activeElement,focusVisible:el.matches(':focus-visible'),
+    top:rect.top,bottom:rect.bottom,left:rect.left,right:rect.right,width:innerWidth,height:innerHeight,
+    display:style.display,visibility:style.visibility,opacity:Number(style.opacity)};
+});
+const settlePaint=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+async function prepareReferenceCapture(){
+  // Full-page/element capture must not inherit the scroll position of the last
+  // focused control. Keep the real skip control and assert its resting geometry.
+  await page.evaluate(()=>{
+    if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+    window.scrollTo({top:0,left:0,behavior:'instant'});
+  });
+  await settlePaint();
+  assert.deepEqual(await page.evaluate(()=>[scrollX,scrollY]),[0,0],'Reference capture starts at the document origin');
+  const skip=await skipState();
+  assert.equal(skip.focused,false,'Resting capture must not retain skip focus');
+  assert.equal(skip.focusVisible,false,'Resting skip control must not retain keyboard focus styling');
+  assert.ok(skip.bottom<=0,'Unfocused skip control must remain above the viewport: '+JSON.stringify(skip));
+}
 try{
   await mkdir('test-results',{recursive:true});
   await page.goto(frontend+'/#/login');
@@ -32,6 +61,22 @@ try{
   const select=main.getByRole('combobox',{name:'Preview delivery method'});
   const date=main.getByRole('button',{name:'Preview planned date'});
   const initial=await appearance();
+  await prepareReferenceCapture();
+  const skip=page.getByRole('button',{name:'Skip to main content',exact:true});
+  // Traverse away and back with the keyboard so :focus-visible is exercised.
+  await skip.focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');
+  await settlePaint();
+  const focusedSkip=await skipState();
+  assert.ok(focusedSkip.focused&&focusedSkip.focusVisible,'Keyboard traversal must reach the skip control');
+  assert.ok(focusedSkip.display!=='none'&&focusedSkip.visibility==='visible'&&focusedSkip.opacity>0&&
+    focusedSkip.top>=0&&focusedSkip.left>=0&&focusedSkip.bottom<=focusedSkip.height+1&&focusedSkip.right<=focusedSkip.width+1,
+    'Focused skip control must be visibly inside the viewport: '+JSON.stringify(focusedSkip));
+  const referenceUrl=page.url();
+  await page.keyboard.press('Enter');
+  assert.ok(await main.getByRole('heading',{name:'Design system',exact:true,level:1}).evaluate(el=>el===document.activeElement),
+    'Skip activation must focus the actual main heading');
+  assert.equal(page.url(),referenceUrl,'Skipping chrome must preserve the route');
+  await prepareReferenceCapture();
   for(const theme of ['light','dark'])for(const accent of ['blue','graphite','purple','teal','green','rose']){
     await apply(theme,accent);
     await page.mouse.move(0,0);await page.evaluate(()=>document.activeElement?.blur());
@@ -61,8 +106,8 @@ try{
     assert.equal((await style(date)).outline,'none');await day.hover();assert.equal((await style(day)).fill,await resolve('accent'));
     await page.keyboard.press('Escape');assert.equal(await date.getAttribute('aria-expanded'),'false');
     assert.ok(await date.evaluate(el=>el===document.activeElement));
-    await page.evaluate(()=>document.activeElement?.blur());
-    await main.screenshot({path:'test-results/design-system-'+theme+'-'+accent+'.png',animations:'disabled'});
+    await prepareReferenceCapture();
+    await main.screenshot({path:'test-results/'+prefix+'design-system-'+theme+'-'+accent+'.png',animations:'disabled'});
   }
   await apply('light','blue');
   const toggle=main.getByRole('button',{name:'Toggle action'});
@@ -75,12 +120,82 @@ try{
   assert.ok(await main.getByRole('button',{name:'Open preview dialog'}).evaluate(el=>el===document.activeElement));
   for(const width of [768,390,320])for(const theme of ['light','dark']){
     await page.setViewportSize({width,height:844});await apply(theme,'blue');
+    await prepareReferenceCapture();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Design system must fit '+width+' '+theme);
-    await page.screenshot({path:'test-results/design-system-'+width+'-'+theme+'.png',fullPage:true,animations:'disabled'});
+    await page.screenshot({path:'test-results/'+prefix+'design-system-'+width+'-'+theme+'.png',fullPage:true,animations:'disabled'});
   }
   await page.setViewportSize({width:1440,height:900});
   for(const theme of ['light','dark']){await page.emulateMedia({colorScheme:theme});await apply('system','purple');assert.ok(contrast((await style(primary)).fill,(await style(primary)).ink)>=4.5,'System theme '+theme);}
+  await apply('light','blue');
+  const readOnly=main.getByRole('textbox',{name:'Read-only field',exact:true});
+  const readOnlyValue=await readOnly.inputValue();
+  assert.equal(await readOnly.getAttribute('readonly'),'');
+  assert.equal(await readOnly.isEditable(),false);
+  await readOnly.focus();await readOnly.press('End');await readOnly.press('x');
+  assert.ok(await readOnly.evaluate(el=>el===document.activeElement),'Read-only content remains keyboard focusable');
+  assert.equal(await readOnly.inputValue(),readOnlyValue,'Read-only content must not accept typing');
+  const disabled=main.getByRole('textbox',{name:'Disabled field',exact:true});
+  const disabledSelect=main.getByRole('combobox',{name:'Disabled preview select',exact:true});
+  for(const control of [disabled,disabledSelect]){
+    assert.ok(await control.isDisabled());
+    await control.evaluate(el=>el.focus());
+    assert.equal(await control.evaluate(el=>el===document.activeElement),false,'Disabled controls must not take focus');
+  }
+  const check=main.getByRole('checkbox',{name:'Include work',exact:true});
+  const wasIncluded=await check.isChecked();
+  await check.focus();await page.keyboard.press('Space');
+  assert.equal(await check.isChecked(),!wasIncluded,'Checkbox responds to the keyboard');
+  const switchControl=main.getByRole('switch',{name:'Enable setting',exact:true});
+  const wasChecked=await switchControl.isChecked();
+  await switchControl.focus();await page.keyboard.press('Space');
+  assert.equal(await switchControl.isChecked(),!wasChecked,'Switch responds to the keyboard');
+  await main.getByRole('radio',{name:'Option one',exact:true}).focus();
+  await page.keyboard.press('ArrowRight');
+  assert.ok(await main.getByRole('radio',{name:'Option two',exact:true}).isChecked(),'Radio group supports arrow-key selection');
+  await invalid.fill('Valid project');
+  assert.notEqual(await invalid.getAttribute('aria-invalid'),'true','Correcting the required field clears its invalid state');
+  await invalid.fill('');
+  assert.equal(await invalid.getAttribute('aria-invalid'),'true','Clearing the required field restores its invalid state');
+  assert.ok(await invalid.getAttribute('aria-describedby'),'Invalid state has an associated explanation');
+  await main.locator('.design-field-grid').first().screenshot({path:'test-results/'+prefix+'design-system-controls.png',animations:'disabled'});
+  await input.fill('A very long project title for responsive wrapping and keyboard editing');
+  const originalActionLabel=await toggle.textContent();
+  const longActionLabel='Review a long project action label with the delivery team';
+  // Exercise longer content on the real shared action in this synthetic reference.
+  await toggle.evaluate((el,label)=>{el.textContent=label;},longActionLabel);
+  const longAction=main.getByRole('button',{name:longActionLabel,exact:true});
+  await page.setViewportSize({width:720,height:450}); // 1440x900 at a 200% equivalent CSS viewport.
+  await apply('light','blue');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'Reflow at a 200% equivalent viewport');
+  assert.ok(await longAction.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1),'Long action label remains readable without clipping');
+  await prepareReferenceCapture();
+  await page.screenshot({path:'test-results/'+prefix+'design-system-reflow.png',fullPage:true,animations:'disabled'});
+  await longAction.evaluate((el,label)=>{el.textContent=label;},originalActionLabel);
+  await main.getByRole('button',{name:'Open preview dialog',exact:true}).click();
+  await dialog.waitFor();
+  for(let i=0;i<10;i++){
+    await page.keyboard.press('Tab');
+    assert.ok(await dialog.evaluate(el=>el.contains(document.activeElement)),'Dialog traps forward keyboard focus');
+  }
+  for(let i=0;i<10;i++){
+    await page.keyboard.press('Shift+Tab');
+    assert.ok(await dialog.evaluate(el=>el.contains(document.activeElement)),'Dialog traps backward keyboard focus');
+  }
+  await page.screenshot({path:'test-results/'+prefix+'design-system-dialog-keyboard.png',animations:'disabled'});
+  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+  assert.ok(await main.getByRole('button',{name:'Open preview dialog',exact:true}).evaluate(el=>el===document.activeElement),'Dialog restores keyboard focus');
+  await page.setViewportSize({width:1440,height:900});
+  if(engine==='chromium'){
+    await page.emulateMedia({forcedColors:'active'});
+    assert.ok(await page.evaluate(()=>matchMedia('(forced-colors: active)').matches),'Forced-colors emulation must be active');
+    await input.focus();
+    assert.equal((await style(input)).outline,'solid');assert.equal((await style(input)).ring,'1px');
+    await page.keyboard.press('Tab');await primary.focus();
+    assert.equal((await style(primary)).ring,'2px');
+    await page.screenshot({path:'test-results/design-system-forced-colors.png',animations:'disabled'});
+    await page.emulateMedia({forcedColors:'none'});
+  }
   await apply(initial.theme,initial.accent);
   assert.deepEqual(errors,[]);
-  console.log('UI reference: all twelve accent/theme pairs, focus transfer, selection, modal dismissal, tablet/mobile/narrow and system mode checks passed.');
-}catch(error){await page.screenshot({path:'test-results/design-system-failure.png',fullPage:true,animations:'disabled'}).catch(()=>{});throw error;}finally{await browser.close();}
+  console.log(engine+' UI reference: twelve accent/theme pairs, control geometry and focus, keyboard skip navigation, selection, native keyboard controls, disabled/read-only fields, validity, long content, modal trapping, tablet/mobile/narrow reflow and system mode passed.');
+}catch(error){await page.screenshot({path:'test-results/'+prefix+'design-system-failure.png',fullPage:true,animations:'disabled'}).catch(()=>{});throw error;}finally{await browser.close();}

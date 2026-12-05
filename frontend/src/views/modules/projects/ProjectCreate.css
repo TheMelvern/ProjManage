@@ -961,3 +961,25 @@
     margin-left:0;
   }
 }
+
+
+/* Private draft controls follow the shared action and field interaction contract. */
+.setup-studio .workspace-draft-header-actions {
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--pmo-space-2);
+}
+.setup-studio .workspace-draft-panel {
+  box-sizing:border-box;width:min(100%,980px);margin:var(--pmo-space-3) auto 0;
+  border:1px solid var(--pmo-border);border-radius:var(--pmo-radius-card);
+  background:var(--pmo-panel);color:var(--pmo-text);padding:var(--pmo-space-4);
+}
+.setup-studio .workspace-draft-panel:not([hidden]) {display:grid;gap:var(--pmo-space-3)}
+.setup-studio .workspace-draft-panel[hidden] {display:none}
+.workspace-draft-copy h2 {margin:0;font-size:var(--pmo-type-section);font-weight:var(--pmo-weight-semibold)}
+.workspace-draft-copy p,.workspace-draft-notice {margin:var(--pmo-space-1) 0 0;color:var(--pmo-muted);font-size:var(--pmo-type-label);line-height:var(--pmo-line-body)}
+.workspace-draft-notice:empty {display:none}
+.workspace-draft-actions {display:flex;flex-wrap:wrap;gap:var(--pmo-space-2);align-items:center}
+@media(max-width:600px) {
+  .setup-studio .workspace-draft-header-actions {justify-content:flex-start;width:100%}
+  .workspace-draft-actions {display:grid;grid-template-columns:minmax(0,1fr)}
+  .workspace-draft-actions .portal-action {width:100%}
+}

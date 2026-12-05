@@ -13,7 +13,7 @@ The release uses independent maker-checker approvals. Approved task changes, ass
 
 ## Release and rollback
 
-1. Verify the exact candidate commit passed frontend typecheck/build, frontend and backend production dependency audits, PostgreSQL migration/API tests, and Chromium E2E. Review desktop/mobile and light/dark browser captures against the last release.
+1. Verify the exact candidate commit passed all seven jobs: frontend typecheck/build and UI contract, full frontend/backend dependency audits, PostgreSQL migration/integration/integrity/security and restore checks, all three browser-engine jobs and aggregate visual verification. Review the required desktop/mobile, theme/accent and interactive captures against the exact passing base. Record candidate and post-merge main evidence in [PR #57 verification record](https://github.com/TheMelvern/ProjManage/pull/57).
 2. Back up the target PostgreSQL database and test restoration to a disposable database using the existing guarded backup and restore procedures. Confirm sufficient disk space and restricted credentials.
 3. Deploy with Node 22 and locked dependencies using `npm ci`. Apply `npm run db:deploy` from backend, regenerate Prisma and build. Start the API and frontend with the existing environment configuration.
 4. Verify health, authenticated organization isolation, maker-checker, approved project creation and existing records; smoke-test assignment, capacity and analytics. Monitor API errors and migration status.
@@ -21,4 +21,4 @@ The release uses independent maker-checker approvals. Approved task changes, ass
 
 ## Explicit production boundary
 
-Automatic deployment is disabled. CI is disposable PostgreSQL and Chromium, not the user's live database or a production load test. Production rollout requires environment-specific HTTPS, secret management, transactional email configuration, monitoring and backup schedules, MFA/distributed rate limiting, project-level access policy, security review, and expanded browser/accessibility validation. No production certification is claimed.
+Automatic deployment is disabled. CI uses disposable PostgreSQL and actual Chromium, Firefox and WebKit for the named-engine suites; legacy business/email lifecycle scripts also provide Chromium coverage. It does not connect to the user's database or establish a production load SLA. Opt-in MFA, shared PostgreSQL throttling, email verification/recovery and automated browser/accessibility checks are implemented. Production rollout still requires HTTPS, secrets, real transactional email, monitoring and protected backup schedules, privileged-MFA/independent recovery and access-policy acceptance, staging/restore/security review and full manual accessibility testing. Follow [the current release and recovery runbook](../operations/release-and-recovery-runbook.md), including its prohibition on rolling enabled MFA users back to a password-only service.

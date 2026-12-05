@@ -28,8 +28,8 @@
   background:var(--action-hover);box-shadow:none;transform:none;filter:none;
 }
 #app :where(.portal-action,.pmo-control,.auth-primary,.premium-add-trigger,.create-project-action,button.primary,button.secondary,.action-primary,.primary-action,.account-card button[type=submit]):not(:disabled):not([aria-disabled=true]):active {background:var(--action-pressed);}
-#app :where(.portal-action,.pmo-control)[aria-pressed=true]:not(:disabled) {background:var(--pmo-selection-fill);color:var(--pmo-accent-ink);border-color:var(--pmo-accent);}
-#app :where(.portal-action,.pmo-control)[aria-pressed=true]:not(:disabled):not([aria-disabled=true]):is(:hover,:active) {background:var(--pmo-selection-strong);color:var(--pmo-accent-ink);border-color:var(--pmo-accent);}
+#app :where(.portal-action,.pmo-control):is([aria-pressed=true],[aria-expanded=true]):not(:disabled) {background:var(--pmo-selection-fill);color:var(--pmo-accent-ink);border-color:var(--pmo-accent);}
+#app :where(.portal-action,.pmo-control):is([aria-pressed=true],[aria-expanded=true]):not(:disabled):not([aria-disabled=true]):is(:hover,:active) {background:var(--pmo-selection-strong);color:var(--pmo-accent-ink);border-color:var(--pmo-accent);}
 #app :where(.portal-action,.pmo-control,.auth-primary,.premium-add-trigger,.create-project-action,button.primary,button.secondary,.action-primary,.primary-action,.account-card button[type=submit]):is(:disabled,[aria-disabled=true]) {opacity:.65;cursor:not-allowed;box-shadow:none;transform:none;}
 #app .portal-action[data-size=compact] {min-height:var(--pmo-control-compact);min-width:var(--pmo-control-compact);padding:var(--pmo-space-1) var(--pmo-space-2);}
 #app .portal-action[data-size=medium] {min-height:var(--pmo-control-medium);min-width:var(--pmo-control-medium);padding:var(--pmo-space-1) var(--pmo-space-3);}
