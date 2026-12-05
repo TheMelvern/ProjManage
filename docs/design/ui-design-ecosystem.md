@@ -186,6 +186,21 @@ Use PremiumComposeDialog or the shared error dialog pattern. One consistent scri
 
 Use theme-aware axes, grid, labels, legends and semantic chart/data tokens. Chart series keep a consistent meaning across screens and themes. No fixed white chart canvas in dark mode. Tooltips follow the shared popup hierarchy. Dates, planned/approved metrics, hours, points and count units remain explicit. Never fabricate historical data or combine different estimate units. Use text/table equivalents for key chart values. Gantt, sprint timeline, board, queue and capacity tables may use compact domain geometry, but their buttons, filters, selection, error and focus states follow this contract. Pending changes remain visually distinguishable from approved records; never imply an unapproved change is committed.
 
+### 7.7 Bounded Astryx pilot
+
+The Astryx pilot is confined to the project directory at `/projects`: its table, search and health filter, Quick view, and nested delivery-task composer. The detailed `/projects/:id/workspace` route retains its existing primitives. This is an explicitly reviewable draft experiment, not authorization for a portal-wide migration or deployment.
+
+- `frontend/src/components/astryx/PmoAstryx.tsx` owns the pilot adapters and the single mapping from Astryx tokens to the canonical PMO variables. It reuses the pinned, compiled Neutral theme without importing its font. Inter, the six existing accents, semantic pairs and the existing appearance preference remain authoritative.
+- `PmoAstryxProvider` observes the existing root appearance and does not write `html[data-theme]` or `html[data-accent]`. It uses the exported ThemeContext with a layout-neutral wrapper; the upstream Theme provider's root synchronization is unsuitable for this pilot. This API coupling requires explicit review when upgrading Astryx.
+- `PmoAstryxButton` maps primary, secondary, tertiary and danger to the canonical ActionButton treatment. It defaults to secondary; submission actions explicitly request primary. Native disabled is forwarded for disabled and loading buttons.
+- `PmoAstryxTextInput` and `PmoAstryxSelector` use the supported container/control styling slots. Selector is a labelled combobox and listbox. Both forward native disabled to their actual input/trigger. Their visual box owns one flush field ring through `field-controls.css`; legacy field rules exclude their descendants.
+- `PmoAstryxDialog` is the shared native-dialog wrapper for both Quick view and the task composer, with the existing radius, scrim, elevation and spacing. DialogHeader names the dialog and receives opening focus. Busy forms prevent dismissal and duplicate submission.
+- `layers.css` declares reset, Tailwind preflight, Astryx base and Astryx theme order before stylesheet imports. PMO canonical styles remain unlayered. Module styles may compose these adapters but must not create another palette or state contract.
+- Native top-layer dialogs/popovers retain DOM inheritance. Detached React roots, toasts, canvas/chart token resolution and other Astryx families are outside this pilot and must be designed and verified before use.
+- Existing authorization, pending proposals, independent checking and approved-record persistence are unchanged. Pilot tests must prove this against the real test API.
+
+The mandatory gates below continue to apply. Before considering wider adoption, inspect paired screenshots from the exact PR base and candidate, the complete affected state matrix, all existing route checks, dependency audits and measured initial/total bundle deltas. An intentional visual difference is evidence for review, not an automatic approval or a new golden baseline.
+
 ## 8. Screen composition and complete audit inventory
 
 All active routes and their shared states are in scope. This inventory is a checklist, not a statement that the existing screens are already compliant.

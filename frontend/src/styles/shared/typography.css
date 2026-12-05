@@ -63,7 +63,7 @@ button, input, select, textarea { font-family: inherit; }
   font-size: var(--pmo-type-body) !important;
   line-height: 1.45;
 }
-.app-shell .app-content main :is(button, .secondary, .primary, .action-link) {
+.app-shell .app-content main :is(button, .secondary, .primary, .action-link):not(:where(.pmo-astryx-control > button[role=combobox])) {
   font-size: var(--pmo-type-button) !important;
   font-weight: var(--pmo-weight-semibold);
 }

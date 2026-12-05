@@ -918,8 +918,9 @@ try {
   await page.getByText('No notifications yet.').count().then(count => assert.equal(count,0));
   await openModule('Project Delivery');
   await page.reload();
+  await page.getByLabel('Search projects',{exact:true}).fill('Approved Browser Project');
   await page.getByText('Approved Browser Project').first().waitFor({timeout:15000});
-  await page.locator('.project-record-link').filter({hasText:'Approved Browser Project'}).click();
+  await page.getByRole('table',{name:'Active projects',exact:true}).getByRole('link',{name:'Approved Browser Project',exact:true}).click();
   await page.getByRole('heading',{name:'Approved Browser Project'}).waitFor();
   await page.getByRole('button',{name:'Waterfall'}).click();
   await page.getByRole('button',{name:'+ New work item'}).click();
@@ -959,7 +960,9 @@ try {
   await page.getByRole('button',{name:'Project info'}).click();
   await page.getByRole('button',{name:'Timesheets'}).click();
   await page.getByRole('main').getByRole('link',{name:'Project Delivery',exact:true}).click();
-  await page.locator('.project-records li').filter({hasText:'Approved Browser Project'}).getByRole('button',{name:'Quick view'}).click();
+  await page.getByLabel('Search projects',{exact:true}).fill('Approved Browser Project');
+  await page.getByRole('button',{name:'Quick view Approved Browser Project',exact:true}).click();
+  await page.getByRole('dialog',{name:'Approved Browser Project',exact:true}).waitFor();
   await page.getByRole('button',{name:'Add delivery task'}).click();
   await page.getByRole('dialog',{name:'New delivery task'}).waitFor();
   await page.getByLabel('New task').fill('Approved Browser Task');
@@ -967,8 +970,12 @@ try {
   await page.getByText(/Task proposal submitted/).waitFor({timeout:15000});
   await approve('TASK_CREATE','Approved Browser Task');
   await page.reload();
-  await page.locator('.project-records li').filter({hasText:'Approved Browser Project'}).getByRole('button',{name:'Quick view'}).click();
+  await page.getByLabel('Search projects',{exact:true}).fill('Approved Browser Project');
+  await page.getByRole('button',{name:'Quick view Approved Browser Project',exact:true}).click();
+  await page.getByRole('dialog',{name:'Approved Browser Project',exact:true}).waitFor();
   await page.getByText('Approved Browser Task').waitFor({timeout:15000});
+  await page.getByRole('dialog',{name:'Approved Browser Project',exact:true}).getByRole('button',{name:'Close quick view',exact:true}).click();
+  await page.getByRole('dialog',{name:'Approved Browser Project',exact:true}).waitFor({state:'hidden'});
 
   await openModule('RAID Register');
   await page.getByRole('heading',{name:'RAID Register'}).waitFor();

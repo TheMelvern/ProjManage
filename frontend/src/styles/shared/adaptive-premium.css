@@ -56,7 +56,7 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
 .app-shell .app-content :is(.project-overview,.portfolio-header){background:var(--pmo-canvas)}
 .app-shell .app-content :is(h1,h2,h3,strong,.section-heading h2,.project-choices strong,.work-row strong,.board-card strong){color:var(--pmo-text)}
 .app-shell .app-content :is(p,small,.detail-desc,.hint,.section-heading span,.panel-heading p,.project-choices small,.task-empty,.empty,.section-heading p,.kpi-card span,.kpi-card small){color:var(--pmo-muted)}
-.app-shell .app-content :is(input,select,textarea,.smart-trigger,.date-trigger){background:var(--pmo-input);color:var(--pmo-text);border-color:var(--pmo-border)}
+.app-shell .app-content :is(input,select,textarea,.smart-trigger,.date-trigger):not(:where(.pmo-astryx-field *)){background:var(--pmo-input);color:var(--pmo-text);border-color:var(--pmo-border)}
 .app-shell .app-content :is(input,textarea)::placeholder{color:var(--pmo-muted)}
 .app-shell .app-content :is(.smart-menu,.date-popover){background:var(--pmo-surface);color:var(--pmo-text);border-color:var(--pmo-border);box-shadow:var(--pmo-shadow)}
 .app-shell .app-content :is(.smart-menu button,.date-popover button){color:var(--pmo-text)}
@@ -160,7 +160,7 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
 }
 
 .app-shell .app-content :is(input[type=checkbox],input[type=radio]){accent-color:var(--pmo-accent)}
-.app-shell .app-content :is(.smart-trigger,.date-trigger,textarea,input:not([type=checkbox]):not([type=radio])){
+.app-shell .app-content :is(.smart-trigger,.date-trigger,textarea,input:not([type=checkbox]):not([type=radio])):not(:where(.pmo-astryx-field *)){
  border-color:var(--pmo-border);background:var(--pmo-input);color:var(--pmo-text);
 }
 .app-shell .app-content :is(.smart-menu,.date-popover,.smart-options,.date-picker-popover){

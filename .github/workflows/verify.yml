@@ -8,6 +8,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+env:
+  PMO_ASTRYX_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  PMO_ASTRYX_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '5b973adc5b707b2e185514d6055944bf6954960e' }}
+
 jobs:
   frontend-build:
     runs-on: ubuntu-latest
@@ -17,6 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
@@ -29,7 +34,31 @@ jobs:
           PMO_UI_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/check-ui-contract.mjs
       - run: npm run typecheck
-      - run: npm run build
+      - name: Build the exact candidate with a size manifest
+        run: |
+          test "$(git rev-parse HEAD)" = "$PMO_ASTRYX_CANDIDATE_SHA"
+          npm run build -- --manifest
+      - name: Measure candidate production bundle
+        run: node scripts/measure-bundle.mjs dist test-results/astryx-pilot-bundle/candidate.json "$PMO_ASTRYX_CANDIDATE_SHA"
+      - name: Build and measure the exact base with its immutable lockfile
+        run: |
+          set -euo pipefail
+          baseline_dir="$RUNNER_TEMP/pmo-astryx-bundle-base"
+          mkdir -p "$baseline_dir"
+          git archive "$PMO_ASTRYX_BASE_SHA" frontend | tar -x -C "$baseline_dir"
+          cd "$baseline_dir/frontend"
+          npm ci
+          npm run build -- --manifest
+          node "$GITHUB_WORKSPACE/frontend/scripts/measure-bundle.mjs" dist "$GITHUB_WORKSPACE/frontend/test-results/astryx-pilot-bundle/baseline.json" "$PMO_ASTRYX_BASE_SHA"
+      - name: Compare measured bundle sizes without assuming a passing budget
+        run: node scripts/compare-bundles.mjs test-results/astryx-pilot-bundle/baseline.json test-results/astryx-pilot-bundle/candidate.json test-results/astryx-pilot-bundle/comparison.json "$PMO_ASTRYX_BASE_SHA" "$PMO_ASTRYX_CANDIDATE_SHA"
+      - name: Upload exact-commit bundle evidence
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pmo-astryx-bundle-comparison
+          path: frontend/test-results/astryx-pilot-bundle/
+          if-no-files-found: error
 
   dependency-audit:
     runs-on: ubuntu-latest
@@ -38,6 +67,9 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -92,6 +124,9 @@ jobs:
       FRONTEND_ORIGIN: http://localhost:5174
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -157,6 +192,9 @@ jobs:
       VITE_USE_LIVE_API: 'true'
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -186,7 +224,9 @@ jobs:
         working-directory: frontend
         run: |
           npm run build
-          nohup npm run preview -- --host 127.0.0.1 --port 5174 --strictPort >/tmp/pmo-vite-browser.log 2>&1 &
+          node scripts/stamp-preview-evidence.mjs dist "$PMO_ASTRYX_CANDIDATE_SHA"
+          nohup node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 5174 --strictPort >/tmp/pmo-vite-browser.log 2>&1 &
+          echo $! >/tmp/pmo-vite-pilot.pid
       - name: Wait for services
         run: |
           for i in $(seq 1 40); do
@@ -195,6 +235,9 @@ jobs:
           done
           cat /tmp/pmo-api-browser.log /tmp/pmo-vite-browser.log
           exit 1
+      - name: Require exact candidate identity at the approved preview origin
+        working-directory: frontend
+        run: node scripts/wait-preview-evidence.mjs http://localhost:5174 "$PMO_ASTRYX_CANDIDATE_SHA" "$(cat /tmp/pmo-vite-pilot.pid)"
       - name: Shared controls in actual engine and existing business lifecycles
         working-directory: frontend
         env:
@@ -230,11 +273,79 @@ jobs:
         env:
           PMO_TEST_BROWSER: ${{ matrix.browser }}
         run: node e2e/operational-flow.mjs
+      - name: Build the exact-base frontend for the pilot characterization
+        run: |
+          set -euo pipefail
+          baseline_dir="$RUNNER_TEMP/pmo-astryx-preview-base"
+          mkdir -p "$baseline_dir"
+          git archive "$PMO_ASTRYX_BASE_SHA" frontend | tar -x -C "$baseline_dir"
+          cd "$baseline_dir/frontend"
+          npm ci
+          npm run build
+          node "$GITHUB_WORKSPACE/frontend/scripts/stamp-preview-evidence.mjs" dist "$PMO_ASTRYX_BASE_SHA"
+      - name: Seed the independent Astryx pilot organization
+        working-directory: backend
+        run: node test/seed-astryx-pilot.mjs
+      - name: Switch the approved origin to the exact-base preview
+        id: astryx-base-preview
+        run: |
+          set -euo pipefail
+          kill "$(cat /tmp/pmo-vite-pilot.pid)"
+          for i in $(seq 1 20); do
+            if ! curl -fsS http://localhost:5174 >/dev/null; then break; fi
+            sleep 1
+          done
+          if curl -fsS http://localhost:5174 >/dev/null; then
+            echo "Candidate preview did not release the approved origin"
+            exit 1
+          fi
+          cd "$RUNNER_TEMP/pmo-astryx-preview-base/frontend"
+          nohup node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 5174 --strictPort >/tmp/pmo-vite-astryx-base.log 2>&1 &
+          echo $! >/tmp/pmo-vite-astryx-base.pid
+          echo "started=true" >>"$GITHUB_OUTPUT"
+          node "$GITHUB_WORKSPACE/frontend/scripts/wait-preview-evidence.mjs" http://localhost:5174 "$PMO_ASTRYX_BASE_SHA" "$(cat /tmp/pmo-vite-astryx-base.pid)" || { cat /tmp/pmo-vite-astryx-base.log; exit 1; }
+      - name: Capture read-only directory and inline-edit baseline in the actual engine
+        working-directory: frontend
+        env:
+          PMO_TEST_BROWSER: ${{ matrix.browser }}
+          PMO_TEST_FRONTEND_URL: http://localhost:5174
+          PMO_ASTRYX_MODE: baseline
+          PMO_ASTRYX_APP_SHA: ${{ env.PMO_ASTRYX_BASE_SHA }}
+        run: node e2e/astryx-pilot.mjs
+      - name: Restore the exact candidate preview on the approved origin
+        if: always() && !cancelled() && steps.astryx-base-preview.outputs.started == 'true'
+        working-directory: frontend
+        run: |
+          set -euo pipefail
+          kill "$(cat /tmp/pmo-vite-astryx-base.pid)" 2>/dev/null || true
+          for i in $(seq 1 20); do
+            if ! curl -fsS http://localhost:5174 >/dev/null; then break; fi
+            sleep 1
+          done
+          if curl -fsS http://localhost:5174 >/dev/null; then
+            echo "Baseline preview did not release the approved origin"
+            exit 1
+          fi
+          nohup node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 5174 --strictPort >/tmp/pmo-vite-browser.log 2>&1 &
+          echo $! >/tmp/pmo-vite-pilot.pid
+          node scripts/wait-preview-evidence.mjs http://localhost:5174 "$PMO_ASTRYX_CANDIDATE_SHA" "$(cat /tmp/pmo-vite-pilot.pid)" || { cat /tmp/pmo-vite-browser.log; exit 1; }
+      - name: Verify Astryx pilot states and independent approval in the actual engine
+        working-directory: frontend
+        env:
+          PMO_TEST_BROWSER: ${{ matrix.browser }}
+          PMO_TEST_FRONTEND_URL: http://localhost:5174
+          PMO_ASTRYX_MODE: pilot
+          PMO_ASTRYX_APP_SHA: ${{ env.PMO_ASTRYX_CANDIDATE_SHA }}
+        run: node e2e/astryx-pilot.mjs
       - name: Prepare per-engine evidence
         if: always() && !cancelled()
         working-directory: frontend
         run: |
           mkdir -p /tmp/pmo-browser-captures/route-compliance
+          if [ -d test-results/astryx-pilot ]; then
+            mkdir -p /tmp/pmo-browser-captures/astryx-pilot
+            cp -a test-results/astryx-pilot/. /tmp/pmo-browser-captures/astryx-pilot/
+          fi
           if [ -d test-results/route-compliance ]; then
             cp -a test-results/route-compliance/. /tmp/pmo-browser-captures/route-compliance/
           fi
@@ -268,6 +379,9 @@ jobs:
       pull-requests: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -309,11 +423,14 @@ jobs:
             for(const [route,cases] of routes)assert.deepEqual(cases.sort(),expectedCases,browser+' missing or duplicated appearance case '+route);
           }
           NODE
+      - name: Require exact baseline and pilot state evidence from all three engines
+        working-directory: frontend
+        run: node scripts/verify-astryx-evidence.mjs test-results/astryx-pilot "$PMO_ASTRYX_BASE_SHA" "$PMO_ASTRYX_CANDIDATE_SHA"
       - name: Verify stable screenshot identity across browser engines
         working-directory: frontend
         run: node --test scripts/capture-inventory.test.mjs
       - name: Install screenshot comparison runtime
-        if: always() && !cancelled() && github.event_name == 'pull_request'
+        if: always() && !cancelled()
         working-directory: frontend
         run: |
           npm ci
@@ -366,6 +483,10 @@ jobs:
         if: always() && !cancelled() && steps.visual-base.outputs.run-id != ''
         working-directory: frontend
         run: node scripts/compare-captures.mjs ../visual-baseline test-results test-results/visual-comparison.json
+      - name: Compare all matching before-and-after pilot captures
+        if: always() && !cancelled()
+        working-directory: frontend
+        run: node scripts/compare-captures.mjs test-results/astryx-pilot/baseline test-results/astryx-pilot/pilot test-results/astryx-pilot/visual-comparison.json
       - name: Upload unified visual verification captures
         if: always() && !cancelled()
         uses: actions/upload-artifact@v4
@@ -376,6 +497,7 @@ jobs:
             frontend/test-results/*ui-route-audit.json
             frontend/test-results/route-compliance/
             frontend/test-results/visual-comparison.json
+            frontend/test-results/astryx-pilot/
           if-no-files-found: error
       - name: Require all browser jobs to have passed
         if: always() && !cancelled()

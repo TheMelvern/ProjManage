@@ -10,3 +10,7 @@ Before modifying any frontend source, read [PMO Portal UI Design Ecosystem](docs
 - Record route, role, theme, accent, viewport, assertions, screenshot comparison and any unverified coverage in the pull request.
 - Preserve authorization, approval governance, data and existing functionality. Do not merge a failing or unverified change; do not deploy to production without explicit approval.
 - Existing deviations are remediation work, not exemptions. Do not claim full UI conformance without evidence for the entire audit inventory.
+
+## Astryx pilot boundary
+
+For the `/projects` Astryx pilot, also read [frontend/ASTRYX.md](frontend/ASTRYX.md). Use its pinned public APIs and shared PMO adapters. Do not expand the pilot to other routes, replace the appearance owner, or run upstream initialization over these instructions without a separately reviewed scope change.

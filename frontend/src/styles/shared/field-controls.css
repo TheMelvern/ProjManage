@@ -1,6 +1,6 @@
 /* One interaction contract. Focus follows the actual control; selection and expansion are independent.
    Field rings are flush; keyboard focus for other controls is offset. Wrapped inputs own one ring only. */
-#app :is(a,button,input,select,textarea,summary,[tabindex="0"]):not(:disabled):focus-visible {
+#app :is(a,button,input,select,textarea,summary,[tabindex="0"]):not(:disabled):not(:where(.pmo-astryx-control > input,.pmo-astryx-control > button[role=combobox])):focus-visible {
   outline:var(--pmo-keyboard-ring-width) solid var(--pmo-focus-color);
   outline-offset:var(--pmo-keyboard-ring-offset);
 }
@@ -10,7 +10,7 @@
 #app :is(input[type=checkbox],input[type=radio]) {
   accent-color:var(--pmo-accent);
 }
-#app :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit],[type=reset],[type=hidden]),select,textarea,.smart-trigger,.date-trigger):not(:where([data-field-focus] *, .workspace-search *, .search-field-shell *, .input-wrap *, .schedule-utilities > select)) {
+#app :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit],[type=reset],[type=hidden]),select,textarea,.smart-trigger,.date-trigger):not(:where([data-field-focus] *, .pmo-astryx-field *, .workspace-search *, .search-field-shell *, .input-wrap *, .schedule-utilities > select)) {
   box-sizing:border-box;
   min-inline-size:0;
   border:1px solid var(--pmo-control-border);
@@ -25,10 +25,10 @@
   box-shadow:none;
   transition:border-color var(--pmo-control-motion),background-color var(--pmo-control-motion);
 }
-#app :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit],[type=reset],[type=hidden]),select,.smart-trigger,.date-trigger):not(:where([data-field-focus] *, .workspace-search *, .search-field-shell *, .input-wrap *, .schedule-utilities > select)) {
+#app :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit],[type=reset],[type=hidden]),select,.smart-trigger,.date-trigger):not(:where([data-field-focus] *, .pmo-astryx-field *, .workspace-search *, .search-field-shell *, .input-wrap *, .schedule-utilities > select)) {
   min-block-size:var(--pmo-field-height);
 }
-#app :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit],[type=reset],[type=hidden]),select,textarea,.smart-trigger,.date-trigger):not(:where([data-field-focus] *, .workspace-search *, .search-field-shell *, .input-wrap *)):not(:disabled):hover {
+#app :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit],[type=reset],[type=hidden]),select,textarea,.smart-trigger,.date-trigger):not(:where([data-field-focus] *, .pmo-astryx-field *, .workspace-search *, .search-field-shell *, .input-wrap *)):not(:disabled):hover {
   border-color:var(--pmo-text);
 }
 #app :is(.smart-trigger,.date-trigger):not(:disabled)[aria-expanded=true]:not([aria-invalid=true]) {
@@ -60,23 +60,23 @@
   outline:none !important;
   box-shadow:none !important;
 }
-#app :is(input,select,textarea,.smart-trigger,.date-trigger,.member-picker-trigger)[aria-invalid=true],
+#app :is(input,select,textarea,.smart-trigger,.date-trigger,.member-picker-trigger)[aria-invalid=true]:not(:where(.pmo-astryx-field *)),
 #app :is([data-field-focus]:not(button),.workspace-search,.search-field-shell,.input-wrap):has(> [aria-invalid=true]),
 #app [data-field-invalid] {
   --pmo-focus-color:var(--pmo-danger);
   border-color:var(--pmo-danger);
 }
-#app :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit],[type=reset],[type=hidden]),select,textarea,.smart-trigger,.date-trigger):not(:where([data-field-focus] *, .workspace-search *, .search-field-shell *, .input-wrap *)):not(:disabled):focus,
+#app :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit],[type=reset],[type=hidden]),select,textarea,.smart-trigger,.date-trigger):not(:where([data-field-focus] *, .pmo-astryx-field *, .workspace-search *, .search-field-shell *, .input-wrap *)):not(:disabled):focus,
 #app :is([data-field-focus]:not(button),.workspace-search,.search-field-shell,.input-wrap):has(> :is(input,select,textarea):not(:disabled):focus) {
   border-color:var(--pmo-focus-color);
   outline:var(--pmo-field-ring-width) solid var(--pmo-focus-color);
   outline-offset:0;
   box-shadow:none;
 }
-#app :is(input,select,textarea,.smart-trigger,.date-trigger)[aria-invalid=true]:not(:disabled):hover {
+#app :is(input,select,textarea,.smart-trigger,.date-trigger)[aria-invalid=true]:not(:where(.pmo-astryx-field *)):not(:disabled):hover {
   border-color:var(--pmo-danger);
 }
-#app :is(input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=color]),select,textarea,.smart-trigger,.date-trigger):disabled {
+#app :is(input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=color]),select,textarea,.smart-trigger,.date-trigger):not(:where(.pmo-astryx-field *)):disabled {
   background:var(--pmo-disabled-fill);
   color:var(--pmo-muted);
   cursor:not-allowed;
@@ -133,3 +133,20 @@
 #app input[role=switch]:checked {justify-content:flex-end;background:var(--pmo-accent);border-color:var(--pmo-accent);color:var(--pmo-on-accent);}
 #app input[role=switch]:disabled {opacity:.65;cursor:not-allowed;}
 @media(forced-colors:active){#app input[role=switch]{appearance:auto}#app input[role=switch]::before{display:none}}
+
+/* Astryx field adapters: the visual box owns exactly one flush field ring. */
+#app .pmo-astryx-control:has(> :is(input,button[role=combobox]):not(:disabled)):not(:where(:has(> :is(input,button[role=combobox]):focus,> [aria-invalid=true],> button[role=combobox][aria-expanded=true]))):hover {border-color:var(--pmo-text);}
+#app .pmo-astryx-control:has(> button[role=combobox][aria-expanded=true]) {
+  border-color:var(--pmo-accent);background:var(--pmo-selection-fill);
+}
+#app .pmo-astryx-control:has(> [aria-invalid=true]) {border-color:var(--pmo-danger);}
+#app .pmo-astryx-control > :is(input,button[role=combobox]):focus {outline:none;box-shadow:none;}
+#app .pmo-astryx-control:has(> :is(input,button[role=combobox]):not(:disabled):focus) {
+  border-color:var(--pmo-focus-color);outline:var(--pmo-field-ring-width) solid var(--pmo-focus-color);outline-offset:0;box-shadow:none;
+}
+#app .pmo-astryx-control:has(> [aria-invalid=true]:not(:disabled):focus) {
+  border-color:var(--pmo-danger);outline-color:var(--pmo-danger);
+}
+@media(forced-colors:active) {
+  #app .pmo-astryx-control:has(> :is(input,button[role=combobox]):not(:disabled):focus) {outline-color:Highlight;border-color:Highlight;}
+}

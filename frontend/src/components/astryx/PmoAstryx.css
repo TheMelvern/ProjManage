@@ -1,0 +1,42 @@
+/* Shared pilot adapters. PMO tokens own appearance; upstream owns semantics. */
+#app .pmo-astryx-scope {display:contents;}
+#app .pmo-astryx-field {min-inline-size:0;gap:var(--pmo-space-2);}
+#app .pmo-astryx-field label {color:var(--pmo-field-label);font-size:var(--pmo-type-label);font-weight:var(--pmo-weight-semibold);line-height:var(--pmo-line-body);}
+#app .pmo-astryx-control {
+  box-sizing:border-box;min-inline-size:0;min-block-size:var(--pmo-field-height);height:auto;
+  padding:var(--pmo-field-padding);border:1px solid var(--pmo-control-border);
+  border-radius:var(--pmo-radius-control);background:var(--pmo-input);color:var(--pmo-text);
+  box-shadow:none;transition:border-color var(--pmo-control-motion),background-color var(--pmo-control-motion);
+}
+#app .pmo-astryx-control > :is(input,button[role=combobox]) {
+  min-inline-size:0;min-block-size:0;border:0;padding:0;background:transparent;color:inherit;
+  font-family:var(--pmo-font-body);font-size:var(--pmo-type-body);font-weight:var(--pmo-weight-normal);
+  line-height:var(--pmo-line-body);
+}
+#app .pmo-astryx-control:has(> :is(input,button[role=combobox]):disabled) {
+  background:var(--pmo-disabled-fill);color:var(--pmo-muted);cursor:not-allowed;opacity:.65;
+}
+#app .pmo-astryx-control > :is(input,button[role=combobox]):disabled {opacity:1;cursor:not-allowed;}
+#app .pmo-astryx-button {height:auto;background-image:none;transform:none;white-space:normal;}
+#app .pmo-astryx-dialog {
+  box-sizing:border-box;max-inline-size:calc(100vw - var(--pmo-space-8));margin:auto;
+  border:1px solid var(--pmo-border);border-radius:var(--pmo-radius-dialog);
+  padding:0;background:var(--pmo-panel);color:var(--pmo-text);box-shadow:var(--pmo-overlay-shadow);
+  font-family:var(--pmo-font-body);font-size:var(--pmo-type-body);
+}
+#app .pmo-astryx-dialog[open] {display:flex;flex-direction:column;overflow:hidden;}
+#app .pmo-astryx-dialog::backdrop {background:var(--pmo-scrim);backdrop-filter:none;}
+#app .pmo-astryx-dialog-header {flex:none;padding:var(--pmo-space-4) var(--pmo-space-6);border-block-end:1px solid var(--pmo-border);}
+#app .pmo-astryx-dialog-header h2 {margin:0;font-size:var(--pmo-type-section);font-weight:var(--pmo-weight-bold);line-height:var(--pmo-line-heading);}
+#app .pmo-astryx-dialog-body {min-block-size:0;overflow:auto;padding:var(--pmo-space-6);overscroll-behavior:contain;}
+#app .pmo-astryx-dialog-footer {display:flex;flex:none;justify-content:flex-end;gap:var(--pmo-space-3);padding:var(--pmo-space-4) var(--pmo-space-6);border-block-start:1px solid var(--pmo-border);}
+#app .pmo-astryx-error {margin:0 0 var(--pmo-space-4);padding:var(--pmo-space-3);border:1px solid var(--pmo-danger-border);border-radius:var(--pmo-radius-control);background:var(--pmo-danger-soft);color:var(--pmo-danger-ink);}
+@media(max-width:600px) {
+  #app .pmo-astryx-control > :is(input,button[role=combobox]) {font-size:16px;}
+  #app .pmo-astryx-dialog-header,#app .pmo-astryx-dialog-body,#app .pmo-astryx-dialog-footer {padding:var(--pmo-space-4);}
+}
+@media(prefers-reduced-motion:reduce) {#app .pmo-astryx-control {transition:none;}}
+@media(forced-colors:active) {
+  #app .pmo-astryx-control,#app .pmo-astryx-dialog {border-color:CanvasText;}
+  #app .pmo-astryx-control:has(> :disabled) {border-color:GrayText;color:GrayText;}
+}
