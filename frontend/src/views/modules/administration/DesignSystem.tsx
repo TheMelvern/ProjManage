@@ -36,11 +36,12 @@ export function DesignSystem(){
       <div className="design-type"><strong>Page heading · 26px</strong><h2>Section heading</h2><h3>Subsection</h3><p>Body text · Inter · The quick brown fox jumps over the lazy dog.</p><small>Caption · Secondary text</small></div>
     </section>
     <section className="design-section" aria-labelledby="design-icons"><h2 id="design-icons">Icons</h2>
-      <p className="hint">The shared Astryx icon catalogue uses one consistent outline family. Icons inherit their control's colour; selected navigation retains its own state treatment.</p>
+      <p className="hint">The shared Astryx icon catalogue uses outline artwork and a solid unread indicator. Icons inherit their control's colour; selected navigation retains its own state treatment.</p>
       <div className="design-icon-samples" role="group" aria-label="Icon sizes">
         <span data-icon-size="16"><Icon name="add" className="design-icon-action"/>16 px action</span>
         <span data-icon-size="20"><Icon name="home" className="design-icon-navigation"/>20 px navigation</span>
         <span data-icon-size="24"><Icon name="info" className="design-icon-status"/>24 px status</span>
+        <span data-icon-size="8"><Icon name="unread" className="design-icon-unread"/>8 px unread</span>
       </div>
       <ul className="design-icon-grid" data-icon-catalogue data-icon-count={ICON_NAMES.length}>{ICON_NAMES.map(icon=><li key={icon}><Icon name={icon}/><span>{icon.replace(/_/g,' ')}</span></li>)}</ul>
       <div className="design-row">

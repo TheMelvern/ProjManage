@@ -56,12 +56,13 @@ async function assertAstryxIcons(scope,label){
       width:Math.max(...painted.map(box=>box.right))-Math.min(...painted.map(box=>box.left)),
       height:Math.max(...painted.map(box=>box.bottom))-Math.min(...painted.map(box=>box.top))
     }:{width:0,height:0};
+    const svgStyle=svg?getComputedStyle(svg):null;
     return {name:el.dataset.icon,missing:el.dataset.iconMissing,hidden:el.getAttribute('aria-hidden'),
       renderer:svg?.getAttribute('data-icon-renderer'),astryx:svg?.classList.contains('astryx-icon'),
       focusable:svg?.getAttribute('focusable'),tabStop:el.tabIndex>=0||!!el.querySelector('[tabindex]:not([tabindex="-1"])'),
       width:rect?.width||0,height:rect?.height||0,glyphWidth:glyph.width,glyphHeight:glyph.height,
-      shapeCount:shapes.length,ink:svg?getComputedStyle(svg).color:'',ownerInk:style.color,
-      strokeWidth:svg?parseFloat(getComputedStyle(svg).strokeWidth):0};
+      shapeCount:shapes.length,ink:svgStyle?.color||'',ownerInk:style.color,
+      fill:svgStyle?.fill||'',strokeWidth:svgStyle?parseFloat(svgStyle.strokeWidth):0};
   }));
   assert.ok(icons.length>0,label+' must exercise rendered icons');
   for(const icon of icons){
@@ -74,6 +75,7 @@ async function assertAstryxIcons(scope,label){
     assert.equal(icon.tabStop,false,context+' decoration adds no tab stop');
     assert.ok(icon.width>0&&icon.height>0&&icon.shapeCount>0&&(icon.glyphWidth>0||icon.glyphHeight>0),context+' painted geometry');
     assert.equal(icon.ink,icon.ownerInk,context+' inherits its owner foreground');
+    assert.equal(icon.fill,icon.name==='unread'?icon.ink:'none',context+' filled unread marker and outline artwork');
     assert.equal(icon.strokeWidth,2,context+' consistent stroke weight');
   }
   return icons;
@@ -87,7 +89,7 @@ async function assertIconCatalogue(main,label){
   assert.equal(new Set(icons.map(icon=>icon.name)).size,count,label+' unique aliases');
   const surface=await catalogue.evaluate(el=>getComputedStyle(el.closest('.design-section')).backgroundColor);
   for(const icon of icons)assert.ok(contrast(icon.ink,surface)>=3,label+' '+icon.name+' visible icon contrast');
-  for(const size of [16,20,24]){
+  for(const size of [8,16,20,24]){
     const sample=main.locator('[data-icon-size="'+size+'"]');
     const [icon]=await assertAstryxIcons(sample,label+' '+size+'px sample');
     assert.equal(icon.width,size,label+' canonical icon width');
@@ -278,5 +280,5 @@ try{
   }
   await apply(initial.theme,initial.accent);
   assert.deepEqual(errors,[]);
-  console.log(engine+' UI reference: all canonical Astryx icons before Projects and throughout twelve accent/theme pairs, 16/20/24px sizes, accessible icon-only actions, control geometry and focus, keyboard skip navigation, selection, native keyboard controls, disabled/read-only fields, validity, long content, modal trapping, tablet/mobile/narrow reflow and system mode passed.');
+  console.log(engine+' UI reference: all canonical Astryx icons before Projects and throughout twelve accent/theme pairs, 8/16/20/24px sizes, accessible icon-only actions, control geometry and focus, keyboard skip navigation, selection, native keyboard controls, disabled/read-only fields, validity, long content, modal trapping, tablet/mobile/narrow reflow and system mode passed.');
 }catch(error){await page.screenshot({path:'test-results/'+prefix+'design-system-failure.png',fullPage:true,animations:'disabled'}).catch(()=>{});throw error;}finally{await browser.close();}

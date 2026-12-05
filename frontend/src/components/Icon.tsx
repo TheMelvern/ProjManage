@@ -99,6 +99,6 @@ export function Icon({ name, className = '', selected = false }: { name: string;
     aria-hidden="true" data-icon={name} data-icon-selected={selected || undefined}
     data-icon-missing={known ? undefined : name}>
     <AstryxIcon icon={glyph} color="inherit" focusable="false" strokeWidth={2}
-      data-icon-renderer="astryx" />
+      fill={name === 'unread' ? 'currentColor' : 'none'} data-icon-renderer="astryx" />
   </span>;
 }

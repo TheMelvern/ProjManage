@@ -110,6 +110,13 @@ async function inspect(route,theme,accent,width,capture){
             }:{width:0,height:0};
             if(!(rect.width>0&&rect.height>0&&shapes.length>0&&(box.width>0||box.height>0)))issues.push('missing painted geometry');
             if(style.color!==owner.color)issues.push('foreground inheritance');
+            if(name==='unread'&&style.fill!==style.color)issues.push('unread marker fill');
+            const marker=el.closest('.unread-marker');
+            if(marker){
+              const markerRect=marker.getBoundingClientRect();
+              if(marker.getAttribute('role')!=='img'||!marker.getAttribute('aria-label')?.trim())issues.push('unread marker label');
+              if(markerRect.width!==8||markerRect.height!==8||rect.width!==8||rect.height!==8)issues.push('unread marker geometry');
+            }
             if(parseFloat(style.strokeWidth)!==2)issues.push('stroke weight');
             const control=el.closest('button,a,[role=button],[role=combobox]');
             if(control&&!control.matches(':disabled,[aria-disabled=true]')){
