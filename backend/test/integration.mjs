@@ -336,6 +336,13 @@ try {
   await approve(checker,hoursReview.id);
   const afterHours=(await request('GET','/projects/'+hybridProject.id,maker,undefined,200)).data;
   assert.equal(afterHours.tasks.find(item=>item.id===hybridStory.id).plannedHours,4.5);
+  const datedCommitment=hybridDetail.tasks.find(item=>item.title==='Release milestone');
+  await request('POST','/reviews/operations',maker,{kind:'TASK_UPDATE',projectId:hybridProject.id,targetId:datedCommitment.id,summary:'Invalid partial date',values:{dueDate:'2026-12-09'}},400);
+  await request('POST','/reviews/operations',maker,{kind:'TASK_UPDATE',projectId:hybridProject.id,targetId:hybridStory.id,summary:'Invalid rank',values:{queueRank:0}},400);
+  const rankReview=await proposal(maker,'TASK_UPDATE',hybridProject.id,{queueRank:10},'Rank hybrid story',hybridStory.id);
+  assert.equal((await request('GET','/projects/'+hybridProject.id,maker,undefined,200)).data.tasks.find(item=>item.id===hybridStory.id).queueRank,null);
+  await approve(checker,rankReview.id);
+  assert.equal((await request('GET','/projects/'+hybridProject.id,maker,undefined,200)).data.tasks.find(item=>item.id===hybridStory.id).queueRank,10);
   const waterfallValues={name:'Waterfall planning '+suffix,deliveryMethod:'WATERFALL'};
   const waterfallReview=(await request('POST','/reviews/operations',maker,{kind:'PROJECT_CREATE',values:waterfallValues,summary:'Create Waterfall charter'},201)).data;
   await approve(checker,waterfallReview.id);
