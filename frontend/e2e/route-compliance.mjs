@@ -96,6 +96,34 @@ for(const name of selected){
       const scope=name+' mobile '+stablePath(path)+' '+theme;
       await check(scope,async()=>{await page.setViewportSize({width:390,height:844});await open(page,path);await appearance(page,theme,'blue');await audit(page,scope,{axe:true});},page);
     }
+    // Smoke creates two approved projects with real Sprint and FLOW fixtures.
+    // Capture their actual registered planning views, not an empty mock workspace.
+    for(const [projectName,stableName] of [['Browser Agile Charter','approved-sprint'],['Browser hybrid workflow','approved-hybrid']]){
+      await page.setViewportSize({width:1440,height:900});
+      await open(page,'/projects');
+      const link=page.locator('.project-record-link').filter({hasText:projectName}).first();
+      await link.waitFor({state:'visible'});
+      const fixturePath=(await link.getAttribute('href')).split('#')[1];
+      assert.ok(fixturePath?.endsWith('/workspace'),'Missing approved project fixture '+projectName);
+      for(const width of [1440,390])for(const theme of ['light','dark']){
+        const scope=name+' '+stableName+' '+width+' '+theme;
+        await check(scope,async()=>{
+          await page.setViewportSize({width,height:844});
+          await open(page,fixturePath+'?view=backlog');await appearance(page,theme,'blue');
+          const plan=page.getByRole('region',{name:'Agile planning'});
+          const tabs=plan.getByRole('navigation',{name:'Agile views'});
+          await tabs.waitFor();
+          const labels=await tabs.getByRole('button').allTextContents();
+          assert.ok(labels.length>0,'No approved planning views rendered');
+          if(stableName==='approved-sprint')assert.ok(labels.includes('Sprints'),'Sprint fixture lost sprint view');
+          if(stableName==='approved-hybrid')assert.ok(labels.includes('Work queue'),'FLOW fixture lost queue view');
+          for(const label of labels){
+            await tabs.getByRole('button',{name:label,exact:true}).click();
+            await audit(page,scope+' '+label);
+          }
+        },page);
+      }
+    }
     await page.setViewportSize({width:1440,height:900});
     await open(page,'/workplace');
     const sidebar=page.getByRole('complementary',{name:'Primary navigation'});
@@ -107,7 +135,7 @@ for(const name of selected){
         const current=nav.locator('[aria-current=page]');
         assert.equal(await current.count(),1);
         assert.equal(await current.getAttribute('aria-current'),'page');
-        await audit(page,scope,{axe:false});
+        await audit(page,scope);
       },page);
     }
     await check(name+' collapsed and notification',async()=>{
@@ -124,7 +152,7 @@ for(const name of selected){
       const dialog=page.getByRole('dialog',{name:'Recent notifications'});
       await dialog.waitFor();
       assert.ok(await dialog.evaluate(el=>el===document.activeElement),'Notification focus did not enter preview');
-      await shot(page,name+' shell notifications');
+      await audit(page,name+' shell notifications');
       await page.keyboard.press('Escape');
       await dialog.waitFor({state:'hidden'});
       assert.ok(await trigger.evaluate(el=>el===document.activeElement),'Notification Escape did not restore focus');
@@ -132,7 +160,7 @@ for(const name of selected){
       await skip.focus();await page.keyboard.press('Enter');
       assert.ok(await page.evaluate(()=>Boolean(document.activeElement?.closest('main'))),'Skip did not focus content');
       await sidebar.getByRole('button',{name:/Account menu for/}).click();
-      await shot(page,name+' shell account');
+      await audit(page,name+' shell account');
       await sidebar.getByRole('button',{name:/Account menu for/}).press('Escape');
       await page.getByRole('searchbox',{name:'Search workspace'}).fill('E2E Delivery');
       await page.locator('.workspace-search-results a').first().waitFor();
