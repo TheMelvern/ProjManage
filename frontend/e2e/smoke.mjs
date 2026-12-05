@@ -503,8 +503,10 @@ try {
   await agilePage.getByRole('heading',{name:'Project submitted for approval'}).waitFor();
   await approve('PROJECT_CREATE','Browser Agile Charter');
   const makerToken = await agilePage.evaluate(()=>localStorage.getItem('access_token'));
+  const capacityMember=(await request('/projects/team-options',makerToken)).find(member=>member.name==='Role Test Member');
+  assert.ok(capacityMember);
   const workflowConfig={workTypes:['EPIC','STORY','TASK','MILESTONE'],statusLabels:{TODO:'Ready',IN_PROGRESS:'Building',BLOCKED:'Waiting',DONE:'Accepted'},estimateMode:'HOURS',views:['backlog','board','queue']};
-  await request('/reviews/operations',makerToken,'POST',{kind:'PROJECT_CREATE',values:{name:'Browser hybrid workflow',deliveryMethod:'HYBRID',planningApproach:'FLOW'},summary:'Create Browser hybrid workflow',setup:{team:[],timeline:[{title:'Release commitment',start:'2026-12-10',end:'2026-12-10'}],backlog:[{id:crypto.randomUUID(),title:'Configured story',description:'',itemType:'STORY',priority:'MEDIUM',parentId:null,storyPoints:null,plannedHours:3.25,sprintNumber:null}],sprints:[],workflowConfig}});
+  await request('/reviews/operations',makerToken,'POST',{kind:'PROJECT_CREATE',values:{name:'Browser hybrid workflow',deliveryMethod:'HYBRID',planningApproach:'FLOW'},summary:'Create Browser hybrid workflow',setup:{team:[{userId:capacityMember.id,plannedHours:8,projectRole:'Engineer'}],timeline:[{title:'Release commitment',start:'2026-12-10',end:'2026-12-10'}],backlog:[{id:crypto.randomUUID(),title:'Configured story',description:'',itemType:'STORY',priority:'MEDIUM',parentId:null,storyPoints:null,plannedHours:3.25,sprintNumber:null}],sprints:[],workflowConfig}});
   await approve('PROJECT_CREATE','Browser hybrid workflow');
   const configured=(await request('/projects',makerToken)).find(project=>project.name==='Browser hybrid workflow');
   assert.ok(configured);
@@ -519,6 +521,9 @@ try {
   const queue=configuredPlan.getByRole('region',{name:'Work queue',exact:true});
   await queue.getByRole('button',{name:'Release commitment',exact:true}).click();
   await configuredPage.getByRole('spinbutton',{name:'Queue rank'}).fill('10');
+  await configuredPage.getByRole('combobox',{name:'Work assignee'}).click();
+  await configuredPage.getByRole('option',{name:'Role Test Member',exact:true}).click();
+  await configuredPage.getByRole('spinbutton',{name:'Planned hours'}).fill('8');
   await configuredPage.getByRole('button',{name:'Submit changes for approval'}).click();
   await configuredPage.getByRole('dialog',{name:'Release commitment'}).getByText('Changes submitted for independent approval.').waitFor();
   await approve('TASK_UPDATE','Edit work item Release commitment');
@@ -541,6 +546,13 @@ try {
   await configuredPage.getByText('Planned hours',{exact:true}).waitFor();
   await configuredPage.getByRole('button',{name:'Timeline',exact:true}).click();
   await configuredPage.getByText('Release commitment',{exact:true}).waitFor();
+  await configuredPage.getByRole('button',{name:'Capacity',exact:true}).click();
+  const capacityPanel=configuredPage.getByRole('region',{name:'Resource capacity'});
+  await capacityPanel.getByRole('rowheader',{name:/Role Test Member/}).waitFor();
+  await configuredPage.screenshot({path:'test-results/project-capacity-desktop.png',animations:'disabled'});
+  await configuredPage.setViewportSize({width:390,height:844});
+  await configuredPage.screenshot({path:'test-results/project-capacity-mobile.png',fullPage:true,animations:'disabled'});
+  assert.ok(await configuredPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Capacity page must not cause horizontal overflow');
   await configuredPage.close();
   const approvedAgile = (await request('/projects',makerToken)).find(project=>project.name==='Browser Agile Charter');
   assert.ok(approvedAgile);
