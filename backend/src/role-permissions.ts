@@ -43,14 +43,14 @@ const items = (group: string, values: (readonly [string, string] | { key: string
     : { key: value[0], name: value[1], group, configurable }));
 
 const existingCapabilities = [
-  ...items('Project Delivery', [[c.projectCreate, 'Create project'], [c.projectUpdate, 'Update project'],
+  ...items('Project Delivery', [['projects.view', 'View project records'], [c.projectCreate, 'Create project'], [c.projectUpdate, 'Update project'],
     [c.taskCreate, 'Create work item'], [c.taskUpdate, 'Update work item'],
     ...reviewActions(c.projectCheck, 'project requests'), ...reviewActions(c.taskCheck, 'work item requests')]),
-  ...items('RAID Register', [[c.riskCreate, 'Add risk'], [c.riskUpdate, 'Update risk'],
+  ...items('RAID Register', [['raid.view', 'View RAID records'], [c.riskCreate, 'Add risk'], [c.riskUpdate, 'Update risk'],
     [c.issueCreate, 'Add issue'], [c.issueUpdate, 'Update issue'], [c.decisionCreate, 'Add decision'],
     [c.actionCreate, 'Add action'], [c.actionUpdate, 'Update action'], ...reviewActions(c.raidCheck, 'RAID requests')]),
   ...items('Timesheets', [[c.timeSubmit, 'Log own time'], [c.time, 'View team timesheets'], ...reviewActions(c.timeCheck, 'time entries')]),
-  ...items('Executive Reports', [[c.reports, 'Submit executive snapshot'], [c.reportsExport, 'Export published reports'], ...reviewActions(c.release, 'snapshot requests')]),
+  ...items('Executive Reports', [['reports.view', 'View executive reports'], [c.reports, 'Submit executive snapshot'], [c.reportsExport, 'Export published reports'], ...reviewActions(c.release, 'snapshot requests')]),
   ...items('Leave Tracker', [[c.leaveSubmit, 'Request own leave'], [c.leave, 'View team calendar'], [c.leaveExport, 'Export leave records'], ...reviewActions(c.leaveCheck, 'leave requests')]),
   ...items('Claims', [[c.claimsSubmit, 'Submit expense claim'], ...reviewActions(c.claimsCheck, 'expense claims')]),
   ...items('Users', [[c.accessImport, 'Import user access'], [c.accessExport, 'Export user access']]),
@@ -81,14 +81,15 @@ const personal = [c.timeSubmit,c.leaveSubmit,c.claimsSubmit];
 const team = [c.leave,c.time];
 const editor = [...delivery,c.reports,...operationalChecks,...personal,...team];
 
+const legacyDeliveryViews = ['projects.view', 'raid.view', 'reports.view'];
 export const systemRoles = [
   { id: 'ADMIN', name: 'Administrator', description: 'Manage workspace access and administrative approvals.', permissions: permissionCatalog.map(item => item.key) },
-  { id: 'CHECKER', name: 'Checker', description: 'Handle operational approvals.', permissions: [...operationalChecks,...personal] },
-  { id: 'PMO', name: 'PMO', description: 'Oversee delivery and executive reporting.', permissions: [...editor,c.release] },
-  { id: 'PROJECT_MANAGER', name: 'Project manager', description: 'Manage project delivery and operational requests.', permissions: editor },
-  { id: 'MEMBER', name: 'Member', description: 'Submit personal requests and work in the portal.', permissions: personal },
-  { id: 'PMO_MAKER', name: 'PMO Maker', description: 'Submit delivery and reporting requests.', permissions: [...delivery,c.reports,...personal,...team] },
-  { id: 'PMO_CHECKER', name: 'PMO Checker', description: 'Review delivery requests and executive snapshots.', permissions: [...operationalChecks,c.release,...personal,...team] },
+  { id: 'CHECKER', name: 'Checker', description: 'Handle operational approvals.', permissions: [...legacyDeliveryViews,...operationalChecks,...personal] },
+  { id: 'PMO', name: 'PMO', description: 'Oversee delivery and executive reporting.', permissions: [...legacyDeliveryViews,...editor,c.release] },
+  { id: 'PROJECT_MANAGER', name: 'Project manager', description: 'Manage project delivery and operational requests.', permissions: [...legacyDeliveryViews,...editor] },
+  { id: 'MEMBER', name: 'Member', description: 'Submit personal requests and work in the portal.', permissions: [...legacyDeliveryViews,...personal] },
+  { id: 'PMO_MAKER', name: 'PMO Maker', description: 'Submit delivery and reporting requests.', permissions: [...legacyDeliveryViews,...delivery,c.reports,...personal,...team] },
+  { id: 'PMO_CHECKER', name: 'PMO Checker', description: 'Review delivery requests and executive snapshots.', permissions: [...legacyDeliveryViews,...operationalChecks,c.release,...personal,...team] },
 ];
 
 export const makerPermission = {
