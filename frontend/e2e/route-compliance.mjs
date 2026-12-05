@@ -45,7 +45,11 @@ async function open(page,path,authenticated=true){
       page.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/api/profile')&&response.request().method()==='GET',{timeout:20000}),
       page.goto(frontend+'/#'+path,{waitUntil:'domcontentloaded'})
     ]);
-    assert.ok(profile.ok(),'Authenticated profile API failed: '+profile.status());
+    // Firefox exposes a successful conditional GET as HTTP 304 even though
+    // the application receives the validated cached representation.
+    const headers=await profile.request().allHeaders();
+    assert.ok(/^Bearer\s+\S+$/.test(headers.authorization||''),'Profile request was not authenticated');
+    assert.ok(profile.ok()||profile.status()===304,'Authenticated profile API failed: '+profile.status());
   }else await page.goto(frontend+'/#'+path,{waitUntil:'domcontentloaded'});
   await page.waitForLoadState('networkidle',{timeout:20000});
   await page.locator('main').first().waitFor({state:'visible',timeout:15000});
