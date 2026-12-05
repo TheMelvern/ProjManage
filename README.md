@@ -28,7 +28,7 @@ Project, RAID, timesheet and report detail subpages are under `/#/projects/detai
 3. Open PowerShell in the repo's `backend` folder:
 
 ```powershell
-npm install
+npm ci
 npm run db:generate
 npm run db:deploy
 npm run db:seed
@@ -52,9 +52,17 @@ npm run dev
 
 **Important:** To activate account approvals and password recovery, configure transactional email in `backend/.env`. See [email verification and recovery](docs/email-security.md).\n\n**Important:** New source changes use a two-stage process: maker submission → independent checker approval → persisted effect and audit. The maker's proposal is not the approved record. Invite/signup requests likewise cannot authenticate until approval.
 
+## Modernized delivery workspace
+
+- Create Agile, Waterfall or Hybrid charters; choose sprint, epic, flow or flexible planning for Agile work. Existing approved projects preserve their stored configuration.
+- Configure work types, lifecycle labels, estimate units and planning views. Changes to approved projects require maker-checker review and cannot invalidate existing estimates or active sprint units.
+- Rank work, drag approved board items to propose status changes, assign active team members and inspect weekly capacity with approved leave, holidays and time entries.
+- Analytics starts recording at approved sprint and work-item events. Legacy history is not synthesized. Velocity reports units separately; cycle time uses observed starts and completions.
+- Delivery and leave approval queues expose elapsed calendar-day SLAs; the default is three days, configurable through approved parameters. These indicators are not scheduled email reminders and never approve a request automatically.
+
 ## Verification and deployment
 
-GitHub Actions runs the frontend build, frontend production dependency audit, real PostgreSQL migrations and API integration, and Chromium browser E2E (desktop and mobile screenshot artifacts). See [verification](docs/qa/verification.md), [Framer parity map](docs/framer-parity-implementation.md) and [operations and PostgreSQL backup/restore](docs/operations-and-backups.md).
+GitHub Actions runs frontend typecheck/build, frontend and backend production dependency audits, real PostgreSQL migrations and API integration, and Chromium browser E2E (desktop and mobile screenshot artifacts). See [verification](docs/qa/verification.md), [Framer parity map](docs/framer-parity-implementation.md) and [operations and PostgreSQL backup/restore](docs/operations-and-backups.md).
 
 **Scope boundary:** This is a locally verified PMO application, not a certified public SaaS. Before internet-facing production launch, deploy with HTTPS and secret management, configure email ownership verification/MFA, use a distributed rate limiter, audit role/project access in your organization, add public-holiday and accrual policies, full WCAG/Firefox/WebKit coverage, notifications, monitoring/backups, and a production security review. Automatic deployment remains disabled. The intentionally retired legacy mock-only claims/invoice/wiki screens are recoverable via Git history, not active modules.
 
