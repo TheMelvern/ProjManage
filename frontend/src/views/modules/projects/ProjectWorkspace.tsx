@@ -1,6 +1,9 @@
+import '@astryxdesign/core/astryx.css';
+import '@astryxdesign/theme-neutral/theme.css';
 import { EmptyState } from '../../../components/EmptyState';
 import { ModuleTabs } from '../ModuleTabs';
-import { usePortalProfile } from '../../../App';
+import { ModuleWorkspace } from '../ModuleWorkspace';
+import { usePortalLink, usePortalProfile } from '../../../App';
 import { Icon } from '../../../components/Icon';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
@@ -42,6 +45,12 @@ function describe(failure: unknown) {
   const message = isAxiosError<{ message?: string | string[] }>(failure) ? failure.response?.data?.message : undefined;
   return (Array.isArray(message) ? message.join(', ') : message) ||
     (failure instanceof Error ? failure.message : 'The operation failed.');
+}
+
+// The data router loads this directory and its styles before committing navigation.
+export function ProjectWorkspaceRoute() {
+  const link = usePortalLink();
+  return <ModuleWorkspace module="projects" projectContent={<ProjectWorkspace link={link} />} />;
 }
 
 export function ProjectWorkspace({ link }: { link: (path: string) => string }) {

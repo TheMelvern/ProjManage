@@ -12,7 +12,9 @@ The pilot pins `@astryxdesign/core`, `@astryxdesign/theme-neutral` and `@astryxd
 
 API reference for this release: [Astryx v0.7.19 source](https://github.com/meta/astryx/tree/cb7f3988b6e1b49e2b9aa4baad81bf7626568099). Consult the pinned CLI's component documentation or these exact sources before changing props. Do not use an example from a newer main branch as an assumed compatible API.
 
-The app imports the distributed core/reset and Neutral CSS and the built Neutral theme object. It does not add a StyleX compiler to the application build. Layer order is declared before component imports, and Tailwind 3 preflight is wrapped in its own layer. Keep Inter; do not import the Neutral font.
+The app imports the distributed core/reset and Neutral CSS and the built Neutral theme object. It does not add a StyleX compiler to the application build. Layer order and the reset stay in the eager application entry, and Tailwind 3 preflight is wrapped in its own layer. Core component CSS and Neutral theme CSS are imported by ProjectWorkspace inside its lazy dependency graph. Keep Inter; do not import the Neutral font.
+
+The `/projects` directory uses React Router's lazy route API with `src/views/modules/projects/ProjectWorkspace.tsx` as its module entry. Preserve the established route-heading focus behavior when changing this boundary. The directory stylesheet, shared Astryx adapters and their component/theme styles travel with that route's dependency graph.
 
 Do not run `astryx init` over the repository instructions. It may replace guidance and scaffolding that this project already owns.
 
@@ -32,6 +34,8 @@ The existing seven CI jobs remain required. The targeted suite adds sorting, pag
 
 CI captures the exact PR base and candidate sequentially on the same origin and API with an isolated deterministic fixture. Preview identity is checked before each phase. Paired screenshot differences are review artifacts; they do not overwrite the global approved baseline.
 
-Bundle reports include raw, gzip and Brotli JavaScript/CSS totals and initial static-import closure, source/lockfile hashes and the build environment. They report measured cost without inventing a size budget.
+Bundle reports include raw, gzip and Brotli JavaScript/CSS totals, initial static-import closure, and the deduplicated initial + ProjectWorkspace static dependency closure. They also show the additional route bytes beyond initial, exact included files, source/lockfile hashes and the build environment. The static baseline's route-loaded total equals initial only after checking its source import/render evidence; a lazy source without the exact manifest entry fails collection.
+
+Review total, initial and route-loaded figures together. Lazy loading defers route bytes; those bytes remain part of the cost of using Projects. Further dynamic imports, including interaction-loaded chunks, are excluded from the static route closure and retained in all-output totals. These JavaScript/CSS estimates exclude other asset types and do not measure network transfer or runtime performance. Reports require review without inventing a passing size budget.
 
 Record the exact candidate, CI run, visual inspection, functional results, dependency results and bundle deltas in the draft PR. Leave the PR unmerged until that evidence supports a separate adoption decision. No production deployment or live-database work is part of this pilot.

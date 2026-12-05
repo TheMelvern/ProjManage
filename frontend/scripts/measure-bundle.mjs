@@ -37,22 +37,47 @@ for(const path of (await collect(dist)).sort()){
 assert.ok(files.some(file=>file.kind==='javascript'),'The production build has no JavaScript');
 assert.ok(files.some(file=>file.kind==='css'),'The production build has no CSS');
 const byPath=new Map(files.map(file=>[file.path,file]));
-const initialPaths=new Set(),visited=new Set();
-function visit(key){
-  if(visited.has(key))return;
-  visited.add(key);
-  const record=manifest[key];
-  assert.ok(record,'Dangling Vite manifest import: '+key);
-  for(const file of [record.file,...(record.css??[])].filter(Boolean)){
-    if(!/\.(?:js|css)$/.test(file))continue;
-    assert.ok(byPath.has(file),'Manifest references a missing output: '+file);
-    initialPaths.add(file);
+function staticClosure(keys){
+  const paths=new Set(),visited=new Set();
+  function visit(key){
+    if(visited.has(key))return;
+    visited.add(key);
+    const record=manifest[key];
+    assert.ok(record,'Dangling Vite manifest import: '+key);
+    for(const file of [record.file,...(record.css??[])].filter(Boolean)){
+      if(!/\.(?:js|css)$/.test(file))continue;
+      assert.ok(byPath.has(file),'Manifest references a missing output: '+file);
+      paths.add(file);
+    }
+    // Later dynamic imports are not part of this static dependency closure.
+    for(const imported of record.imports??[])visit(imported);
   }
-  for(const imported of record.imports??[])visit(imported);
+  for(const key of keys)visit(key);
+  return paths;
 }
 const entries=Object.entries(manifest).filter(([,record])=>record.isEntry).map(([key])=>key).sort();
 assert.ok(entries.length>0,'The Vite manifest has no entry');
-for(const entry of entries)visit(entry);
+const initialPaths=staticClosure(entries);
+const projectWorkspaceSource='src/views/modules/projects/ProjectWorkspace.tsx';
+const routingPaths=['src/main.tsx','src/views/modules/ModuleWorkspace.tsx'];
+const routingSources=await Promise.all(routingPaths.map(path=>readFile(join(dirname(dist),path),'utf8')));
+const staticImport=/^\s*import\s*\{\s*ProjectWorkspace\s*\}\s*from\s*['"]\.\/projects\/ProjectWorkspace['"]\s*;?\s*$/m.test(routingSources[1]);
+const staticRender=/<ProjectWorkspace\b/.test(routingSources[1]);
+const lazyImport=/\bimport\s*\(\s*['"]\.\/views\/modules\/projects\/ProjectWorkspace['"]\s*\)/.test(routingSources[0]);
+assert.ok(staticImport||lazyImport,'ProjectWorkspace loading boundary is not recognized in the measured source');
+assert.ok(!(staticImport&&lazyImport),'ProjectWorkspace has both eager and lazy imports; its deferred boundary needs review');
+if(staticImport)assert.ok(staticRender,'A static ProjectWorkspace import must have source evidence of rendering');
+const routeEntries=Object.entries(manifest).filter(([key,record])=>key===projectWorkspaceSource||record.src===projectWorkspaceSource);
+assert.ok(routeEntries.length<=1,'Ambiguous ProjectWorkspace manifest entries');
+if(lazyImport){
+  assert.equal(routeEntries.length,1,'Lazy ProjectWorkspace source has no corresponding Vite manifest entry');
+  assert.equal(routeEntries[0][1].isDynamicEntry,true,'ProjectWorkspace lazy boundary must be a dynamic manifest entry');
+}
+const projectWorkspaceKey=routeEntries[0]?.[0]??null;
+const routePaths=projectWorkspaceKey===null?new Set():staticClosure([projectWorkspaceKey]);
+if(staticImport)for(const path of routePaths)assert.ok(initialPaths.has(path),'Static ProjectWorkspace output is missing from the initial closure: '+path);
+const projectWorkspacePaths=new Set([...initialPaths,...routePaths]);
+const projectWorkspaceAdditionalPaths=new Set([...projectWorkspacePaths].filter(path=>!initialPaths.has(path)));
 const sum=items=>items.reduce((total,file)=>({
   files:total.files+1,
   bytes:total.bytes+file.bytes,
@@ -91,10 +116,23 @@ const report={
   all:group(files),
   initial:group(initial),
   initialFiles:[...initialPaths].sort(),
+  projectWorkspace:group(files.filter(file=>projectWorkspacePaths.has(file.path))),
+  projectWorkspaceAdditional:group(files.filter(file=>projectWorkspaceAdditionalPaths.has(file.path))),
+  projectWorkspaceEvidence:{
+    route:'/projects',
+    source:projectWorkspaceSource,
+    resolution:lazyImport?'dynamic-entry':'static-in-initial',
+    manifestKey:projectWorkspaceKey,
+    sourceChecks:{staticImport,staticRender,lazyImport},
+    routingSources:routingPaths.map((path,index)=>({path,sha256:hash(routingSources[index])})),
+    includedFiles:[...projectWorkspacePaths].sort(),
+    additionalFiles:[...projectWorkspaceAdditionalPaths].sort(),
+    followsDynamicImports:false
+  },
   files,
-  method:'All JS/CSS output and the union of entry files, static imports and associated CSS. Dynamic imports are excluded from initial totals. Compression is summed per file: gzip level 9, Brotli quality 11. These are reproducible size estimates, not measured network transfer or performance.',
+  method:'All JS/CSS output and the union of entry files, static imports and associated CSS. Initial + ProjectWorkspace adds its exact manifest entry and static imports/CSS to the initial set without double counting shared files. Additional ProjectWorkspace is the difference from initial. Static source inclusion is checked when that route has no separate entry. Further dynamic imports, including interaction-loaded chunks, are excluded from these closures. Compression is summed per file: gzip level 9, Brotli quality 11. These are reproducible size estimates, not measured network transfer or performance.',
   requiresReview:true
 };
 await mkdir(dirname(reportPath),{recursive:true});
 await writeFile(reportPath,JSON.stringify(report,null,2)+'\n');
-console.log('Bundle '+sourceCommit+': '+report.all.combined.bytes+' total JS/CSS bytes; '+report.initial.combined.gzipBytes+' initial gzip bytes.');
+console.log('Bundle '+sourceCommit+': '+report.all.combined.bytes+' total JS/CSS bytes; '+report.initial.combined.gzipBytes+' initial gzip bytes; '+report.projectWorkspace.combined.gzipBytes+' initial + ProjectWorkspace gzip bytes; '+report.projectWorkspaceAdditional.combined.gzipBytes+' additional route gzip bytes.');

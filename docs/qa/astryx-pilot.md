@@ -57,17 +57,22 @@ The aggregate job creates `astryx-pilot/visual-comparison.json` and `astryx-pilo
 
 ## Bundle-size evidence
 
-The frontend build job builds both the exact base and candidate with immutable installs and the same Node/npm/Vite environment. Vite manifests identify the initial static dependency closure; dynamic imports are excluded from the initial total.
+The frontend build job builds both the exact base and candidate with immutable installs and the same Node/npm/Vite environment. Vite manifests identify the initial static dependency closure. The report also measures the initial application plus the ProjectWorkspace route's static dependency closure, so deferring the pilot behind the `/projects` lazy route keeps its cost visible.
+
+The route collector matches the manifest key or `src` exactly to `src/views/modules/projects/ProjectWorkspace.tsx`. It follows `imports` and associated `css`, then unions those files with the initial set before summing; shared chunks are counted once. Additional ProjectWorkspace bytes are the difference from the initial set. Further `dynamicImports`, including interaction-loaded chunks, are excluded from both static closures and remain in the all-output totals.
+
+The measured source must show either the lazy import in `src/main.tsx` or the direct static import and rendered ProjectWorkspace in `ModuleWorkspace.tsx`. A lazy source without its dynamic manifest entry fails measurement. For the approved static baseline, ProjectWorkspace is already in the initial closure; route-loaded cost equals initial and additional cost is zero. The report records the resolution, exact included/additional files, checked source conditions and hashes of both routing sources.
 
 The `pmo-astryx-bundle-comparison` artifact contains baseline, candidate and comparison JSON plus a Markdown comparison. It records:
 
 - Both source SHAs and the runtime/build environment.
 - Manifest and lock hashes and exact resolved pilot dependencies.
 - All JavaScript and CSS sizes, and initial JavaScript/CSS/combined sizes.
+- Initial + ProjectWorkspace JavaScript/CSS/combined sizes, and additional-over-initial sizes for the same three categories.
 - Raw bytes, per-file gzip level 9 bytes and per-file Brotli quality 11 bytes.
 - Absolute and percentage changes.
 
-These are reproducible bundle-size estimates, not network-transfer or performance measurements. No unmeasured passing budget is invented. The adoption decision must review the actual increases together with functional and visual evidence.
+These are reproducible bundle-size estimates, not network-transfer or performance measurements. They cover emitted JavaScript and CSS; images, fonts and other asset types are outside these totals. No unmeasured passing budget is invented. The adoption decision must review total, initial and route-loaded costs together with functional and visual evidence. A smaller initial closure alone does not establish a reduction in the cost of using Projects.
 
 ## Acceptance record
 

@@ -1,7 +1,5 @@
 import './styles/shared/layers.css';
 import '@astryxdesign/core/reset.css';
-import '@astryxdesign/core/astryx.css';
-import '@astryxdesign/theme-neutral/theme.css';
 import api from './api/axiosConfig';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -180,7 +178,13 @@ const router = createHashRouter([
       path: '/' + area + '/detail', element: <DetailRoute area={area} />,
     })),
     ...modules.flatMap(module => [
-      { path: '/' + module, element: <ModuleWorkspace key={module} module={module} /> },
+      module === 'projects' ? {
+        path: '/projects',
+        lazy: async () => {
+          const { ProjectWorkspaceRoute } = await import('./views/modules/projects/ProjectWorkspace');
+          return { Component: ProjectWorkspaceRoute };
+        },
+      } : { path: '/' + module, element: <ModuleWorkspace key={module} module={module} /> },
       { path: '/' + module + '/approvals/:requestId?', element: <ModuleWorkspace key={module} module={module} /> },
     ]),
     { path: '*', element: <Navigate replace to="/portfolio" /> },

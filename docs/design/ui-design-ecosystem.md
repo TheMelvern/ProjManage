@@ -195,11 +195,11 @@ The Astryx pilot is confined to the project directory at `/projects`: its table,
 - `PmoAstryxButton` maps primary, secondary, tertiary and danger to the canonical ActionButton treatment. It defaults to secondary; submission actions explicitly request primary. Native disabled is forwarded for disabled and loading buttons.
 - `PmoAstryxTextInput` and `PmoAstryxSelector` use the supported container/control styling slots. Selector is a labelled combobox and listbox. Both forward native disabled to their actual input/trigger. Their visual box owns one flush field ring through `field-controls.css`; legacy field rules exclude their descendants.
 - `PmoAstryxDialog` is the shared native-dialog wrapper for both Quick view and the task composer, with the existing radius, scrim, elevation and spacing. DialogHeader names the dialog and receives opening focus. Busy forms prevent dismissal and duplicate submission.
-- `layers.css` declares reset, Tailwind preflight, Astryx base and Astryx theme order before stylesheet imports. PMO canonical styles remain unlayered. Module styles may compose these adapters but must not create another palette or state contract.
+- `layers.css` declares reset, Tailwind preflight, Astryx base and Astryx theme order before stylesheet imports. The global reset stays eager; component and Neutral theme styles load with the data-router's lazy Projects overview. PMO canonical styles remain unlayered. Module styles may compose these adapters but must not create another palette or state contract.
 - Native top-layer dialogs/popovers retain DOM inheritance. Detached React roots, toasts, canvas/chart token resolution and other Astryx families are outside this pilot and must be designed and verified before use.
 - Existing authorization, pending proposals, independent checking and approved-record persistence are unchanged. Pilot tests must prove this against the real test API.
 
-The mandatory gates below continue to apply. Before considering wider adoption, inspect paired screenshots from the exact PR base and candidate, the complete affected state matrix, all existing route checks, dependency audits and measured initial/total bundle deltas. An intentional visual difference is evidence for review, not an automatic approval or a new golden baseline.
+The mandatory gates below continue to apply. Before considering wider adoption, inspect paired screenshots from the exact PR base and candidate, the complete affected state matrix, all existing route checks, dependency audits and measured initial, total and initial-plus-Projects-route bundle deltas. An intentional visual difference is evidence for review, not an automatic approval or a new golden baseline.
 
 ## 8. Screen composition and complete audit inventory
 
