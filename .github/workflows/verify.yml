@@ -219,6 +219,14 @@ jobs:
         env:
           PMO_TEST_BROWSER: ${{ matrix.browser }}
         run: node e2e/mfa-flow.mjs
+      - name: Seed independent operational workflow fixture
+        working-directory: backend
+        run: node test/seed-operational-browser.mjs
+      - name: Approval paging and cross-device drafts in actual browser engine
+        working-directory: frontend
+        env:
+          PMO_TEST_BROWSER: ${{ matrix.browser }}
+        run: node e2e/operational-flow.mjs
       - name: Prepare per-engine evidence
         if: always() && !cancelled()
         working-directory: frontend
