@@ -42,7 +42,7 @@
   border:1px solid var(--pmo-control-border);
   transition:border-color var(--pmo-control-motion),background-color var(--pmo-control-motion);
 }
-#app :is(.workspace-search,.search-field-shell,.input-wrap) {
+#app :is([data-field-focus]:not(button),.workspace-search,.search-field-shell,.input-wrap) {
   min-block-size:var(--pmo-field-height);
 }
 #app :is([data-field-focus]:not(button),.workspace-search,.search-field-shell,.input-wrap):has(> :is(input,textarea,select):not(:disabled)):hover {
@@ -121,3 +121,15 @@
   #app :is([data-field-focus],.workspace-search,.search-field-shell,.input-wrap):has(> :focus),
   #app .planning-approach-option:has(input:focus-visible) {outline-color:Highlight;}
 }
+
+/* Switches preserve the native checkbox's accessible interaction. */
+#app input[role=switch] {
+  appearance:none;display:inline-flex;align-items:center;justify-content:flex-start;
+  inline-size:36px;block-size:20px;min-block-size:20px;flex:none;
+  margin:0;padding:2px;border:1px solid var(--pmo-control-border);border-radius:20px;
+  background:var(--pmo-surface-alt);color:var(--pmo-muted);cursor:pointer;
+}
+#app input[role=switch]::before {content:'';inline-size:14px;block-size:14px;border-radius:50%;background:currentColor;}
+#app input[role=switch]:checked {justify-content:flex-end;background:var(--pmo-accent);border-color:var(--pmo-accent);color:var(--pmo-on-accent);}
+#app input[role=switch]:disabled {opacity:.65;cursor:not-allowed;}
+@media(forced-colors:active){#app input[role=switch]{appearance:auto}#app input[role=switch]::before{display:none}}
