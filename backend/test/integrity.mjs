@@ -1,6 +1,7 @@
 // System integrity regressions exercise the real API and a disposable PostgreSQL tenant.
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 import {PrismaClient,Prisma} from '@prisma/client';
 import bcryptjs from 'bcryptjs';
 const {hash}=bcryptjs;
@@ -155,7 +156,7 @@ try{
     await db.membership.update({where:{organizationId_userId:{organizationId:org.id,userId:direct.u.id}},data:{permissionOverride:['raid.check']}});
     const review=(await submit('RISK_CREATE',project.id,{title:'Direct checker notification'})).data;
     const inbox=(await req('GET','/notifications',direct.token,undefined,200)).data;
-    assert.ok(inbox.items.some(item=>item.link.endsWith('/'+review.id)&&item.kind==='REVIEW_PENDING'),'Authorized direct checker was not notified');
+    assert.ok(inbox.items.some(item=>item.kind==='REVIEW_PENDING'&&item.link?.endsWith('/'+review.id)),'Authorized direct checker was not notified');
     await req('POST','/reviews/'+review.id+'/decision',direct.token,{decision:'APPROVED'},201);
   });
   await test('User access changes preserve independent administrative governance at submission and approval',async()=>{
@@ -235,6 +236,48 @@ try{
     assert.equal(final.sessionVersion,p.u.sessionVersion+1);
     await req('GET','/profile',p.token,undefined,401);
     await req('POST','/auth/login',null,{email:p.u.email,password:changes[results.findIndex(x=>x.status===201)]},201);
+  });
+  await test('Partial task relationship changes cannot make a parent its own dependency',async()=>{
+    const a=await db.task.create({data:{projectId:project.id,title:'Parent and dependency fixture'}});
+    const b=await db.task.create({data:{projectId:project.id,title:'Partial edit fixture',parentId:a.id}});
+    const body={kind:'TASK_UPDATE',projectId:project.id,targetId:b.id,values:{dependsOnId:a.id},summary:'Conflicting relationships'};
+    await req('POST','/reviews/operations',admin,body,400);
+    const valid=(await submit('TASK_UPDATE',project.id,{parentId:null,dependsOnId:a.id},b.id)).data;
+    await decision(valid.id,201);
+    const saved=await db.task.findUnique({where:{id:b.id}});
+    assert.equal(saved.parentId,null);assert.equal(saved.dependsOnId,a.id);
+  });
+  await test('Operation updates require a non-empty change and a meaningful rationale',async()=>{
+    const a=await db.actionItem.create({data:{projectId:project.id,title:'No-op fixture'}});
+    const base={kind:'ACTION_UPDATE',projectId:project.id,targetId:a.id,summary:'Valid rationale'};
+    await req('POST','/reviews/operations',admin,{...base,values:{}},400);
+    await req('POST','/reviews/operations',admin,{...base,summary:'     ',values:{title:'New title'}},400);
+  });
+  await test('Submission and audit records roll back together if activity cannot be written',async()=>{
+    const count=await db.reviewRequest.count({where:{organizationId:org.id}});
+    const notifications=await db.notification.count({where:{organizationId:org.id}});
+    // Scoped failure injection in the disposable CI database only.
+    await db.$executeRawUnsafe(`CREATE FUNCTION integrity_reject_activity() RETURNS trigger LANGUAGE plpgsql AS $ BEGIN IF NEW."organizationId" = '${org.id}' AND NEW.action = 'REVIEW_SUBMITTED' THEN RAISE EXCEPTION 'fixture audit failure'; END IF; RETURN NEW; END; $`);
+    try{
+      await db.$executeRawUnsafe('CREATE TRIGGER integrity_reject_activity BEFORE INSERT ON "AuditEvent" FOR EACH ROW EXECUTE FUNCTION integrity_reject_activity()');
+      await req('POST','/reviews/operations',admin,{kind:'RISK_CREATE',projectId:project.id,values:{title:'Rollback risk'},summary:'Audit rollback fixture'},500);
+      await req('POST','/reviews/projects',admin,{projectId:project.id,name:'Rollback project',summary:'Audit rollback fixture'},500);
+      await req('POST','/admin/parameters/proposals',admin,{key:'riskEscalationThreshold',value:'LOW',summary:'Audit rollback fixture'},500);
+      assert.equal(await db.reviewRequest.count({where:{organizationId:org.id}}),count);
+      assert.equal(await db.notification.count({where:{organizationId:org.id}}),notifications);
+    }finally{
+      await db.$executeRawUnsafe('DROP TRIGGER IF EXISTS integrity_reject_activity ON "AuditEvent"');
+      await db.$executeRawUnsafe('DROP FUNCTION IF EXISTS integrity_reject_activity()');
+    }
+  });
+  await test('Bootstrap is idempotent and cannot reset an existing credential',async()=>{
+    const before=await db.user.findUnique({where:{id:c.u.id}});
+    const membershipCount=await db.membership.count({where:{userId:before.id}});
+    execFileSync('npm',['run','db:seed'],{cwd:process.cwd(),env:{...process.env,BOOTSTRAP_ADMIN_EMAIL:before.email,BOOTSTRAP_ADMIN_PASSWORD:'different-bootstrap-fixture-password',BOOTSTRAP_REVIEWER_EMAIL:'',BOOTSTRAP_REVIEWER_PASSWORD:''},stdio:'pipe',timeout:30000});
+    const after=await db.user.findUnique({where:{id:before.id}});
+    assert.equal(after.passwordHash,before.passwordHash);
+    assert.equal(after.sessionVersion,before.sessionVersion);
+    assert.equal(await db.membership.count({where:{userId:before.id}}),membershipCount);
   });
 }finally{await db.$disconnect();}
 console.log(JSON.stringify({passed,failures},null,2));
