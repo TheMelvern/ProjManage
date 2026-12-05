@@ -6,8 +6,8 @@
 .team-plan { width:100%; text-align:start; border-collapse:collapse; }
 .team-plan :is(th,td) { text-align:start; padding:8px; border-bottom:1px solid var(--pmo-border); }
 .plan-board {display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.75rem;margin-block:1rem}
-.plan-board section {padding:.75rem;background:var(--surface-muted,#f6f7f9);border-radius:.5rem}
-.plan-board article {padding:.6rem;margin-top:.5rem;background:var(--surface,#fff);border:1px solid var(--border,#ddd);border-radius:.4rem;overflow-wrap:anywhere}
+.plan-board section {padding:.75rem;background:var(--pmo-surface-alt);border-radius:.5rem}
+.plan-board article {padding:.6rem;margin-top:.5rem;background:var(--pmo-surface);border:1px solid var(--pmo-border);border-radius:.4rem;overflow-wrap:anywhere}
 
 .setup-studio {color:var(--pmo-text)}
 .setup-studio .project-setup-layout {display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;margin-top:18px}
@@ -110,7 +110,7 @@
 .work-split{position:relative;color:var(--pmo-on-accent);background:var(--pmo-accent);border-radius:var(--pmo-action-radius)}
 .work-split summary{display:inline-flex;align-items:center;gap:5px;min-height:34px;background:transparent;color:inherit;border:0;font:inherit;font-size:13px;padding:5px 10px;cursor:pointer}
 .app-shell .app-content .work-split .portal-action {border-start-end-radius:0;border-end-end-radius:0}
-.work-split summary{min-height:var(--pmo-control-size);padding:5px;border-left:1px solid #ffffff55}.work-split summary svg,.work-primary svg{width:15px;height:15px}
+.work-split summary{min-height:var(--pmo-control-size);padding:5px;border-left:1px solid var(--pmo-action-border)}.work-split summary svg,.work-primary svg{width:15px;height:15px}
 .work-split details>button{position:absolute;inset-inline-end:0;top:calc(100% + 3px);width:max-content;padding:8px 14px;z-index:8;border:1px solid var(--pmo-border);border-radius:6px;background:var(--pmo-surface);color:var(--pmo-text);cursor:pointer}
 
 
@@ -155,7 +155,7 @@
   background:var(--pmo-panel);
   border:1px solid var(--pmo-border);
   border-radius:14px;
-  box-shadow:0 1px 2px rgb(0 0 0 / 2%);
+  box-shadow:none;
 }
 .setup-studio .project-info-card-head {
   display:flex;
@@ -239,7 +239,7 @@
 .required-asterisk {
   display:inline-block;
   margin-left:0;
-  color:#d92d20;
+  color:var(--pmo-danger-ink);
   font-weight:750;
   line-height:1;
   vertical-align:baseline;
@@ -251,7 +251,7 @@
   white-space:nowrap;
 }
 .required-note>span {
-  color:#d92d20;
+  color:var(--pmo-danger-ink);
   font-weight:750;
 }
 .team-count {
@@ -411,7 +411,7 @@
   background:var(--pmo-panel);
   border:1px solid var(--pmo-border);
   border-radius:16px;
-  box-shadow:0 14px 38px rgb(15 23 42 / 7%),0 2px 8px rgb(15 23 42 / 4%);
+  box-shadow:var(--pmo-overlay-shadow);
 }
 .setup-studio .project-composer-head {
   display:flex;
@@ -636,7 +636,7 @@
   border:1px solid var(--pmo-border);
   border-radius:12px;
   background:var(--pmo-panel);
-  box-shadow:0 18px 40px rgb(15 23 42 / 16%);
+  box-shadow:var(--pmo-overlay-shadow);
 }
 .setup-studio .compact-member-picker .member-search {
   max-width:none;
@@ -712,7 +712,7 @@
   max-height:420px;
   padding:10px;
   border-radius:14px;
-  box-shadow:0 16px 34px rgb(15 23 42 / 14%),0 2px 8px rgb(15 23 42 / 6%);
+  box-shadow:var(--pmo-overlay-shadow);
 }
 .setup-studio .member-picker-head {
   display:flex;
