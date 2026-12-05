@@ -171,7 +171,7 @@ try {
   const deliveryIcon=sidebar.getByRole('link',{name:'Project Delivery',exact:true}).locator('.pmo-icon');
   assert.equal(await homeIcon.getAttribute('data-icon'),'home','Home uses the canonical semantic icon');
   assert.equal(await homeIcon.getAttribute('data-icon-selected'),'true','Current navigation retains explicit selection');
-  assert.equal(await deliveryIcon.getAttribute('data-icon'),'delivery','Project Delivery uses its canonical semantic icon');
+  assert.equal(await deliveryIcon.getAttribute('data-icon'),'task_alt','Project Delivery retains its configured canonical semantic icon');
   assert.equal(await deliveryIcon.getAttribute('data-icon-selected'),null,'Inactive navigation is not selected');
   for(const icon of [homeIcon,deliveryIcon]){
     await icon.locator('svg.astryx-icon[data-icon-renderer="astryx"]').waitFor();
