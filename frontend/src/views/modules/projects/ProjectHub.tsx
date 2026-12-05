@@ -370,7 +370,7 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
           ['Priority', pretty(project.priority || 'MEDIUM')], ['Country', project.country || '—'], ['Target completion', date(project.targetEndDate)], ['Delivery approach', deliveryMethodLabel(project.deliveryMethod)],
           ...(agile ? [['Planning approach',planningApproachLabel(approach)]] : []),
         ].map(([label, value]) => <div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
-        {config&&<WorkflowSummary config={config}/>}
+        {config&&<WorkflowSummary value={config}/>}
         {Boolean(project.teamPlan?.length) && <><h3>Project team</h3><TeamPlan team={project.teamPlan!} hours={!agile || project.teamPlan!.some(member=>member.plannedHours>0)} /></>}
         <div className="overview"><h3>Overview</h3><p>{project.description || 'No project overview has been provided.'}</p></div>
         {agile && <div className="planning-approach-summary">

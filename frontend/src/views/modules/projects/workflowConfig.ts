@@ -4,7 +4,7 @@ export const planningViews=[['backlog','Sprints'],['epics','Epics'],['queue','Wo
 export type WorkflowConfig={workTypes:string[];statusLabels:Record<string,string>;estimateMode:'POINTS'|'HOURS'|'NONE';views:string[]};
 export function defaultWorkflow():WorkflowConfig {return {workTypes:[...workTypes],statusLabels:{...statusDefaults},estimateMode:'POINTS',views:planningViews.map(([key])=>key)};}
 export function workflowError(config:WorkflowConfig|undefined,method:string,items:{itemType:string;storyPoints?:number|null;plannedHours?:number|null}[]=[]){
-  if(!config)return '';
+  if(!config)return items.some(item=>item.itemType==='STORY'&&item.plannedHours!=null)?'Keep hour-based estimation enabled or clear the story hours first.':'';
   if(!config.workTypes.some(type=>type!=='EPIC'))return 'Enable at least one executable work item type.';
   if((method==='HYBRID'||method==='WATERFALL')&&(!config.workTypes.includes('TASK')||!config.workTypes.includes('MILESTONE')))return 'Scheduled delivery requires tasks and milestones.';
   const labels=Object.keys(statusDefaults).map(key=>config.statusLabels[key]?.trim()||'');

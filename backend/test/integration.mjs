@@ -314,7 +314,10 @@ try {
     {name:'Waterfall with Agile approach '+suffix,deliveryMethod:'WATERFALL',planningApproach:'FLOW'}
   ]) await request('POST','/reviews/operations',maker,{kind:'PROJECT_CREATE',values,summary:'Reject invalid planning approach'},400);
   const hybridValues={name:'Hybrid delivery '+suffix,deliveryMethod:'HYBRID',planningApproach:'SPRINT'};
-  const hybridProposal=(await request('POST','/reviews/operations',maker,{kind:'PROJECT_CREATE',values:hybridValues,summary:'Create hybrid delivery charter',setup:{team:[],timeline:[{title:'Release milestone',start:'2026-12-10',end:'2026-12-10'}],backlog:[{...unsized,id:randomUUID(),parentId:null}],sprints:[]}},201)).data;
+  const workflowConfig={workTypes:['EPIC','STORY','TASK','MILESTONE'],statusLabels:{TODO:'Ready',IN_PROGRESS:'Building',BLOCKED:'Waiting',DONE:'Accepted'},estimateMode:'HOURS',views:['backlog','queue','board','timeline']};
+  const hybridSetup={team:[],timeline:[{title:'Release milestone',start:'2026-12-10',end:'2026-12-10'}],backlog:[{...unsized,id:randomUUID(),parentId:null,plannedHours:3.25}],sprints:[],workflowConfig};
+  await request('POST','/reviews/operations',maker,{kind:'PROJECT_CREATE',values:hybridValues,summary:'Invalid workflow',setup:{...hybridSetup,workflowConfig:{...workflowConfig,statusLabels:{TODO:'Ready',IN_PROGRESS:'Ready',BLOCKED:'Waiting',DONE:'Accepted'}}}},400);
+  const hybridProposal=(await request('POST','/reviews/operations',maker,{kind:'PROJECT_CREATE',values:hybridValues,summary:'Create hybrid delivery charter',setup:hybridSetup},201)).data;
   assert.ok(!(await request('GET','/projects',maker,undefined,200)).data.some(item=>item.name===hybridValues.name));
   await approve(checker,hybridProposal.id);
   const hybridProject=(await request('GET','/projects',maker,undefined,200)).data.find(item=>item.name===hybridValues.name);
@@ -322,7 +325,17 @@ try {
   assert.equal(hybridProject.planningApproach,'SPRINT');
   const hybridDetail=(await request('GET','/projects/'+hybridProject.id,maker,undefined,200)).data;
   assert.ok(hybridDetail.tasks.some(item=>item.title==='Release milestone'&&item.startDate.slice(0,10)==='2026-12-10'));
-  assert.ok(hybridDetail.tasks.some(item=>item.itemType==='STORY'));
+  const hybridStory=hybridDetail.tasks.find(item=>item.itemType==='STORY');
+  assert.equal(hybridStory.plannedHours,3.25);
+  assert.equal(hybridStory.storyPoints,null);
+  assert.equal(hybridDetail.workflowConfig.estimateMode,'HOURS');
+  assert.equal(hybridDetail.workflowConfig.statusLabels.IN_PROGRESS,'Building');
+  await request('POST','/reviews/operations',maker,{kind:'TASK_CREATE',projectId:hybridProject.id,summary:'Disabled bug',values:{title:'Disabled bug',itemType:'BUG'}},400);
+  await request('POST','/reviews/operations',maker,{kind:'TASK_UPDATE',projectId:hybridProject.id,targetId:hybridStory.id,summary:'Invalid points',values:{storyPoints:5}},400);
+  const hoursReview=await proposal(maker,'TASK_UPDATE',hybridProject.id,{plannedHours:4.5},'Estimate hybrid story',hybridStory.id);
+  await approve(checker,hoursReview.id);
+  const afterHours=(await request('GET','/projects/'+hybridProject.id,maker,undefined,200)).data;
+  assert.equal(afterHours.tasks.find(item=>item.id===hybridStory.id).plannedHours,4.5);
   const waterfallValues={name:'Waterfall planning '+suffix,deliveryMethod:'WATERFALL'};
   const waterfallReview=(await request('POST','/reviews/operations',maker,{kind:'PROJECT_CREATE',values:waterfallValues,summary:'Create Waterfall charter'},201)).data;
   await approve(checker,waterfallReview.id);
