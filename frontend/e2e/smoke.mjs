@@ -167,8 +167,22 @@ try {
   await shortcuts.getByRole('link',{name:'Notifications',exact:true}).waitFor();
   assert.equal(await shortcuts.getByRole('link').count(),5);
   assert.equal(await sidebar.getByRole('link',{name:'Home',exact:true}).getAttribute('aria-current'),'page');
-  await sidebar.getByRole('link',{name:'Home',exact:true}).locator('svg[data-variant="filled"]').waitFor();
-  await sidebar.getByRole('link',{name:'Project Delivery',exact:true}).locator('svg[data-variant="outline"]').waitFor();
+  const homeIcon=sidebar.getByRole('link',{name:'Home',exact:true}).locator('.pmo-icon');
+  const deliveryIcon=sidebar.getByRole('link',{name:'Project Delivery',exact:true}).locator('.pmo-icon');
+  assert.equal(await homeIcon.getAttribute('data-icon'),'home','Home uses the canonical semantic icon');
+  assert.equal(await homeIcon.getAttribute('data-icon-selected'),'true','Current navigation retains explicit selection');
+  assert.equal(await deliveryIcon.getAttribute('data-icon'),'task_alt','Project Delivery retains its configured canonical semantic icon');
+  assert.equal(await deliveryIcon.getAttribute('data-icon-selected'),null,'Inactive navigation is not selected');
+  for(const icon of [homeIcon,deliveryIcon]){
+    await icon.locator('svg.astryx-icon[data-icon-renderer="astryx"]').waitFor();
+    assert.equal(await icon.getAttribute('aria-hidden'),'true','Navigation icon does not duplicate its link name');
+    assert.equal(await icon.locator('svg').getAttribute('focusable'),'false');
+    const painted=await icon.locator('svg').evaluate(svg=>{
+      const box=svg.getBBox(),rect=svg.getBoundingClientRect();
+      return rect.width>0&&rect.height>0&&(box.width>0||box.height>0)&&svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,use').length>0;
+    });
+    assert.ok(painted,'Navigation icon renders actual artwork before visiting Projects');
+  }
   // All supported appearance palettes must maintain readable normal-text and primary-action contrast.
   const previousAppearance=await page.locator('html').evaluate(el=>({theme:el.dataset.theme,accent:el.dataset.accent}));
   const contrast=(a,b)=>{
@@ -326,8 +340,15 @@ try {
   assert.ok(memberTriggerBox && memberTriggerBox.width<=30 && memberTriggerBox.height<=30,'Member action should remain a small integrated icon control');
   const memberIcon=await memberPickerTrigger.locator('svg').boundingBox();
   assert.ok(memberIcon && memberIcon.width===18 && memberIcon.height===18,'Add Member should use the reference glyph in the compact button');
-  const memberIconPath=await memberPickerTrigger.locator('svg path').getAttribute('d');
-  assert.match(memberIconPath,/M19 14\.8v6\.4m-3\.2-3\.2h6\.4/,'The plus should sit at the lower right of the person glyph');
+  const memberGlyph=memberPickerTrigger.locator('.pmo-icon[data-icon="person_add"] svg.astryx-icon[data-icon-renderer="astryx"]');
+  await memberGlyph.waitFor();
+  const memberIconSignature=await memberGlyph.evaluate(svg=>{
+    const shapes=[...svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,use')];
+    const box=svg.getBBox();
+    return {geometry:shapes.map(shape=>({tag:shape.tagName,attributes:[...shape.attributes].filter(attribute=>attribute.name!=='class').map(attribute=>[attribute.name,attribute.value])})),
+      painted:shapes.length>0&&(box.width>0||box.height>0)};
+  });
+  assert.ok(memberIconSignature.painted,'Add Member renders the canonical person-plus artwork');
   await memberPickerTrigger.click();
   await page.getByRole('dialog',{name:'Add project members'}).waitFor();
   assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'true');
@@ -337,7 +358,12 @@ try {
   await memberPickerTrigger.click();
   await page.locator('.team-option input:enabled').first().check();
   const projectRole=page.locator('.plan-role input').first();
-  assert.equal(await page.locator('.plan-role-control svg path').getAttribute('d'),memberIconPath,'Project role should reuse the Add Member glyph');
+  const roleGlyph=page.locator('.plan-role-control .pmo-icon[data-icon="person_add"] svg.astryx-icon[data-icon-renderer="astryx"]').first();
+  await roleGlyph.waitFor();
+  const roleIconSignature=await roleGlyph.evaluate(svg=>[...svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,use')].map(shape=>({
+    tag:shape.tagName,attributes:[...shape.attributes].filter(attribute=>attribute.name!=='class').map(attribute=>[attribute.name,attribute.value])
+  })));
+  assert.deepEqual(roleIconSignature,memberIconSignature.geometry,'Project role reuses the complete Add Member glyph');
   await projectRole.fill('Delivery lead');
   assert.equal(await projectRole.inputValue(),'Delivery lead','Selected member role should remain directly editable');
   const roleInputFocus=await projectRole.evaluate(el=>({outline:getComputedStyle(el).outlineStyle,shadow:getComputedStyle(el).boxShadow}));
@@ -823,6 +849,33 @@ try {
   assert.equal(await scheduleViews.getByRole('button',{name:'Sprint timeline',exact:true}).count(),0);
   assert.equal(await scheduleViews.getByRole('button',{name:'Gantt',exact:true}).getAttribute('aria-pressed'),'true');
   const gantt=page.locator('.compact-project-gantt .gantt_container');
+  const treeToggle=gantt.locator('[data-pmo-tree-toggle]').first();
+  const assertTreeIcon=async(expanded)=>{
+    assert.equal(await treeToggle.getAttribute('aria-expanded'),String(expanded),'Gantt expander exposes its actual state');
+    const glyph=treeToggle.locator('.pmo-icon[data-icon="'+(expanded?'expand_more':'chevron_right')+'"] svg.astryx-icon[data-icon-renderer="astryx"]');
+    await glyph.waitFor();
+    assert.ok(await glyph.evaluate(svg=>{const box=svg.getBBox(),rect=svg.getBoundingClientRect();return rect.width>0&&rect.height>0&&(box.width>0||box.height>0);}),
+      'Gantt expander renders its canonical directional icon');
+  };
+  await treeToggle.waitFor();await assertTreeIcon(true);
+  await treeToggle.click();
+  await gantt.getByText('Discovery',{exact:true}).waitFor({state:'hidden'});
+  await assertTreeIcon(false);
+  await page.screenshot({path:'test-results/project-gantt-icons-collapsed.png',animations:'disabled'});
+  await treeToggle.click();
+  await gantt.getByText('Discovery',{exact:true}).waitFor();
+  await assertTreeIcon(true);
+  const fullscreenButton=scheduleTools.getByRole('button',{name:'Full screen',exact:true});
+  await fullscreenButton.locator('.pmo-icon[data-icon="fullscreen"] svg.astryx-icon[data-icon-renderer="astryx"]').waitFor();
+  await fullscreenButton.click();
+  await page.waitForFunction(()=>document.fullscreenElement?.classList.contains('compact-project-gantt'));
+  const exitFullscreen=page.getByRole('button',{name:'Exit full screen',exact:true});
+  await exitFullscreen.locator('.pmo-icon[data-icon="fullscreen_exit"] svg.astryx-icon[data-icon-renderer="astryx"]').waitFor();
+  await page.screenshot({path:'test-results/project-gantt-icons-fullscreen.png',animations:'disabled'});
+  await exitFullscreen.click();
+  await page.waitForFunction(()=>document.fullscreenElement===null);
+  await fullscreenButton.locator('.pmo-icon[data-icon="fullscreen"] svg.astryx-icon[data-icon-renderer="astryx"]').waitFor();
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const bounds=await Promise.all([scheduleControls.boundingBox(),gantt.boundingBox()]);
   assert.ok(bounds[0] && bounds[1] && Math.abs(bounds[1].y-bounds[0].y-bounds[0].height)<=12,
     'The Gantt chart should begin immediately below its controls');
@@ -917,9 +970,13 @@ try {
   await page.getByRole('button',{name:'Mark all read'}).click();
   await page.getByText('No notifications yet.').count().then(count => assert.equal(count,0));
   await openModule('Project Delivery');
+  // Wait for the lazy directory route to commit before reloading it.
+  await page.waitForURL('**/#/projects');
+  await page.getByRole('heading',{name:'Project Delivery',exact:true}).waitFor();
   await page.reload();
+  await page.getByLabel('Search projects',{exact:true}).fill('Approved Browser Project');
   await page.getByText('Approved Browser Project').first().waitFor({timeout:15000});
-  await page.locator('.project-record-link').filter({hasText:'Approved Browser Project'}).click();
+  await page.getByRole('table',{name:'Active projects',exact:true}).getByRole('link',{name:'Approved Browser Project',exact:true}).click();
   await page.getByRole('heading',{name:'Approved Browser Project'}).waitFor();
   await page.getByRole('button',{name:'Waterfall'}).click();
   await page.getByRole('button',{name:'+ New work item'}).click();
@@ -959,7 +1016,9 @@ try {
   await page.getByRole('button',{name:'Project info'}).click();
   await page.getByRole('button',{name:'Timesheets'}).click();
   await page.getByRole('main').getByRole('link',{name:'Project Delivery',exact:true}).click();
-  await page.locator('.project-records li').filter({hasText:'Approved Browser Project'}).getByRole('button',{name:'Quick view'}).click();
+  await page.getByLabel('Search projects',{exact:true}).fill('Approved Browser Project');
+  await page.getByRole('button',{name:'Quick view Approved Browser Project',exact:true}).click();
+  await page.getByRole('dialog',{name:'Approved Browser Project',exact:true}).waitFor();
   await page.getByRole('button',{name:'Add delivery task'}).click();
   await page.getByRole('dialog',{name:'New delivery task'}).waitFor();
   await page.getByLabel('New task').fill('Approved Browser Task');
@@ -967,8 +1026,12 @@ try {
   await page.getByText(/Task proposal submitted/).waitFor({timeout:15000});
   await approve('TASK_CREATE','Approved Browser Task');
   await page.reload();
-  await page.locator('.project-records li').filter({hasText:'Approved Browser Project'}).getByRole('button',{name:'Quick view'}).click();
+  await page.getByLabel('Search projects',{exact:true}).fill('Approved Browser Project');
+  await page.getByRole('button',{name:'Quick view Approved Browser Project',exact:true}).click();
+  await page.getByRole('dialog',{name:'Approved Browser Project',exact:true}).waitFor();
   await page.getByText('Approved Browser Task').waitFor({timeout:15000});
+  await page.getByRole('dialog',{name:'Approved Browser Project',exact:true}).getByRole('button',{name:'Close quick view',exact:true}).click();
+  await page.getByRole('dialog',{name:'Approved Browser Project',exact:true}).waitFor({state:'hidden'});
 
   await openModule('RAID Register');
   await page.getByRole('heading',{name:'RAID Register'}).waitFor();

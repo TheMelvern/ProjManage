@@ -5,7 +5,7 @@ import {SmartDatePicker} from '../../../components/SmartDatePicker';
 import {SearchField} from '../../../components/SearchField';
 import {PremiumComposeDialog} from '../../../components/PremiumComposeDialog';
 import {FieldError,fieldErrorProps} from '../../../components/FieldError';
-import {Icon} from '../../../components/Icon';
+import {Icon,ICON_NAMES} from '../../../components/Icon';
 import {PlanningApproachPicker} from '../projects/PlanningApproachPicker';
 import type {PlanningApproach} from '../projects/deliveryMethod';
 import './DesignSystem.css';
@@ -34,6 +34,19 @@ export function DesignSystem(){
       <div className="design-swatches">{surfaces.map(([label,key])=><div key={key} className="design-swatch"><span style={{backgroundColor:'var(--pmo-'+key+')'}} aria-hidden="true"/><strong>{label}</strong><small>{'--pmo-'+key}</small></div>)}</div>
       <div className="design-feedback">{semantic.map(([label,key])=><span className="design-semantic" key={key} style={{backgroundColor:'var(--pmo-'+key+'-soft)',color:'var(--pmo-'+key+'-ink)',borderColor:'var(--pmo-'+key+'-border)'}}><Icon name={key==='success'?'check':'info'}/>{label}</span>)}</div>
       <div className="design-type"><strong>Page heading · 26px</strong><h2>Section heading</h2><h3>Subsection</h3><p>Body text · Inter · The quick brown fox jumps over the lazy dog.</p><small>Caption · Secondary text</small></div>
+    </section>
+    <section className="design-section" aria-labelledby="design-icons"><h2 id="design-icons">Icons</h2>
+      <p className="hint">The shared Astryx icon catalogue uses one consistent outline family. Icons inherit their control's colour; selected navigation retains its own state treatment.</p>
+      <div className="design-icon-samples" role="group" aria-label="Icon sizes">
+        <span data-icon-size="16"><Icon name="add" className="design-icon-action"/>16 px action</span>
+        <span data-icon-size="20"><Icon name="home" className="design-icon-navigation"/>20 px navigation</span>
+        <span data-icon-size="24"><Icon name="info" className="design-icon-status"/>24 px status</span>
+      </div>
+      <ul className="design-icon-grid" data-icon-catalogue data-icon-count={ICON_NAMES.length}>{ICON_NAMES.map(icon=><li key={icon}><Icon name={icon}/><span>{icon.replace(/_/g,' ')}</span></li>)}</ul>
+      <div className="design-row">
+        <ActionButton data-icon-only="true" aria-label="Preview icon action" title="Preview icon action" onClick={()=>report('Preview icon action')}><Icon name="edit"/></ActionButton>
+        <ActionButton data-icon-only="true" aria-label="Disabled icon action" title="Disabled icon action" disabled><Icon name="edit"/></ActionButton>
+      </div>
     </section>
     <section className="design-section" aria-labelledby="design-actions"><h2 id="design-actions">Actions</h2>
       <div className="design-action-grid">{variants.map(variant=><div key={variant}><span className="design-caption">{variant}</span><ActionButton variant={variant} onClick={()=>report(variant)}>{variant}</ActionButton><ActionButton variant={variant} disabled>Disabled</ActionButton></div>)}</div>

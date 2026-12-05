@@ -114,7 +114,7 @@ export function AgileBacklog({items, start, edit, actions, backlogActions, filte
           <header><h3>{column.label}</h3><small>{work.length}</small></header>
           {!work.length && <p className="agile-empty">No work items</p>}
           {work.map(story=><article key={story.id} className="agile-flow-story" draggable={view==='board'&&!!changeStatus} onDragStart={e=>{e.dataTransfer.setData('text/plain',story.id);e.dataTransfer.effectAllowed='move';setDragged(story.id);}} onDragEnd={()=>{setDragged(null);setDropTarget(null);}}>
-            <div className="agile-flow-story-title"><span className="sprint-story-mark" aria-hidden="true"/>{title(story)}</div>
+            <div className="agile-flow-story-title"><Icon name="bookmark" className="sprint-story-mark" />{title(story)}</div>
             <small>{story.itemType==='STORY'?epics.find(epic=>epic.id===story.parentId)?.title||'No epic':priorityLabel(story.itemType)} · {priorityLabel(story.priority)} priority{story.queueRank!=null?' · Rank '+story.queueRank:''}</small>
             <small>{story.itemType==='STORY'?estimateLabel(story,config):story.plannedHours==null?'Unestimated':story.plannedHours+' h'} · {story.itemType==='STORY'?(records?.find(s=>s.number===story.sprintNumber)?.name ?? sprintLabel(story.sprintNumber)):(story.dueDate?'Due '+sprintDates(story.dueDate,1):'Unscheduled')}</small>
             {changeStatus ? <SmartSelect ariaLabel={'Status for '+story.title} modelValue={story.status||'TODO'} options={flowStatuses} onChange={value=>changeStatus(story,String(value))}/> : <small>{flowStatuses.find(s=>s.value===(story.status||'TODO'))?.label}</small>}

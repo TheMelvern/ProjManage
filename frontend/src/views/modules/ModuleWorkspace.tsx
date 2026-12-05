@@ -10,7 +10,6 @@ import { AuditLog } from './administration/AuditLog';
 import { LeaveTracker } from './people/LeaveTracker';
 import { TeamAvailability } from './people/TeamAvailability';
 import { ClaimsWorkspace } from './people/ClaimsWorkspace';
-import { ProjectWorkspace } from './projects/ProjectWorkspace';
 import { RaidWorkspace } from './projects/RaidWorkspace';
 import { TimesheetWorkspace } from './projects/TimesheetWorkspace';
 import { ReportsView } from './projects/reports/ReportsView';
@@ -21,7 +20,7 @@ const labels: Record<ReviewModule, string> = {
   leave: 'Leave Tracker', claims: 'Claims', reports: 'Executive Reports',
 };
 
-export function ModuleWorkspace({ module }: { module: ReviewModule }) {
+export function ModuleWorkspace({ module, projectContent }: { module: ReviewModule; projectContent?: ReactNode }) {
   const link = usePortalLink();
   const { role, permissions, id: userId } = usePortalProfile();
   const { pathname, search } = useLocation();
@@ -66,7 +65,7 @@ export function ModuleWorkspace({ module }: { module: ReviewModule }) {
       void navigate(pathname + (next ? '?' + next : ''), { replace: true });
     }} />;
   } else if (module === 'projects') {
-    content = <ProjectWorkspace link={link} />;
+    content = projectContent;
   } else if (module === 'raid') {
     content = <RaidWorkspace requestedProject={query.get('projectId') ?? undefined} onProjectChange={changeProject} link={link} />;
   } else if (module === 'timesheets') {

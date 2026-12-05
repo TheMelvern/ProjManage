@@ -126,7 +126,8 @@ for(const name of selected){
     await page.getByRole('button',{name:/Sign In/i}).click();
     await page.waitForURL('**/#/portfolio',{timeout:15000});
     await open(page,'/projects');
-    const project=page.locator('.project-record-link').filter({hasText:'E2E Delivery Project'}).first();
+    await page.getByLabel('Search projects',{exact:true}).fill('E2E Delivery Project');
+    const project=page.getByRole('link',{name:'E2E Delivery Project',exact:true});
     await project.waitFor({state:'visible'});
     const projectPath=(await project.getAttribute('href')).split('#')[1];
     assert.ok(projectPath?.startsWith('/projects/')&&projectPath.endsWith('/workspace'),'Expected seeded workspace link');
@@ -159,7 +160,8 @@ for(const name of selected){
     for(const [projectName,stableName] of [['Browser Agile Charter','approved-sprint'],['Browser hybrid workflow','approved-hybrid']]){
       await page.setViewportSize({width:1440,height:900});
       await open(page,'/projects');
-      const link=page.locator('.project-record-link').filter({hasText:projectName}).first();
+      await page.getByLabel('Search projects',{exact:true}).fill(projectName);
+      const link=page.getByRole('link',{name:projectName,exact:true});
       await link.waitFor({state:'visible'});
       const fixturePath=(await link.getAttribute('href')).split('#')[1];
       assert.ok(fixturePath?.endsWith('/workspace'),'Missing approved project fixture '+projectName);
