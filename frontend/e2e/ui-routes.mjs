@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {chromium} from 'playwright';
+
+const frontend=process.env.PMO_TEST_FRONTEND_URL||'http://localhost:5174';
+const base=process.env.PMO_TEST_API_URL||'http://127.0.0.1:3000/api';
+const browser=await chromium.launch({headless:true});
+const evidence=[], failures=[];
+const themes=['light','dark'],accents=['blue','graphite','purple','teal','green','rose'];
+const widths=[1440,768,390,320];
+const slug=path=>path.replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'');
+const describe=(route,theme,accent,width)=>route+' '+theme+'/'+accent+' '+width+'px';
+const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+const page=await context.newPage();
+const errors=[];
+page.on('pageerror',error=>errors.push(error.message));
+async function appearance(theme,accent){
+  await page.locator('html').evaluate((el,{theme,accent})=>{el.dataset.theme=theme;el.dataset.accent=accent;el.style.colorScheme=theme;},{theme,accent});
+}
+async function load(route){
+  await page.goto(frontend+'/#'+route,{waitUntil:'domcontentloaded'});
+  await page.locator('main').first().waitFor({state:'visible',timeout:15000});
+  await page.waitForLoadState('networkidle',{timeout:15000});
+  assert.equal(await page.evaluate(()=>location.hash.slice(1)),route,'Unexpected route redirect');
+  await page.locator('main').first().waitFor();
+  assert.equal(await page.locator('.permission-explainer').count(),0,'Admin route denied');
+}
+async function inspect(route,theme,accent,width,capture){
+  await page.setViewportSize({width,height:width===1440?900:width===768?1024:844});
+  await appearance(theme,accent);
+  await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0)});
+  await page.mouse.move(0,0);
+  // Wait for the changed appearance to reach a painted, settled state. Do not sample the old surface against the new foreground.
+  await page.evaluate(async()=>{
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    await Promise.allSettled(document.getAnimations().filter(animation=>animation instanceof CSSTransition).map(animation=>animation.finished));
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+  });
+  const info=await page.evaluate(()=>{
+    const root=document.documentElement;
+    const content=document.querySelector('main');
+    const visible=el=>{const rect=el.getBoundingClientRect(),style=getComputedStyle(el);return rect.width>0&&rect.height>0&&style.visibility!=='hidden'&&!el.closest('[inert],[hidden]')};
+    const all=[...document.querySelectorAll('main button,main a,main input,main select,main textarea,main summary')].filter(visible);
+    const controls=all.filter(el=>el.matches('.portal-action,.pmo-control,.auth-primary,.smart-trigger,.date-trigger,input:not([type=radio],[type=checkbox],[type=hidden],[type=file],[type=range],[type=color]),textarea,select'));
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    function rgb(color){ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data)}
+    function blend(front,back){const alpha=front[3]/255;return [0,1,2].map(i=>Math.round(front[i]*alpha+back[i]*(1-alpha))).concat(255)}
+    function backdrop(el){let result=[255,255,255,255],layers=[];for(let parent=el;parent;parent=parent.parentElement)layers.push(rgb(getComputedStyle(parent).backgroundColor));for(const layer of layers.reverse())result=blend(layer,result);return result;}
+    function luminance(color){return color.slice(0,3).map(n=>n/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0)}
+    const contrast=(a,b)=>{const [hi,lo]=[luminance(a),luminance(b)].sort((a,b)=>b-a);return(hi+.05)/(lo+.05)};
+    const lowContrast=[],geometry=[];
+    for(const el of controls){
+      if(el.matches(':disabled,[aria-disabled=true]'))continue;
+      const s=getComputedStyle(el),rect=el.getBoundingClientRect();
+      const name=(el.getAttribute('aria-label')||el.textContent||el.getAttribute('placeholder')||el.getAttribute('name')||el.tagName).trim().slice(0,70);
+      if(el.textContent.trim()||el.matches('input,textarea,select')){
+        const ratio=contrast(rgb(s.color),backdrop(el));
+        if(ratio<4.5)lowContrast.push({name,ratio:Math.round(ratio*100)/100,foreground:s.color,background:backdrop(el),selector:el.className.toString().slice(0,90)});
+      }
+      if(el.matches('.portal-action')&&!el.hasAttribute('data-icon-only')){
+        const expected=el.dataset.size==='compact'?32:el.dataset.size==='medium'?36:44;
+        if(rect.height+0.5<expected||s.borderTopLeftRadius!=='8px')geometry.push({name,height:Math.round(rect.height),radius:s.borderTopLeftRadius,expected});
+      }
+    }
+    return {viewport:innerWidth,documentWidth:root.scrollWidth,mainWidth:Math.round(content?.getBoundingClientRect().width||0),heading:content?.querySelector('h1,h2')?.textContent?.trim()||'',visibleControls:all.length,contractControls:controls.length,lowContrast,geometry,overflow:[...document.querySelectorAll('main *')].filter(el=>visible(el)&&el.getBoundingClientRect().right>innerWidth+1&&!el.closest('table,[role=table],.calendar-scroll,.agile-scroll,.capacity-scroll,.delivery-scroll,.schedule-scroll,.gantt-host')).slice(0,8).map(el=>({tag:el.tagName,cls:el.className?.toString().slice(0,100),right:Math.round(el.getBoundingClientRect().right)}))};
+  });
+  const key=describe(route,theme,accent,width);
+  if(info.documentWidth>info.viewport+1)failures.push({key,kind:'page overflow',width:info.documentWidth,overflow:info.overflow});
+  if(!info.heading)failures.push({key,kind:'missing route heading'});
+  if(info.lowContrast.length)failures.push({key,kind:'control contrast',items:info.lowContrast});
+  if(info.geometry.length)failures.push({key,kind:'action geometry',items:info.geometry});
+  evidence.push({route,theme,accent,width,...info});
+  if(capture)await page.screenshot({path:'test-results/ui-route-'+slug(route)+'-'+theme+'-'+width+'.png',animations:'disabled'});
+}
+async function audit(route){
+  await page.setViewportSize({width:1440,height:900});
+  try { await load(route); } catch(error) { failures.push({key:route,kind:'route load',message:String(error)});return; }
+  // Every route gets the complete appearance palette at desktop size and both themes at four widths.
+  for(const theme of themes)for(const accent of accents)await inspect(route,theme,accent,1440,accent==='blue');
+  for(const width of widths.slice(1))for(const theme of themes)await inspect(route,theme,'blue',width,width===390);
+  console.log('UI route matrix: '+route);
+}
+try{
+  await mkdir('test-results',{recursive:true});
+  for(const route of ['/login','/signup','/forgot-password','/resend-verification','/verify-email','/accept-invitation','/reset-password'])await audit(route);
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto(frontend+'/#/login');
+  await appearance('light','blue');
+  await page.getByPlaceholder('name@company.com').fill('admin@pmo.test');
+  await page.getByPlaceholder('••••••••').fill('local-test-password-12345');
+  await page.getByRole('button',{name:/Sign In/i}).click();
+  await page.waitForURL('**/#/portfolio');
+  const routes=['/workplace','/my-work','/portfolio','/projects','/projects/new','/raid','/timesheets','/reports','/leave','/leave/team','/claims','/people/setup','/admin/parameters','/admin/users','/admin/audit','/notifications','/demo','/admin/design-system','/projects/approvals','/raid/approvals','/timesheets/approvals','/reports/approvals','/leave/approvals','/claims/approvals','/people/setup/approvals','/admin/users/approvals','/admin/parameters/approvals','/admin/audit/approvals'];
+  const token=await page.evaluate(()=>localStorage.getItem('access_token'));
+  const response=await fetch(base+'/projects',{headers:{Authorization:'Bearer '+token}});
+  assert.ok(response.ok);const {data:projects}=await response.json();
+  for(const route of routes)await audit(route);
+  for(const route of ['/projects/detail','/raid/detail','/timesheets/detail','/reports/detail'])await audit(route);
+  for(const method of ['KANBAN','WATERFALL','HYBRID']){
+    const project=projects.find(item=>item.deliveryMethod===method);
+    assert.ok(project,'Missing approved '+method+' browser fixture');
+    const views=['info','timesheets','capacity','analytics','backlog',...(method==='KANBAN'?[]:['timeline','waterfall'])];
+    for(const view of views)await audit('/projects/'+project.id+'/workspace?view='+view);
+  }
+  assert.deepEqual(errors,[],'Unexpected browser runtime exceptions');
+}catch(error){failures.push({kind:'route execution',message:String(error),route:await page.evaluate(()=>location.hash).catch(()=>'' )});}
+finally{
+  await writeFile('test-results/ui-route-audit.json',JSON.stringify({evidence,failures,browser:'chromium',note:'Admin route resting-state and control contract matrix; no production data or full accessibility certification.'},null,2));
+  await browser.close();
+}
+console.log('UI route audit: '+evidence.length+' matrix checks; '+failures.length+' findings');
+if(failures.length)console.error(JSON.stringify(failures.slice(0,30),null,2));
+assert.equal(failures.length,0,'Route matrix found UI defects; inspect ui-route-audit.json');

@@ -178,10 +178,13 @@ jobs:
           node e2e/design-system.mjs
           node e2e/smoke.mjs
           node e2e/auth-flow.mjs
+          node e2e/ui-routes.mjs
       - name: Upload visual verification captures
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: pmo-browser-captures
-          path: frontend/test-results/*.png
+          path: |
+            frontend/test-results/*.png
+            frontend/test-results/ui-route-audit.json
           if-no-files-found: ignore

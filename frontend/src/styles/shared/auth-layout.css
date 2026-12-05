@@ -1,0 +1,67 @@
+/* Public account screens share the same surface, type, field and action contract as the workspace. */
+.app-shell-login { min-height:100dvh;background:var(--pmo-canvas);color:var(--pmo-text); }
+.app-shell-login :is(.auth-page,.account-screen) {
+  min-height:100dvh;box-sizing:border-box;display:grid;align-content:center;justify-items:center;
+  padding:var(--pmo-space-8) var(--pmo-space-6);gap:var(--pmo-space-6);background:var(--pmo-canvas);color:var(--pmo-text);
+}
+.app-shell-login :is(.auth-layout,.account-screen) {
+  width:100%;min-width:0;
+}
+.app-shell-login .auth-layout,.app-shell-login .account-screen {
+  display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);max-width:1080px;
+  gap:var(--pmo-space-6);align-items:stretch;margin-inline:auto;
+}
+.app-shell-login :is(.auth-story,.brand,.auth-form-card,.account-card) {
+  min-width:0;display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(24px,4vw,48px);border:1px solid var(--pmo-border);
+  border-radius:var(--pmo-radius-card);background:var(--pmo-panel);color:var(--pmo-text);
+}
+.app-shell-login :is(.auth-story,.brand){background:var(--pmo-selection-fill)}
+.app-shell-login :is(.story-brand,.mobile-brand){display:flex;align-items:center;gap:var(--pmo-space-3);font-weight:var(--pmo-weight-bold)}
+.app-shell-login .story-logo{display:grid;place-items:center;width:var(--pmo-control-medium);height:var(--pmo-control-medium);border-radius:var(--pmo-radius-control);background:var(--pmo-accent);color:var(--pmo-on-accent);font-size:var(--pmo-type-section);font-weight:var(--pmo-weight-bold)}
+.app-shell-login .mobile-brand{display:none}
+.app-shell-login :is(.auth-eyebrow,.eyebrow,.story-kicker,.story-version){font-size:var(--pmo-type-kicker);font-weight:var(--pmo-weight-semibold);color:var(--pmo-accent-ink);letter-spacing:.04em}
+.app-shell-login :is(.auth-story-title,.account-story-title){font-size:var(--pmo-type-display);font-weight:var(--pmo-weight-bold);line-height:var(--pmo-line-heading);letter-spacing:var(--pmo-tracking-heading);margin:var(--pmo-space-4) 0}
+.app-shell-login :is(.auth-form-card h2,.auth-form-card #login-heading,.account-card h1){font-size:var(--pmo-type-page)!important;line-height:var(--pmo-line-heading);letter-spacing:var(--pmo-tracking-heading);margin:var(--pmo-space-2) 0}
+.app-shell-login :is(.auth-intro,.intro,.story-intro,.auth-story>p:not(.auth-story-title),.brand>p:not(.account-story-title)){color:var(--pmo-muted);line-height:var(--pmo-line-body);font-size:var(--pmo-type-body)}
+.app-shell-login :is(.auth-form-card,.account-card) form{display:grid;gap:var(--pmo-space-3);min-width:0}
+.app-shell-login :is(.auth-form-card,.account-card) label{color:var(--pmo-field-label);font-size:var(--pmo-type-label);font-weight:var(--pmo-weight-semibold)}
+.app-shell-login :is(.auth-form-card,.account-card) label>input:not([type=checkbox]){display:block;width:100%;margin-block-start:var(--pmo-space-2)}
+.app-shell-login :is(.auth-form-card,.account-card) :is(input:not([type=checkbox]),textarea){max-width:100%;min-width:0}
+.app-shell-login :is(.input-wrap,.password-row){display:flex;align-items:center;gap:var(--pmo-space-2);min-width:0}
+.app-shell-login .input-wrap{padding-inline:var(--pmo-space-3)}
+.app-shell-login .input-wrap>input{flex:1;width:0;min-height:var(--pmo-control-medium);padding:var(--pmo-space-1) 0;color:var(--pmo-text);font:inherit}
+.app-shell-login .input-wrap>.pmo-icon{font-size:16px;color:var(--pmo-muted);flex:none}
+.app-shell-login .password-toggle{display:grid;place-items:center;min-width:var(--pmo-control-compact);min-height:var(--pmo-control-compact);border:1px solid transparent;border-radius:var(--pmo-radius-control);background:transparent;color:var(--pmo-muted);cursor:pointer}
+.app-shell-login .password-toggle:hover{background:var(--pmo-hover-fill);color:var(--pmo-text)}
+.app-shell-login .password-row{justify-content:space-between}
+.app-shell-login :is(.auth-consent,.remember-label){display:flex;align-items:flex-start;gap:var(--pmo-space-2);font-weight:var(--pmo-weight-normal)}
+.app-shell-login :is(.auth-consent,.remember-label) input{margin-top:3px;flex:none}
+.app-shell-login :is(.form-heading,.account-card .intro){margin-block-end:var(--pmo-space-6)}
+.app-shell-login :is(.auth-tip,.auth-disclaimer,.brand-pill,.auth-alert,.auth-success,.notice){padding:var(--pmo-space-3);border-radius:var(--pmo-radius-control);font-size:var(--pmo-type-label);line-height:var(--pmo-line-body)}
+.app-shell-login :is(.auth-tip,.auth-disclaimer,.brand-pill){background:var(--pmo-surface-alt);color:var(--pmo-muted)}
+.app-shell-login :is(.auth-alert,.notice.error){background:var(--pmo-danger-soft);color:var(--pmo-danger-ink)}
+.app-shell-login :is(.auth-success,.notice.success){background:var(--pmo-success-soft);color:var(--pmo-success-ink)}
+.app-shell-login :is(.auth-linkline,.verify-link,.account-links,.security-footer,.page-footer){font-size:var(--pmo-type-caption);color:var(--pmo-muted);line-height:var(--pmo-line-body)}
+.app-shell-login a{color:var(--pmo-accent-ink);text-decoration:none;font-weight:var(--pmo-weight-semibold)}
+.app-shell-login a:hover{text-decoration:underline}
+.app-shell-login :is(.auth-linkline,.verify-link){text-align:center;margin:var(--pmo-space-2) 0}
+.app-shell-login .auth-divider{display:flex;align-items:center;gap:var(--pmo-space-3);margin:var(--pmo-space-6) 0 var(--pmo-space-2);color:var(--pmo-muted);font-size:var(--pmo-type-kicker);font-weight:var(--pmo-weight-semibold)}
+.app-shell-login .auth-divider::before,.app-shell-login .auth-divider::after{content:'';height:1px;background:var(--pmo-border);flex:1}
+.app-shell-login .security-footer{display:flex;align-items:center;justify-content:center;gap:var(--pmo-space-2);border-top:1px solid var(--pmo-border);padding-top:var(--pmo-space-3);margin-top:var(--pmo-space-4)}
+.app-shell-login .auth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--pmo-space-3)}
+.app-shell-login .account-links{display:flex;flex-wrap:wrap;gap:var(--pmo-space-3);margin-top:var(--pmo-space-4)}
+.app-shell-login .brand-pill{display:flex;align-items:center;gap:var(--pmo-space-2);align-self:start;max-width:100%}
+@media(max-width:900px){
+  .app-shell-login :is(.auth-layout,.account-screen){grid-template-columns:minmax(0,1fr);max-width:580px}
+  .app-shell-login :is(.auth-page,.account-screen){align-content:start;padding:var(--pmo-space-6) var(--pmo-space-4)}
+  .app-shell-login :is(.auth-story,.brand,.auth-form-card,.account-card){padding:var(--pmo-space-6)}
+  .app-shell-login .login-screen .auth-story{display:none}
+  .app-shell-login .mobile-brand{display:flex;margin-bottom:var(--pmo-space-6)}
+}
+@media(max-width:480px){
+  .app-shell-login :is(.auth-page,.account-screen){padding:var(--pmo-space-3);gap:var(--pmo-space-3)}
+  .app-shell-login :is(.auth-story,.brand,.auth-form-card,.account-card){padding:var(--pmo-space-4)}
+  .app-shell-login .auth-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(pointer:coarse){.app-shell-login .password-toggle{min-width:var(--pmo-control-size);min-height:var(--pmo-control-size)}}

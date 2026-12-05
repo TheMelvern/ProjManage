@@ -20,3 +20,7 @@ The normative contract is [UI Design Ecosystem](ui-design-ecosystem.md). This fi
 | Release | Not merged | Exact CI and inspected before/after evidence |
 
 The reference route is authenticated and gated by the existing users-read capability. It uses synthetic local-only examples; no mutations are sent to the backend. This batch does not constitute full module redesign or conformance.
+
+## Module conformance branch
+
+The foundation release (PR #48) passed all four jobs in run 47489841137; post-merge run 47490676444 passed. Module conformance work removes legacy palette declarations and rebuilds the public account layout, navigation and profile appearance controls. A new real-route Chromium matrix covers the active public routes, administration/people/delivery modules, approvals, detail routes and approved Agile/Waterfall/Hybrid workspace views. It records actual route, accent, theme, viewport, control contrast, geometry and overflow. The route matrix intentionally fails on findings; completion requires a clean result plus reviewed screenshots. Interaction-specific lifecycle tests remain separate. Do not treat resting-state route coverage as exhaustive verification of all modal, role and input states.
