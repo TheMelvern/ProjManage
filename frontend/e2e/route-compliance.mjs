@@ -107,6 +107,14 @@ for(const name of selected){
         const scope=name+' '+size+' '+stablePath(path);
         await check(scope,async()=>{
           await open(page,path);
+          if(path.startsWith('/timesheets/detail?')){
+            const region=page.getByRole('region',{name:'Approved time entries table'});
+            await region.waitFor();
+            assert.equal(await region.getAttribute('tabindex'),'0','Approved entries table must be keyboard reachable');
+            await region.focus();
+            assert.ok(await region.evaluate(el=>el===document.activeElement),'Could not focus approved entries table');
+            await region.evaluate(el=>el.blur());
+          }
           for(const theme of ['light','dark']) await check(scope+' '+theme,async()=>{
             await appearance(page,theme,'blue');await audit(page,scope+' '+theme);
           },page);

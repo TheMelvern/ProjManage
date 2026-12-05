@@ -249,7 +249,7 @@ export function DetailWorkspace({ area, requestedProject, link }: {
         </section>}
         {area === 'timesheets' && <section className="card">
           <h2>Approved time entries</h2><p>Only independently approved hours contribute to the project effort log.</p>
-          <div className="table-wrap"><table>
+          <div className="table-wrap" role="region" aria-label="Approved time entries table" tabIndex={0}><table>
             <thead><tr>{['Date', 'Hours', 'Description', 'User'].map(col => <th key={col} scope="col">{col}</th>)}</tr></thead>
             <tbody>{entries.map(item => <tr key={item.id}><td>{formatDate(item.workDate)}</td><td>{Number(item.hours).toFixed(2)}</td>
               <td>{item.description || '—'}</td><td><span className="person"><span className="avatar">
