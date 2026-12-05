@@ -48,7 +48,7 @@ try{
     await input.focus();assert.deepEqual([(await style(input)).outline,(await style(input)).ring,(await style(input)).offset],['solid','1px','0px']);
     await invalid.focus();assert.equal((await style(invalid)).ringColour,await resolve('danger'));
     assert.equal((await style(input)).outline,'none');
-    await primary.focus();assert.equal((await style(primary)).ring,'2px');
+    await page.keyboard.press('Tab');await primary.focus();assert.equal((await style(primary)).ring,'2px');
     assert.equal((await style(invalid)).outline,'none');
     await select.click();assert.equal(await select.getAttribute('aria-expanded'),'true');
     const selected=main.getByRole('listbox',{name:'Preview delivery method'}).locator('[aria-selected=true]');
@@ -63,6 +63,11 @@ try{
     await main.screenshot({path:'test-results/design-system-'+theme+'-'+accent+'.png',animations:'disabled'});
   }
   await apply('light','blue');
+  const toggle=main.getByRole('button',{name:'Toggle action'});
+  await toggle.click();assert.equal(await toggle.getAttribute('aria-pressed'),'true');
+  await toggle.hover();assert.equal((await style(toggle)).fill,await resolve('selection-strong'),'Selected action retains its selection treatment while hovered');
+  await page.mouse.move(0,0);await input.focus();
+  assert.equal((await style(toggle)).fill,await resolve('selection-fill'),'Selection persists after focus leaves');
   await main.getByRole('button',{name:'Open preview dialog'}).click();const dialog=page.getByRole('dialog',{name:'Preview dialog'});await dialog.waitFor();
   await dialog.getByRole('combobox',{name:'Dialog method'}).click();await page.keyboard.press('Escape');assert.ok(await dialog.isVisible());await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
   assert.ok(await main.getByRole('button',{name:'Open preview dialog'}).evaluate(el=>el===document.activeElement));

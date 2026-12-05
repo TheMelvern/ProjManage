@@ -15,7 +15,7 @@ const surfaces=[['Canvas','canvas'],['Surface','surface'],['Secondary surface','
 const semantic=[['Information','info'],['Success','success'],['Warning','warning'],['Danger','danger']] as const;
 
 export function DesignSystem(){
-  const invalidId=useId();
+  const invalidId=useId(),selectId=useId(),dateId=useId(),disabledId=useId(),dialogSelectId=useId();
   const [name,setName]=useState('Sample project');
   const [search,setSearch]=useState('');
   const [select,setSelect]=useState<string|number>('Agile');
@@ -45,11 +45,11 @@ export function DesignSystem(){
       <div className="design-field-grid">
         <label>Text input<input value={name} onChange={event=>setName(event.target.value)}/></label>
         <label>Search field<SearchField aria-label="Preview search" placeholder="Search work" value={search} onChange={event=>setSearch(event.target.value)}/></label>
-        <div className="design-field"><label>Delivery method</label><SmartSelect ariaLabel="Preview delivery method" modelValue={select} options={['Agile','Waterfall','Hybrid']} onChange={setSelect}/></div>
-        <div className="design-field"><label>Planned date</label><SmartDatePicker ariaLabel="Preview planned date" modelValue={date} onChange={setDate}/></div>
-        <label>Required example<input {...fieldErrorProps(invalidId,invalid.trim()?'':'Enter a project name.')} value={invalid} onChange={event=>setInvalid(event.target.value)}/><FieldError fieldId={invalidId} message={invalid.trim()?'':'Enter a project name.'}/></label>
+        <div className="design-field"><label htmlFor={selectId}>Delivery method</label><SmartSelect id={selectId} ariaLabel="Preview delivery method" modelValue={select} options={['Agile','Waterfall','Hybrid']} onChange={setSelect}/></div>
+        <div className="design-field"><label htmlFor={dateId}>Planned date</label><SmartDatePicker id={dateId} ariaLabel="Preview planned date" modelValue={date} onChange={setDate}/></div>
+        <div className="design-field"><label htmlFor={invalidId}>Required example</label><input {...fieldErrorProps(invalidId,invalid.trim()?'':'Enter a project name.')} value={invalid} onChange={event=>setInvalid(event.target.value)}/><FieldError fieldId={invalidId} message={invalid.trim()?'':'Enter a project name.'}/></div>
         <label>Disabled field<input disabled defaultValue="Unavailable"/></label>
-        <div className="design-field"><label>Disabled select</label><SmartSelect disabled ariaLabel="Disabled preview select" modelValue="Agile" options={['Agile']} onChange={()=>{}}/></div>
+        <div className="design-field"><label htmlFor={disabledId}>Disabled select</label><SmartSelect id={disabledId} disabled ariaLabel="Disabled preview select" modelValue="Agile" options={['Agile']} onChange={()=>{}}/></div>
         <label>Read-only field<input readOnly value="Approved record"/></label>
         <label>Description<textarea rows={3} defaultValue="Project scope and assumptions."/></label>
         <div className="design-field"><span className="design-caption">Native controls</span><label className="design-inline"><input type="checkbox" checked={checked} onChange={event=>setChecked(event.target.checked)}/>Include work</label><label className="design-inline"><input type="checkbox" role="switch" checked={toggle} onChange={event=>setToggle(event.target.checked)}/>Enable setting</label><label className="design-inline"><input type="radio" name="preview-choice" checked={radio==='one'} onChange={()=>setRadio('one')}/>Option one</label><label className="design-inline"><input type="radio" name="preview-choice" checked={radio==='two'} onChange={()=>setRadio('two')}/>Option two</label></div>
@@ -57,7 +57,7 @@ export function DesignSystem(){
       <PlanningApproachPicker value={approach} onChange={setApproach}/>
     </section>
     <section className="design-section" aria-labelledby="design-dialogs"><h2 id="design-dialogs">Dialogs and feedback</h2><p className="hint">Verify focus trapping, Escape dismissal, restored focus and nested dropdown behaviour.</p><ActionButton variant="primary" onClick={()=>setOpen(true)}>Open preview dialog</ActionButton>
-      <PremiumComposeDialog open={open} title="Preview dialog" description="This form does not save anything." onClose={()=>setOpen(false)} footer={<><ActionButton onClick={()=>setOpen(false)}>Cancel</ActionButton><ActionButton variant="primary" onClick={()=>{setOpen(false);report('Dialog submit');}}>Confirm preview</ActionButton></>}><div className="design-field-grid"><label>Project name<input defaultValue="Sample project"/></label><div className="design-field"><label>Method</label><SmartSelect ariaLabel="Dialog method" modelValue={select} options={['Agile','Waterfall','Hybrid']} onChange={setSelect}/></div></div></PremiumComposeDialog>
+      <PremiumComposeDialog open={open} title="Preview dialog" description="This form does not save anything." onClose={()=>setOpen(false)} footer={<><ActionButton onClick={()=>setOpen(false)}>Cancel</ActionButton><ActionButton variant="primary" onClick={()=>{setOpen(false);report('Dialog submit');}}>Confirm preview</ActionButton></>}><div className="design-field-grid"><label>Project name<input defaultValue="Sample project"/></label><div className="design-field"><label htmlFor={dialogSelectId}>Method</label><SmartSelect id={dialogSelectId} ariaLabel="Dialog method" modelValue={select} options={['Agile','Waterfall','Hybrid']} onChange={setSelect}/></div></div></PremiumComposeDialog>
     </section>
     <section className="design-section" aria-labelledby="design-tables"><h2 id="design-tables">Tables and status</h2><div className="design-table-scroll"><table><thead><tr><th scope="col">Work item</th><th scope="col">State</th><th scope="col">Estimate</th><th scope="col">Action</th></tr></thead><tbody>{semantic.map(([label,key],i)=><tr key={key}><td>Example item {i+1}</td><td><span className="design-semantic" style={{backgroundColor:'var(--pmo-'+key+'-soft)',color:'var(--pmo-'+key+'-ink)',borderColor:'var(--pmo-'+key+'-border)'}}>{label}</span></td><td>{i+1} h</td><td><ActionButton size="compact" onClick={()=>report('Table action')}>View</ActionButton></td></tr>)}</tbody></table></div></section>
   </main>;
