@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PrismaService } from './prisma.service';
+import { CapacityController } from './capacity.controller';
 import { ProjectsController } from './projects.controller';
 import { ProjectsService } from './projects.service';
 import { HealthController } from './health.controller';
@@ -35,7 +36,7 @@ import { EmailTokenService } from './email-token.service';
       }
     })
   ],
-  controllers: [HealthController, AuthController, ProjectsController, TasksController, ReportsController, RaidController, TimesheetsController, RegistrationController, ReviewsController, ClaimsController, LeaveController, ParametersController, AdministrationController, OperationProposalsController, NotificationsController, ProfileController],
+  controllers: [HealthController, AuthController, ProjectsController, CapacityController, TasksController, ReportsController, RaidController, TimesheetsController, RegistrationController, ReviewsController, ClaimsController, LeaveController, ParametersController, AdministrationController, OperationProposalsController, NotificationsController, ProfileController],
   providers: [PrismaService, ProjectsService, AuthService, AuthGuard, ThrottleService, EmailService, EmailTokenService]
 })
 export class AppModule {}

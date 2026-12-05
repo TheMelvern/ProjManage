@@ -2,7 +2,7 @@ import { projectPlanningApproach } from './planning-approach';
 import { validateSprint } from './project-sprints';
 import { checkAgileWorkChange, planningNumber, projectSetup } from './project-setup';
 import { plannedEstimate } from './project-workflow';
-import { validateWorkDates } from './work-planning';
+import { validateWorkDates, validateWorkAssignee } from './work-planning';
 import { recordActivity } from './portal-activity';
 import { makerPermission } from './role-permissions';
 import { BadRequestException, Body, Controller, ForbiddenException, NotFoundException, Post, Req, UseGuards } from '@nestjs/common';
@@ -32,8 +32,8 @@ class OperationDto {
 const writable: Record<Kind, string[]> = {
   SPRINT_CREATE: ['name','startDate','dueDate'], SPRINT_EDIT:['name','sprintNumber','startDate','dueDate'], SPRINT_START:['sprintNumber'], SPRINT_COMPLETE:['sprintNumber'],
   PROJECT_CREATE: ['status','priority','name','country','client','description','startDate','targetEndDate','deliveryMethod','planningApproach'],
-  TASK_CREATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','storyPoints','sprintNumber','plannedHours','queueRank'],
-  TASK_UPDATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','storyPoints','sprintNumber','plannedHours','queueRank','status'],
+  TASK_CREATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','storyPoints','sprintNumber','plannedHours','queueRank','assigneeId'],
+  TASK_UPDATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','storyPoints','sprintNumber','plannedHours','queueRank','assigneeId','status'],
   RISK_CREATE: ['title','description','severity','ownerName','mitigation','targetDate'],
   RISK_UPDATE: ['title','description','severity','ownerName','mitigation','targetDate','status'],
   ISSUE_CREATE: ['title','description','severity','ownerName','resolution','targetDate'],
@@ -69,7 +69,7 @@ function validateValues(kind: Kind, values: Record<string, unknown>): Record<str
       continue;
     }
     if (value === null) {
-      if (!['dueDate','targetDate','startDate','targetEndDate','phase','description','parentId','dependsOnId','client','ownerName','resolution','mitigation'].includes(key)) {
+      if (!['dueDate','targetDate','startDate','targetEndDate','phase','description','parentId','dependsOnId','assigneeId','client','ownerName','resolution','mitigation'].includes(key)) {
         throw new BadRequestException('This field cannot be null');
       }
       checked[key] = null;
@@ -88,6 +88,7 @@ function validateValues(kind: Kind, values: Record<string, unknown>): Record<str
     if (key === 'deliveryMethod' && !['KANBAN','WATERFALL','HYBRID'].includes(clean)) throw new BadRequestException('Invalid delivery method');
     if (key === 'itemType' && !['EPIC','STORY','TASK','BUG','MILESTONE'].includes(clean)) throw new BadRequestException('Invalid work item type');
     if (key === 'priority' && !['LOW','MEDIUM','HIGH','CRITICAL'].includes(clean)) throw new BadRequestException('Invalid priority');
+    if (key==='assigneeId' && !/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(clean)) throw new BadRequestException('Invalid assignee');
     if (['parentId','dependsOnId'].includes(key) && !/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(clean)) throw new BadRequestException('Invalid task reference');
     if (key === 'status' && (kind === 'TASK_UPDATE' ? !['TODO','IN_PROGRESS','BLOCKED','DONE'].includes(clean) : !(kind === 'PROJECT_CREATE' ? ['PLANNING','ACTIVE','ON_HOLD','COMPLETED','CANCELLED'].includes(clean) : statusValues.includes(clean as typeof statusValues[number])))) throw new BadRequestException('Invalid status');
     if (key === 'severity' && !severityValues.includes(clean)) throw new BadRequestException('Invalid severity');
@@ -146,7 +147,7 @@ export class OperationProposalsController {
           previousSprint = await validateSprint(this.prisma,project,kind,values);
         if (kind === 'TASK_CREATE' || kind === 'TASK_UPDATE')
           await checkAgileWorkChange(this.prisma,project,values,kind === 'TASK_UPDATE' ? input.targetId : undefined);
-        if(kind==='TASK_CREATE'||kind==='TASK_UPDATE') await validateWorkDates(this.prisma,project.id,values,kind==='TASK_UPDATE'?input.targetId:undefined);
+        if(kind==='TASK_CREATE'||kind==='TASK_UPDATE') {await validateWorkDates(this.prisma,project.id,values,kind==='TASK_UPDATE'?input.targetId:undefined);await validateWorkAssignee(this.prisma,project,values);}
       }
     }
     if (kind === 'TASK_CREATE' || kind === 'TASK_UPDATE') {
