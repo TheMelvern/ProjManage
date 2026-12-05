@@ -1,7 +1,8 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { captureSprintMetric } from './delivery-metrics';
 
-type Project = {id:string; deliveryMethod:string; startDate:Date|null};
+type Project = {id:string; deliveryMethod:string; startDate:Date|null;workflowConfig?:unknown};
 type Database = Pick<Prisma.TransactionClient,'sprint'>;
 
 export function numberedSprint(project:Project, number:number) {
@@ -48,6 +49,8 @@ export async function applySprint(tx:Prisma.TransactionClient,project:Project,ki
   }
   const number = Number(values.sprintNumber);
   const completing = kind==='SPRINT_COMPLETE';
+  if(completing)await captureSprintMetric(tx,project,number,'COMPLETE');
   await tx.sprint.update({where:{projectId_number:{projectId:project.id,number}},data:{status:completing?'COMPLETED':'ACTIVE'}});
+  if(!completing)await captureSprintMetric(tx,project,number,'START');
   if (completing) await tx.task.updateMany({where:{projectId:project.id,sprintNumber:number,status:{not:'DONE'}},data:{sprintNumber:null}});
 }

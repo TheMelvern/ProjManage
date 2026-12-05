@@ -14,6 +14,7 @@ import { SmartDatePicker } from '../../../components/SmartDatePicker';
 import { SmartSelect } from '../../../components/SmartSelect';
 import { statusLabel, statusChoices, type WorkflowConfig } from './workflowConfig';
 import { WorkflowSummary } from './WorkflowSettings';
+import { DeliveryAnalytics } from './DeliveryAnalytics';
 import { ResourceCapacity } from './ResourceCapacity';
 import './ProjectHub.css';
 
@@ -21,7 +22,7 @@ const types = ['EPIC', 'STORY', 'TASK', 'BUG', 'MILESTONE'];
 const priorities = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 const statuses = ['TODO', 'IN_PROGRESS', 'BLOCKED', 'DONE'];
 const tabs = [
-  ['info', 'Project info'], ['timesheets', 'Timesheets'], ['capacity','Capacity'], ['timeline', 'Timeline'],
+  ['info', 'Project info'], ['timesheets', 'Timesheets'], ['capacity','Capacity'], ['analytics','Analytics'], ['timeline', 'Timeline'],
   ['backlog', 'Backlog'], ['waterfall', 'Waterfall'],
 ] as const;
 const empty = { itemType: 'STORY', priority: 'MEDIUM', title: '', description: '', phase: '', status: 'TODO',
@@ -410,6 +411,7 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
             {entries.length === 0 && <tr><td colSpan={4}>No approved time entries yet.</td></tr>}</tbody>
         </table></div>
       </section>}
+      {view==='analytics'&&<DeliveryAnalytics projectId={projectId} config={config} revision={refresh}/>}
       {view==='capacity'&&canCapacity&&<ResourceCapacity projectId={projectId} revision={refresh}/>}
       {view === 'timeline' && <section className="panel">
         <div className="section-title"><h2>Project timeline</h2><div className="timeline-controls">

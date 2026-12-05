@@ -260,10 +260,29 @@ try {
   assert.ok(myPending.every(r=>r.status==='PENDING' && r.proposed.projectId===agileProject.id));
   assert.equal((await request('GET','/reviews?module=projects&pendingProject='+agileProject.id,outsider,undefined,200)).data.length,0);
   await approve(checker,startSprint.id);
+  const analyticsPath='/projects/'+agileProject.id+'/analytics';
+  await request('GET',analyticsPath,outsider,undefined,404);
+  const baseline=(await request('GET',analyticsPath,maker,undefined,200)).data;
+  assert.equal(baseline.sprints[0].history[0].kind,'START');
+  assert.equal(baseline.sprints[0].history[0].total,0);
+  const metricStory=await proposal(maker,'TASK_CREATE',agileProject.id,{title:'Measured sprint story',itemType:'STORY',storyPoints:5,sprintNumber:2},'Measured sprint story');
+  assert.equal((await request('GET',analyticsPath,maker,undefined,200)).data.sprints[0].history.length,1);
+  await approve(checker,metricStory.id);
+  const measuredTask=(await request('GET','/projects/'+agileProject.id+'/tasks',maker,undefined,200)).data.find(task=>task.title==='Measured sprint story');
+  const inProgress=await proposal(maker,'TASK_UPDATE',agileProject.id,{status:'IN_PROGRESS'},'Start measured story',measuredTask.id);
+  await approve(checker,inProgress.id);
+  const done=await proposal(maker,'TASK_UPDATE',agileProject.id,{status:'DONE'},'Complete measured story',measuredTask.id);
+  await approve(checker,done.id);
+  const measured=(await request('GET',analyticsPath,maker,undefined,200)).data;
+  assert.equal(measured.cycleTime.count,1);
+  assert.equal(measured.sprints[0].history.at(-1).remaining,0);
+  assert.equal(measured.sprints[0].history.at(-1).completed,5);
   assert.equal((await request('GET','/projects/'+agileProject.id,maker,undefined,200)).data.sprints[0].status,'ACTIVE');
   await request('POST','/reviews/operations',maker,sprintOp('SPRINT_START',{sprintNumber:2}),409);
   const complete=await proposal(maker,'SPRINT_COMPLETE',agileProject.id,{sprintNumber:2},'Complete integration sprint');
   await approve(checker,complete.id);
+  const closed=(await request('GET',analyticsPath,maker,undefined,200)).data;
+  assert.equal(closed.velocity[0].completed,5);assert.equal(closed.velocity[0].committed,0);assert.equal(closed.sprints[0].history.at(-1).kind,'COMPLETE');
   await request('POST','/reviews/operations',maker,sprintOp('TASK_CREATE',{title:'Closed sprint story',itemType:'STORY',sprintNumber:2}),400);
 
   // Explicit draft sprint records survive approval, including empty and undated sprints.
