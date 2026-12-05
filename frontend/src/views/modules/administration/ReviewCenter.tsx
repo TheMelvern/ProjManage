@@ -1,3 +1,4 @@
+import { WorkflowSummary } from '../projects/WorkflowSettings';
 import { CharterBacklogReview, charterSprints } from '../projects/AgileBacklog';
 import { TaskPlan, TeamPlan, TimelinePreview, type ProjectSetup } from '../projects/ProjectPlan';
 import { deliveryMethodLabel, normalizePlanningApproach, planningApproachLabel } from '../projects/deliveryMethod';
@@ -296,7 +297,8 @@ export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuer
         {selectedKind === 'PROJECT_CREATE' && selected.proposed?.setup && <section>
           {selected.proposed.setup.team.length>0 && <><h3>Project team</h3><TeamPlan team={selected.proposed.setup.team} hours={selected.proposed.values?.deliveryMethod==='WATERFALL' || selected.proposed.setup.timeline.length>0}/></>}
           {selected.proposed.setup.timeline.length>0 && <TaskPlan items={selected.proposed.setup.timeline} team={selected.proposed.setup.team}/>}
-          {selected.proposed.setup.backlog && selected.proposed.values?.deliveryMethod!=='WATERFALL' && <CharterBacklogReview approach={normalizePlanningApproach(selected.proposed.values?.planningApproach)} items={selected.proposed.setup.backlog} start={String(selected.proposed.values?.startDate || '')} sprints={selected.proposed.setup.sprints?.map(sprint=>({...sprint,status:'PLANNED'})) ?? charterSprints(selected.proposed.setup.backlog,String(selected.proposed.values?.startDate || ''))}/>}
+          {selected.proposed.setup.workflowConfig && <><h3>Workflow configuration</h3><WorkflowSummary value={selected.proposed.setup.workflowConfig}/></>}
+           {selected.proposed.setup.backlog && selected.proposed.values?.deliveryMethod!=='WATERFALL' && <CharterBacklogReview config={selected.proposed.setup.workflowConfig} approach={normalizePlanningApproach(selected.proposed.values?.planningApproach)} items={selected.proposed.setup.backlog} start={String(selected.proposed.values?.startDate || '')} sprints={selected.proposed.setup.sprints?.map(sprint=>({...sprint,status:'PLANNED'})) ?? charterSprints(selected.proposed.setup.backlog,String(selected.proposed.values?.startDate || ''))}/>}
           <TimelinePreview projectName={String(selected.proposed.values?.name || 'Project schedule')} start={String(selected.proposed.values?.startDate || '').slice(0,10)} end={String(selected.proposed.values?.targetEndDate || '').slice(0,10)} team={selected.proposed.setup.team} method={selected.proposed.values?.deliveryMethod ?? "KANBAN"} items={selected.proposed.setup.timeline}/></section>}
         {selectedKind === 'REPORT_PUBLISH' && (selected.proposed?.snapshot
           ? <PortfolioSnapshot data={selected.proposed.snapshot} title="Frozen executive snapshot" />
