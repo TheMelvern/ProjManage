@@ -6,7 +6,7 @@ import { validateWorkDates, validateWorkAssignee } from './work-planning';
 import { recordActivity } from './portal-activity';
 import { makerPermission } from './role-permissions';
 import { BadRequestException, Body, Controller, ForbiddenException, NotFoundException, Post, Req, UseGuards } from '@nestjs/common';
-import { IsIn, IsObject, IsOptional, IsString, MaxLength, MinLength, IsUUID } from 'class-validator';
+import { IsIn, IsObject, IsOptional, IsString, MaxLength, MinLength, IsUUID, isISO8601 } from 'class-validator';
 import { Prisma } from '@prisma/client';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
 import { PrismaService } from './prisma.service';
@@ -44,7 +44,7 @@ const writable: Record<Kind, string[]> = {
   TIMESHEET_CREATE: ['workDate','hours','description'],
   REPORT_PUBLISH: []
 };
-const statusValues = ['TODO','IN_PROGRESS','BLOCKED','DONE','OPEN','CLOSED'] as const;
+const statusValues = ['OPEN','IN_PROGRESS','CLOSED'] as const;
 const severityValues = ['LOW','MEDIUM','HIGH','CRITICAL'];
 
 function validateValues(kind: Kind, values: Record<string, unknown>): Record<string, string | number | null> {
@@ -92,7 +92,7 @@ function validateValues(kind: Kind, values: Record<string, unknown>): Record<str
     if (['parentId','dependsOnId'].includes(key) && !/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(clean)) throw new BadRequestException('Invalid task reference');
     if (key === 'status' && (kind === 'TASK_UPDATE' ? !['TODO','IN_PROGRESS','BLOCKED','DONE'].includes(clean) : !(kind === 'PROJECT_CREATE' ? ['PLANNING','ACTIVE','ON_HOLD','COMPLETED','CANCELLED'].includes(clean) : statusValues.includes(clean as typeof statusValues[number])))) throw new BadRequestException('Invalid status');
     if (key === 'severity' && !severityValues.includes(clean)) throw new BadRequestException('Invalid severity');
-    if (['dueDate','targetDate','startDate','targetEndDate','workDate'].includes(key) && (!Number.isFinite(Date.parse(clean)))) {
+    if (['dueDate','targetDate','startDate','targetEndDate','workDate'].includes(key) && (!isISO8601(clean,{strict:true,strictSeparator:true}) || !Number.isFinite(Date.parse(clean)))) {
       throw new BadRequestException('Invalid date');
     }
     checked[key] = clean;
@@ -109,7 +109,8 @@ function validateValues(kind: Kind, values: Record<string, unknown>): Record<str
     if (typeof checked.workDate !== 'string' || typeof checked.hours !== 'number') {
       throw new BadRequestException('Work date and hours are required');
     }
-    if (new Date(checked.workDate).getTime() > Date.now() + 86400000) {
+    // Daily timesheet aggregation is defined in UTC. Permit any time on today's UTC date, never tomorrow.
+    if (new Date(checked.workDate).toISOString().slice(0,10) > new Date().toISOString().slice(0,10)) {
       throw new BadRequestException('Future time entries are not permitted');
     }
   }

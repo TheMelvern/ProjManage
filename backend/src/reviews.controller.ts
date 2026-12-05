@@ -257,6 +257,8 @@ export class ReviewsController {
           }
           const str = (key: string) => typeof values[key] === 'string' ? String(values[key]) : undefined;
           const date = (key: string) => str(key) ? new Date(str(key)!) : undefined;
+          const nullableText = (key: string) => values[key] === null ? null : str(key);
+          const nullableDate = (key: string) => values[key] === null ? null : date(key);
           const queueRank=values.queueRank as number|null|undefined;
           const storyPlan = {
             storyPoints: values.storyPoints as number | null | undefined,
@@ -269,7 +271,7 @@ export class ReviewsController {
             if (!record || record.updatedAt.toISOString() !== version)
               throw new ConflictException('Source record changed. Re-submit your proposal');
           };
-          if (project && (review.kind.startsWith('SPRINT_') || ['TASK_CREATE','TASK_UPDATE'].includes(review.kind))) {
+          if (project && (review.kind.startsWith('SPRINT_') || ['TASK_CREATE','TASK_UPDATE','RISK_UPDATE','ISSUE_UPDATE','ACTION_UPDATE'].includes(review.kind))) {
             await tx.$queryRaw`SELECT id FROM "Project" WHERE id=${project.id} FOR UPDATE`;
             project=await tx.project.findFirst({where:{id:projectId,organizationId:review.organizationId}});
             if(!project)throw new NotFoundException('Source project no longer exists');
@@ -338,9 +340,9 @@ export class ReviewsController {
             const current = await tx.risk.findFirst({ where: { id: targetId, projectId } });
             assertVersion(current);
             await tx.risk.update({ where: { id: targetId }, data: {
-              title: str('title'), description: str('description'),
+              title: str('title'), description: nullableText('description'),
               severity: str('severity') as any, status: str('status') as any,
-              ownerName: str('ownerName'), mitigation: str('mitigation'), targetDate: date('targetDate')
+              ownerName: nullableText('ownerName'), mitigation: nullableText('mitigation'), targetDate: nullableDate('targetDate')
             } });
           } else if (review.kind === 'ISSUE_CREATE') {
             await tx.issue.create({ data: { projectId, title: str('title')!,
@@ -350,9 +352,9 @@ export class ReviewsController {
             const current = await tx.issue.findFirst({ where: { id: targetId, projectId } });
             assertVersion(current);
             await tx.issue.update({ where: { id: targetId }, data: {
-              title: str('title'), description: str('description'),
+              title: str('title'), description: nullableText('description'),
               severity: str('severity') as any, status: str('status') as any,
-              ownerName: str('ownerName'), resolution: str('resolution'), targetDate: date('targetDate')
+              ownerName: nullableText('ownerName'), resolution: nullableText('resolution'), targetDate: nullableDate('targetDate')
             } });
           } else if (review.kind === 'ACTION_CREATE') {
             await tx.actionItem.create({ data: { projectId, title: str('title')!,
@@ -361,8 +363,8 @@ export class ReviewsController {
             const current = await tx.actionItem.findFirst({ where: { id: targetId, projectId } });
             assertVersion(current);
             await tx.actionItem.update({ where: { id: targetId }, data: {
-              title: str('title'), ownerName: str('ownerName'),
-              dueDate: date('dueDate'), status: str('status') as any
+              title: str('title'), ownerName: nullableText('ownerName'),
+              dueDate: nullableDate('dueDate'), status: str('status') as any
             } });
           } else if (review.kind === 'DECISION_CREATE') {
             await tx.decision.create({ data: { projectId, title: str('title')!,
@@ -479,6 +481,7 @@ export class ReviewsController {
             where: { organizationId_key: { organizationId: review.organizationId, key: 'leavePublicHolidays' } }
           });
           const holidays = parseHolidays(holidaySetting?.value);
+          if (workdays(start,end,dayType,holidays)===0) throw new ConflictException('Leave no longer includes a working day under the approved holiday policy');
           const approved = await tx.reviewRequest.findMany({ where: {
             organizationId: review.organizationId, kind: 'LEAVE_REQUEST',
             makerId: review.makerId, status: 'APPROVED', id: { not: review.id }

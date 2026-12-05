@@ -23,19 +23,24 @@ export class AuthService {
     if (user.lockedUntil && user.lockedUntil > new Date()) {
       throw new HttpException('Too many failed attempts. Try again after the temporary lock expires.', 429);
     }
-    if (!(await compare(password, user.passwordHash))) {
-      const failed = user.failedLogins + 1;
-      await this.prisma.user.update({ where: { id: user.id }, data: {
-        failedLogins: failed,
-        lockedUntil: failed >= 5 ? new Date(Date.now() + 15 * 60 * 1000) : null
-      } });
-      throw new UnauthorizedException('Invalid credentials');
-    }
-    if (user.failedLogins || user.lockedUntil) {
-      await this.prisma.user.update({
-        where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null }
-      });
-    }
+    const matches = await compare(password, user.passwordHash);
+    const outcome = await this.prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${user.id} FOR UPDATE`;
+      const current = await tx.user.findUnique({where:{id:user.id}});
+      if (!current || current.passwordHash !== user.passwordHash || current.sessionVersion !== user.sessionVersion) return 'INVALID';
+      const now = new Date();
+      if (current.lockedUntil && current.lockedUntil > now) return 'LOCKED';
+      if (!matches) {
+        const failed = (current.lockedUntil ? 0 : current.failedLogins) + 1;
+        await tx.user.update({where:{id:current.id},data:{failedLogins:failed,lockedUntil:failed>=5?new Date(now.getTime()+15*60*1000):null}});
+        return 'INVALID';
+      }
+      if(current.failedLogins || current.lockedUntil)
+        await tx.user.update({where:{id:current.id},data:{failedLogins:0,lockedUntil:null}});
+      return 'MATCH';
+    });
+    if (outcome === 'LOCKED') throw new HttpException('Too many failed attempts. Try again after the temporary lock expires.', 429);
+    if (outcome !== 'MATCH') throw new UnauthorizedException('Invalid credentials');
     if (!user.emailVerifiedAt) throw new ForbiddenException('Email verification required before sign-in');
     const membership = user.memberships[0];
     if (!membership) throw new UnauthorizedException('No organization membership');
