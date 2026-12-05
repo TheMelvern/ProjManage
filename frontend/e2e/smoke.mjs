@@ -1043,8 +1043,10 @@ try {
   await mobile.getByRole('button',{name:'Toggle navigation'}).click();
   await mobileNav.getByRole('link',{name:'Leave Tracker',exact:true}).click();
   await mobile.getByRole('heading',{name:'Leave tracker'}).waitFor();
-  assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Leave tracker must not cause horizontal page overflow');
-  await mobile.screenshot({path:'test-results/mobile-leave.png',fullPage:true});
+  await mobile.locator('.navigation-drawer .app-sidebar[inert]').waitFor({state:'attached'});
+  await mobile.screenshot({path:'test-results/mobile-leave.png',fullPage:true,animations:'disabled'});
+  const leaveLayout=await mobile.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('main *')].filter(el=>el.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(el=>({tag:el.tagName,cls:el.className,right:el.getBoundingClientRect().right}))}));
+  assert.ok(leaveLayout.scrollWidth<=leaveLayout.width+1,'Leave tracker must not cause horizontal page overflow: '+JSON.stringify(leaveLayout));
   await mobile.getByRole('button',{name:'Request leave'}).click();
   await mobile.getByRole('dialog',{name:'New leave request'}).waitFor();
   assert.ok(await mobile.getByLabel('Leave duration').isVisible());
