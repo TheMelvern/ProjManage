@@ -14,7 +14,9 @@ import { TasksController } from './tasks.controller';
 import { ReportsController } from './reports.controller';
 import { RaidController } from './raid.controller';
 import { TimesheetsController } from './timesheets.controller';
-import { RegistrationController, ReviewsController } from './reviews.controller';
+import { ReviewsController } from './reviews.controller';
+import { RegistrationController } from './registration.controller';
+import { ReviewDecisionService } from './review-decisions.service';
 import { ClaimsController, LeaveController, ParametersController } from './workflow-modules.controller';
 import { AdministrationController } from './administration.controller';
 import { OperationProposalsController } from './proposals.controller';
@@ -39,6 +41,6 @@ import { MfaService } from './mfa.service';
     })
   ],
   controllers: [HealthController, AuthController, ProjectsController, CapacityController, DeliveryAnalyticsController, TasksController, ReportsController, RaidController, TimesheetsController, RegistrationController, ReviewsController, ClaimsController, LeaveController, ParametersController, AdministrationController, OperationProposalsController, NotificationsController, ProfileController],
-  providers: [PrismaService, ProjectsService, AuthService, AuthGuard, ThrottleService, EmailService, EmailTokenService, MfaService]
+  providers: [PrismaService, ProjectsService, AuthService, AuthGuard, ThrottleService, EmailService, EmailTokenService, MfaService, ReviewDecisionService]
 })
 export class AppModule {}
