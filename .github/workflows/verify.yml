@@ -51,6 +51,11 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm audit --omit=dev --audit-level=high
+      - name: Inspect full development dependency risk and compatible remediation
+        working-directory: .
+        run: |
+          node scripts/dependency-diagnostics.mjs
+
 
   backend-smoke:
     runs-on: ubuntu-latest
