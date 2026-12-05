@@ -129,6 +129,8 @@ model Project {
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   @@index([organizationId, status])
+  @@index([organizationId, updatedAt])
+  @@index([organizationId, name])
 }
 
 model Sprint {
@@ -176,6 +178,7 @@ model Task {
   @@index([projectId, status])
   @@index([parentId])
   @@index([dependsOnId])
+  @@index([projectId, createdAt])
 }
 
 enum RegisterStatus {
@@ -299,6 +302,8 @@ model ReviewRequest {
 
   @@index([organizationId, status, createdAt])
   @@index([makerId, createdAt])
+  @@index([organizationId, kind, status, createdAt])
+  @@index([organizationId, makerId, kind, status])
 }
 
 model OrganizationParameter {
@@ -329,6 +334,7 @@ model Notification {
 
   @@index([organizationId, recipientId, createdAt])
   @@index([recipientId, readAt])
+  @@index([organizationId, recipientId, readAt])
 }
 
 model EmailToken {

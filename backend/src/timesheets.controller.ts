@@ -20,7 +20,7 @@ export class TimesheetsController {
   @Get()
   async list(@Req() req: AuthenticatedRequest, @Param('projectId') projectId: string) {
     requireReadAccess(req, capability.timeSubmit, capability.time, capability.timeCheck);
-    await this.projects.findOne(req.principal.organizationId, projectId);
+    await this.projects.assertExists(req.principal.organizationId, projectId);
     const isManager = req.principal.permissions.includes(capability.time);
     const entries = await this.prisma.timesheetEntry.findMany({
       where: { projectId, ...(isManager ? {} : { userId: req.principal.userId }) },

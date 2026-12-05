@@ -45,6 +45,11 @@ export class ProjectsService {
     return { success: true, data: projects };
   }
 
+  async assertExists(organizationId: string, id: string) {
+    const project = await this.prisma.project.findFirst({ where: { id, organizationId }, select: { id: true } });
+    if (!project) throw new NotFoundException('Project not found');
+  }
+
   async findOne(organizationId: string, id: string) {
     const project = await this.prisma.project.findFirst({
       where: { id, organizationId },
@@ -62,22 +67,24 @@ export class ProjectsService {
   }
 
   async update(organizationId: string, id: string, data: { name?: string; description?: string; client?: string; status?: ProjectStatus; health?: HealthStatus }) {
-    await this.findOne(organizationId, id);
+    await this.assertExists(organizationId, id);
     const project = await this.prisma.project.update({ where: { id }, data });
     return { success: true, data: project };
   }
 
   async summary(organizationId: string) {
-    const projects = await this.prisma.project.findMany({
-      where: { organizationId }, select: { status: true, health: true }
+    const projects = await this.prisma.project.groupBy({
+      by: ['status', 'health'], where: { organizationId }, _count: { _all: true }
     });
+    const count = (predicate: (p: typeof projects[number]) => boolean) =>
+      projects.reduce((total, row) => total + (predicate(row) ? row._count._all : 0), 0);
     return {
       success: true,
       data: {
-        totalProjects: projects.length,
-        activeProjects: projects.filter(p => p.status === 'ACTIVE').length,
-        atRiskProjects: projects.filter(p => p.health === 'AMBER' || p.health === 'RED').length,
-        completedProjects: projects.filter(p => p.status === 'COMPLETED').length
+        totalProjects: count(() => true),
+        activeProjects: count(p => p.status === 'ACTIVE'),
+        atRiskProjects: count(p => p.health === 'AMBER' || p.health === 'RED'),
+        completedProjects: count(p => p.status === 'COMPLETED')
       }
     };
   }
