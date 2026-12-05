@@ -22,7 +22,7 @@ export class DeliveryAnalyticsController {
     const states=Object.fromEntries(['TODO','IN_PROGRESS','BLOCKED','DONE'].map(status=>[status,tasks.filter(task=>task.status===status).length]));
     const sprints=project.sprints.map(sprint=>{
       const history=metrics.filter(metric=>metric.sprintNumber===sprint.number);
-      const final=history.findLast(metric=>metric.kind==='COMPLETE');
+      const final=[...history].reverse().find(metric=>metric.kind==='COMPLETE');
       // Never recompute a closed sprint's history from today's task attributes.
       return {number:sprint.number,name:sprint.name,status:sprint.status,startDate:sprint.startDate,endDate:sprint.endDate,history,complete:final??null,hasBaseline:history.some(metric=>metric.kind==='START')};
     });

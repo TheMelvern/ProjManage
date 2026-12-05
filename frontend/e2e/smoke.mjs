@@ -543,7 +543,7 @@ try {
   assert.equal(await configuredPlan.getByRole('button',{name:'Epics',exact:true}).count(),0);
   await configuredPage.screenshot({path:'test-results/hybrid-workflow.png',animations:'disabled'});
   await configuredPage.getByRole('button',{name:'Project info',exact:true}).click();
-  await configuredPage.getByText('Planned hours',{exact:true}).waitFor();
+  await configuredPage.locator('.workflow-summary').getByText('Planned hours',{exact:true}).waitFor();
   await configuredPage.getByRole('button',{name:'Timeline',exact:true}).click();
   await configuredPage.getByText('Release commitment',{exact:true}).waitFor();
   await configuredPage.getByRole('button',{name:'Capacity',exact:true}).click();
