@@ -82,6 +82,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   const [workspaceVersion,setWorkspaceVersion]=useState<number|null>(null);
   const [workspaceBusy,setWorkspaceBusy]=useState(false);
   const [workspaceNotice,setWorkspaceNotice]=useState('');
+  const [workspacePanelOpen,setWorkspacePanelOpen]=useState(false);
   const workspaceOperation=useRef(false);
   const currentDraft=useRef(draft);
   currentDraft.current=draft;
@@ -371,8 +372,22 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
 
   return (
   <main className="create-page operational-page setup-studio">
-    <header className="page-top operational-heading"><div><h1>Create a project</h1></div><a className="pmo-control quiet" href={link("/projects")}>Back to projects</a></header>
-    {!revise&&!success&&liveMode&&draftKey&&<details className="studio-sheet"><summary>Workspace draft</summary><div className="work-actions"><ActionButton disabled={busy||workspaceBusy} onClick={()=>void workspaceDraft('save')}>Save to workspace</ActionButton><ActionButton disabled={busy||workspaceBusy} onClick={()=>void workspaceDraft('load')}>Load saved draft</ActionButton><ActionButton disabled={busy||workspaceBusy} onClick={()=>void workspaceDraft('clear')}>Clear saved draft</ActionButton></div><p role="status">{workspaceNotice||'Keep a private draft that can be resumed on another device. This does not submit a project.'}</p></details>}
+    <header className="page-top operational-heading">
+      <div><h1>Create a project</h1></div>
+      <div className="workspace-draft-header-actions">
+        {!revise&&!success&&liveMode&&draftKey&&<ActionButton aria-expanded={workspacePanelOpen} aria-controls={formId+'-workspace-draft'} disabled={busy||workspaceBusy} onClick={()=>setWorkspacePanelOpen(open=>!open)}><Icon name="save"/><span>Workspace draft</span><Icon name={workspacePanelOpen?'expand_less':'expand_more'}/></ActionButton>}
+        <a className="pmo-control quiet" href={link("/projects")}>Back to projects</a>
+      </div>
+    </header>
+    {!revise&&!success&&liveMode&&draftKey&&<section id={formId+'-workspace-draft'} className="workspace-draft-panel" aria-labelledby={formId+'-workspace-draft-heading'} aria-busy={workspaceBusy} hidden={!workspacePanelOpen}>
+      <div className="workspace-draft-copy"><h2 id={formId+'-workspace-draft-heading'}>Saved workspace draft</h2><p>Private to you. Resume the charter on another device without submitting it for approval.</p></div>
+      <div className="workspace-draft-actions">
+        <ActionButton variant="primary" disabled={busy||workspaceBusy} onClick={()=>void workspaceDraft('save')}>Save to workspace</ActionButton>
+        <ActionButton disabled={busy||workspaceBusy} onClick={()=>void workspaceDraft('load')}>Load saved draft</ActionButton>
+        <ActionButton variant="danger" disabled={busy||workspaceBusy} onClick={()=>void workspaceDraft('clear')}>Clear saved draft</ActionButton>
+      </div>
+      <p className="workspace-draft-notice" role="status">{workspaceBusy?'Updating workspace draft…':workspaceNotice}</p>
+    </section>}
     {revisionLoading && <p role="status">Loading the returned charter…</p>}
     {original && <p className="notice">Revising a returned request. {original.comment && <strong>Checker: {original.comment}</strong>}</p>}
     <div className={success ? undefined : "project-setup-layout"}>
