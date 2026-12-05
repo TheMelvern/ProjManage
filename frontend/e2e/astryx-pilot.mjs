@@ -42,6 +42,41 @@ async function check(id,fn){
   }finally{clearTimeout(timeout);}
   report.checks.push({id,passed:true});
 }
+function throwCollected(errors,label){
+  if(errors.length===1)throw errors[0];
+  if(errors.length>1)throw new AggregateError(errors,label+': '+errors.map(error=>String(error)).join('; '),{cause:errors[0]});
+}
+async function whileRequestsHeld(on,path,exercise,inspect=()=>{}){
+  let release,seen,primaryError;
+  const held=new Promise(resolve=>{release=resolve;});
+  const observed=new Promise(resolve=>{seen=resolve;});
+  const completions=[],handlerErrors=[];
+  const hold=route=>{
+    // Route callbacks run outside the test's awaited call stack. Record every
+    // failure here and rethrow it below after cleanup, rather than lose the report
+    // to an unhandled callback rejection while another assertion is unwinding.
+    const completion=(async()=>{
+      seen();inspect(route.request());await held;await route.continue();
+    })().then(()=>{},error=>{
+      handlerErrors.push(error);
+      runtimeErrors.push({event:'route-handler',check:currentCheck,method:route.request().method(),
+        url:route.request().url(),message:String(error)});
+    });
+    completions.push(completion);
+    return completion;
+  };
+  await on.route(path,hold);
+  try{await exercise(observed);}catch(error){primaryError=error;}
+  finally{
+    release();
+    // Finish the intercepted requests before changing interception patterns.
+    await Promise.all(completions);
+    try{await on.unroute(path,hold);}catch(error){handlerErrors.push(error);}
+    // Include any invocation that began while the first group was draining.
+    await Promise.all(completions);
+  }
+  throwCollected([...(primaryError?[primaryError]:[]),...handlerErrors],'Held request check and cleanup failed');
+}
 async function raw(path,token,method='GET',body){
   const response=await fetch(api+path,{method,headers:{
     'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})
@@ -604,16 +639,11 @@ try{
     });
     await check('loading-error-empty',async()=>{
       const path='**/api/projects';
-      let release,seen;
-      const held=new Promise(resolve=>{release=resolve;});
-      const observed=new Promise(resolve=>{seen=resolve;});
-      const hold=async route=>{seen();await held;await route.continue();};
-      await page.route(path,hold);
-      try{
+      await whileRequestsHeld(page,path,async observed=>{
         await page.goto('about:blank');await page.goto(frontend+'/#/projects',{waitUntil:'domcontentloaded'});
         await observed;await page.getByText('Loading projects…',{exact:true}).waitFor();
         await capture(page,'loading');await accessibility(page,'loading projects');
-      }finally{release();await page.unroute(path,hold);}
+      });
       await page.getByText('Loading projects…',{exact:true}).waitFor({state:'hidden'});
       await table(page).waitFor();
       const failure=route=>route.fulfill({status:503,contentType:'application/json',
@@ -658,15 +688,12 @@ try{
     let review;
     await check('duplicate-submit',async()=>{
       const path='**/api/reviews/projects';
-      let release,seen,attempts=0,submitted;
-      const held=new Promise(resolve=>{release=resolve;});
-      const observed=new Promise(resolve=>{seen=resolve;});
-      const hold=async route=>{
-        attempts++;submitted=route.request().postDataJSON();seen();await held;await route.continue();
-      };
-      await page.route(path,hold);
-      const completed=page.waitForResponse(response=>new URL(response.url()).pathname==='/api/reviews/projects'&&response.request().method()==='POST');
-      try{
+      let attempts=0,submitted,heldError;
+      // Attach both outcomes immediately so a response timeout cannot become an
+      // unhandled rejection while the pending-state assertions are still running.
+      const completed=page.waitForResponse(response=>new URL(response.url()).pathname==='/api/reviews/projects'&&response.request().method()==='POST')
+        .then(response=>({response}),error=>({error}));
+      try{await whileRequestsHeld(page,path,async observed=>{
         const submit=settings().getByRole('button',{name:'Submit for check',exact:true});
         await submit.click();await observed;
         assert.equal(await settings().getAttribute('aria-busy'),'true');
@@ -682,13 +709,13 @@ try{
           projectId:target.id,status:'ON_HOLD',health:'AMBER',
           summary:'Review delivery status for '+target.name
         },'The pilot preserves the existing maker-checker payload');
-      }finally{release();}
-      try{
-        const response=await completed;assert.ok(response.ok());
-        review=(await response.json()).data;
-        await projectDialog().getByRole('status').filter({hasText:'Project change submitted for independent approval'}).waitFor();
-        assert.equal(attempts,1);
-      }finally{await page.unroute(path,hold);}
+      },request=>{attempts++;submitted=request.postDataJSON();});}catch(error){heldError=error;}
+      const outcome=await completed;
+      throwCollected([heldError,outcome.error].filter(Boolean),'Submission check and response failed');
+      assert.ok(outcome.response.ok());
+      review=(await outcome.response.json()).data;
+      await projectDialog().getByRole('status').filter({hasText:'Project change submitted for independent approval'}).waitFor();
+      assert.equal(attempts,1);
     });
     await check('maker-checker',async()=>{
       assert.equal(review.kind,'PROJECT_UPDATE');assert.equal(review.status,'PENDING');
@@ -730,6 +757,9 @@ try{
 }catch(error){
   report.findings.push({check:currentCheck,message:String(error),stack:error instanceof Error?error.stack:undefined});
   process.exitCode=1;
+  // Persist the original finding before optional browser diagnostics can fail.
+  await mkdir(output,{recursive:true});
+  await writeFile(output+'/report-'+engine+'.json',JSON.stringify(report,null,2)+'\n');
   if(page)await page.screenshot({path:output+'/'+engine+'-failure.png',fullPage:true,animations:'disabled'}).catch(()=>{});
 }finally{
   await mkdir(output,{recursive:true});
