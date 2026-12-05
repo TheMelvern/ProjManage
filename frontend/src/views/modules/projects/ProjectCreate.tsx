@@ -83,6 +83,8 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   const [workspaceBusy,setWorkspaceBusy]=useState(false);
   const [workspaceNotice,setWorkspaceNotice]=useState('');
   const workspaceOperation=useRef(false);
+  const currentDraft=useRef(draft);
+  currentDraft.current=draft;
   const { name, client, reference, description, method, startDate, endDate } = draft;
   const [chooseApproach,setChooseApproach]=useState(false);
   const [approachChoice,setApproachChoice]=useState<PlanningApproach|''>('');
@@ -185,7 +187,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
 
   useEffect(() => {
     const dirty = [name, draft.country, client, reference, description].some(value => value.trim()) || startDate || endDate || method !== 'KANBAN' || draft.team.length || draft.timeline.length || draft.backlog.length || draft.sprints?.length;
-    setLeaveGuard(() => !submitting.current && (success || !dirty || draftSaved || window.confirm('Discard your unsaved project draft?')));
+    setLeaveGuard(() => !submitting.current && !workspaceOperation.current && (success || !dirty || draftSaved || window.confirm('Discard your unsaved project draft?')));
     return () => setLeaveGuard(undefined);
   }, [name, draft.country, client, reference, description, startDate, endDate, method, draft.team, draft.timeline, draft.backlog, draft.sprints, success, draftSaved, setLeaveGuard]);
 
@@ -215,7 +217,8 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
       const {data:{data:saved}}=await api.get<{data:{version:number;content:unknown}}>('/projects/draft');
       if(action==='load'){
         if(saved.content===null){setWorkspaceNotice('No workspace draft is saved.');return;}
-        if(draft!==blank&&!window.confirm('Replace the current tab draft with the saved workspace draft?'))return;
+        if(currentDraft.current!==draft){setWorkspaceNotice('The current tab changed while loading. Try again when ready.');return;}
+        if(currentDraft.current!==blank&&!window.confirm('Replace the current tab draft with the saved workspace draft?'))return;
         const next=normalizeDraft(saved.content);
         if(next===blank){setWorkspaceNotice('The workspace draft could not be loaded. Your current draft is unchanged.');return;}
         persistDraft(next);setWorkspaceVersion(saved.version);setStep(0);setEditing(null);setShowInfoErrors(false);setValidatedTask(null);setChooseApproach(false);
@@ -227,7 +230,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
         }else if(saved.content!==null&&workspaceVersion!==saved.version&&!window.confirm('Replace the workspace draft saved in another session?'))return;
         const {data:{data:result}}=await api.put<{data:{version:number}}>('/projects/draft',{version:saved.version,content:action==='clear'?null:draft});
         setWorkspaceVersion(action==='clear'?null:result.version);
-        setWorkspaceNotice(action==='clear'?'Workspace draft cleared.':'Workspace draft saved. You can load it on another device.');
+        setWorkspaceNotice(action==='clear'?'Workspace draft cleared.':currentDraft.current!==draft?'Workspace snapshot saved. Your newer tab edits have not been saved to the workspace.':'Workspace draft saved. You can load it on another device.');
       }
     }catch(failure){
       setWorkspaceNotice(isAxiosError(failure)&&failure.response?.status===409?'Workspace draft changed. Load the latest version before saving again.':'Workspace draft action failed. Your current tab is unchanged.');

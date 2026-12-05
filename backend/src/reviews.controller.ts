@@ -145,16 +145,21 @@ export class ReviewsController {
       }catch{throw new BadRequestException('Invalid approval queue cursor');}
     }
     const orderBy:Prisma.ReviewRequestOrderByWithRelationInput[]=[{createdAt:'desc'},{id:'desc'}];
-    const [rows,total,groups,filtered]=paged?await this.prisma.$transaction([
-      this.prisma.reviewRequest.findMany({where:{AND:[filteredWhere,...cursorWhere]},orderBy,take:size+1}),
-      this.prisma.reviewRequest.count({where:baseWhere}),
-      this.prisma.reviewRequest.groupBy({by:['status'],where:scopeWhere,orderBy:{status:'asc'},_count:{_all:true}}),
-      this.prisma.reviewRequest.count({where:filteredWhere})
-    ],{isolationLevel:Prisma.TransactionIsolationLevel.RepeatableRead}):
-      [await this.prisma.reviewRequest.findMany({where:baseWhere,orderBy,take:pendingProject?undefined:150}),0,[],0] as const;
+    const result=paged?await this.prisma.$transaction(async tx=>{
+      const rows=await tx.reviewRequest.findMany({where:{AND:[filteredWhere,...cursorWhere]},orderBy,take:size+1});
+      const total=await tx.reviewRequest.count({where:baseWhere});
+      // Infer the generated client's groupBy result independently from the
+      // transaction overload; all counts use the same consistent read snapshot.
+      const groups=await tx.reviewRequest.groupBy({by:['status'],where:scopeWhere,_count:{_all:true}});
+      const counts=Object.fromEntries(groups.map(row=>[row.status,row._count._all]));
+      const filtered=await tx.reviewRequest.count({where:filteredWhere});
+      return {rows,total,counts,filtered};
+    },{isolationLevel:Prisma.TransactionIsolationLevel.RepeatableRead}):
+      {rows:await this.prisma.reviewRequest.findMany({where:baseWhere,orderBy,take:pendingProject?undefined:150}),total:0,counts:{},filtered:0};
+    const {rows,total,counts,filtered}=result;
     const requests=paged?rows.slice(0,size):rows;
     const last=requests.at(-1);
-    const pageInfo=paged?{total,filtered,counts:Object.fromEntries(groups.map(row=>[row.status,row._count._all])),
+    const pageInfo=paged?{total,filtered,counts,
       nextCursor:rows.length>size&&last?Buffer.from(JSON.stringify([last.createdAt.toISOString(),last.id])).toString('base64url'):null}:undefined;
     const ids = [...new Set(requests.flatMap(r => [r.makerId, r.checkerId]).filter((id): id is string => Boolean(id)))];
     const users = await this.prisma.user.findMany({
