@@ -97,3 +97,5 @@
   .review-details { grid-template-columns: minmax(0, 1fr); }
 }
 }
+
+.approval-overdue{color:var(--pmo-danger,#b42318)!important;font-weight:600}

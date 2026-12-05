@@ -1,3 +1,4 @@
+import type { WorkflowConfig } from '../projects/workflowConfig';
 import { WorkflowSummary } from '../projects/WorkflowSettings';
 import { CharterBacklogReview, charterSprints } from '../projects/AgileBacklog';
 import { TaskPlan, TeamPlan, TimelinePreview, type ProjectSetup } from '../projects/ProjectPlan';
@@ -28,6 +29,8 @@ const moduleLabels: Record<ReviewModule, string> = {
 };
 interface Review {
   canDecide?: boolean;
+  approvalDueAt?:string|null;
+  approvalOverdue?:boolean;
   id: string;
   kind: string;
   status: string;
@@ -46,6 +49,7 @@ interface Review {
     targetId?: string;
     revisesRequestId?: string;
     snapshot?: Snapshot;
+    workflowConfig?:WorkflowConfig|null;
     [key: string]: unknown;
   };
 }
@@ -133,7 +137,7 @@ export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuer
   const queueQuery = filters.size ? '?' + filters.toString() : '';
   const reviewable = (review?: Review) => Boolean(review?.canDecide);
   const scoped = reviews.filter(review => scope === 'ALL' || (scope === 'MINE' ? review.makerId === userId : reviewable(review)));
-  const visible = scoped.filter(review => filter === 'ALL' || review.status === filter);
+  const visible = scoped.filter(review => filter === 'ALL' || review.status === filter).sort((a,b)=>Number(!!b.approvalOverdue)-Number(!!a.approvalOverdue));
   const revisionPath = selectedStatus === 'RETURNED' && selected?.makerId === userId ?
     (selectedKind === 'PROJECT_CREATE' ? '/projects/new' : selectedKind === 'LEAVE_REQUEST' ? '/leave' : '') : '';
   const chips = [
@@ -260,6 +264,7 @@ export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuer
             <span className="approval-avatar" aria-hidden="true">{review.makerName?.trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join('') || 'RQ'}</span>
             <span className="approval-record"><strong>{review.summary}</strong>
               <small>{labelKind(review.kind)} · {review.makerName || 'Applicant'} · {review.id.slice(0, 8)}</small>
+              {review.approvalDueAt&&<small className={review.approvalOverdue?'approval-overdue':undefined}>{review.approvalOverdue?'SLA overdue':'Review due'} · {timeLabel(review.approvalDueAt)}</small>}
               {review.checkerName && <small>Reviewed by {review.checkerName}</small>}
             </span>
             <span className="record-state" data-state={review.status}>{labelKind(review.status)}</span>
@@ -294,6 +299,8 @@ export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuer
         </section> : <dl className="review-details">{details.map(([key, value]) => <div key={key}>
           <dt>{fields[key] || labelKind(key.replace(/([a-z])([A-Z])/g, '$1 $2'))}</dt><dd>{valueLabel(key, value)}</dd>
         </div>)}</dl>)}
+        {selected.approvalDueAt&&<p className={selected.approvalOverdue?'approval-overdue':'hint'}>{selected.approvalOverdue?'Approval SLA overdue':'Approval due'} · {timeLabel(selected.approvalDueAt)}</p>}
+        {selectedKind==='PROJECT_UPDATE'&&selected.proposed&&'workflowConfig' in selected.proposed&&<section aria-label="Proposed workflow configuration"><h3>Proposed workflow configuration</h3>{selected.proposed.workflowConfig?<WorkflowSummary value={selected.proposed.workflowConfig}/>:<p>Restore the default workflow.</p>}<p className="hint">Existing work items and estimate history remain intact.</p></section>}
         {selectedKind === 'PROJECT_CREATE' && selected.proposed?.setup && <section>
           {selected.proposed.setup.team.length>0 && <><h3>Project team</h3><TeamPlan team={selected.proposed.setup.team} hours={selected.proposed.values?.deliveryMethod==='WATERFALL' || selected.proposed.setup.timeline.length>0}/></>}
           {selected.proposed.setup.timeline.length>0 && <TaskPlan items={selected.proposed.setup.timeline} team={selected.proposed.setup.team}/>}
