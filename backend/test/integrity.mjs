@@ -36,7 +36,7 @@ async function user(organizationId,label,role){
 }
 const submit=(kind,projectId,values,targetId,token=admin)=>req('POST','/reviews/operations',token,{kind,projectId,values,...(targetId?{targetId}:{}),summary:'Integrity regression '+kind},201);
 const decision=(id,status)=>req('POST','/reviews/'+id+'/decision',checker,{decision:'APPROVED'},status);
-const param=(key,value)=>db.organizationParameter.upsert({where:{organizationId_key:{organizationId:org.id,key}},create:{organizationId:org.id,key,value},update:{value}});
+const param=(key,value)=>db.organizationParameter.upsert({where:{organizationId_key:{organizationId:org.id,key}},create:{organizationId:org.id,key,value,updatedBy:memberRow.id},update:{value,updatedBy:memberRow.id}});
 try{
   org=await db.organization.create({data:{name:'Integrity '+suffix}});
   other=await db.organization.create({data:{name:'Separate tenant '+suffix}});
