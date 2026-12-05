@@ -917,6 +917,9 @@ try {
   await page.getByRole('button',{name:'Mark all read'}).click();
   await page.getByText('No notifications yet.').count().then(count => assert.equal(count,0));
   await openModule('Project Delivery');
+  // Wait for the lazy directory route to commit before reloading it.
+  await page.waitForURL('**/#/projects');
+  await page.getByRole('heading',{name:'Project Delivery',exact:true}).waitFor();
   await page.reload();
   await page.getByLabel('Search projects',{exact:true}).fill('Approved Browser Project');
   await page.getByText('Approved Browser Project').first().waitFor({timeout:15000});

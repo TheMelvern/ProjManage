@@ -119,6 +119,21 @@ async function appearance(on,theme,accent){
   assert.equal(await on.locator('html').getAttribute('data-theme'),theme);
   assert.equal(await on.locator('html').getAttribute('data-accent'),accent);
 }
+async function settleLocalScroll(viewport){
+  // Native keyboard/focus scrolling can continue after the key event resolves.
+  // Observe a resting position before resetting it; do not disable real scrolling.
+  await viewport.evaluate(el=>new Promise((resolve,reject)=>{
+    const started=performance.now();
+    let x=el.scrollLeft,y=el.scrollTop,stableSince=started;
+    const sample=now=>{
+      if(el.scrollLeft!==x||el.scrollTop!==y){x=el.scrollLeft;y=el.scrollTop;stableSince=now;}
+      if(now-stableSince>=120){resolve();return;}
+      if(now-started>=2000){reject(new Error('Local table scrolling did not settle: '+JSON.stringify({x,y,elapsed:now-started})));return;}
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  }));
+}
 async function origin(on,{modal=false}={}){
   await on.mouse.move(0,0);
   await on.evaluate(modal=>{
@@ -128,7 +143,9 @@ async function origin(on,{modal=false}={}){
   if(!modal&&mode==='pilot'){
     const viewport=on.getByTestId('project-directory-table').getByRole('group',{name:'Active projects',exact:true});
     if(await viewport.count()){
+      await settleLocalScroll(viewport);
       await viewport.evaluate(el=>el.scrollTo({left:0,top:0,behavior:'instant'}));
+      await settleLocalScroll(viewport);
       await paint(on);
       assert.equal(await viewport.evaluate(el=>el.scrollLeft),0,'Resting directory captures reset local horizontal scroll');
     }
@@ -308,6 +325,7 @@ async function narrowDirectory(on,width){
     try{
       await on.keyboard.press('ArrowRight');
       await on.waitForFunction(el=>el.scrollLeft>0,element);
+      await settleLocalScroll(viewport);
     }finally{await element.dispose();}
     await viewport.evaluate(el=>el.scrollTo({left:0,top:0,behavior:'instant'}));
     await viewport.focus();
@@ -319,6 +337,7 @@ async function narrowDirectory(on,width){
       assert.ok(await viewport.evaluate(el=>el.contains(document.activeElement)),'Tab remains in the table until its first action is reached');
     }
     assert.ok(reached,'A row action is reachable with Tab from the scroll viewport');
+    await settleLocalScroll(viewport);
     const action=await first.boundingBox(),bounds=await viewport.boundingBox();
     assert.ok(action&&bounds&&action.x>=bounds.x-1&&action.x+action.width<=bounds.x+bounds.width+1,
       'Keyboard navigation scrolls the row action into view');
@@ -327,6 +346,7 @@ async function narrowDirectory(on,width){
     if(el.contains(document.activeElement)&&document.activeElement instanceof HTMLElement)document.activeElement.blur();
     el.scrollTo({left:0,top:0,behavior:'instant'});
   });
+  await settleLocalScroll(viewport);
   await paint(on);
   assert.equal(await viewport.evaluate(el=>el.scrollLeft),0,'Reflow probes leave a stable directory capture origin');
   await layout(on,'narrow project directory');
@@ -453,10 +473,12 @@ try{
       const dialog=projectDialog();await dialog.waitFor();
       assert.ok(await dialog.evaluate(el=>el.contains(document.activeElement)),'Opening the dialog moves focus inside');
       assert.equal(await opener.getAttribute('aria-expanded'),'true');
-      // Use a conservative DOM upper bound, avoiding a layout query during native
-      // dialog activation. Every actual Tab below must still remain in the modal.
-      const count=await dialog.locator('button,a[href],input,select,textarea,[tabindex]').evaluateAll(elements=>
-        elements.filter(el=>!el.matches(':disabled,[aria-disabled="true"]')&&el.tabIndex>=0).length);
+      // Resolve the named dialog once in Playwright's locator world, then make a
+      // DOM-only query. Firefox 1572 crashes if evaluateAll repeats aria-labelledby
+      // resolution in the main world (Playwright #43967); keep the same candidates.
+      const count=await dialog.evaluate(el=>
+        Array.from(el.querySelectorAll('button,a[href],input,select,textarea,[tabindex]'))
+          .filter(control=>!control.matches(':disabled,[aria-disabled="true"]')&&control.tabIndex>=0).length);
       for(const key of ['Tab','Shift+Tab']){
         for(let index=0;index<count+2;index++){
           await page.keyboard.press(key);
@@ -508,7 +530,7 @@ try{
       assert.ok(await opener.evaluate(el=>el===document.activeElement),'Closing the modal restores its opener');
       assert.equal(await opener.getAttribute('aria-expanded'),'false');
       assert.deepEqual(fixtureShape(await request('/projects/'+target.id,makerToken)),fixtureShape(target),'Closing unsaved dialogs changes no record');
-      assert.equal((await request('/reviews?module=projects&scope=MINE',makerToken)).length,0,'Cancelled interactions submit no review');
+      assert.equal((await request('/reviews?module=projects&pageSize=150&scope=MINE',makerToken)).length,0,'Cancelled interactions submit no review');
       await search(page).fill('');
     });
     await check('system-theme',async()=>{
@@ -613,7 +635,7 @@ try{
         assert.equal(await settings().getByRole('button',{name:'Submit for check',exact:true}).isDisabled(),false,'A failed submission can be retried');
         await capture(page,'submit-error',{modal:true});await accessibility(page,'submit error');
       }finally{await page.unroute(path,failure);}
-      assert.equal((await request('/reviews?module=projects&scope=MINE',makerToken)).length,0);
+      assert.equal((await request('/reviews?module=projects&pageSize=150&scope=MINE',makerToken)).length,0);
       assert.deepEqual(fixtureShape(await request('/projects/'+target.id,makerToken)),fixtureShape(target));
     });
     let review;
@@ -655,14 +677,14 @@ try{
       assert.equal(review.kind,'PROJECT_UPDATE');assert.equal(review.status,'PENDING');
       assert.equal(review.proposed.status,'ON_HOLD');assert.equal(review.proposed.health,'AMBER');
       assert.deepEqual(fixtureShape(await request('/projects/'+target.id,makerToken)),fixtureShape(target),'Pending proposals do not change the approved record');
-      const mine=await request('/reviews?module=projects&scope=MINE',makerToken);
+      const mine=await request('/reviews?module=projects&pageSize=150&scope=MINE',makerToken);
       assert.equal(mine.length,1,'Exactly one review exists after submission');
       assert.equal(mine[0].id,review.id);assert.equal(mine[0].canDecide,false);
       const own=await raw('/reviews/'+review.id+'/decision',makerToken,'POST',{decision:'APPROVED'});
       assert.equal(own.response.status,403);
       assert.match(String(own.json.message),/own requests/,'An administrator cannot decide their own request');
       checkerToken=(await request('/auth/login',null,'POST',{email:'astryx-checker@pmo.test',password})).accessToken;
-      const queue=await request('/reviews?module=projects&scope=CHECK&status=PENDING',checkerToken);
+      const queue=await request('/reviews?module=projects&pageSize=150&scope=CHECK&status=PENDING',checkerToken);
       const checkable=queue.find(item=>item.id===review.id);
       assert.ok(checkable?.canDecide,'A distinct authorized checker receives the pending request');
       await capture(page,'pending-review',{modal:true});
