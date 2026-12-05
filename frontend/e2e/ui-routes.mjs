@@ -10,6 +10,7 @@ assert.ok(browserType,'Unsupported browser engine '+engine);
 const browser=await browserType.launch({headless:true});
 const prefix=engine==='chromium'?'':engine+'-';
 const evidence=[], failures=[];
+let currentCase=null;
 const themes=['light','dark'],accents=['blue','graphite','purple','teal','green','rose'];
 const widths=[1440,768,390,320];
 const slug=path=>path.replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -30,59 +31,110 @@ async function load(route){
   assert.equal(await page.locator('.permission-explainer').count(),0,'Admin route denied');
 }
 async function inspect(route,theme,accent,width,capture){
-  await page.setViewportSize({width,height:width===1440?900:width===768?1024:844});
-  await appearance(theme,accent);
-  await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0)});
-  await page.mouse.move(0,0);
-  // Wait for the changed appearance to reach a painted, settled state. Do not sample the old surface against the new foreground.
-  await page.evaluate(async()=>{
-    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-    await Promise.allSettled(document.getAnimations().filter(animation=>typeof CSSTransition!=='undefined'&&animation instanceof CSSTransition).map(animation=>animation.finished));
-    await new Promise(resolve=>requestAnimationFrame(resolve));
+  const sample={route,theme,accent,width,stage:'starting'};
+  currentCase=sample;
+  const started=Date.now();
+  let watchdog;
+  const deadline=new Promise((_,reject)=>{
+    watchdog=setTimeout(()=>reject(new Error('UI appearance case exceeded 45000ms: '+JSON.stringify({...sample,elapsedMs:Date.now()-started}))),45000);
   });
-  const info=await page.evaluate(()=>{
-    const root=document.documentElement;
-    const content=document.querySelector('main');
-    const visible=el=>{const rect=el.getBoundingClientRect(),style=getComputedStyle(el);return rect.width>0&&rect.height>0&&style.visibility!=='hidden'&&!el.closest('[inert],[hidden]')};
-    const all=[...document.querySelectorAll('main button,main a,main input,main select,main textarea,main summary')].filter(visible);
-    const controls=all.filter(el=>el.matches('.portal-action,.pmo-control,.auth-primary,.smart-trigger,.date-trigger,input:not([type=radio],[type=checkbox],[type=hidden],[type=file],[type=range],[type=color]),textarea,select'));
-    const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d',{willReadFrequently:true});
-    function rgb(color){ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data)}
-    function blend(front,back){const alpha=front[3]/255;return [0,1,2].map(i=>Math.round(front[i]*alpha+back[i]*(1-alpha))).concat(255)}
-    function backdrop(el){let result=[255,255,255,255],layers=[];for(let parent=el;parent;parent=parent.parentElement)layers.push(rgb(getComputedStyle(parent).backgroundColor));for(const layer of layers.reverse())result=blend(layer,result);return result;}
-    function luminance(color){return color.slice(0,3).map(n=>n/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0)}
-    const contrast=(a,b)=>{const [hi,lo]=[luminance(a),luminance(b)].sort((a,b)=>b-a);return(hi+.05)/(lo+.05)};
-    const lowContrast=[],geometry=[];
-    for(const el of controls){
-      if(el.matches(':disabled,[aria-disabled=true]'))continue;
-      const s=getComputedStyle(el),rect=el.getBoundingClientRect();
-      const name=(el.getAttribute('aria-label')||el.textContent||el.getAttribute('placeholder')||el.getAttribute('name')||el.tagName).trim().slice(0,70);
-      if(el.textContent.trim()||el.matches('input,textarea,select')){
-        const ratio=contrast(rgb(s.color),backdrop(el));
-        if(ratio<4.5)lowContrast.push({name,ratio:Math.round(ratio*100)/100,foreground:s.color,background:backdrop(el),selector:el.className.toString().slice(0,90)});
-      }
-      if(el.matches('.portal-action')&&!el.hasAttribute('data-icon-only')){
-        const expected=el.dataset.size==='compact'?32:el.dataset.size==='medium'?36:44;
-        if(rect.height+0.5<expected||s.borderTopLeftRadius!=='8px')geometry.push({name,height:Math.round(rect.height),radius:s.borderTopLeftRadius,expected});
-      }
-    }
-    return {viewport:innerWidth,documentWidth:root.scrollWidth,mainWidth:Math.round(content?.getBoundingClientRect().width||0),heading:content?.querySelector('h1,h2')?.textContent?.trim()||'',visibleControls:all.length,contractControls:controls.length,lowContrast,geometry,overflow:[...document.querySelectorAll('main *')].filter(el=>visible(el)&&el.getBoundingClientRect().right>innerWidth+1&&!el.closest('table,[role=table],.calendar-scroll,.agile-scroll,.capacity-scroll,.delivery-scroll,.schedule-scroll,.gantt-host')).slice(0,8).map(el=>({tag:el.tagName,cls:el.className?.toString().slice(0,100),right:Math.round(el.getBoundingClientRect().right)}))};
-  });
-  const key=describe(route,theme,accent,width);
-  if(info.documentWidth>info.viewport+1)failures.push({key,kind:'page overflow',width:info.documentWidth,overflow:info.overflow});
-  if(!info.heading)failures.push({key,kind:'missing route heading'});
-  if(info.lowContrast.length)failures.push({key,kind:'control contrast',items:info.lowContrast});
-  if(info.geometry.length)failures.push({key,kind:'action geometry',items:info.geometry});
-  evidence.push({route,theme,accent,width,...info});
-  if(capture)await page.screenshot({path:'test-results/'+prefix+'ui-route-'+slug(route)+'-'+theme+'-'+width+'.png',animations:'disabled'});
+  try{
+    await Promise.race([(async()=>{
+      sample.stage='resize viewport';
+      await page.setViewportSize({width,height:width===1440?900:width===768?1024:844});
+      sample.stage='apply appearance';
+      await appearance(theme,accent);
+      sample.stage='clear focus and scroll';
+      await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0)});
+      sample.stage='move pointer';
+      await page.mouse.move(0,0);
+      // Wait for the changed appearance to reach a painted, settled state. Do not sample the old surface against the new foreground.
+      sample.stage='settle appearance transitions';
+      await page.evaluate(async()=>{
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        await Promise.allSettled(document.getAnimations().filter(animation=>typeof CSSTransition!=='undefined'&&animation instanceof CSSTransition).map(animation=>animation.finished));
+        await new Promise(resolve=>requestAnimationFrame(resolve));
+      });
+      sample.stage='measure computed styles and geometry';
+      const info=await page.evaluate(()=>{
+        const root=document.documentElement;
+        const content=document.querySelector('main');
+        const visible=el=>{const rect=el.getBoundingClientRect(),style=getComputedStyle(el);return rect.width>0&&rect.height>0&&style.visibility!=='hidden'&&!el.closest('[inert],[hidden]')};
+        const all=[...document.querySelectorAll('main button,main a,main input,main select,main textarea,main summary')].filter(visible);
+        const controls=all.filter(el=>el.matches('.portal-action,.pmo-control,.auth-primary,.smart-trigger,.date-trigger,input:not([type=radio],[type=checkbox],[type=hidden],[type=file],[type=range],[type=color]),textarea,select'));
+        const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d',{willReadFrequently:true});
+        // Cache only this synchronous sample; every appearance/viewport gets fresh maps.
+        const colors=new Map(),backgrounds=new WeakMap();
+        function rgb(color){
+          if(colors.has(color))return colors.get(color);
+          ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);
+          const value=Array.from(ctx.getImageData(0,0,1,1).data);
+          colors.set(color,value);return value;
+        }
+        function blend(front,back){const alpha=front[3]/255;return [0,1,2].map(i=>Math.round(front[i]*alpha+back[i]*(1-alpha))).concat(255)}
+        function backdrop(el){
+          if(backgrounds.has(el))return backgrounds.get(el);
+          const parent=el.parentElement;
+          // Preserve root-to-element compositing and rounding at every ancestor.
+          const result=blend(rgb(getComputedStyle(el).backgroundColor),parent?backdrop(parent):[255,255,255,255]);
+          backgrounds.set(el,result);return result;
+        }
+        function luminance(color){return color.slice(0,3).map(n=>n/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0)}
+        const contrast=(a,b)=>{const [hi,lo]=[luminance(a),luminance(b)].sort((a,b)=>b-a);return(hi+.05)/(lo+.05)};
+        const lowContrast=[],geometry=[];
+        for(const el of controls){
+          if(el.matches(':disabled,[aria-disabled=true]'))continue;
+          const s=getComputedStyle(el),rect=el.getBoundingClientRect();
+          const name=(el.getAttribute('aria-label')||el.textContent||el.getAttribute('placeholder')||el.getAttribute('name')||el.tagName).trim().slice(0,70);
+          if(el.textContent.trim()||el.matches('input,textarea,select')){
+            const ratio=contrast(rgb(s.color),backdrop(el));
+            if(ratio<4.5)lowContrast.push({name,ratio:Math.round(ratio*100)/100,foreground:s.color,background:backdrop(el),selector:el.className.toString().slice(0,90)});
+          }
+          if(el.matches('.portal-action')&&!el.hasAttribute('data-icon-only')){
+            const expected=el.dataset.size==='compact'?32:el.dataset.size==='medium'?36:44;
+            if(rect.height+0.5<expected||s.borderTopLeftRadius!=='8px')geometry.push({name,height:Math.round(rect.height),radius:s.borderTopLeftRadius,expected});
+          }
+        }
+        return {viewport:innerWidth,documentWidth:root.scrollWidth,mainWidth:Math.round(content?.getBoundingClientRect().width||0),heading:content?.querySelector('h1,h2')?.textContent?.trim()||'',visibleControls:all.length,contractControls:controls.length,lowContrast,geometry,overflow:[...document.querySelectorAll('main *')].filter(el=>visible(el)&&el.getBoundingClientRect().right>innerWidth+1&&!el.closest('table,[role=table],.calendar-scroll,.agile-scroll,.capacity-scroll,.delivery-scroll,.schedule-scroll,.gantt-host')).slice(0,8).map(el=>({tag:el.tagName,cls:el.className?.toString().slice(0,100),right:Math.round(el.getBoundingClientRect().right)}))};
+      });
+      sample.stage='record assertions';
+      const key=describe(route,theme,accent,width);
+      if(info.documentWidth>info.viewport+1)failures.push({key,kind:'page overflow',width:info.documentWidth,overflow:info.overflow});
+      if(!info.heading)failures.push({key,kind:'missing route heading'});
+      if(info.lowContrast.length)failures.push({key,kind:'control contrast',items:info.lowContrast});
+      if(info.geometry.length)failures.push({key,kind:'action geometry',items:info.geometry});
+      evidence.push({route,theme,accent,width,...info});
+      sample.stage='capture screenshot';
+      if(capture)await page.screenshot({path:'test-results/'+prefix+'ui-route-'+slug(route)+'-'+theme+'-'+width+'.png',animations:'disabled'});
+      sample.stage='complete';
+    })(),deadline]);
+  }finally{clearTimeout(watchdog);}
 }
 async function audit(route){
-  await page.setViewportSize({width:1440,height:900});
-  try { await load(route); } catch(error) { failures.push({key:route,kind:'route load',message:String(error)});return; }
+  const started=Date.now();
+  currentCase={route,stage:'route load'};
+  console.log(engine+' UI route start: '+route);
+  const loadSample=currentCase;
+  let loadWatchdog,loaded;
+  try{
+    loaded=await Promise.race([(async()=>{
+      loadSample.stage='resize for route load';
+      await page.setViewportSize({width:1440,height:900});
+      loadSample.stage='load route';
+      try{await load(route);return true;}catch(error){
+        failures.push({key:route,kind:'route load',message:String(error)});
+        console.log(engine+' UI route load failed: '+route+'; '+(Date.now()-started)+'ms');
+        return false;
+      }
+    })(),new Promise((_,reject)=>{
+      loadWatchdog=setTimeout(()=>reject(new Error('UI route load exceeded 45000ms: '+JSON.stringify({...loadSample,elapsedMs:Date.now()-started}))),45000);
+    })]);
+  }finally{clearTimeout(loadWatchdog);}
+  if(!loaded)return;
   // Every route gets the complete appearance palette at desktop size and both themes at four widths.
   for(const theme of themes)for(const accent of accents)await inspect(route,theme,accent,1440,accent==='blue');
   for(const width of widths.slice(1))for(const theme of themes)await inspect(route,theme,'blue',width,width===390);
-  console.log(engine+' UI route matrix: '+route);
+  console.log(engine+' UI route matrix: '+route+'; '+(Date.now()-started)+'ms');
 }
 try{
   await mkdir('test-results',{recursive:true});
@@ -120,7 +172,7 @@ try{
     assert.deepEqual(cases,expectedCases,'Incomplete or duplicated appearance coverage for '+route);
   }
 
-}catch(error){failures.push({kind:'route execution',message:String(error),route:await page.evaluate(()=>location.hash).catch(()=>'' )});}
+}catch(error){failures.push({kind:'route execution',message:String(error),route:currentCase?.route||page.url(),case:currentCase});}
 finally{
   await writeFile('test-results/'+prefix+'ui-route-audit.json',JSON.stringify({evidence,failures,browser:engine,note:'Admin route resting-state and control contract matrix; no production data or full accessibility certification.'},null,2));
   await browser.close();
