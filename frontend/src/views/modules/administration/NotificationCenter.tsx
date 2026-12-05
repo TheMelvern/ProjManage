@@ -125,11 +125,11 @@ export function NotificationCenter({ link }: { link: (path: string) => string })
                       <small>{kind} {'\u00b7'} {new Date(item.createdAt).toLocaleString()}</small>
                     </div>
                     {!item.readAt && <>
-                      <span className="unread-marker" aria-label="Unread" />
-                      <button type="button" className="pmo-control quiet" disabled={busy} onClick={() => markRead(item)}>Mark read</button>
+                      <span className="unread-marker" role="img" aria-label="Unread" />
+                      <button type="button" className="pmo-control quiet" disabled={busy} aria-label={'Mark read: ' + item.title} onClick={() => markRead(item)}>Mark read</button>
                     </>}
                     {notificationLink(item.link) &&
-                      <a className="pmo-control quiet" href={link(item.link!)} onClick={() => markRead(item)}>Open</a>}
+                      <a className="pmo-control quiet" href={link(item.link!)} aria-label={'Open: ' + item.title} onClick={() => markRead(item)}>Open</a>}
                   </article>
                 );
               })}

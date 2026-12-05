@@ -331,11 +331,14 @@
 .quick-create-options a { display:flex; align-items:center; gap:9px; min-height:42px; padding:8px; border-radius:8px; text-decoration:none; }
 .quick-create-options a:hover { background:var(--pmo-accent-soft); }
 .personal-queues { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
-.personal-queue,.demo-card,.workplace-setup { border:1px solid var(--pmo-border); border-radius:20px; background:var(--pmo-panel); padding:20px; }
+.personal-queue,.demo-card,.workplace-setup { min-width:0; border:1px solid var(--pmo-border); border-radius:var(--pmo-radius-card); background:var(--pmo-panel); padding:var(--pmo-space-4); }
 .personal-queue h2 { margin:0 0 14px; }
 .personal-list { margin:0; padding:0; list-style:none; }
 .personal-list li { padding:12px 0; border-block-start:1px solid var(--pmo-border); }
-.personal-list a { display:flex; align-items:center; justify-content:space-between; gap:8px; text-decoration:none; overflow-wrap:anywhere; }
+.personal-list a { display:flex; align-items:center; justify-content:space-between; gap:var(--pmo-space-2); min-height:var(--pmo-control-size); text-decoration:none; overflow-wrap:anywhere; }
+.personal-list a > strong { min-width:0; }
+.personal-list a:hover > strong { color:var(--pmo-accent-ink); }
+.personal-list li > small { display:block; color:var(--pmo-muted); }
 .workplace-next,.demo-steps { display:flex; flex-wrap:wrap; gap:8px; margin-block-end:16px; }
 .workplace-setup { margin-block-end:22px; }
 .workplace-setup summary { cursor:pointer; font-weight:650; }
@@ -415,7 +418,7 @@
 .app-shell .sidebar-panel a:focus-visible,
 .app-shell .app-content .portfolio-filter:focus-visible { outline-offset:-2px; }
 
-.claims-ledger { border:1px solid var(--pmo-border); border-radius:18px; background:var(--pmo-panel); }
+.claims-ledger { min-width:0; border:1px solid var(--pmo-border); border-radius:var(--pmo-radius-card); background:var(--pmo-panel); }
 .claims-list { padding:0 16px; margin:0; list-style:none; }
 .claims-list li { border-block-start:1px solid var(--pmo-border); }
 .app-shell .app-content .claims-list a {
@@ -426,7 +429,9 @@
 .claims-list small { display:block; color:var(--pmo-muted); }
 .claims-list a:hover strong { color:var(--pmo-accent-ink); }
 .claim-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-.claim-form label { display:grid; gap:5px; }
+.claim-form label { display:grid; gap:var(--pmo-space-2); }
+.claim-date-field { display:grid; align-content:start; min-width:0; gap:var(--pmo-space-2); }
+.claim-form > * { min-width:0; }
 .claim-form label :is(input,textarea) { width:100%; border:1px solid var(--pmo-border); border-radius:9px; padding:9px; }
 .claim-description { grid-column:1/-1; }
 @media (max-width:600px) {

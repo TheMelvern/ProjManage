@@ -153,6 +153,24 @@ for(const name of selected){
         await audit(page,scope+' leave request');
         await leave.getByRole('button',{name:'Cancel',exact:true}).click();
         await leave.waitFor({state:'hidden'});
+        await open(page,'/claims');await appearance(page,theme,'purple');
+        const newClaim=page.getByRole('button',{name:'New claim',exact:true}).first();
+        if(await newClaim.isEnabled()){
+          await newClaim.click();
+          const claim=page.getByRole('dialog',{name:'New expense claim'});
+          await claim.waitFor();
+          await audit(page,scope+' expense claim');
+          const date=claim.getByRole('button',{name:'Expense date',exact:true});
+          await date.click();
+          const calendar=claim.getByRole('dialog',{name:'Expense date'});
+          await calendar.waitFor();
+          await shot(page,scope+' expense calendar');
+          await page.keyboard.press('Escape');
+          await calendar.waitFor({state:'hidden'});
+          assert.ok(await claim.isVisible(),'Closing calendar dismissed its parent');
+          await claim.getByRole('button',{name:'Cancel',exact:true}).click();
+          await claim.waitFor({state:'hidden'});
+        }else issues(scope,{rule:'fixture-coverage',message:'Claim creation unavailable for seeded administrator; cannot verify claim dialog'});
       },page);
     }
     for(const width of [768,390,320])for(const theme of ['light','dark']){

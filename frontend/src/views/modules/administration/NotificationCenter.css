@@ -27,7 +27,7 @@
   padding: 14px 12px;
   border-block-start: 1px solid var(--pmo-border);
 }
-.notification-page .item.unread{ background: var(--pmo-surface-alt); }
+.notification-page .item.unread{ background: var(--pmo-selection-fill); }
 .notification-page .item-text{ flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .notification-page .item-text p{ margin: 3px 0; }
 .notification-page .unread-marker{
@@ -35,7 +35,7 @@
   background: var(--pmo-accent); flex: none;
 }
 .notification-page .empty{ padding-block: 18px; }
-.notification-page .error{ border-inline-start: 3px solid var(--pmo-danger); padding: 10px; }
+.notification-page .error{ border-inline-start: 3px solid var(--pmo-danger); color: var(--pmo-danger-ink); background: var(--pmo-danger-soft); padding: var(--pmo-space-3); }
 @media (max-width: 600px) {
   .notification-page .item{ flex-wrap: wrap; }
   .notification-page .item-text{ flex-basis: calc(100% - 76px); }
