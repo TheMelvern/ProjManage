@@ -546,6 +546,11 @@ try {
   await configuredPage.locator('.workflow-summary').getByText('Planned hours',{exact:true}).waitFor();
   await configuredPage.getByRole('button',{name:'Timeline',exact:true}).click();
   await configuredPage.getByText('Release commitment',{exact:true}).waitFor();
+  await configuredPage.getByRole('button',{name:'Analytics',exact:true}).click();
+  const analyticsPanel=configuredPage.getByRole('region',{name:'Delivery analytics'});
+  await analyticsPanel.getByRole('region',{name:'Work status'}).waitFor();
+  await analyticsPanel.getByText('No recorded sprint completion yet.').waitFor();
+  await configuredPage.screenshot({path:'test-results/project-analytics-desktop.png',animations:'disabled'});
   await configuredPage.getByRole('button',{name:'Capacity',exact:true}).click();
   const capacityPanel=configuredPage.getByRole('region',{name:'Resource capacity'});
   await capacityPanel.getByRole('rowheader',{name:/Role Test Member/}).waitFor();
