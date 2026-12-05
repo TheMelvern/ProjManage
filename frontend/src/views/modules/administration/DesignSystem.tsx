@@ -1,0 +1,64 @@
+import {useId,useState} from 'react';
+import {ActionButton} from '../../../components/ActionButton';
+import {SmartSelect} from '../../../components/SmartSelect';
+import {SmartDatePicker} from '../../../components/SmartDatePicker';
+import {SearchField} from '../../../components/SearchField';
+import {PremiumComposeDialog} from '../../../components/PremiumComposeDialog';
+import {FieldError,fieldErrorProps} from '../../../components/FieldError';
+import {Icon} from '../../../components/Icon';
+import {PlanningApproachPicker} from '../projects/PlanningApproachPicker';
+import type {PlanningApproach} from '../projects/deliveryMethod';
+import './DesignSystem.css';
+
+const variants=['primary','secondary','tertiary','danger'] as const;
+const surfaces=[['Canvas','canvas'],['Surface','surface'],['Secondary surface','surface-alt'],['Field fill','input'],['Text','text'],['Muted','muted'],['Control boundary','control-border'],['Accent','accent']] as const;
+const semantic=[['Information','info'],['Success','success'],['Warning','warning'],['Danger','danger']] as const;
+
+export function DesignSystem(){
+  const invalidId=useId(),selectId=useId(),dateId=useId(),disabledId=useId(),dialogSelectId=useId();
+  const [name,setName]=useState('Sample project');
+  const [search,setSearch]=useState('');
+  const [select,setSelect]=useState<string|number>('Agile');
+  const [date,setDate]=useState('2026-12-05');
+  const [checked,setChecked]=useState(true);
+  const [radio,setRadio]=useState('one');
+  const [toggle,setToggle]=useState(false);
+  const [approach,setApproach]=useState<PlanningApproach|''>('SPRINT');
+  const [open,setOpen]=useState(false);
+  const [invalid,setInvalid]=useState('');
+  const [notice,setNotice]=useState('');
+  const report=(value:string)=>setNotice(value+' activated (preview only).');
+  return <main className="operational-page design-system" aria-labelledby="design-system-title">
+    <header className="operational-heading"><div><h1 id="design-system-title">Design system</h1><p className="hint">Interactive reference for the UI design ecosystem. Uses the current workspace appearance. Examples never change project or account data.</p></div></header>
+    <section className="design-section" aria-labelledby="design-colours"><h2 id="design-colours">Colour and typography</h2>
+      <div className="design-swatches">{surfaces.map(([label,key])=><div key={key} className="design-swatch"><span style={{backgroundColor:'var(--pmo-'+key+')'}} aria-hidden="true"/><strong>{label}</strong><small>{'--pmo-'+key}</small></div>)}</div>
+      <div className="design-feedback">{semantic.map(([label,key])=><span className="design-semantic" key={key} style={{backgroundColor:'var(--pmo-'+key+'-soft)',color:'var(--pmo-'+key+'-ink)',borderColor:'var(--pmo-'+key+'-border)'}}><Icon name={key==='success'?'check':'info'}/>{label}</span>)}</div>
+      <div className="design-type"><strong>Page heading · 26px</strong><h2>Section heading</h2><h3>Subsection</h3><p>Body text · Inter · The quick brown fox jumps over the lazy dog.</p><small>Caption · Secondary text</small></div>
+    </section>
+    <section className="design-section" aria-labelledby="design-actions"><h2 id="design-actions">Actions</h2>
+      <div className="design-action-grid">{variants.map(variant=><div key={variant}><span className="design-caption">{variant}</span><ActionButton variant={variant} onClick={()=>report(variant)}>{variant}</ActionButton><ActionButton variant={variant} disabled>Disabled</ActionButton></div>)}</div>
+      <div className="design-row"><ActionButton size="compact" onClick={()=>report('Compact')}>Compact</ActionButton><ActionButton size="medium" onClick={()=>report('Medium')}>Medium</ActionButton><ActionButton onClick={()=>report('Standard')}>Standard</ActionButton><ActionButton size="compact" data-icon-only="true" aria-label="Edit preview" title="Edit preview" onClick={()=>report('Icon action')}><Icon name="edit"/></ActionButton><ActionButton aria-pressed={toggle} onClick={()=>setToggle(!toggle)}>Toggle action</ActionButton><ActionButton disabled aria-busy="true">Submitting…</ActionButton></div>
+      <div className="design-row"><button className="pmo-control primary" type="button" onClick={()=>report('Legacy primary')}>Legacy primary</button><button className="pmo-control" type="button" onClick={()=>report('Legacy secondary')}>Legacy secondary</button><button className="pmo-control danger" type="button" onClick={()=>report('Legacy danger')}>Legacy danger</button></div>
+      <p role="status" className="design-caption">{notice||'Activate an example to check behaviour. Tab through the actions to check keyboard focus.'}</p>
+    </section>
+    <section className="design-section" aria-labelledby="design-fields"><h2 id="design-fields">Fields and selection</h2>
+      <div className="design-field-grid">
+        <label>Text input<input value={name} onChange={event=>setName(event.target.value)}/></label>
+        <label>Search field<SearchField aria-label="Preview search" placeholder="Search work" value={search} onChange={event=>setSearch(event.target.value)}/></label>
+        <div className="design-field"><label htmlFor={selectId}>Delivery method</label><SmartSelect id={selectId} ariaLabel="Preview delivery method" modelValue={select} options={['Agile','Waterfall','Hybrid']} onChange={setSelect}/></div>
+        <div className="design-field"><label htmlFor={dateId}>Planned date</label><SmartDatePicker id={dateId} ariaLabel="Preview planned date" modelValue={date} onChange={setDate}/></div>
+        <div className="design-field"><label htmlFor={invalidId}>Required example</label><input {...fieldErrorProps(invalidId,invalid.trim()?'':'Enter a project name.')} value={invalid} onChange={event=>setInvalid(event.target.value)}/><FieldError fieldId={invalidId} message={invalid.trim()?'':'Enter a project name.'}/></div>
+        <label>Disabled field<input disabled defaultValue="Unavailable"/></label>
+        <div className="design-field"><label htmlFor={disabledId}>Disabled select</label><SmartSelect id={disabledId} disabled ariaLabel="Disabled preview select" modelValue="Agile" options={['Agile']} onChange={()=>{}}/></div>
+        <label>Read-only field<input readOnly value="Approved record"/></label>
+        <label>Description<textarea rows={3} defaultValue="Project scope and assumptions."/></label>
+        <div className="design-field"><span className="design-caption">Native controls</span><label className="design-inline"><input type="checkbox" checked={checked} onChange={event=>setChecked(event.target.checked)}/>Include work</label><label className="design-inline"><input type="checkbox" role="switch" checked={toggle} onChange={event=>setToggle(event.target.checked)}/>Enable setting</label><label className="design-inline"><input type="radio" name="preview-choice" checked={radio==='one'} onChange={()=>setRadio('one')}/>Option one</label><label className="design-inline"><input type="radio" name="preview-choice" checked={radio==='two'} onChange={()=>setRadio('two')}/>Option two</label></div>
+      </div>
+      <PlanningApproachPicker value={approach} onChange={setApproach}/>
+    </section>
+    <section className="design-section" aria-labelledby="design-dialogs"><h2 id="design-dialogs">Dialogs and feedback</h2><p className="hint">Verify focus trapping, Escape dismissal, restored focus and nested dropdown behaviour.</p><ActionButton variant="primary" onClick={()=>setOpen(true)}>Open preview dialog</ActionButton>
+      <PremiumComposeDialog open={open} title="Preview dialog" description="This form does not save anything." onClose={()=>setOpen(false)} footer={<><ActionButton onClick={()=>setOpen(false)}>Cancel</ActionButton><ActionButton variant="primary" onClick={()=>{setOpen(false);report('Dialog submit');}}>Confirm preview</ActionButton></>}><div className="design-field-grid"><label>Project name<input defaultValue="Sample project"/></label><div className="design-field"><label htmlFor={dialogSelectId}>Method</label><SmartSelect id={dialogSelectId} ariaLabel="Dialog method" modelValue={select} options={['Agile','Waterfall','Hybrid']} onChange={setSelect}/></div></div></PremiumComposeDialog>
+    </section>
+    <section className="design-section" aria-labelledby="design-tables"><h2 id="design-tables">Tables and status</h2><div className="design-table-scroll"><table><thead><tr><th scope="col">Work item</th><th scope="col">State</th><th scope="col">Estimate</th><th scope="col">Action</th></tr></thead><tbody>{semantic.map(([label,key],i)=><tr key={key}><td>Example item {i+1}</td><td><span className="design-semantic" style={{backgroundColor:'var(--pmo-'+key+'-soft)',color:'var(--pmo-'+key+'-ink)',borderColor:'var(--pmo-'+key+'-border)'}}>{label}</span></td><td>{i+1} h</td><td><ActionButton size="compact" onClick={()=>report('Table action')}>View</ActionButton></td></tr>)}</tbody></table></div></section>
+  </main>;
+}

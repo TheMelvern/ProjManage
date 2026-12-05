@@ -421,7 +421,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
                   {!team.length && !infoErrors?.team && <span className="member-token-placeholder">Add at least one project member</span>}
                 </div>
                 <div className="member-picker compact-member-picker" ref={memberPickerRef}>
-                  <button {...fieldErrorProps(fieldId('team'), infoErrors?.team)} data-field-focus type="button" className="member-picker-trigger" aria-label="Add or manage project members" aria-expanded={memberPickerOpen}
+                  <button {...fieldErrorProps(fieldId('team'), infoErrors?.team)} type="button" className="member-picker-trigger" aria-label="Add or manage project members" aria-expanded={memberPickerOpen}
                     onClick={()=>setMemberPickerOpen(open=>!open)}><Icon name="person_add" /></button>
                   {memberPickerOpen && <div className="member-picker-body" role="dialog" aria-label="Add project members">
                     <div className="member-picker-head">

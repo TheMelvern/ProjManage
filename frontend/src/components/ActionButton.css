@@ -1,51 +1,39 @@
-.portal-action, .app-shell .app-content button.portal-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-height: var(--pmo-control-size, 44px);
-  min-width: var(--pmo-control-size, 44px);
-  gap: var(--pmo-space-2);
-  padding: var(--pmo-space-2) var(--pmo-space-4);
-  border: 1px solid var(--action-border, var(--pmo-border));
-  border-radius: var(--pmo-action-radius);
-  background: var(--action-fill, var(--pmo-surface));
-  color: var(--action-ink, var(--pmo-accent-ink));
-  font-family: var(--pmo-font-body);
-  font-size: var(--pmo-type-button);
-  font-weight: var(--pmo-weight-semibold, 600);
-  line-height: 1.25;
-  box-shadow: none;
-  cursor: pointer;
+/* Canonical action variants. Legacy actions use the same contract during migration. */
+#app :where(.portal-action,.pmo-control,.auth-primary,.premium-add-trigger,.create-project-action,button.primary,button.secondary,.action-primary,.primary-action,.account-card button[type=submit]) {
+  --action-fill:var(--pmo-surface);
+  --action-ink:var(--pmo-accent-ink);
+  --action-border:var(--pmo-control-border);
+  --action-hover:var(--pmo-hover-fill);
+  --action-pressed:color-mix(in srgb,var(--pmo-text) 9%,var(--pmo-surface));
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  min-height:var(--pmo-control-size);min-width:var(--pmo-control-size);gap:var(--pmo-space-2);
+  padding:var(--pmo-space-2) var(--pmo-space-4);border:1px solid var(--action-border);
+  border-radius:var(--pmo-radius-control);background:var(--action-fill);color:var(--action-ink);
+  font-family:var(--pmo-font-body);font-size:var(--pmo-type-button)!important;
+  font-weight:var(--pmo-weight-semibold);line-height:1.25;text-decoration:none;box-shadow:none;cursor:pointer;
+  transition:background-color var(--pmo-control-motion),border-color var(--pmo-control-motion);
 }
-.portal-action[data-variant=primary] {
-  --action-fill: var(--pmo-accent);
-  --action-ink: var(--pmo-on-accent);
-  --action-border: var(--pmo-accent);
+#app :where(.portal-action[data-variant=primary],.pmo-control.primary,.auth-primary,.premium-add-trigger,.create-project-action,button.primary,.action-primary,.primary-action,.account-card button[type=submit]) {
+  --action-fill:var(--pmo-accent);--action-ink:var(--pmo-on-accent);--action-border:var(--pmo-accent);
+  --action-hover:color-mix(in srgb,var(--pmo-accent) 92%,var(--pmo-on-accent));
+  --action-pressed:color-mix(in srgb,var(--pmo-accent) 84%,var(--pmo-on-accent));
 }
-.portal-action[data-variant=danger] {
-  --action-ink: var(--pmo-danger);
+#app :where(.portal-action[data-variant=danger],.pmo-control.danger) {
+  --action-fill:var(--pmo-danger-soft);--action-ink:var(--pmo-danger-ink);--action-border:var(--pmo-danger);
+  --action-hover:color-mix(in srgb,var(--pmo-danger) 17%,var(--pmo-surface));
+  --action-pressed:color-mix(in srgb,var(--pmo-danger) 22%,var(--pmo-surface));
 }
-.app-shell .app-content button.portal-action:hover:not(:disabled), .app-shell .app-content button.portal-action[aria-pressed=true] {
-  background: color-mix(in srgb,var(--action-fill, var(--pmo-surface)) 92%,var(--action-ink, var(--pmo-accent-ink)));
+#app :where(.portal-action[data-variant=tertiary],.pmo-control.quiet) {--action-fill:transparent;--action-border:transparent;}
+#app :where(.portal-action,.pmo-control,.auth-primary,.premium-add-trigger,.create-project-action,button.primary,button.secondary,.action-primary,.primary-action,.account-card button[type=submit]):not(:disabled):not([aria-disabled=true]):hover {
+  background:var(--action-hover);box-shadow:none;transform:none;filter:none;
 }
-button.portal-action:focus-visible { outline: 2px solid var(--pmo-accent); outline-offset: 2px; }
-.portal-action:disabled, .app-shell .app-content button.portal-action:disabled { opacity: .55; cursor: not-allowed; }
-
-.portal-action[data-size=compact], .app-shell .app-content button.portal-action[data-size=compact] {
-  min-height: var(--pmo-control-compact);
-  min-width: var(--pmo-control-compact);
-  padding: var(--pmo-space-1) var(--pmo-space-2);
-  border-radius: var(--pmo-radius-control);
-  font-size: .8125rem;
-  font-weight: 500;
-}
-
-.portal-action[data-size=medium], .app-shell .app-content button.portal-action[data-size=medium] {
-  min-height:var(--pmo-control-medium); min-width:var(--pmo-control-medium);
-  padding:var(--pmo-space-1) var(--pmo-space-3);
-}
-.portal-action[data-variant=tertiary] { --action-fill:transparent; --action-border:transparent; --action-ink:var(--pmo-accent-ink); }
-@media (pointer:coarse) {
-  .portal-action:is([data-size=compact],[data-size=medium]), .app-shell .app-content button.portal-action:is([data-size=compact],[data-size=medium]) { min-height:var(--pmo-control-size); min-width:var(--pmo-control-size); }
-}
+#app :where(.portal-action,.pmo-control,.auth-primary,.premium-add-trigger,.create-project-action,button.primary,button.secondary,.action-primary,.primary-action,.account-card button[type=submit]):not(:disabled):not([aria-disabled=true]):active {background:var(--action-pressed);}
+#app :where(.portal-action,.pmo-control)[aria-pressed=true]:not(:disabled) {background:var(--pmo-selection-fill);color:var(--pmo-accent-ink);border-color:var(--pmo-accent);}
+#app :where(.portal-action,.pmo-control)[aria-pressed=true]:not(:disabled):not([aria-disabled=true]):is(:hover,:active) {background:var(--pmo-selection-strong);color:var(--pmo-accent-ink);border-color:var(--pmo-accent);}
+#app :where(.portal-action,.pmo-control,.auth-primary,.premium-add-trigger,.create-project-action,button.primary,button.secondary,.action-primary,.primary-action,.account-card button[type=submit]):is(:disabled,[aria-disabled=true]) {opacity:.65;cursor:not-allowed;box-shadow:none;transform:none;}
+#app .portal-action[data-size=compact] {min-height:var(--pmo-control-compact);min-width:var(--pmo-control-compact);padding:var(--pmo-space-1) var(--pmo-space-2);}
+#app .portal-action[data-size=medium] {min-height:var(--pmo-control-medium);min-width:var(--pmo-control-medium);padding:var(--pmo-space-1) var(--pmo-space-3);}
+#app .portal-action[data-icon-only=true] {padding:var(--pmo-space-1);aspect-ratio:1;}
+#app :where(.portal-action,.pmo-control) .pmo-icon {font-size:16px;}
+@media(pointer:coarse){#app .portal-action:is([data-size=compact],[data-size=medium]){min-height:var(--pmo-control-size);min-width:var(--pmo-control-size);}}
+@media(prefers-reduced-motion:reduce){#app :where(.portal-action,.pmo-control,.auth-primary,.premium-add-trigger,button.primary,button.secondary){transition:none;}}

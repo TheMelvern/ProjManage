@@ -4,8 +4,8 @@
 .planning-approach-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .planning-approach-option { display:flex; flex-direction:column; min-width:0; gap:11px; border:1px solid var(--pmo-border); border-radius:var(--pmo-radius-card); padding:var(--pmo-space-4); background:var(--pmo-surface); cursor:pointer; color:var(--pmo-text); }
 .planning-approach-option:hover { border-color:var(--pmo-accent); }
-.planning-approach-option[data-selected=true] { border-color:var(--pmo-accent); box-shadow:inset 0 0 0 1px var(--pmo-accent); background:color-mix(in srgb,var(--pmo-accent-soft) 28%,var(--pmo-surface)); }
-.planning-approach-option:focus-within { outline:2px solid var(--pmo-accent); outline-offset:2px; }
+.planning-approach-option[data-selected=true] { border-color:var(--pmo-accent); box-shadow:inset 0 0 0 1px var(--pmo-accent); background:var(--pmo-selection-fill); }
+/* Keyboard focus is owned by the shared interaction contract. */
 .planning-approach-top,.planning-approach-summary { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .planning-approach-icon { display:grid; place-items:center; width:38px; height:38px; border-radius:var(--pmo-radius-control); background:var(--pmo-accent-soft); color:var(--pmo-accent-ink); }
 .planning-approach-top input[type=radio] { flex:none; accent-color:var(--pmo-accent); width:18px; height:18px; margin:0; }

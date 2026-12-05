@@ -237,15 +237,15 @@
 .users-screen .user-access-dialog .user-access-workflows thead th {
   background: var(--pmo-surface-alt);
   text-align: start;
-  color: black; font-weight: 400 !important;
+  color: var(--pmo-text); font-weight: 400 !important;
 }
 .user-access-dialog .user-access-workflows thead th:first-child { width: 22%; }
 .user-access-dialog .user-access-workflows tbody th {
   text-align: start;
 }
 .users-screen .user-access-dialog .user-access-workflows tbody :is(th, td) {
-  background: white;
-  color: black;
+  background: var(--pmo-surface);
+  color: var(--pmo-text);
   font-weight: 400 !important;
 }
 .user-access-dialog .user-access-workflows :is(th, td) { padding: .52rem .55rem; border-bottom: 0; vertical-align: middle; }
@@ -255,54 +255,19 @@
 .user-access-dialog .user-access-workflow-status input:checked:disabled { opacity: 1; }
 .users-screen .user-access-dialog .user-access-workflows .user-access-workflow-status {
   display: grid;
-  grid-template-columns: 1.65rem max-content;
+  grid-template-columns: 36px minmax(0,1fr);
   align-items: center;
   gap: .35rem;
   margin: 0;
   line-height: 1.4;
 }
-.users-screen .user-access-dialog .user-access-workflows input[role="switch"]:focus:not(:focus-visible) {
-  outline: none !important;
-  box-shadow: none !important;
-  border-color: var(--pmo-border);
-}
+
 .users-screen .user-access-dialog .user-access-workflows .user-access-workflow-text {
-  color: black;
+  color: var(--pmo-text);
   font-size: var(--pmo-type-label);
   font-weight: 400 !important;
 }
-.user-access-dialog .user-access-workflow-status input {
-  appearance: none;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  flex: none;
-  width: 1.65rem;
-  height: .9rem;
-  padding: .1rem;
-  margin: 0;
-  border-radius: 999px;
-  background: var(--pmo-border);
-  color: var(--pmo-surface);
-  opacity: 1;
-}
-.user-access-workflow-status input::before {
-  content: '';
-  width: .65rem;
-  height: .65rem;
-  border-radius: 50%;
-  background: currentColor;
-}
-.user-access-workflow-status input:disabled { opacity: .65; }
-.user-access-workflow-status input:not(:disabled) { cursor: pointer; }
-.user-access-dialog .user-access-workflow-status input:checked {
-  justify-content: end;
-  background: var(--pmo-accent);
-  color: var(--pmo-on-accent);
-}
-@media (forced-colors: active) {
-  .user-access-dialog .user-access-workflow-status input { appearance: auto; }
-}
+/* Switch appearance is owned by field-controls.css. */
 @media (max-width: 540px) {
   .user-access-dialog .premium-compose-header { margin-inline: 1rem; }
   .user-access-dialog .premium-compose-body,

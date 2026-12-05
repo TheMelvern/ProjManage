@@ -135,6 +135,7 @@ export function SmartSelect({
               className={index === active ? 'active' : undefined} onPointerMove={() => setActiveIndex(index)} onPointerDown={event => event.preventDefault()}
               onClick={event => { event.preventDefault(); choose(option.value); }}>
               <span>{option.label}</span>
+              {modelValue === option.value && <Icon name="check" className="smart-check" />}
             </div>
           ))}
         </div>
