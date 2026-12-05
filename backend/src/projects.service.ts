@@ -1,10 +1,26 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from './prisma.service';
-import { ProjectStatus, HealthStatus } from '@prisma/client';
+import { ProjectStatus, HealthStatus, Prisma } from '@prisma/client';
+import { validateProjectDraft } from './project-draft';
 
 @Injectable()
 export class ProjectsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async loadDraft(organizationId:string,userId:string) {
+    const saved=await this.prisma.projectDraft.findUnique({where:{organizationId_userId:{organizationId,userId}},select:{version:true,content:true}});
+    return {success:true,data:saved??{version:0,content:null}};
+  }
+
+  async saveDraft(organizationId:string,userId:string,version:number,content:Record<string,unknown>|null) {
+    validateProjectDraft(content);
+    const value=content===null?Prisma.DbNull:content as Prisma.InputJsonValue;
+    const result=version===0
+      ? await this.prisma.projectDraft.createMany({data:[{organizationId,userId,version:1,content:value}],skipDuplicates:true})
+      : await this.prisma.projectDraft.updateMany({where:{organizationId,userId,version},data:{content:value,version:{increment:1}}});
+    if(result.count!==1) throw new ConflictException('The workspace draft has changed. Load the latest version before saving again.');
+    return {success:true,data:{version:version+1,content}};
+  }
 
   async teamOptions(organizationId: string) {
     const rows = await this.prisma.membership.findMany({ where: { organizationId }, orderBy: {user:{name:'asc'}},

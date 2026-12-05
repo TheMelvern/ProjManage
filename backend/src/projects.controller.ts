@@ -1,5 +1,5 @@
-import { BadRequestException, Body, Controller, ForbiddenException, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
-import { IsEnum, IsOptional, IsString, MinLength } from 'class-validator';
+import { BadRequestException, Body, Controller, ForbiddenException, Get, Param, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
+import { IsEnum, IsInt, IsObject, IsOptional, IsString, Min, Max, MinLength, ValidateIf } from 'class-validator';
 import { HealthStatus, ProjectStatus } from '@prisma/client';
 import { ProjectsService } from './projects.service';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
@@ -16,6 +16,11 @@ class UpdateProjectDto {
   @IsOptional() @IsString() client?: string;
   @IsOptional() @IsEnum(ProjectStatus) status?: ProjectStatus;
   @IsOptional() @IsEnum(HealthStatus) health?: HealthStatus;
+}
+
+class ProjectDraftDto {
+  @IsInt() @Min(0) @Max(2147483646) version!: number;
+  @ValidateIf((_object,value) => value !== null) @IsObject() content!: Record<string,unknown>|null;
 }
 
 @Controller('projects')
@@ -53,6 +58,18 @@ export class ProjectsController {
     if (typeof query !== 'string' || query.trim().length < 2 || query.trim().length > 100)
       throw new BadRequestException('Search must contain 2 to 100 characters');
     return this.projects.search(req.principal.organizationId, query.trim());
+  }
+
+  @Get('draft')
+  draft(@Req() req: AuthenticatedRequest) {
+    if (!req.principal.permissions.includes('projects.create')) throw new ForbiddenException('Project creation permission required');
+    return this.projects.loadDraft(req.principal.organizationId,req.principal.userId);
+  }
+
+  @Put('draft')
+  saveDraft(@Req() req: AuthenticatedRequest, @Body() body: ProjectDraftDto) {
+    if (!req.principal.permissions.includes('projects.create')) throw new ForbiddenException('Project creation permission required');
+    return this.projects.saveDraft(req.principal.organizationId,req.principal.userId,body.version,body.content);
   }
 
   @Get(':id')

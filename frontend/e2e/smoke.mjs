@@ -15,8 +15,17 @@ async function request(path,token,method='GET',body) {
 const checker=(await request('/auth/login',null,'POST',{
   email:'checker@pmo.test',password:'checker-test-password-123'
 })).accessToken;
+const approvalKinds={
+  projects:['PROJECT_CREATE','PROJECT_UPDATE','TASK_CREATE','TASK_UPDATE','SPRINT_CREATE','SPRINT_EDIT','SPRINT_START','SPRINT_COMPLETE'],
+  raid:['RISK_CREATE','RISK_UPDATE','ISSUE_CREATE','ISSUE_UPDATE','DECISION_CREATE','ACTION_CREATE','ACTION_UPDATE'],
+  timesheets:['TIMESHEET_CREATE'],reports:['REPORT_PUBLISH'],leave:['LEAVE_REQUEST'],claims:['CLAIM_REQUEST'],
+  admin:['REGISTRATION','PARAMETER_UPDATE','MEMBERSHIP_UPDATE']
+};
 async function approve(kind,matching) {
-  const rows=await request('/reviews',checker);
+  const module=Object.keys(approvalKinds).find(key=>approvalKinds[key].includes(kind));
+  assert.ok(module,'Missing approval module mapping for '+kind);
+  const rows=await request('/reviews?module='+encodeURIComponent(module)+'&pageSize=150&scope=CHECK&status=PENDING',checker);
+  assert.ok(rows.every(row=>approvalKinds[module].includes(row.kind)&&row.status==='PENDING'&&row.canDecide),module+' returned records outside the independent checker queue');
   const review=rows.find(r=>r.kind===kind && r.status==='PENDING' &&
     (!matching || r.summary.includes(matching)));
   assert.ok(review,'Missing pending '+kind+' '+(matching||''));
@@ -285,6 +294,26 @@ try {
   assert.ok(discardBox && nextBoxBeforeReload && Math.abs(discardBox.y-nextBoxBeforeReload.y)<8,'Footer actions should share the same baseline');
   await page.reload();
   assert.equal(await page.getByLabel('Project name').inputValue(),'Approved Browser Project');
+  // A separate tab has no session draft. Explicit workspace save/load is
+  // private and resumable without cloning sessionStorage.
+  await page.getByText('Workspace draft',{exact:true}).click();
+  await page.getByRole('button',{name:'Save to workspace',exact:true}).click();
+  await page.getByText('Workspace draft saved. You can load it on another device.',{exact:true}).waitFor();
+  const resumeTab=await context.newPage();
+  try{
+    await resumeTab.goto(page.url(),{waitUntil:'networkidle'});
+    await resumeTab.getByRole('heading',{name:'Create a project'}).waitFor();
+    assert.equal(await resumeTab.getByRole('textbox',{name:'Project name',exact:true}).inputValue(),'');
+    await resumeTab.getByText('Workspace draft',{exact:true}).click();
+    await resumeTab.getByRole('button',{name:'Load saved draft',exact:true}).click();
+    await resumeTab.getByText('Workspace draft loaded.',{exact:true}).waitFor();
+    assert.equal(await resumeTab.getByRole('textbox',{name:'Project name',exact:true}).inputValue(),'Approved Browser Project');
+    resumeTab.once('dialog',dialog=>dialog.accept());
+    await resumeTab.getByRole('button',{name:'Clear saved draft',exact:true}).click();
+    await resumeTab.getByText('Workspace draft cleared.',{exact:true}).waitFor();
+    assert.equal(await resumeTab.getByRole('textbox',{name:'Project name',exact:true}).inputValue(),'Approved Browser Project');
+  }finally{await resumeTab.close();}
+  await page.getByText('Workspace draft',{exact:true}).click();
   await page.getByLabel('Client / business unit').fill('E2E Business Unit');
   await page.getByLabel('Country').fill('Malaysia');
   assert.equal(await plannedStart.getAttribute('aria-required'),null,'A date-picker button cannot use aria-required');

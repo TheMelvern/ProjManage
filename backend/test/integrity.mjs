@@ -16,7 +16,7 @@ async function req(method,path,token,body,status){
   const res=await fetch(base+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
   const json=await res.json();
   if(status!==undefined)assert.equal(res.status,status,method+' '+path+' expected '+status+' got '+res.status+' '+JSON.stringify(json));
-  return {status:res.status,data:json.data};
+  return {status:res.status,data:json.data,pageInfo:json.pageInfo};
 }
 async function test(name,fn){
   try{await fn();passed.push(name);console.log('PASS '+name)}
@@ -301,6 +301,62 @@ try{
     const successor=attempts.find(r=>r.status===201).data;
     const listed=(await req('GET','/reviews?module=leave&id='+original.id,member,undefined,200)).data;
     assert.equal(listed[0].revisedByRequestId,successor.id);
+  });
+  await test('Approval queue filters before paging and retains old pending requests without cross-tenant leakage',async()=>{
+    const me=await db.user.findUniqueOrThrow({where:{email:'integrity-maker-'+suffix+'@pmo.test'}});
+    const pending=await db.reviewRequest.create({data:{organizationId:org.id,makerId:me.id,kind:'PROJECT_CREATE',summary:'Old pending pagination fixture',payload:{},createdAt:new Date('2020-01-01')}});
+    const approved=Array.from({length:160},(_,i)=>({organizationId:org.id,makerId:me.id,checkerId:c.u.id,kind:'PROJECT_CREATE',status:'APPROVED',summary:'History pagination fixture '+i,payload:{},createdAt:new Date('2021-01-01'),reviewedAt:new Date('2021-01-02')}));
+    await db.reviewRequest.createMany({data:approved});
+    const query='/reviews?module=projects&pageSize=25';
+    const first=await req('GET',query+'&scope=CHECK&status=PENDING',checker,undefined,200);
+    const pendingIds=new Set(first.data.map(row=>row.id));let page=first,iterations=0;
+    while(page.pageInfo.nextCursor){
+      assert.ok(++iterations<100);
+      page=await req('GET',query+'&scope=CHECK&status=PENDING&cursor='+encodeURIComponent(page.pageInfo.nextCursor),checker,undefined,200);
+      for(const row of page.data){assert.ok(!pendingIds.has(row.id));pendingIds.add(row.id);}
+    }
+    assert.ok(pendingIds.has(pending.id));assert.equal(pendingIds.size,first.pageInfo.filtered);
+    assert.ok(first.pageInfo.total>=161);assert.equal(first.pageInfo.counts.PENDING,first.pageInfo.filtered);
+    const historyIds=new Set();page=await req('GET',query+'&scope=MINE&status=APPROVED',admin,undefined,200);
+    const expected=page.pageInfo.filtered;iterations=0;
+    while(true){for(const row of page.data){assert.ok(!historyIds.has(row.id));historyIds.add(row.id);}
+      if(!page.pageInfo.nextCursor)break;assert.ok(++iterations<100);
+      page=await req('GET',query+'&scope=MINE&status=APPROVED&cursor='+encodeURIComponent(page.pageInfo.nextCursor),admin,undefined,200);}
+    assert.equal(historyIds.size,expected);assert.ok(expected>=160);
+    const external=await req('GET',query,outsider,undefined,200);
+    assert.ok(!external.data.some(row=>row.organizationId===org.id));
+    for(const invalid of ['&cursor=invalid','&scope=UNKNOWN','&status=UNKNOWN'])await req('GET',query+invalid,checker,undefined,400);
+    await req('GET','/reviews?module=projects&pageSize=151',checker,undefined,400);
+  });
+  await test('Workspace drafts are private, conflict-safe and atomically cleared only after successful submission',async()=>{
+    const path='/projects/draft';
+    const content={name:'Private charter',client:'',reference:'',description:'',country:'',priority:'MEDIUM',status:'PLANNING',method:'KANBAN',planningApproach:'',startDate:'',endDate:'',team:[],timeline:[],backlog:[],legacyTimeline:false};
+    assert.deepEqual((await req('GET',path,admin,undefined,200)).data,{version:0,content:null});
+    const before=await db.reviewRequest.count({where:{organizationId:org.id}});
+    await req('PUT',path,admin,{version:0,content:{...content,team:[null]}},400);
+    await req('PUT',path,admin,{version:0},400);
+    const created=(await req('PUT',path,admin,{version:0,content},200)).data;
+    assert.equal(created.version,1);
+    assert.equal(await db.reviewRequest.count({where:{organizationId:org.id}}),before);
+    assert.deepEqual((await req('GET',path,checker,undefined,200)).data,{version:0,content:null});
+    const external=(await req('GET',path,outsider)).status;
+    assert.ok([200,403].includes(external));
+    if(external===200)assert.deepEqual((await req('GET',path,outsider,undefined,200)).data,{version:0,content:null});
+    const results=await Promise.all(['Device A','Device B'].map(name=>req('PUT',path,admin,{version:1,content:{...content,name}})));
+    assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+    const latest=(await req('GET',path,admin,undefined,200)).data;
+    assert.equal(latest.version,2);
+    const proposal={kind:'PROJECT_CREATE',summary:'Draft lifecycle review',values:{name:'Draft lifecycle charter',deliveryMethod:'KANBAN'}};
+    await req('POST','/reviews/operations',admin,{...proposal,draftVersion:1},201);
+    assert.deepEqual((await req('GET',path,admin,undefined,200)).data,latest);
+    await req('POST','/reviews/operations',admin,{...proposal,draftVersion:2,values:{name:''}},400);
+    assert.equal((await req('GET',path,admin,undefined,200)).data.version,2);
+    await req('POST','/reviews/operations',admin,{...proposal,draftVersion:2},201);
+    assert.deepEqual((await req('GET',path,admin,undefined,200)).data,{version:3,content:null});
+    await req('PUT',path,admin,{version:2,content},409);
+    await req('PUT',path,admin,{version:3,content},200);
+    await req('PUT',path,admin,{version:4,content:null},200);
+    assert.deepEqual((await req('GET',path,admin,undefined,200)).data,{version:5,content:null});
   });
   // Check persisted invariants after the full existing API lifecycle and the new regressions.
   await test('Database invariant: task references stay within their project and form an acyclic graph',async()=>{

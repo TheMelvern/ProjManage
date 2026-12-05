@@ -7,7 +7,7 @@ import { recordActivity } from './portal-activity';
 import { makerPermission } from './role-permissions';
 import { riskThreshold, escalatedRiskCount } from './report-metrics';
 import { BadRequestException, Body, Controller, ForbiddenException, NotFoundException, Post, Req, UseGuards } from '@nestjs/common';
-import { IsIn, IsObject, IsOptional, IsString, MaxLength, MinLength, IsUUID, isISO8601 } from 'class-validator';
+import { IsIn, IsInt, IsObject, IsOptional, IsString, Max, Min, MaxLength, MinLength, IsUUID, ValidateIf, isISO8601 } from 'class-validator';
 import { Prisma } from '@prisma/client';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
 import { PrismaService } from './prisma.service';
@@ -25,6 +25,7 @@ class OperationDto {
   @IsOptional() @IsString() projectId?: string;
   @IsOptional() @IsString() targetId?: string;
   @IsOptional() @IsUUID() revisesRequestId?: string;
+  @ValidateIf((_object,value)=>value!==undefined) @IsInt() @Min(1) @Max(2147483646) draftVersion?: number;
   @IsOptional() @IsObject() setup?: Record<string, unknown>;
   @IsObject() values!: Record<string, unknown>;
   @IsString() @MinLength(5) @MaxLength(400) summary!: string;
@@ -132,6 +133,7 @@ export class OperationProposalsController {
     if (input.revisesRequestId) {
       if (kind !== 'PROJECT_CREATE') throw new BadRequestException('This request type does not support revisions');
     }
+    if(input.draftVersion!==undefined&&(kind!=='PROJECT_CREATE'||input.revisesRequestId)) throw new BadRequestException('Draft versions apply only to new project charters');
     if (input.setup && kind !== 'PROJECT_CREATE') throw new BadRequestException('Project setup is only available for a new project');
     const setup = input.setup ? await projectSetup(this.prisma, req.principal.organizationId, input.setup, input.values.deliveryMethod) : undefined;
     const values = validateValues(kind, input.values);
@@ -244,6 +246,9 @@ export class OperationProposalsController {
       });
       await notifyReviewers(tx, req.principal.organizationId, req.principal.userId,
         input.summary, kind, created.id);
+      // Preserve a newer draft saved in another tab/device. A matching draft is
+      // cleared atomically only once its review request and audit exist.
+      if(input.draftVersion!==undefined) await tx.projectDraft.updateMany({where:{organizationId:req.principal.organizationId,userId:req.principal.userId,version:input.draftVersion},data:{content:Prisma.DbNull,version:{increment:1}}});
       return created;
     });
     return { success: true, data: { id: review.id, kind: review.kind, status: review.status } };

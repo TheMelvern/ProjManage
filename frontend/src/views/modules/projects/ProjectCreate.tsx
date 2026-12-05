@@ -39,9 +39,9 @@ interface Props {
   link: (path: string) => string;
   setLeaveGuard: (guard: (() => boolean) | undefined) => void;
 }
-function restoreDraft(key: string) {
+function normalizeDraft(value:unknown) {
   try {
-    const cached = JSON.parse(sessionStorage.getItem(key) ?? 'null') as Record<string, unknown> | null;
+    const cached = value as Record<string, unknown> | null;
     if (cached && Object.entries(blank).every(([key,value])=>(['country','priority','status','planningApproach'].includes(key) && cached[key] === undefined) || typeof value !== 'string' || typeof cached[key] === 'string')) {
       const team = Array.isArray(cached.team) ? cached.team.filter((item): item is TeamAllocation=>item && typeof item.userId==='string' && typeof item.name==='string' && Number.isFinite(item.plannedHours)) : [];
       const timeline = Array.isArray(cached.timeline) ? cached.timeline.filter((item): item is TimelineItem=>item && ['title','start','end'].every(key=>typeof item[key]==='string')) : [];
@@ -51,6 +51,9 @@ function restoreDraft(key: string) {
     }
   } catch { /* The form still works when browser storage is unavailable. */ }
   return blank;
+}
+function restoreDraft(key:string) {
+  try {return normalizeDraft(JSON.parse(sessionStorage.getItem(key)??'null'));} catch {return blank;}
 }
 
 function taskFieldErrors(item: TimelineItem, team: readonly TeamAllocation[]) {
@@ -76,6 +79,12 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   const draftKey = !revise && draftIdentity ? 'pmo:project-draft:' + draftIdentity : '';
   const [draft, setDraft] = useState(() => draftKey ? restoreDraft(draftKey) : blank);
   const [draftSaved, setDraftSaved] = useState(draft !== blank);
+  const [workspaceVersion,setWorkspaceVersion]=useState<number|null>(null);
+  const [workspaceBusy,setWorkspaceBusy]=useState(false);
+  const [workspaceNotice,setWorkspaceNotice]=useState('');
+  const workspaceOperation=useRef(false);
+  const currentDraft=useRef(draft);
+  currentDraft.current=draft;
   const { name, client, reference, description, method, startDate, endDate } = draft;
   const [chooseApproach,setChooseApproach]=useState(false);
   const [approachChoice,setApproachChoice]=useState<PlanningApproach|''>('');
@@ -178,7 +187,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
 
   useEffect(() => {
     const dirty = [name, draft.country, client, reference, description].some(value => value.trim()) || startDate || endDate || method !== 'KANBAN' || draft.team.length || draft.timeline.length || draft.backlog.length || draft.sprints?.length;
-    setLeaveGuard(() => !submitting.current && (success || !dirty || draftSaved || window.confirm('Discard your unsaved project draft?')));
+    setLeaveGuard(() => !submitting.current && !workspaceOperation.current && (success || !dirty || draftSaved || window.confirm('Discard your unsaved project draft?')));
     return () => setLeaveGuard(undefined);
   }, [name, draft.country, client, reference, description, startDate, endDate, method, draft.team, draft.timeline, draft.backlog, draft.sprints, success, draftSaved, setLeaveGuard]);
 
@@ -199,6 +208,33 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     } catch {
       setDraftSaved(false);
     }
+  }
+
+  async function workspaceDraft(action:'save'|'load'|'clear') {
+    if(!draftKey||workspaceOperation.current||submitting.current) return;
+    workspaceOperation.current=true;setWorkspaceBusy(true);setWorkspaceNotice('');
+    try {
+      const {data:{data:saved}}=await api.get<{data:{version:number;content:unknown}}>('/projects/draft');
+      if(action==='load'){
+        if(saved.content===null){setWorkspaceNotice('No workspace draft is saved.');return;}
+        if(currentDraft.current!==draft){setWorkspaceNotice('The current tab changed while loading. Try again when ready.');return;}
+        if(currentDraft.current!==blank&&!window.confirm('Replace the current tab draft with the saved workspace draft?'))return;
+        const next=normalizeDraft(saved.content);
+        if(next===blank){setWorkspaceNotice('The workspace draft could not be loaded. Your current draft is unchanged.');return;}
+        persistDraft(next);setWorkspaceVersion(saved.version);setStep(0);setEditing(null);setShowInfoErrors(false);setValidatedTask(null);setChooseApproach(false);
+        setWorkspaceNotice('Workspace draft loaded.');
+      }else{
+        if(action==='clear'){
+          if(saved.content===null){setWorkspaceNotice('No workspace draft is saved.');return;}
+          if(!window.confirm('Clear the saved workspace draft? Your current tab remains unchanged.'))return;
+        }else if(saved.content!==null&&workspaceVersion!==saved.version&&!window.confirm('Replace the workspace draft saved in another session?'))return;
+        const {data:{data:result}}=await api.put<{data:{version:number}}>('/projects/draft',{version:saved.version,content:action==='clear'?null:draft});
+        setWorkspaceVersion(action==='clear'?null:result.version);
+        setWorkspaceNotice(action==='clear'?'Workspace draft cleared.':currentDraft.current!==draft?'Workspace snapshot saved. Your newer tab edits have not been saved to the workspace.':'Workspace draft saved. You can load it on another device.');
+      }
+    }catch(failure){
+      setWorkspaceNotice(isAxiosError(failure)&&failure.response?.status===409?'Workspace draft changed. Load the latest version before saving again.':'Workspace draft action failed. Your current tab is unchanged.');
+    }finally{workspaceOperation.current=false;setWorkspaceBusy(false);}
   }
 
   const team = draft.team.map(member=>({...member,plannedHours:!includeTimeline ? 0 : draft.timeline.reduce((hours,task)=>hours+(task.assigneeId===member.userId ? task.plannedHours || 0 : 0),0)}));
@@ -270,10 +306,11 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
     setValidatedTask(null);
     setDraft(blank);
     setDraftSaved(false);
+    setWorkspaceVersion(null);
   }
 
   async function submitWizard() {
-    if (submitting.current || !liveMode || revisionLoading || (revise && !original)) return;
+    if (submitting.current || workspaceOperation.current || !liveMode || revisionLoading || (revise && !original)) return;
     setError(null);
     const invalidInfo = firstInvalidField(infoProblems);
     if (invalidInfo) {
@@ -303,6 +340,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
         kind: 'PROJECT_CREATE',
         setup:{...(draft.workflowConfig?{workflowConfig:draft.workflowConfig}:{}),team:team.map(({userId,plannedHours,projectRole})=>({userId,plannedHours,projectRole})),timeline:includeTimeline ? draft.timeline : [], ...(agile ? {backlog:draft.backlog,sprints:(draft.sprints ?? charterSprints(draft.backlog,startDate)).map(({number,name,startDate,endDate})=>({number,name,startDate:startDate?.slice(0,10) ?? null,endDate:endDate?.slice(0,10) ?? null}))} : {})},
         ...(original ? { revisesRequestId: original.id } : {}),
+        ...(!original&&workspaceVersion!==null?{draftVersion:workspaceVersion}:{}),
         summary: 'Create project ' + name.trim(),
         values: {
           priority:draft.priority, status:draft.status, name: name.trim(), ...(draft.country.trim() ? {country:draft.country.trim()} : {}), client: client.trim(),
@@ -334,6 +372,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   return (
   <main className="create-page operational-page setup-studio">
     <header className="page-top operational-heading"><div><h1>Create a project</h1></div><a className="pmo-control quiet" href={link("/projects")}>Back to projects</a></header>
+    {!revise&&!success&&liveMode&&draftKey&&<details className="studio-sheet"><summary>Workspace draft</summary><div className="work-actions"><ActionButton disabled={busy||workspaceBusy} onClick={()=>void workspaceDraft('save')}>Save to workspace</ActionButton><ActionButton disabled={busy||workspaceBusy} onClick={()=>void workspaceDraft('load')}>Load saved draft</ActionButton><ActionButton disabled={busy||workspaceBusy} onClick={()=>void workspaceDraft('clear')}>Clear saved draft</ActionButton></div><p role="status">{workspaceNotice||'Keep a private draft that can be resumed on another device. This does not submit a project.'}</p></details>}
     {revisionLoading && <p role="status">Loading the returned charter…</p>}
     {original && <p className="notice">Revising a returned request. {original.comment && <strong>Checker: {original.comment}</strong>}</p>}
     <div className={success ? undefined : "project-setup-layout"}>
@@ -548,8 +587,8 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
           {step>0 && <ActionButton disabled={busy} onClick={()=>{setStep(step-1);setError(null);}}>Back</ActionButton>}
         </div>
         <div className="charter-actions-end">
-          {draftSaved && <ActionButton onClick={discardDraft} disabled={busy}>Discard draft</ActionButton>}
-          <ActionButton variant="primary" type="submit" disabled={busy || !liveMode || revisionLoading || Boolean(revise && !original) || (step===1 && agile && (!draft.planningApproach || chooseApproach))}>
+          {draftSaved && <ActionButton onClick={discardDraft} disabled={busy||workspaceBusy}>Discard draft</ActionButton>}
+          <ActionButton variant="primary" type="submit" disabled={busy || workspaceBusy || !liveMode || revisionLoading || Boolean(revise && !original) || (step===1 && agile && (!draft.planningApproach || chooseApproach))}>
             {busy?'Submitting…':step===2?'Submit project for approval':'Next'}</ActionButton>
         </div>
       </div>
