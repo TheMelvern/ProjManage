@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import {createHmac,createHash,randomUUID} from 'node:crypto';
+import {createRequire} from 'node:module';
+import {PrismaClient} from '@prisma/client';
+import bcrypt from 'bcryptjs';
+const require=createRequire(import.meta.url);
+const {ThrottleService}=require('../dist/throttle.service.js');
+const {validateRuntimeConfig}=require('../dist/runtime-config.js');
+assert.equal(process.env.NODE_ENV,'test');
+assert.equal(new URL(process.env.DATABASE_URL).pathname,'/pmo_test','Security fixtures require isolated CI PostgreSQL');
+assert.match(process.env.MFA_ENCRYPTION_KEY||'',/^[a-f0-9]{64}$/);
+const db=new PrismaClient(),base='http://127.0.0.1:'+(process.env.API_PORT||'3000')+'/api';
+const password='security-fixture-password-123',email='mfa-'+randomUUID()+'@pmo.test';
+const hash=s=>createHash('sha256').update(s).digest('hex');
+async function req(path,token,method='GET',body,status){
+  const r=await fetch(base+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+  if(status!==undefined)assert.equal(r.status,status,method+' '+path+' status');
+  return {status:r.status,data:(await r.json()).data,headers:r.headers};
+}
+function totp(secret,step=Math.floor(Date.now()/30000)){
+  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits=0,value=0;const bytes=[];
+  for(const c of secret){value=(value<<5)|alphabet.indexOf(c);bits+=5;if(bits>=8){bytes.push((value>>>(bits-8))&255);bits-=8}}
+  const counter=Buffer.alloc(8);counter.writeBigUInt64BE(BigInt(step));
+  const h=createHmac('sha1',Buffer.from(bytes)).update(counter).digest(),offset=h.at(-1)&15;
+  return String((h.readUInt32BE(offset)&0x7fffffff)%1000000).padStart(6,'0');
+}
+const login=()=>req('/auth/login',null,'POST',{email,password},201);
+async function challenge(){
+  const result=(await login()).data;
+  assert.equal(result.requiresMfa,true);assert.equal(result.accessToken,undefined);
+  assert.match(result.challengeToken,/^[a-f0-9]{64}$/);
+  return result.challengeToken;
+}
+const complete=(token,code,status)=>req('/auth/mfa/complete',null,'POST',{challengeToken:token,code},status);
+try{
+  // Isolate new HTTP scenarios from previous suites' synthetic loopback counters.
+  await db.rateLimitBucket.deleteMany();
+  const key='security-rate-'+randomUUID(),instances=[new ThrottleService(db),new ThrottleService(db)];
+  const attempts=await Promise.allSettled(Array.from({length:12},(_,i)=>instances[i%2].limit(key,5,60_000)));
+  assert.equal(attempts.filter(x=>x.status==='fulfilled').length,5);
+  for(const failed of attempts.filter(x=>x.status==='rejected'))assert.equal(failed.reason.getStatus(),429);
+  const keyHash=createHmac('sha256',process.env.JWT_SECRET).update('pmo-rate-limit:'+key).digest('hex');
+  assert.equal((await db.rateLimitBucket.findUnique({where:{keyHash}})).count,6);
+  await db.rateLimitBucket.update({where:{keyHash},data:{expiresAt:new Date(Date.now()-1000)}});
+  await instances[1].limit(key,5,60_000);
+  assert.equal((await db.rateLimitBucket.findUnique({where:{keyHash}})).count,1);
+  console.log('PASS persisted atomic rate limiting across two independent service instances');
+  const health=await req('/health/ready',null,'GET',undefined,200);
+  assert.equal(health.headers.get('cache-control'),'no-store');
+  assert.equal(health.headers.get('x-content-type-options'),'nosniff');
+  assert.equal(health.headers.get('x-frame-options'),'DENY');
+  assert.equal(health.headers.get('x-powered-by'),null);
+  const env={DATABASE_URL:'postgresql://fixture/isolated',JWT_SECRET:'a'.repeat(48),NODE_ENV:'production',FRONTEND_ORIGIN:'https://portal.example.invalid',RESEND_API_KEY:'fixture',MAIL_FROM:'fixture@example.invalid'};
+  assert.doesNotThrow(()=>validateRuntimeConfig(env));
+  assert.throws(()=>validateRuntimeConfig({...env,FRONTEND_ORIGIN:'http://example.invalid'}));
+  assert.throws(()=>validateRuntimeConfig({...env,JWT_SECRET:'replace_with_a_random_secret_at_least_32_characters_long'}));
+  assert.throws(()=>validateRuntimeConfig({...env,MFA_ENCRYPTION_KEY:'invalid'}));
+  console.log('PASS readiness, safe response headers and production configuration rejection');
+  const org=await db.organization.create({data:{name:'Security test '+randomUUID()}});
+  const user=await db.user.create({data:{name:'Authenticator fixture',email,passwordHash:await bcrypt.hash(password,12),emailVerifiedAt:new Date()}});
+  await db.membership.create({data:{organizationId:org.id,userId:user.id,role:'MEMBER'}});
+  const old=(await login()).data.accessToken;
+  const initial=(await req('/auth/mfa/status',old,'GET',undefined,200)).data;
+  assert.equal(initial.available,true);assert.equal(initial.enabled,false);
+  await req('/auth/mfa/enroll',old,'POST',{password:'incorrect'},400);
+  const enrollment=(await req('/auth/mfa/enroll',old,'POST',{password},201)).data;
+  assert.match(enrollment.secret,/^[A-Z2-7]{32}$/);
+  const pending=await db.user.findUnique({where:{id:user.id}});
+  assert.ok(pending.mfaPendingCiphertext.startsWith('v1.'));
+  assert.ok(!pending.mfaPendingCiphertext.includes(enrollment.secret));
+  const step=Math.floor(Date.now()/30000);
+  const valid=totp(enrollment.secret,step),nearby=new Set([-1,0,1].map(n=>totp(enrollment.secret,step+n)));
+  let invalid='000000';while(nearby.has(invalid))invalid=String(Number(invalid)+1).padStart(6,'0');
+  await req('/auth/mfa/confirm',old,'POST',{code:invalid},400);
+  const enabled=(await req('/auth/mfa/confirm',old,'POST',{code:valid},201)).data;
+  assert.equal(enabled.recoveryCodes.length,8);assert.equal(new Set(enabled.recoveryCodes).size,8);
+  const saved=await db.user.findUnique({where:{id:user.id}});
+  assert.equal(saved.mfaPendingCiphertext,null);assert.equal(saved.mfaLastStep,step);
+  assert.equal(saved.sessionVersion,pending.sessionVersion+1);
+  const stored=await db.mfaRecoveryCode.findMany({where:{userId:user.id}});
+  assert.deepEqual(new Set(stored.map(r=>r.codeHash)),new Set(enabled.recoveryCodes.map(hash)));
+  await req('/profile',old,'GET',undefined,401);
+  console.log('PASS encrypted enrollment, one-time recovery storage and session revocation');
+  const first=await challenge();
+  assert.equal((await db.user.findUnique({where:{id:user.id}})).lastLoginAt.getTime(),saved.lastLoginAt.getTime());
+  assert.ok((await db.mfaChallenge.findUnique({where:{tokenHash:hash(first)}})).sessionVersion===saved.sessionVersion);
+  await complete(first,valid,401);
+  const parallel=await Promise.all([complete(first,enabled.recoveryCodes[0]),complete(first,enabled.recoveryCodes[0])]);
+  assert.deepEqual(parallel.map(x=>x.status).sort((a,b)=>a-b),[201,401]);
+  await complete(first,enabled.recoveryCodes[1],401);
+  assert.equal(await db.mfaRecoveryCode.count({where:{userId:user.id,consumedAt:{not:null}}}),1);
+  const second=await challenge();
+  await complete(second,enabled.recoveryCodes[0],401);
+  const active=(await complete(second,enabled.recoveryCodes[1],201)).data.accessToken;
+  await req('/profile',active,'GET',undefined,200);
+  console.log('PASS second-factor requirement, TOTP replay protection and concurrent recovery-code single use');
+  const locked=await challenge();
+  for(let i=0;i<5;i++)await complete(locked,'0'.repeat(20),401);
+  assert.equal((await db.mfaChallenge.findUnique({where:{tokenHash:hash(locked)}})).attempts,5);
+  await complete(locked,enabled.recoveryCodes[2],401);
+  const expired=await challenge();
+  await db.mfaChallenge.update({where:{tokenHash:hash(expired)},data:{expiresAt:new Date(Date.now()-1000)}});
+  await complete(expired,enabled.recoveryCodes[2],401);
+  const revoked=await challenge();
+  await req('/auth/logout',active,'POST',{},201);
+  await complete(revoked,enabled.recoveryCodes[2],401);
+  const fresh=await challenge(),session=(await complete(fresh,enabled.recoveryCodes[2],201)).data.accessToken;
+  await req('/auth/mfa/disable',session,'POST',{password:'wrong',code:enabled.recoveryCodes[3]},400);
+  await req('/auth/mfa/disable',session,'POST',{password,code:enabled.recoveryCodes[3]},201);
+  await req('/profile',session,'GET',undefined,401);
+  assert.ok((await login()).data.accessToken);
+  assert.equal((await db.user.findUnique({where:{id:user.id}})).mfaCiphertext,null);
+  assert.equal(await db.mfaRecoveryCode.count({where:{userId:user.id}}),0);
+  assert.equal(await db.mfaChallenge.count({where:{userId:user.id}}),0);
+  assert.equal(await db.auditEvent.count({where:{organizationId:org.id,actorId:user.id,action:{in:['MFA_ENABLED','MFA_DISABLED']}}}),2);
+  console.log('PASS challenge attempt limit, expiry, revoked-session binding, disable and audit trail');
+}finally{await db.$disconnect();}
