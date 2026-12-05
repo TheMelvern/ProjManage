@@ -4,6 +4,7 @@ import { TaskStatus } from '@prisma/client';
 import { PrismaService } from './prisma.service';
 import { ProjectsService } from './projects.service';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
+import { requireReadAccess } from './read-access';
 import { NotFoundException } from '@nestjs/common';
 
 class CreateTaskDto {
@@ -27,6 +28,7 @@ export class TasksController {
 
   @Get()
   async list(@Req() req: AuthenticatedRequest, @Param('projectId') projectId: string) {
+    requireReadAccess(req, 'projects.view');
     await this.projects.findOne(req.principal.organizationId, projectId);
     return { success: true, data: await this.prisma.task.findMany({ where: { projectId }, orderBy: { createdAt: 'asc' } }) };
   }

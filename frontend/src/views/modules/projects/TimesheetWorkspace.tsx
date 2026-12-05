@@ -73,7 +73,7 @@ export function TimesheetWorkspace({ requestedProject, create, onProjectChange, 
     const { signal } = controller;
     setProjectsLoading(true);
     setError('');
-    void api.get<{ data: Project[] }>('/projects', { signal }).then(({ data }) => {
+    void api.get<{ data: Project[] }>('/projects/options', { signal }).then(({ data }) => {
       if (signal.aborted) return;
       setProjects(data.data);
       setProjectId(data.data.find(project => project.id === requestedProject)?.id ?? data.data[0]?.id ?? '');

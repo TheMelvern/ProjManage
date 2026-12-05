@@ -12,6 +12,12 @@ export class ProjectsService {
     return { success:true, data:rows.map(row=>({...row.user, department:row.department, status:row.status})) };
   }
 
+  async options(organizationId: string) {
+    return { success: true, data: await this.prisma.project.findMany({
+      where: { organizationId }, select: { id: true, name: true }, orderBy: { name: 'asc' }
+    }) };
+  }
+
   async list(organizationId: string) {
     const projects = await this.prisma.project.findMany({
       where: { organizationId },

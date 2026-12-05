@@ -16,7 +16,7 @@ const copy = {
 export type DetailArea = keyof typeof copy;
 const tabs = ['risks', 'issues', 'decisions', 'actions'] as const;
 type RaidTab = typeof tabs[number];
-interface Project { id: string; name: string; client?: string; description?: string; status: string; health: string }
+interface Project { id: string; name: string; client?: string; description?: string; status?: string; health?: string }
 interface Task { id: string; title: string; dueDate?: string; status: string }
 interface RaidItem { id: string; title: string; status?: string; severity?: string; ownerName?: string; mitigation?: string; resolution?: string }
 type Register = Partial<Record<RaidTab, RaidItem[]>>;
@@ -73,14 +73,14 @@ export function DetailWorkspace({ area, requestedProject, link }: {
     const { signal } = controller;
     setLoadingProjects(true);
     setError('');
-    void api.get<{ data: Project[] }>('/projects', { signal }).then(({ data }) => {
+    void api.get<{ data: Project[] }>(area === 'projects' ? '/projects' : '/projects/options', { signal }).then(({ data }) => {
       if (signal.aborted) return;
       setProjects(data.data);
       setProjectId(data.data.find(item => item.id === requestedProject)?.id ?? data.data[0]?.id ?? '');
     }).catch(failure => { if (!signal.aborted) setError(describe(failure)); })
       .finally(() => { if (!signal.aborted) setLoadingProjects(false); });
     return () => controller.abort();
-  }, [requestedProject]);
+  }, [requestedProject, area]);
 
   useEffect(() => {
     setProject(null);
@@ -100,11 +100,11 @@ export function DetailWorkspace({ area, requestedProject, link }: {
     setError('');
     async function load() {
       try {
-        const response = await api.get<{ data: Project }>(projectPath, { signal });
-        if (signal.aborted) return;
-        const record = response.data.data;
+        // Other modules need only the scoped project option, not the full task register.
+        const record = area === 'projects' ? (await api.get<{ data: Project }>(projectPath, { signal })).data.data : projects.find(item => item.id === projectId);
+        if (signal.aborted || !record) return;
         setProject(record);
-        setProjectDraft({ name: record.name, client: record.client || '', description: record.description || '', status: record.status, health: record.health });
+        if (area === 'projects') setProjectDraft({ name: record.name, client: record.client || '', description: record.description || '', status: record.status || 'PLANNING', health: record.health || 'GREEN' });
         if (area === 'projects') {
           const { data } = await api.get<{ data: Task[] }>(projectPath + '/tasks', { signal });
           if (!signal.aborted) setTasks(data.data);
@@ -126,7 +126,7 @@ export function DetailWorkspace({ area, requestedProject, link }: {
     }
     void load();
     return () => controller.abort();
-  }, [projectId, area]);
+  }, [projectId, area, projects]);
 
   function updateProject(key: keyof typeof blankProject, value: string) {
     setProjectDraft(current => ({ ...current, [key]: value }));

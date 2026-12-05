@@ -358,12 +358,14 @@ export class ReviewsController {
           }
           const status = payload.status as ProjectStatus | undefined;
           const health = payload.health as HealthStatus | undefined;
-          await tx.project.update({ where: { id: project.id }, data: { status, health,
+          // Conditional update is atomic even when two independent reviews race.
+          const changed = await tx.project.updateMany({ where: { id: project.id, organizationId: review.organizationId, updatedAt: project.updatedAt, status: project.status, health: project.health }, data: { status, health,
             name: typeof payload.name === 'string' ? payload.name : undefined,
             client: typeof payload.client === 'string' ? payload.client : undefined,
             description: typeof payload.description === 'string' ? payload.description : undefined,
             planningApproach: payload.planningApproach === undefined ? undefined : projectPlanningApproach(project.deliveryMethod,payload.planningApproach)
           } });
+          if (changed.count !== 1) throw new ConflictException('The source project changed. A new approval must be submitted');
         } else if (review.kind === 'MEMBERSHIP_UPDATE') {
           if (req.principal.role !== 'ADMIN') {
             throw new ForbiddenException('Administrator checker required for role changes');

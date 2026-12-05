@@ -22,6 +22,7 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - run: npm run typecheck
       - run: npm run build
 
   dependency-audit:
@@ -39,6 +40,11 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Fail on high severity production dependency vulnerabilities
         run: npm audit --omit=dev --audit-level=high
+      - name: Fail on high severity backend production dependency vulnerabilities
+        working-directory: backend
+        run: |
+          npm ci --ignore-scripts
+          npm audit --omit=dev --audit-level=high
 
   backend-smoke:
     runs-on: ubuntu-latest
@@ -76,7 +82,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - run: npm run db:generate
       - name: Apply committed PostgreSQL migrations
         run: npm run db:deploy
@@ -129,7 +135,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install backend
         working-directory: backend
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Prepare PostgreSQL
         working-directory: backend
         run: |

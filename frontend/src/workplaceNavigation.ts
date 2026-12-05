@@ -61,6 +61,14 @@ const viewPermissions: Record<string, string> = {
 export function canViewWorkflow(path: string, permissions?: string[]) {
   const owner = path.match(/^(\/admin\/(?:users|parameters|audit)|\/people\/setup)\/approvals(?:\/|$)/)?.[1];
   if (owner) return Boolean(permissions?.includes('adminreviews.view') && permissions.includes(viewPermissions[owner]));
+  // Personal and checker approval routes remain accessible through their independently filtered API.
+  for (const [root, permission] of [['/projects','projects.view'], ['/raid','raid.view'], ['/reports','reports.view']]) {
+    if (path === root || path.startsWith(root + '/')) {
+      if (path === root + '/approvals' || path.startsWith(root + '/approvals/')) return true;
+      if (path === '/projects/new') return Boolean(permissions?.includes('projects.create'));
+      return Boolean(permissions?.includes(permission));
+    }
+  }
   const key = viewPermissions[path.startsWith('/admin/approvals/') ? '/admin/approvals' : path];
   return !key || Boolean(permissions?.includes(key));
 }

@@ -2,6 +2,7 @@ import { Controller, Get, Param, Req, UseGuards } from '@nestjs/common';
 import { PrismaService } from './prisma.service';
 import { ProjectsService } from './projects.service';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
+import { requireReadAccess } from './read-access';
 
 @Controller('reports')
 @UseGuards(AuthGuard)
@@ -10,6 +11,7 @@ export class ReportsController {
 
   @Get('published')
   async published(@Req() req: AuthenticatedRequest) {
+    requireReadAccess(req, 'reports.view');
     const released = await this.prisma.reviewRequest.findMany({
       where: { organizationId: req.principal.organizationId, kind: 'REPORT_PUBLISH', status: 'APPROVED' },
       orderBy: { reviewedAt: 'desc' }, take: 30
@@ -24,6 +26,7 @@ export class ReportsController {
 
   @Get('portfolio')
   async portfolio(@Req() req: AuthenticatedRequest) {
+    requireReadAccess(req, 'portfolio.view', 'reports.view');
     const projects = await this.prisma.project.findMany({
       where: { organizationId: req.principal.organizationId },
       include: { tasks: true, risks: true, issues: true, actions: true }, orderBy: { name: 'asc' }
@@ -78,6 +81,7 @@ export class ReportsController {
 
   @Get('projects/:id')
   async project(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    requireReadAccess(req, 'reports.view');
     const result = await this.projects.findOne(req.principal.organizationId, id);
     const p = result.data;
     const now = new Date();

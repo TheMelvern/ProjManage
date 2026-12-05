@@ -15,7 +15,7 @@ export async function validateSprint(db:Database, project:Project, kind:string, 
   if (kind==='SPRINT_CREATE' || kind==='SPRINT_EDIT') {
     if (typeof values.name!=='string' || values.name.trim().length<2) throw new BadRequestException('Enter a sprint name');
     const dates = [values.startDate,values.dueDate].filter(v=>v!=null);
-    if (dates.some(v=>typeof v!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(v) || new Date(v).toISOString().slice(0,10)!==v) ||
+    if (dates.some(v=>typeof v!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(v) || !Number.isFinite(Date.parse(v)) || new Date(v).toISOString().slice(0,10)!==v) ||
       (values.startDate && values.dueDate && String(values.startDate)>String(values.dueDate)))
       throw new BadRequestException('Check the sprint dates');
     if (kind==='SPRINT_CREATE') return;
