@@ -18,7 +18,9 @@ const settings = [
 {key:'claimCurrency',name:'Expense claim currency (MYR, SGD, USD, EUR, GBP, AUD)'},
 {key:'claimMaximum',name:'Maximum amount per claim (0 for no limit)'},
 {key:'riskEscalationThreshold',name:'Risk escalation severity'},
-{key:'sessionTimeoutMinutes',name:'Session idle timeout (minutes)'}
+{key:'sessionTimeoutMinutes',name:'Session idle timeout (minutes)'},
+ {key:'weeklyCapacityHours',name:'Standard weekly team capacity (hours)'},
+ {key:'deliveryApprovalSlaDays',name:'Delivery approval SLA (days)'}
 ];
 
 interface ApprovedParameter { key: string; value: unknown }
