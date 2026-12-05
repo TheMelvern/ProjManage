@@ -51,10 +51,11 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm audit --omit=dev --audit-level=high
-      - name: Inspect full development dependency risk and compatible remediation
-        working-directory: .
-        run: |
-          node scripts/dependency-diagnostics.mjs
+      - name: Fail on all frontend development and production advisories
+        run: npm audit --audit-level=low
+      - name: Fail on all backend development and production advisories
+        working-directory: backend
+        run: npm audit --audit-level=low
 
 
   backend-smoke:
@@ -102,6 +103,7 @@ jobs:
         run: |
           rm -rf node_modules/.prisma/client
           npm run build
+          node --test test/unit
       - name: Verify authenticated organization-scoped API
         run: |
           node dist/main.js > /tmp/pmo-api.log 2>&1 &
@@ -172,9 +174,7 @@ jobs:
         working-directory: frontend
         run: |
           npm ci
-          npm install --no-save --no-audit --no-fund playwright
           npx playwright install --with-deps chromium ${{ matrix.browser }}
-          npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund axe-core@4.10.3
       - name: Launch frontend
         working-directory: frontend
         run: |
@@ -270,7 +270,6 @@ jobs:
         working-directory: frontend
         run: |
           npm ci
-          npm install --no-save --no-audit --no-fund playwright
           npx playwright install --with-deps chromium
       - name: Locate passing visual baseline for exact PR base
         id: visual-base

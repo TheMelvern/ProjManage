@@ -14,3 +14,7 @@ Base: b51214ef754a37ad01153a5983410b2d13f06f0f (PR #52). The exact pre-merge can
 5. Production preparation: enforce build, audit and restore evidence; document secrets, external email, hosting, monitoring, backups, recovery and rollout. Do not deploy to an unspecified environment or alter live data.
 
 Development dependencies need an exact audit report before compatible lockfile remediation. No broad force-upgrades. All phases require evidence; a static review alone does not establish production readiness.
+
+## Development dependency remediation
+
+Registry audit run 47502408709 identified 2 frontend and 21 backend advisory instances. Explicit Vite 8.4.1 upgrade, pinned axe-core, removal of unused Jest and Nest CLI tooling, and compatible npm lock resolution yielded zero advisories in both proposed manifests. The lock changes are reconstructed from the exact diagnostic records and committed for real npm ci, TypeScript build, Node native unit tests, API integration and full production-preview browser verification. Full dev+production audit gates now fail on low or higher advisory severity. No npm audit fix --force or unpinned test runtime installation. Node 22 remains the tested CI runtime; Vite 8 requires a sufficiently recent Node 22 release.
