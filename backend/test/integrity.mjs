@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {PrismaClient,Prisma} from '@prisma/client';
-import {hash} from 'bcryptjs';
+import bcryptjs from 'bcryptjs';
+const {hash}=bcryptjs;
 assert.equal(process.env.NODE_ENV,'test','Only run in the disposable test environment');
 const db=new PrismaClient();
 const base='http://127.0.0.1:'+(process.env.API_PORT||'3000')+'/api';
