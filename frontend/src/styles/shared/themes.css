@@ -126,3 +126,21 @@
     --pmo-violet:#bfaee6;--pmo-on-violet:#101115;
   }
 }
+
+:root {
+  --pmo-control-border:#777780;
+  --pmo-danger-ink:#a72d40;--pmo-success-ink:#106345;
+  --pmo-warning-ink:#81490d;--pmo-info-ink:#244b8f;
+}
+:root[data-theme=dark] {
+  --pmo-control-border:#858b99;
+  --pmo-danger-ink:var(--pmo-danger);--pmo-success-ink:var(--pmo-success);
+  --pmo-warning-ink:var(--pmo-warning);--pmo-info-ink:var(--pmo-info);
+}
+@media(prefers-color-scheme:dark) {
+  :root[data-theme=system] {
+    --pmo-control-border:#858b99;
+    --pmo-danger-ink:var(--pmo-danger);--pmo-success-ink:var(--pmo-success);
+    --pmo-warning-ink:var(--pmo-warning);--pmo-info-ink:var(--pmo-info);
+  }
+}

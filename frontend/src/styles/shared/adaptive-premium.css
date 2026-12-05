@@ -124,10 +124,10 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text);transition:bac
   background:var(--pmo-surface);
   color:var(--pmo-text);
 }
-.app-shell .app-content :is(.item-form,.board-column,.phase,.information>div,.date-footer,.timeline-track,.calendar-grid button:hover:not(:disabled)){
+.app-shell .app-content :is(.item-form,.board-column,.phase,.information>div,.date-footer,.timeline-track){
   background:var(--pmo-surface-alt);
 }
-.app-shell .app-content :is(.item-form,.task-dialog,.board-column,.work-row,.board-card,.information>div,.date-popover,.calendar-heading button){
+.app-shell .app-content :is(.item-form,.task-dialog,.board-column,.work-row,.board-card,.information>div){
   border-radius:14px;
 }
 .app-shell .app-content :is(.project-pill,.type,.column-head span,.section-number){
@@ -140,8 +140,7 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text);transition:bac
 .app-shell .app-content .hub-tabs button.active{border-bottom-color:var(--pmo-accent)}
 .app-shell .app-content .timeline-bar:not(.blocked):not(.done){background:var(--pmo-accent)}
 .app-shell .app-content .task-dialog .primary{color:var(--pmo-on-accent)}
-.app-shell .app-content .calendar-grid button{color:var(--pmo-text)}
-.app-shell .app-content .calendar-grid button.selected{background:var(--pmo-accent);color:var(--pmo-on-accent)}
+
 .app-shell .app-content :is(.task-dialog .icon-close,.task-dialog .secondary){color:var(--pmo-text)}
 .app-shell .app-content .work-row small,.app-shell .app-content .board-card p{color:var(--pmo-muted)}
 .app-shell .app-content :is(.work-row,.board-card,.task-dialog) :is(input,textarea){background:var(--pmo-input);border-color:var(--pmo-border);color:var(--pmo-text)}
@@ -203,9 +202,7 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text);transition:bac
 .app-shell .app-content :is(.tabs button.active,.method-card.picked){
  background:var(--pmo-accent-soft)!important;
 }
-.app-shell .app-content :is(input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible){
- outline:3px solid var(--pmo-accent)!important;outline-offset:3px;
-}
+
 .app-shell .app-content :is(input[type=checkbox],input[type=radio]){accent-color:var(--pmo-accent)}
 .app-shell .app-content :is(.smart-trigger,.date-trigger,textarea,input:not([type=checkbox]):not([type=radio])){
  border-color:var(--pmo-border);background:var(--pmo-input);color:var(--pmo-text);
@@ -244,6 +241,6 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text);transition:bac
 .pmo-control{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-block-size:var(--pmo-control-size);padding:8px 14px;border:1px solid var(--pmo-border);border-radius:10px;background:var(--pmo-surface-alt);color:var(--pmo-text);font-size:14px;font-weight:600;text-decoration:none}
 .pmo-control.primary{background:var(--pmo-accent);color:var(--pmo-on-accent);border-color:transparent}
 .pmo-control:hover:not(:disabled){box-shadow:0 0 0 1px var(--pmo-accent)}
-.pmo-control:focus-visible,.snapshot-scroll:focus-visible{outline:2px solid var(--pmo-accent);outline-offset:2px}
+
 .pmo-control:disabled{background:var(--pmo-surface-alt);color:var(--pmo-muted);opacity:1;cursor:not-allowed}
 .pmo-status{display:inline-flex;border-radius:999px;padding:4px 10px;color:var(--pmo-text);background:var(--pmo-surface-alt);border:1px solid var(--pmo-border);font-size:12px;font-weight:600}

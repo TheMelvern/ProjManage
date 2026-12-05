@@ -50,6 +50,7 @@ The canonical effective values for explicit light and dark appearance modes are:
 | Secondary text | --pmo-muted | #56565E | #A6A8B2 |
 | Field labels | --pmo-field-label | #31445F | #B6C2D2 |
 | Hairline border | --pmo-border | #DEDEE3 | #353740 |
+| Actionable control border | --pmo-control-border | #777780 | #858B99 |
 
 Use surface and border separation rather than decorative gradients or excessive shadows. The subtle border token is for structural separation; an actionable boundary, focus indicator or meaningful chart element MUST have sufficient contrast against its actual adjacent surface. Where an ordinary field border is too faint, use a dedicated accessible control-border token rather than darkening all panel dividers.
 

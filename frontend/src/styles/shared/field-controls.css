@@ -13,7 +13,7 @@
 #app :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit],[type=reset],[type=hidden]),select,textarea,.smart-trigger,.date-trigger):not(:where([data-field-focus] *, .workspace-search *, .search-field-shell *, .input-wrap *, .schedule-utilities > select)) {
   box-sizing:border-box;
   min-inline-size:0;
-  border:1px solid var(--pmo-border);
+  border:1px solid var(--pmo-control-border);
   border-radius:var(--pmo-radius-control);
   padding:var(--pmo-field-padding);
   background:var(--pmo-input);
@@ -29,9 +29,9 @@
   min-block-size:var(--pmo-field-height);
 }
 #app :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit],[type=reset],[type=hidden]),select,textarea,.smart-trigger,.date-trigger):not(:where([data-field-focus] *, .workspace-search *, .search-field-shell *, .input-wrap *)):not(:disabled):hover {
-  border-color:var(--pmo-hover-border);
+  border-color:var(--pmo-text);
 }
-#app :is(.smart-trigger,.date-trigger):not(:disabled)[aria-expanded=true] {
+#app :is(.smart-trigger,.date-trigger):not(:disabled)[aria-expanded=true]:not([aria-invalid=true]) {
   border-color:var(--pmo-accent);
   background:var(--pmo-selection-fill);
 }
@@ -39,14 +39,14 @@
   box-sizing:border-box;
   border-radius:var(--pmo-radius-control);
   background:var(--pmo-input);
-  border:1px solid var(--pmo-border);
+  border:1px solid var(--pmo-control-border);
   transition:border-color var(--pmo-control-motion),background-color var(--pmo-control-motion);
 }
 #app :is(.workspace-search,.search-field-shell,.input-wrap) {
   min-block-size:var(--pmo-field-height);
 }
 #app :is([data-field-focus]:not(button),.workspace-search,.search-field-shell,.input-wrap):has(> :is(input,textarea,select):not(:disabled)):hover {
-  border-color:var(--pmo-hover-border);
+  border-color:var(--pmo-text);
 }
 #app :is([data-field-focus]:not(button),.workspace-search,.search-field-shell,.input-wrap) > :is(input,textarea,select) {
   border:0;
@@ -107,7 +107,7 @@
 }
 #app .planning-approach-option input:focus-visible {outline:none;box-shadow:none;}
 #app .planning-approach-option:has(input:disabled) {cursor:not-allowed;opacity:.65;}
-#app .pmo-field-error {display:block;margin:0;color:var(--pmo-danger);font-size:var(--pmo-type-caption);font-weight:var(--pmo-weight-semibold);line-height:var(--pmo-line-body);}
+#app .pmo-field-error {display:block;margin:0;color:var(--pmo-danger-ink);font-size:var(--pmo-type-caption);font-weight:var(--pmo-weight-semibold);line-height:var(--pmo-line-body);}
 @media(max-width:600px) {
   #app :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit],[type=reset],[type=hidden]),select,textarea,.smart-trigger,.date-trigger) {
     font-size:16px !important;

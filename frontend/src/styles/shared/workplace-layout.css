@@ -95,7 +95,7 @@
   font-size: 13px;
   overflow-wrap: anywhere;
 }
-.workspace-search-results a:is(:hover, :focus-visible) { background: var(--pmo-accent-soft); }
+.workspace-search-results a:hover { background: var(--pmo-hover-fill); }
 .workspace-search-results a .pmo-icon { font-size: 18px; }
 .workspace-search-results small, .search-note { color: var(--pmo-muted); font-size: 12px; }
 .search-note { margin: 8px; }
@@ -307,7 +307,7 @@
   .app-sidebar .workspace-search {
     margin: 0 10px 8px; padding: 0 8px; flex: none; min-height: 34px; border: 1px solid transparent; background: transparent;
   }
-  .app-sidebar .workspace-search:focus-within { background: var(--pmo-surface); border-color: var(--pmo-border); }
+  .app-sidebar .workspace-search:has(> input:focus) { background: var(--pmo-surface); border-color: var(--pmo-border); }
   .app-sidebar .workspace-search input { min-width: 0; width: 100%; font: inherit; font-size: 13px; color: var(--pmo-text); border: 0; background: transparent; }
   .app-sidebar .workspace-search input:focus-visible { outline: none !important; }
   .app-sidebar .workspace-search-results { width: min(340px,80vw); }
@@ -410,11 +410,7 @@
 }
 
 /* A single accent ring distinguishes keyboard focus from the selected state. */
-.app-shell :is(a,button,input,select,textarea,summary,[tabindex="0"]):focus-visible,
-.app-shell .app-content :is(a,button,input,select,textarea,summary,[tabindex="0"]):focus-visible {
-  outline:2px solid var(--pmo-accent-ink) !important;
-  outline-offset:2px;
-}
+
 .app-shell .app-content .module-tabs-track a:focus-visible,
 .app-shell .sidebar-panel a:focus-visible,
 .app-shell .app-content .portfolio-filter:focus-visible { outline-offset:-2px; }
@@ -498,7 +494,7 @@
 .app-shell .app-sidebar .workspace-search {
   background: var(--pmo-input); border: 1px solid var(--pmo-border); color: var(--pmo-muted);
 }
-.app-shell .app-sidebar .workspace-search:focus-within { border-color: var(--pmo-accent-ink); }
+.app-shell .app-sidebar .workspace-search:has(> input:focus) { border-color: var(--pmo-accent-ink); }
 .app-shell .app-sidebar .workspace-search input { background: transparent; color: var(--pmo-text); }
 .app-shell .app-sidebar .workspace-search input::placeholder { color: var(--pmo-muted); }
 .app-shell .app-sidebar .workspace-search kbd { background: var(--pmo-surface-alt); color: var(--pmo-muted); }
@@ -691,7 +687,7 @@
     border: 1px solid var(--pmo-border);
     background: var(--pmo-surface);
   }
-  .app-sidebar .workspace-search:focus-within {
+  .app-sidebar .workspace-search:has(> input:focus) {
     border-color: var(--pmo-accent);
     background: var(--pmo-surface);
   }
