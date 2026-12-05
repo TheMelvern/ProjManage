@@ -43,10 +43,10 @@ try {
     weight:Number(getComputedStyle(el).fontWeight)
   }));
   assert.ok(loginType.family.includes('Inter'),'Authentication header must use Figma Inter typography');
-  assert.equal(loginType.size,'25px','Authentication headings must use current display scale');
+  assert.equal(loginType.size,'26px','Authentication headings must use current display scale');
   assert.ok(loginType.weight>=400,'Authentication heading must remain legible');
   const loginInput=await page.locator('#login-email').evaluate(el=>getComputedStyle(el).fontSize);
-  assert.equal(loginInput,'13px','Authentication input typography must match design system');
+  assert.equal(loginInput,'14px','Authentication input typography must match design system');
 
   await page.getByRole('link',{name:'Forgot password?'}).click();
   await page.getByRole('heading',{name:'Reset your password'}).waitFor();
@@ -59,7 +59,7 @@ try {
   const signupSize=await page.getByRole('heading',{name:'Create your account'}).evaluate(el=>getComputedStyle(el).fontSize);
   assert.ok(Number.parseFloat(signupSize)>=24 && Number.parseFloat(signupSize)<=38,'Signup heading must use accessible display typography');
   const signupLabel=await page.getByText('Work email address',{exact:false}).first().evaluate(el=>getComputedStyle(el).fontSize);
-  assert.equal(signupLabel,'12px','Signup labels should follow shared typography');
+  assert.equal(signupLabel,'13px','Signup labels should follow shared typography');
   await page.getByRole('link',{name:'Sign in'}).click();
   await page.getByPlaceholder('name@company.com').fill('admin@pmo.test');
   await page.getByPlaceholder('••••••••').fill('local-test-password-12345');
@@ -136,11 +136,11 @@ try {
   assert.equal(await topbar.getByRole('button',{name:'Recent notifications'}).count(),1);
 
   const headingSize=await page.getByRole('heading',{name:'Portfolio Overview'}).evaluate(el=>getComputedStyle(el).fontSize);
-  assert.equal(headingSize,'25px','Portfolio should use the shared page heading size');
+  assert.equal(headingSize,'26px','Portfolio should use the shared page heading size');
   const portfolioH2=await page.getByRole('heading',{name:'Portfolio health'}).evaluate(el=>getComputedStyle(el).fontSize);
-  assert.equal(portfolioH2,'17px','Portfolio should use the shared section heading size');
+  assert.equal(portfolioH2,'18px','Portfolio should use the shared section heading size');
   const tableHeader=await page.locator('thead th').first().evaluate(el=>getComputedStyle(el).fontSize);
-  assert.equal(tableHeader,'11px','Table headings should share type scale');
+  assert.equal(tableHeader,'12px','Table headings should share type scale');
 
   await sidebar.getByRole('link',{name:'Home',exact:true}).click();
   const workplace = page.getByRole('main');
@@ -157,6 +157,28 @@ try {
   assert.equal(await sidebar.getByRole('link',{name:'Home',exact:true}).getAttribute('aria-current'),'page');
   await sidebar.getByRole('link',{name:'Home',exact:true}).locator('svg[data-variant="filled"]').waitFor();
   await sidebar.getByRole('link',{name:'Project Delivery',exact:true}).locator('svg[data-variant="outline"]').waitFor();
+  // All supported appearance palettes must maintain readable normal-text and primary-action contrast.
+  const previousAppearance=await page.locator('html').evaluate(el=>({theme:el.dataset.theme,accent:el.dataset.accent}));
+  const contrast=(a,b)=>{
+    const luminance=hex=>{
+      const s=hex.trim().replace('#','');
+      const expanded=s.length===3?s.split('').map(c=>c+c).join(''):s;
+      return [0,2,4].map(i=>parseInt(expanded.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((sum,c,i)=>sum+c*[.2126,.7152,.0722][i],0);
+    };
+    const l=[luminance(a),luminance(b)].sort((a,b)=>b-a);
+    return (l[0]+.05)/(l[1]+.05);
+  };
+  for (const theme of ['light','dark']) for(const accent of ['blue','graphite','purple','teal','green','rose']) {
+    const colors=await page.locator('html').evaluate((el,value)=>{
+      el.dataset.theme=value.theme;el.dataset.accent=value.accent;
+      const style=getComputedStyle(el);
+      return ['--pmo-accent','--pmo-on-accent','--pmo-text','--pmo-muted','--pmo-surface'].map(key=>style.getPropertyValue(key));
+    },{theme,accent});
+    assert.ok(contrast(colors[0],colors[1])>=4.5,theme+' '+accent+' action contrast');
+    assert.ok(contrast(colors[2],colors[4])>=4.5,theme+' '+accent+' text contrast');
+    assert.ok(contrast(colors[3],colors[4])>=4.5,theme+' '+accent+' muted text contrast');
+  }
+  await page.locator('html').evaluate((el,value)=>{el.dataset.theme=value.theme;el.dataset.accent=value.accent;},previousAppearance);
   await page.screenshot({path:'test-results/desktop-workplace.png',fullPage:true});
   await workplace.getByRole('link',{name:'Open notification inbox'}).click();
   await page.getByRole('heading',{name:'Notification Center'}).waitFor();

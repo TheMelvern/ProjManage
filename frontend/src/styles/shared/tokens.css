@@ -1,0 +1,49 @@
+/* PMO design tokens: a single source for geometry and typography. */
+:root {
+  --pmo-font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --pmo-type-page: 26px;
+  --pmo-type-display: 29px;
+  --pmo-type-metric: 24px;
+  --pmo-type-section: 18px;
+  --pmo-type-subsection: 14px;
+  --pmo-type-body: 14px;
+  --pmo-type-label: 13px;
+  --pmo-type-caption: 12px;
+  --pmo-type-kicker: 11px;
+  --pmo-type-button: 13px;
+  --pmo-weight-normal: 400;
+  --pmo-weight-medium: 500;
+  --pmo-weight-semibold: 600;
+  --pmo-weight-bold: 700;
+  --pmo-weight-extra: 800;
+  --pmo-line-body: 1.5;
+  --pmo-line-heading: 1.22;
+  --pmo-tracking-heading: -0.025em;
+}
+
+:root {
+  --pmo-space-1:4px; --pmo-space-2:8px; --pmo-space-3:12px;
+  --pmo-space-4:16px; --pmo-space-6:24px; --pmo-space-8:32px; --pmo-space-12:48px;
+  --pmo-radius-status:4px; --pmo-radius-control:8px; --pmo-radius-card:12px; --pmo-radius-dialog:16px;
+  --pmo-control-compact:32px; --pmo-control-medium:36px; --pmo-control-size:44px;
+  --pmo-action-radius:var(--pmo-radius-control);
+  --pmo-overlay-shadow:0 24px 70px rgb(15 23 42 / 18%);
+}
+:root {
+  --product-sidebar: 232px;
+  --product-gutter: clamp(20px, 3vw, 40px);
+  --product-radius: var(--pmo-radius-dialog);
+  --product-line: 1.5;
+  --product-panel-space: 24px;
+}
+
+.app-shell {
+  --product-gutter: clamp(16px, 2vw, 32px);
+  --product-radius: var(--pmo-radius-card);
+  --product-panel-space: 16px;
+  --workspace-line: color-mix(in srgb, var(--pmo-text) 12%, var(--pmo-surface));
+}
+
+@media (max-width:600px) {
+  :root { --pmo-type-page:22px; --pmo-type-display:25px; --pmo-type-metric:22px; --product-gutter:16px; --product-panel-space:16px; }
+}

@@ -18,19 +18,19 @@
   box-sizing:border-box;
   padding:26px;
   border:1px solid var(--pmo-border,#dedee3);
-  border-radius:20px;
+  border-radius:var(--pmo-radius-dialog);
   color:var(--pmo-text,#1d1d1f);
   background:var(--pmo-surface,#fff);
-  box-shadow:0 24px 70px rgb(15 23 42 / 18%);
+  box-shadow:var(--pmo-overlay-shadow);
   font-family:var(--pmo-font-body,system-ui);
 }
 .error-prompt-icon {
   display:grid;
   place-items:center;
   align-self:start;
-  width:42px;
-  height:42px;
-  border-radius:12px;
+  width:var(--pmo-control-size);
+  height:var(--pmo-control-size);
+  border-radius:var(--pmo-radius-card);
   color:var(--pmo-danger,#b42318);
   background:color-mix(in srgb,var(--pmo-danger,#b42318) 10%,var(--pmo-surface,#fff));
 }

@@ -3,9 +3,9 @@
 #app :is(.smart-trigger,.date-trigger):not(:disabled)[aria-expanded=true],
 #app :is([data-field-focus],.workspace-search,.search-field-shell,.input-wrap):focus-within {
   border-color: var(--pmo-field-focus-border, var(--pmo-accent));
-  outline: 1px solid var(--pmo-accent) !important;
+  outline: 1px solid var(--pmo-field-focus-border, var(--pmo-accent)) !important;
   outline-offset: 0;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pmo-accent) 8%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pmo-field-focus-border, var(--pmo-accent)) 8%, transparent);
 }
 
 #app :is([data-field-focus],.workspace-search,.search-field-shell,.input-wrap) :is(input,select,textarea):focus {

@@ -496,21 +496,15 @@
 
 /* Sidebar search keeps a visible field boundary in both navigation layouts. */
 .app-shell .app-sidebar .workspace-search {
-  background: #fff; border: 1px solid #d4d4d8; color: #52525b;
+  background: var(--pmo-input); border: 1px solid var(--pmo-border); color: var(--pmo-muted);
 }
 .app-shell .app-sidebar .workspace-search:focus-within { border-color: var(--pmo-accent-ink); }
-.app-shell .app-sidebar .workspace-search input { background: transparent; color: #18181b; }
-.app-shell .app-sidebar .workspace-search input::placeholder { color: #63636b; }
-.app-shell .app-sidebar .workspace-search kbd { background: #fafafa; color: #52525b; }
+.app-shell .app-sidebar .workspace-search input { background: transparent; color: var(--pmo-text); }
+.app-shell .app-sidebar .workspace-search input::placeholder { color: var(--pmo-muted); }
+.app-shell .app-sidebar .workspace-search kbd { background: var(--pmo-surface-alt); color: var(--pmo-muted); }
 .app-shell .app-sidebar .workspace-search-results { color: var(--pmo-text); }
 
 /* Shared workspace frame */
-.app-shell {
-  --product-gutter: clamp(16px, 2vw, 32px);
-  --product-radius: 9px;
-  --product-panel-space: 16px;
-  --workspace-line: color-mix(in srgb, var(--pmo-text) 12%, var(--pmo-surface));
-}
 .app-shell .app-sidebar {
   background: color-mix(in srgb, var(--pmo-surface) 95%, var(--pmo-muted));
   border-inline-end: 1px solid var(--workspace-line);
@@ -541,7 +535,7 @@
 .app-shell .app-content main h1 { font-size: clamp(21px,2vw,26px); line-height: 1.25; letter-spacing: -.025em; }
 .app-shell .app-content main h2 { font-size: 17px; line-height: 1.4; letter-spacing: -.015em; }
 .app-shell .app-content :is(.card,.panel,.portfolio-panel,.workspace-card,.project-tile,.ledger-panel,.claims-ledger,.review-card,.report-table-card,.kpi-card) {
-  border: 1px solid var(--workspace-line); border-radius: 9px; box-shadow: 0 1px 2px rgb(20 24 20 / 3%);
+  border: 1px solid var(--workspace-line); border-radius: var(--pmo-radius-card); box-shadow: none;
 }
 .app-shell .app-content .module-tabs-track a { border-radius: 0; }
 .app-shell .app-content .module-tabs-track a[aria-current=page] { color: var(--pmo-text); border-bottom-color: currentColor; }
