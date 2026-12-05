@@ -30,12 +30,12 @@
 .agile-matrix tbody td:nth-child(n+3) { padding: 3px; }
 .agile-matrix .agile-title { color: inherit; }
 .agile-lane:empty { height: 18px; border: 1px dashed var(--pmo-border); border-radius: 2px; background: var(--pmo-surface-alt); }
-.agile-card { display: flex; align-items: center; gap: 4px; justify-content: space-between; background: #235ad0; color: white; padding: 3px 6px; border-radius: 3px; min-height: 20px; margin-block: 2px; }
-.agile-card[data-priority=LOW] { background: #08745d; }
-.agile-card[data-priority=HIGH] { background: #713eb1; }
-.agile-card[data-priority=CRITICAL] { background: #b62e46; }
+.agile-card { display: flex; align-items: center; gap: 4px; justify-content: space-between; background: var(--pmo-info); color: var(--pmo-on-info); padding: 3px 6px; border-radius: var(--pmo-radius-status); min-height: 20px; margin-block: 2px; }
+.agile-card[data-priority=LOW] { background: var(--pmo-success); color: var(--pmo-on-success); }
+.agile-card[data-priority=HIGH] { background: var(--pmo-violet); color: var(--pmo-on-violet); }
+.agile-card[data-priority=CRITICAL] { background: var(--pmo-danger); color: var(--pmo-on-danger); }
 .agile-card .agile-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.agile-plan .agile-matrix .agile-card small { flex: none; color: #fff; font-size: .85em; }
+.agile-plan .agile-matrix .agile-card small { flex: none; color: inherit; font-size: .85em; }
 .agile-plan .agile-register { table-layout: fixed; width: 100%; border-collapse: collapse; color: var(--pmo-text); }
 .agile-name-column { width: 52%; }
 .agile-register :is(th,td) { text-align: start; vertical-align: middle; border: 0; padding: 8px 12px; overflow-wrap: anywhere; }
@@ -86,7 +86,7 @@
 .agile-flow-column { min-width:0; border-radius:8px; padding:8px; background:var(--pmo-surface-alt); }
 .agile-flow-column > header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 4px 8px; }
 .agile-flow-column h3 { font-size:.875rem; margin:0; color:var(--pmo-text); }
-.agile-flow-story { display:grid; gap:6px; min-width:0; border:1px solid var(--pmo-border); border-radius:6px; background:var(--pmo-surface); padding:10px; margin-bottom:6px; overflow-wrap:anywhere; }
+.agile-flow-story { display:grid; gap:6px; min-width:0; border:1px solid var(--pmo-border); border-radius:var(--pmo-radius-control); background:var(--pmo-surface); padding:10px; margin-bottom:6px; overflow-wrap:anywhere; }
 .agile-flow-story-title { display:flex; align-items:flex-start; gap:8px; min-width:0; font-weight:600; }
 .agile-flow-story .smart-select { width:100%; min-width:0; }
 .agile-flow-queue .agile-flow-story { grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); align-items:center; }
