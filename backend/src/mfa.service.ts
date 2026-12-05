@@ -89,7 +89,7 @@ export class MfaService {
   async beginEnrollment(p:Principal,password:string){
     await this.throttle.limit('mfa-enroll:'+p.userId,5,15*60_000);
     const initial=await this.prisma.user.findUnique({where:{id:p.userId}});
-    if(!initial?.passwordHash||!(await compare(password,initial.passwordHash)))throw new UnauthorizedException('Password confirmation required');
+    if(!initial?.passwordHash||!(await compare(password,initial.passwordHash)))throw new BadRequestException('Password confirmation required');
     const secret=randomBytes(20),printable=base32(secret),ciphertext=this.encrypt(p.userId,secret);
     await this.prisma.$transaction(async tx=>{
       const current=await this.lock(tx,p.userId);
@@ -110,7 +110,7 @@ export class MfaService {
       if(!user.mfaPendingCiphertext||!user.mfaPendingCreatedAt||user.mfaPendingVersion!==p.sessionVersion||user.mfaPendingCreatedAt.getTime()<=Date.now()-600_000)
         throw new BadRequestException('Authenticator setup expired; start again');
       const step=matchingStep(this.decrypt(user.id,user.mfaPendingCiphertext),code);
-      if(step===null)throw new UnauthorizedException('Invalid authenticator code');
+      if(step===null)throw new BadRequestException('Invalid authenticator code');
       await tx.user.update({where:{id:user.id},data:{mfaCiphertext:user.mfaPendingCiphertext,mfaPendingCiphertext:null,mfaPendingCreatedAt:null,mfaPendingVersion:null,mfaEnabledAt:new Date(),mfaLastStep:step,sessionVersion:{increment:1}}});
       await tx.mfaRecoveryCode.deleteMany({where:{userId:user.id}});
       await tx.mfaRecoveryCode.createMany({data:recovery.map(value=>({userId:user.id,codeHash:digest(value)}))});
@@ -175,7 +175,7 @@ export class MfaService {
   async disable(p:Principal,password:string,code:string){
     await this.throttle.limit('mfa-disable:'+p.userId,5,15*60_000);
     const initial=await this.prisma.user.findUnique({where:{id:p.userId}});
-    if(!initial?.passwordHash||!(await compare(password,initial.passwordHash)))throw new UnauthorizedException('Password confirmation required');
+    if(!initial?.passwordHash||!(await compare(password,initial.passwordHash)))throw new BadRequestException('Password confirmation required');
     const disabled=await this.prisma.$transaction(async tx=>{
       const user=await this.lock(tx,p.userId);
       this.assertPrincipal(user,p);
@@ -187,7 +187,7 @@ export class MfaService {
       await recordActivity(tx,{organizationId:p.organizationId,actorId:user.id,action:'MFA_DISABLED',entityType:'USER',entityId:user.id});
       return true;
     });
-    if(!disabled)throw new UnauthorizedException('Invalid authenticator or recovery code');
+    if(!disabled)throw new BadRequestException('Invalid authenticator or recovery code');
     return {success:true,data:{disabled:true}};
   }
 }
