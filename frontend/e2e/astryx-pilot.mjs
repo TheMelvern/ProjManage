@@ -191,6 +191,11 @@ async function accessibility(on,state){
   assert.deepEqual(violations,[],state+' accessibility findings: '+JSON.stringify(violations));
 }
 async function inputTheme(on,field){
+  // Callers can arrive from a real search interaction; establish the resting
+  // state before sampling it, then retain the separate focus and blur checks.
+  await on.mouse.move(0,0);
+  await field.evaluate(el=>el.blur());
+  await settleAppearance(on);
   const sample=await field.evaluate(el=>{
     const style=getComputedStyle(el),control=el.closest('.pmo-astryx-control');
     if(!control)throw new Error('Missing shared Astryx field control');
