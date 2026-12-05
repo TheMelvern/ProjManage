@@ -24,16 +24,17 @@ export function WorkplaceHome({ role, userId, permissions, link }: Props) {
   const work = useWorkRequests(userId);
   const nextItems = [...work.returned, ...work.checking].slice(0, 4);
   const [projects, setProjects] = useState<{ id: string; name: string; health: string }[] | null>(null);
+  const canSeePortfolio = Boolean(permissions?.some(key => key === 'portfolio.view' || key === 'reports.view'));
   useEffect(() => {
-    if (!userId) return;
+    if (!userId || !canSeePortfolio) { setProjects(null); return; }
     const controller = new AbortController();
     void api.get<{ data: { projects: typeof projects } }>('/reports/portfolio', { signal: controller.signal })
       .then(({ data }) => { if (!controller.signal.aborted) setProjects(data.data.projects); })
       .catch(() => { /* Requests and navigation remain available while portfolio data is unavailable. */ });
     return () => controller.abort();
-  }, [userId]);
+  }, [userId, canSeePortfolio]);
   const atRisk = projects?.filter(project => ['AMBER', 'RED'].includes(project.health)).slice(0, 3) ?? [];
-  const groups = allowedWorkplaceGroups(role);
+  const groups = allowedWorkplaceGroups(role, permissions);
   const shortcuts = groups.flatMap(group => group.items).flatMap(item => {
     const label = shortcutLabels.get(item.to);
     return label ? [{ ...item, label }] : [];
@@ -60,8 +61,8 @@ export function WorkplaceHome({ role, userId, permissions, link }: Props) {
       </section>
 
       {atRisk.length > 0 && <section className="workplace-attention" aria-label="Projects to watch">
-        <header><h2>Projects to watch</h2><a href={link('/portfolio')}>Portfolio</a></header>
-        <ul>{atRisk.map(project => <li key={project.id}><a href={link('/projects/' + encodeURIComponent(project.id) + '/workspace')}>
+        <header><h2>Projects to watch</h2><a href={link(permissions?.includes('portfolio.view') ? '/portfolio' : '/reports')}>Portfolio</a></header>
+        <ul>{atRisk.map(project => <li key={project.id}><a href={link(permissions?.includes('projects.view') ? '/projects/' + encodeURIComponent(project.id) + '/workspace' : permissions?.includes('reports.view') ? '/reports/detail?projectId=' + encodeURIComponent(project.id) : '/portfolio')}>
           <strong>{project.name}</strong><span>{project.health === 'RED' ? 'Critical' : 'At risk'}</span>
         </a></li>)}</ul>
       </section>}

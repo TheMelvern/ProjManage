@@ -74,7 +74,7 @@ export function RaidWorkspace({ requestedProject, onProjectChange, link }: { req
     const controller = new AbortController();
     const { signal } = controller;
     setLoading(true);
-    void api.get<{ data: Project[] }>('/projects', { signal }).then(({ data }) => {
+    void api.get<{ data: Project[] }>('/projects/options', { signal }).then(({ data }) => {
       if (signal.aborted) return;
       setProjects(data.data);
       setFilters(blankFilters);
