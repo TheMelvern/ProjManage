@@ -279,6 +279,61 @@ try{
     assert.equal(after.sessionVersion,before.sessionVersion);
     assert.equal(await db.membership.count({where:{userId:before.id}}),membershipCount);
   });
+  // Check persisted invariants after the full existing API lifecycle and the new regressions.
+  await test('Database invariant: task references stay within their project and form an acyclic graph',async()=>{
+    const tasks=await db.task.findMany({select:{id:true,projectId:true,parentId:true,dependsOnId:true,startDate:true,dueDate:true}});
+    const byId=new Map(tasks.map(t=>[t.id,t]));
+    const visiting=new Set(),done=new Set();
+    function visit(id){
+      if(done.has(id))return;
+      assert.ok(!visiting.has(id),'Circular work item graph: '+id);
+      const item=byId.get(id);assert.ok(item,'Missing referenced work item');
+      visiting.add(id);
+      if(item.parentId&&item.dependsOnId)assert.notEqual(item.parentId,item.dependsOnId);
+      for(const link of [item.parentId,item.dependsOnId]){
+        if(!link)continue;
+        assert.equal(byId.get(link)?.projectId,item.projectId,'Cross-project work relationship');
+        visit(link);
+      }
+      if(item.startDate&&item.dueDate)assert.ok(item.startDate<=item.dueDate,'Invalid work date range');
+      visiting.delete(id);done.add(id);
+    }
+    for(const task of tasks)visit(task.id);
+  });
+  await test('Database invariant: sprint assignment and active-sprint lifecycle remain consistent',async()=>{
+    const sprints=await db.sprint.findMany();
+    const active=new Set(),keys=new Set(sprints.map(s=>s.projectId+':'+s.number));
+    for(const sprint of sprints){
+      if(sprint.startDate&&sprint.endDate)assert.ok(sprint.startDate<=sprint.endDate);
+      if(sprint.status==='ACTIVE'){
+        assert.ok(!active.has(sprint.projectId),'Multiple active sprints');active.add(sprint.projectId);
+      }
+    }
+    const assigned=await db.task.findMany({where:{sprintNumber:{not:null}},select:{projectId:true,sprintNumber:true}});
+    for(const task of assigned)assert.ok(keys.has(task.projectId+':'+task.sprintNumber),'Missing sprint assignment');
+  });
+  await test('Database invariant: approved hours stay within per-entry and daily limits',async()=>{
+    const rows=await db.timesheetEntry.findMany({include:{project:{select:{organizationId:true}}}});
+    const daily=new Map();
+    for(const row of rows){
+      const hours=Number(row.hours);
+      assert.ok(hours>=0.25&&hours<=24&&Number.isInteger(hours*4),'Invalid entry hours');
+      const key=[row.project.organizationId,row.userId,date(row.workDate)].join(':');
+      daily.set(key,(daily.get(key)||0)+hours);
+    }
+    for(const hours of daily.values())assert.ok(hours<=24,'Daily approved hours exceed 24');
+  });
+  await test('Database invariant: independent reviews and single pending registration per organization and email',async()=>{
+    const reviews=await db.reviewRequest.findMany({select:{organizationId:true,makerId:true,checkerId:true,kind:true,status:true,summary:true}});
+    const registrations=new Set();
+    for(const row of reviews){
+      if(row.makerId&&row.checkerId)assert.notEqual(row.makerId,row.checkerId,'Self-reviewed request');
+      if(row.kind==='REGISTRATION'&&row.status==='PENDING'){
+        const key=row.organizationId+':'+row.summary.toLowerCase();
+        assert.ok(!registrations.has(key),'Duplicate pending registration');registrations.add(key);
+      }
+    }
+  });
 }finally{await db.$disconnect();}
 console.log(JSON.stringify({passed,failures},null,2));
 assert.equal(failures.length,0,'System integrity regressions failed');
