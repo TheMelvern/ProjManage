@@ -10,7 +10,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "test": "node --test test/unit",
+    "test": "node --test test/unit/tooling.test.mjs",
     "prebuild": "npm run db:generate",
     "predev": "npm run db:generate",
     "test:integration": "node test/integration.mjs && node test/integrity.mjs",

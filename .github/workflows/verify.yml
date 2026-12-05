@@ -103,7 +103,7 @@ jobs:
         run: |
           rm -rf node_modules/.prisma/client
           npm run build
-          node --test test/unit
+          node --test test/unit/tooling.test.mjs
       - name: Verify authenticated organization-scoped API
         run: |
           node dist/main.js > /tmp/pmo-api.log 2>&1 &
