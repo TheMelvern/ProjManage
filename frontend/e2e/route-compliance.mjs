@@ -35,16 +35,25 @@ async function shot(page,name){
   captures.push(file);
 }
 async function open(page,path,authenticated=true){
-  // Reload same-document hash navigation to avoid capturing the previous route or a stale profile/theme.
-  await page.goto(frontend+'/#'+path,{waitUntil:'domcontentloaded'});
-  await page.reload({waitUntil:'domcontentloaded'});
+  // Start exactly one document per route. A hash change immediately followed by a
+  // reload cancels the first mount's authenticated requests (especially in WebKit).
+  // Preserve real CORS enforcement and verify the new mount's authenticated profile.
+  await page.waitForLoadState('networkidle',{timeout:20000});
+  await page.goto('about:blank',{waitUntil:'load'});
+  if(authenticated){
+    const [profile]=await Promise.all([
+      page.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/api/profile')&&response.request().method()==='GET',{timeout:20000}),
+      page.goto(frontend+'/#'+path,{waitUntil:'domcontentloaded'})
+    ]);
+    assert.ok(profile.ok(),'Authenticated profile API failed: '+profile.status());
+  }else await page.goto(frontend+'/#'+path,{waitUntil:'domcontentloaded'});
   await page.waitForLoadState('networkidle',{timeout:20000});
   await page.locator('main').first().waitFor({state:'visible',timeout:15000});
   if(authenticated){
     await page.locator('.app-content').waitFor({state:'visible'});
     await page.waitForFunction(()=>!document.querySelector('.permission-explainer')&&!Array.from(document.querySelectorAll('main [role=status]')).some(el=>/^Loading\b/.test(el.textContent?.trim()||'')),{},{timeout:12000});
   }
-  assert.equal(new URL(page.url()).hash.split('?')[0],'#'+path.split('?')[0],'Unexpected redirect');
+  assert.equal(new URL(page.url()).hash,'#'+path,'Unexpected route or selected-project redirect');
   await page.evaluate(()=>document.fonts.ready);
 }
 async function audit(page,scope,{axe=true,capture=true}={}){
