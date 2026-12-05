@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { BadRequestException } from '@nestjs/common';
 
 export const workTypes = ['EPIC','STORY','TASK','BUG','MILESTONE'] as const;
@@ -52,4 +53,17 @@ export function checkWorkflowWork(config:WorkflowConfig|undefined, itemType:unkn
   if (values.storyPoints!=null && config.estimateMode!=='POINTS') fail('Story points are not enabled for this project');
   if (values.plannedHours!=null && itemType==='STORY' && config.estimateMode!=='HOURS') fail('Hour-based story estimation is not enabled for this project');
   if (values.plannedHours!=null && itemType==='EPIC') fail('Estimate executable work instead of the epic');
+}
+
+/** Validate the proposed workflow without rewriting any work item or estimate. */
+export async function validateWorkflowAmendment(db:Pick<Prisma.TransactionClient,'task'|'sprint'>,project:{id:string;deliveryMethod:string;workflowConfig?:unknown},input:unknown){
+  const config=projectWorkflow(input,project.deliveryMethod);
+  const current=projectWorkflow(project.workflowConfig,project.deliveryMethod);
+  if((config?.estimateMode??'POINTS')!==(current?.estimateMode??'POINTS')&&await db.sprint.count({where:{projectId:project.id,status:'ACTIVE'}})) fail('Complete the active sprint before changing its estimation unit');
+  const tasks=await db.task.findMany({where:{projectId:project.id},select:{itemType:true,storyPoints:true,plannedHours:true}});
+  for(const task of tasks){
+    checkWorkflowWork(config,task.itemType,task);
+    if(!config&&task.itemType==='STORY'&&task.plannedHours!==null)fail('Clear story hour estimates before reverting to the default workflow');
+  }
+  return config??null;
 }

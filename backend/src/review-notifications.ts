@@ -1,4 +1,4 @@
-import { checkerPermission, listWorkspaceRoles } from './role-permissions';
+import { checkerPermission, listWorkspaceRoles, membershipPermissions } from './role-permissions';
 import { PrismaService } from './prisma.service';
 
 /** Return the module-owned approval tab for a review category. */
@@ -35,17 +35,23 @@ export async function notifyReviewers(
 ) {
   const required = checkerPermission[kind];
   const roles = await listWorkspaceRoles(prisma, organizationId);
-  const reviewerRoles = roles.filter(role => !role.suspended && role.permissions.includes(required)).map(role => role.id);
+  const eligibleRoles=new Map(roles.filter(role=>!role.suspended).map(role=>[role.id,role]));
   const reviewers = await prisma.membership.findMany({
     where: {
       organizationId,
-      role: { in: reviewerRoles },
+      status:'ACTIVE', role:{in:[...eligibleRoles.keys()]},
       ...(makerId ? { userId: { not: makerId } } : {})
     },
-    select: { userId: true }
+    select: { userId: true,role:true,permissionOverride:true }
   });
-  if (!reviewers.length) return 0;
-  const result = await prisma.notification.createMany({ data: reviewers.map(({ userId }) => ({
+  const eligible=reviewers.filter(member=>{
+    const role=eligibleRoles.get(member.role);
+    if(!role)return false;
+    const effective=membershipPermissions(role.permissions,member.permissionOverride);
+    return required==='workspace.check'?member.role==='ADMIN'&&effective.includes('adminreviews.approve'):effective.includes(required);
+  });
+  if (!eligible.length) return 0;
+  const result = await prisma.notification.createMany({ data: eligible.map(({ userId }) => ({
     organizationId, recipientId: userId,
     kind: 'REVIEW_PENDING', title: 'New approval request',
     body: summary.slice(0, 350), link: reviewApprovalPath(kind, requestId, parameterKey)
