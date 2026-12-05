@@ -218,15 +218,15 @@
   .ledger-panel, .publication-panel, .report-table-card, .project-list
 ),
 .app-shell .app-content .operational-page :is(.workspace-columns, .create-form) > :is(.workspace-card, .panel) {
-  border-radius: 20px;
+  border-radius: var(--pmo-radius-card);
   box-shadow: none;
 }
 .app-shell .app-content .operational-page > :is(.workspace-start, .work-empty) {
   gap: 16px;
   padding: clamp(20px, 3.5vw, 36px);
   border: 1px solid var(--pmo-border);
-  border-radius: 22px;
-  background: linear-gradient(125deg, var(--pmo-accent-soft), var(--pmo-panel) 72%);
+  border-radius: var(--pmo-radius-card);
+  background: var(--pmo-panel);
 }
 .app-shell .app-content .operational-page > :is(.workspace-start, .work-empty) > div {
   min-width: 0;
@@ -246,7 +246,7 @@
 .app-shell .app-content .leave-screen > .summary {
   gap: 0;
   border: 1px solid var(--pmo-border);
-  border-radius: 18px;
+  border-radius: var(--pmo-radius-card);
   background: var(--pmo-panel);
   margin-block: 0 18px;
 }
@@ -273,7 +273,9 @@
 .app-shell .app-content .operational-page .publication-panel { margin-block-start: 24px; }
 @media (max-width: 600px) {
   .app-shell .app-content main.operational-page { padding-block-start: 20px; }
-  .app-shell .app-content main.operational-page > .operational-heading { gap: 10px; }
+  .app-shell .app-content main.operational-page > .operational-heading { flex-direction: row; gap: var(--pmo-space-3); min-width:0; }
+  .app-shell .app-content main.operational-page > .operational-heading > * { min-inline-size:0; max-inline-size:100%; }
+  .app-shell .app-content main.operational-page > .operational-heading > :is(.pmo-control,.portal-action) { white-space:normal; }
   .app-shell .app-content .operational-heading > div:first-child { flex-basis: 100%; }
   .app-shell .app-content .operational-page > :is(.workspace-start, .work-empty) {
     display: flex;
@@ -329,7 +331,7 @@
 .quick-create-options a { display:flex; align-items:center; gap:9px; min-height:42px; padding:8px; border-radius:8px; text-decoration:none; }
 .quick-create-options a:hover { background:var(--pmo-hover-fill); }
 .personal-queues { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
-.personal-queue,.demo-card,.workplace-setup { border:1px solid var(--pmo-border); border-radius:20px; background:var(--pmo-panel); padding:20px; }
+.personal-queue,.demo-card,.workplace-setup { border:1px solid var(--pmo-border); border-radius:var(--pmo-radius-card); background:var(--pmo-panel); padding:var(--pmo-space-4); }
 .personal-queue h2 { margin:0 0 14px; }
 .personal-list { margin:0; padding:0; list-style:none; }
 .personal-list li { padding:12px 0; border-block-start:1px solid var(--pmo-border); }

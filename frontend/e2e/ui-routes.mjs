@@ -30,6 +30,12 @@ async function inspect(route,theme,accent,width,capture){
   await appearance(theme,accent);
   await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0)});
   await page.mouse.move(0,0);
+  // Wait for the changed appearance to reach a painted, settled state. Do not sample the old surface against the new foreground.
+  await page.evaluate(async()=>{
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    await Promise.allSettled(document.getAnimations().filter(animation=>animation instanceof CSSTransition).map(animation=>animation.finished));
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+  });
   const info=await page.evaluate(()=>{
     const root=document.documentElement;
     const content=document.querySelector('main');
@@ -49,7 +55,7 @@ async function inspect(route,theme,accent,width,capture){
       const name=(el.getAttribute('aria-label')||el.textContent||el.getAttribute('placeholder')||el.getAttribute('name')||el.tagName).trim().slice(0,70);
       if(el.textContent.trim()||el.matches('input,textarea,select')){
         const ratio=contrast(rgb(s.color),backdrop(el));
-        if(ratio<4.45)lowContrast.push({name,ratio:Math.round(ratio*100)/100,selector:el.className.toString().slice(0,90)});
+        if(ratio<4.5)lowContrast.push({name,ratio:Math.round(ratio*100)/100,foreground:s.color,background:backdrop(el),selector:el.className.toString().slice(0,90)});
       }
       if(el.matches('.portal-action')&&!el.hasAttribute('data-icon-only')){
         const expected=el.dataset.size==='compact'?32:el.dataset.size==='medium'?36:44;
