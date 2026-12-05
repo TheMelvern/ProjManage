@@ -696,10 +696,19 @@ try{
       try{await whileRequestsHeld(page,path,async observed=>{
         const submit=settings().getByRole('button',{name:'Submit for check',exact:true});
         await submit.click();await observed;
+        const busyDialog=projectDialog();
+        await busyDialog.waitFor();
+        assert.equal(await busyDialog.getAttribute('aria-busy'),'true','The named dialog exposes its pending state without changing role');
+        assert.ok(await busyDialog.evaluate(el=>el instanceof HTMLDialogElement&&el.open),'The busy form remains in an open native dialog');
+        await page.keyboard.press('Escape');await paint(page);
+        assert.ok(await busyDialog.isVisible(),'Escape does not dismiss a submission in progress');
+        assert.ok(await busyDialog.evaluate(el=>el.open),'Busy Escape preserves the native open state');
         assert.equal(await settings().getAttribute('aria-busy'),'true');
         await nativeDisabled(submit,'Pending submit');
         await nativeDisabled(statusField(),'Pending project status');
         await nativeDisabled(healthField(),'Pending project health');
+        await nativeDisabled(busyDialog.getByRole('button',{name:'Close dialog',exact:true}),'Pending header close');
+        await nativeDisabled(busyDialog.getByRole('button',{name:'Close quick view',exact:true}),'Pending footer close');
         // A second form submission while the first network request is pending must be ignored.
         await settings().evaluate(form=>form.requestSubmit());
         await paint(page);

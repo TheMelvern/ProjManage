@@ -225,7 +225,7 @@ export function PmoAstryxDialog({
   open, title, description, error, onClose, children, footer, busy = false, purpose = 'form',
 }: PmoAstryxDialogProps) {
   return <Dialog isOpen={open} onOpenChange={next => { if (!next && !busy) onClose(); }}
-    purpose={busy ? 'required' : purpose} width="48rem" maxHeight="calc(100dvh - var(--pmo-space-8))"
+    purpose={purpose} width="48rem" maxHeight="calc(100dvh - var(--pmo-space-8))"
     padding={0} className="pmo-astryx-dialog" data-pmo-astryx="dialog" data-astryx-theme="neutral"
     style={pmoTokens as CSSProperties} aria-busy={busy || undefined}>
     <DialogHeader title={title} subtitle={description} hasDivider className="pmo-astryx-dialog-header"
