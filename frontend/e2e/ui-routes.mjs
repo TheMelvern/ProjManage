@@ -101,8 +101,13 @@ async function inspect(route,theme,accent,width,capture){
           else{
             if(svg.getAttribute('data-icon-renderer')!=='astryx'||!svg.classList.contains('astryx-icon'))issues.push('noncanonical renderer');
             if(svg.getAttribute('focusable')!=='false')issues.push('focusable SVG');
-            const rect=svg.getBoundingClientRect(),box=svg.getBBox(),style=getComputedStyle(svg);
-            const shapes=svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,use');
+            const rect=svg.getBoundingClientRect(),style=getComputedStyle(svg);
+            const shapes=[...svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,use')];
+            const painted=shapes.map(shape=>shape.getBoundingClientRect()).filter(box=>box.width>0||box.height>0);
+            const box=painted.length?{
+              width:Math.max(...painted.map(shape=>shape.right))-Math.min(...painted.map(shape=>shape.left)),
+              height:Math.max(...painted.map(shape=>shape.bottom))-Math.min(...painted.map(shape=>shape.top))
+            }:{width:0,height:0};
             if(!(rect.width>0&&rect.height>0&&shapes.length>0&&(box.width>0||box.height>0)))issues.push('missing painted geometry');
             if(style.color!==owner.color)issues.push('foreground inheritance');
             if(parseFloat(style.strokeWidth)!==2)issues.push('stroke weight');

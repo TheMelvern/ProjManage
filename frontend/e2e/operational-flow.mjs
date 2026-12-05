@@ -93,7 +93,12 @@ async function assertWorkspaceDisclosure(page){
         contentFits:el.scrollWidth<=el.clientWidth+1,
         icons:[...el.querySelectorAll('.pmo-icon svg')].map(svg=>{
           const rect=svg.getBoundingClientRect(),button=el.getBoundingClientRect();
-          const glyph=svg.getBBox(),shapes=[...svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,use')];
+          const shapes=[...svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,use')];
+          const painted=shapes.map(shape=>shape.getBoundingClientRect()).filter(box=>box.width>0||box.height>0);
+          const glyph=painted.length?{
+            width:Math.max(...painted.map(box=>box.right))-Math.min(...painted.map(box=>box.left)),
+            height:Math.max(...painted.map(box=>box.bottom))-Math.min(...painted.map(box=>box.top))
+          }:{width:0,height:0};
           return {width:rect.width,height:rect.height,
             name:svg.closest('.pmo-icon')?.getAttribute('data-icon'),
             renderer:svg.getAttribute('data-icon-renderer'),astryx:svg.classList.contains('astryx-icon'),
