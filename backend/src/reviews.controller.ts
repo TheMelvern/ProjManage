@@ -212,6 +212,7 @@ export class ReviewsController {
             description: typeof values.description === 'string' ? values.description : undefined,
             deliveryMethod: ['WATERFALL','KANBAN','HYBRID'].includes(String(values.deliveryMethod)) ? String(values.deliveryMethod) : 'KANBAN',
             planningApproach: projectPlanningApproach(values.deliveryMethod,values.planningApproach),
+             ...(setup?.workflowConfig ? {workflowConfig:setup.workflowConfig} : {}),
             startDate: typeof values.startDate === 'string' ? new Date(values.startDate) : undefined,
             targetEndDate: typeof values.targetEndDate === 'string' ? new Date(values.targetEndDate) : undefined
           } });
@@ -247,6 +248,7 @@ export class ReviewsController {
           const storyPlan = {
             storyPoints: values.storyPoints as number | null | undefined,
             sprintNumber: values.sprintNumber as number | null | undefined,
+             plannedHours: values.plannedHours as number | null | undefined,
           };
           const targetId = String(payload.targetId || '');
           const version = String(payload.previousUpdatedAt || '');
@@ -300,7 +302,7 @@ export class ReviewsController {
             await tx.task.update({ where: { id: targetId }, data: {
               title: str('title'), description: values.description === null ? null : str('description'),
               dueDate: values.dueDate === null ? null : date('dueDate'), startDate: values.startDate === null ? null : date('startDate'),
-              ...(str('itemType') && str('itemType') !== 'STORY' ? {storyPoints:null,sprintNumber:null} : storyPlan),
+              ...(str('itemType') && str('itemType') !== 'STORY' ? {storyPoints:null,sprintNumber:null,plannedHours:str('itemType')==='EPIC'?null:storyPlan.plannedHours} : storyPlan),
               itemType: str('itemType'), priority: str('priority'), phase: values.phase === null ? null : str('phase'),
               parentId: values.parentId === null ? null : str('parentId'),
               dependsOnId: values.dependsOnId === null ? null : str('dependsOnId'), status: str('status') as any

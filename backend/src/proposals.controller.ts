@@ -1,6 +1,7 @@
 import { projectPlanningApproach } from './planning-approach';
 import { validateSprint } from './project-sprints';
 import { checkAgileWorkChange, planningNumber, projectSetup } from './project-setup';
+import { plannedEstimate } from './project-workflow';
 import { recordActivity } from './portal-activity';
 import { makerPermission } from './role-permissions';
 import { BadRequestException, Body, Controller, ForbiddenException, NotFoundException, Post, Req, UseGuards } from '@nestjs/common';
@@ -30,8 +31,8 @@ class OperationDto {
 const writable: Record<Kind, string[]> = {
   SPRINT_CREATE: ['name','startDate','dueDate'], SPRINT_EDIT:['name','sprintNumber','startDate','dueDate'], SPRINT_START:['sprintNumber'], SPRINT_COMPLETE:['sprintNumber'],
   PROJECT_CREATE: ['status','priority','name','country','client','description','startDate','targetEndDate','deliveryMethod','planningApproach'],
-  TASK_CREATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','storyPoints','sprintNumber'],
-  TASK_UPDATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','storyPoints','sprintNumber','status'],
+  TASK_CREATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','storyPoints','sprintNumber','plannedHours'],
+  TASK_UPDATE: ['title','description','dueDate','startDate','itemType','priority','phase','parentId','dependsOnId','storyPoints','sprintNumber','plannedHours','status'],
   RISK_CREATE: ['title','description','severity','ownerName','mitigation','targetDate'],
   RISK_UPDATE: ['title','description','severity','ownerName','mitigation','targetDate','status'],
   ISSUE_CREATE: ['title','description','severity','ownerName','resolution','targetDate'],
@@ -57,6 +58,7 @@ function validateValues(kind: Kind, values: Record<string, unknown>): Record<str
   }
   const checked: Record<string, string | number | null> = {};
   for (const [key, value] of Object.entries(values)) {
+    if (key === 'plannedHours') { checked[key]=plannedEstimate(value); continue; }
     if (key === 'storyPoints' || key === 'sprintNumber') {
       checked[key] = planningNumber(key, value);
       continue;
@@ -82,7 +84,7 @@ function validateValues(kind: Kind, values: Record<string, unknown>): Record<str
     if (key === 'itemType' && !['EPIC','STORY','TASK','BUG','MILESTONE'].includes(clean)) throw new BadRequestException('Invalid work item type');
     if (key === 'priority' && !['LOW','MEDIUM','HIGH','CRITICAL'].includes(clean)) throw new BadRequestException('Invalid priority');
     if (['parentId','dependsOnId'].includes(key) && !/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(clean)) throw new BadRequestException('Invalid task reference');
-    if (key === 'status' && !(kind === 'PROJECT_CREATE' ? ['PLANNING','ACTIVE','ON_HOLD','COMPLETED','CANCELLED'].includes(clean) : statusValues.includes(clean as typeof statusValues[number]))) throw new BadRequestException('Invalid status');
+    if (key === 'status' && (kind === 'TASK_UPDATE' ? !['TODO','IN_PROGRESS','BLOCKED','DONE'].includes(clean) : !(kind === 'PROJECT_CREATE' ? ['PLANNING','ACTIVE','ON_HOLD','COMPLETED','CANCELLED'].includes(clean) : statusValues.includes(clean as typeof statusValues[number])))) throw new BadRequestException('Invalid status');
     if (key === 'severity' && !severityValues.includes(clean)) throw new BadRequestException('Invalid severity');
     if (['dueDate','targetDate','startDate','targetEndDate','workDate'].includes(key) && (!Number.isFinite(Date.parse(clean)))) {
       throw new BadRequestException('Invalid date');
