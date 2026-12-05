@@ -41,7 +41,7 @@ try{
   const key=section.getByLabel('Authenticator setup key');await key.waitFor();
   await section.getByLabel('Six-digit authenticator code').fill(totp(await key.inputValue()));
   await section.getByRole('button',{name:'Confirm authenticator setup'}).click();
-  const recovery=section.getByLabel('Recovery codes');await recovery.waitFor();
+  const recovery=section.getByRole('textbox',{name:'Recovery codes',exact:true});await recovery.waitFor();
   const codes=(await recovery.inputValue()).split('\n');
   assert.equal(codes.length,8);
   assert.ok(await dialog.getByRole('button',{name:'Close profile management'}).isDisabled());
