@@ -39,7 +39,7 @@ test('normalizes independent UUID sets in all three engine manifests without mer
   for(const browser of engines){
     const prefix=browser==='chromium'?'':browser+'-';
     for(const theme of ['light','dark'])for(const width of [1440,390]){
-      const key=prefix+'ui-route-projects-fixture-planning-fixture-workspace-view-backlog-'+theme+'-'+width+'.png';
+      const key=prefix+'ui-route-projects-fixture-Planning-fixture-workspace-view-backlog-'+theme+'-'+width+'.png';
       assert.ok(first.has(key),'Missing canonical capture for '+browser);
       assert.ok(second.has(key),'Missing canonical capture in the independent run for '+browser);
       assert.notEqual(first.get(key),second.get(key),'Independent UUID filenames must resolve to the same identity');
@@ -54,7 +54,9 @@ test('normalizes independent UUID sets in all three engine manifests without mer
 test('accepts a legacy Chromium-only manifest without inventing Firefox or WebKit project identities',async t=>{
   const captures=await inventory(await fixture(t,{browsers:['chromium']}));
   assert.equal(captures.size,4+unchanged.length);
-  assert.ok([...captures.keys()].filter(name=>name.includes('fixture-planning-fixture')).every(name=>name.startsWith('ui-route-')));
+  const canonicalProjectKeys=[...captures.keys()].filter(name=>name.includes('fixture-Planning-fixture'));
+  assert.equal(canonicalProjectKeys.length,4,'Legacy Chromium manifest must yield exactly four canonical project captures');
+  assert.ok(canonicalProjectKeys.every(name=>name.startsWith('ui-route-')));
 });
 
 test('rejects two projects with ambiguous canonical identities within one engine',async t=>{
@@ -70,7 +72,7 @@ test('rejects unresolved generic project headings instead of guessing a capture 
 test('does not invent a missing snapshot from its manifest entry',async t=>{
   const root=await fixture(t,{browsers:['chromium']});
   const before=await inventory(root);
-  const key='ui-route-projects-fixture-planning-fixture-workspace-view-backlog-light-1440.png';
+  const key='ui-route-projects-fixture-Planning-fixture-workspace-view-backlog-light-1440.png';
   await rm(join(root,before.get(key)));
   const after=await inventory(root);
   assert.deepEqual([...before.keys()].filter(name=>!after.has(name)),[key]);
