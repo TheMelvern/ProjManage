@@ -21,23 +21,6 @@ export async function settleAppearance(page){
       document.documentElement.getBoundingClientRect();
       style.remove();
     };
-    const confirmPaint=remainingMs=>new Promise(resolve=>{
-      if(remainingMs<=0){resolve(false);return;}
-      let firstFrame,secondFrame,timer,done=false;
-      const finish=confirmed=>{
-        if(done)return;
-        done=true;
-        clearTimeout(timer);
-        if(firstFrame!==undefined)cancelAnimationFrame(firstFrame);
-        if(secondFrame!==undefined)cancelAnimationFrame(secondFrame);
-        resolve(confirmed);
-      };
-      // Frame scheduling is engine-dependent; confirmation shares the same budget.
-      timer=setTimeout(()=>finish(false),remainingMs);
-      firstFrame=requestAnimationFrame(()=>{
-        secondFrame=requestAnimationFrame(()=>finish(true));
-      });
-    });
     const liveTransitions=()=>transitions().filter(animation=>animation.pending||!['finished','idle'].includes(animation.playState));
     const started=performance.now(),history=[];
     let remaining=[],pass=0,phase='drain',paintConfirmed=false;
@@ -63,19 +46,18 @@ export async function settleAppearance(page){
       const beforePaint=remaining.length;
       if(!remaining.length){
         phase='paint confirmation';
-        paintConfirmed=await confirmPaint(2000-(performance.now()-started));
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        paintConfirmed=true;
         synchronizeAnimations();
         remaining=liveTransitions();
       }
       const elapsedMs=performance.now()-started;
       history.push({pass,finished:current.length,beforePaint,remaining:remaining.length,phase,paintConfirmed,elapsedMs:Math.round(elapsedMs)});
-      // The budget gates further drain/confirmation work; like the original helper,
-      // accept a completed pass once its final paint and recheck are quiet.
+      // The budget gates another drain pass; like the original helper, an entered
+      // pass completes its two real frames and accepts only a quiet final recheck.
       if(paintConfirmed&&!remaining.length)return;
-      if(phase==='paint confirmation'&&!paintConfirmed)break;
     }
-    const reason=phase==='paint confirmation'&&!paintConfirmed?'paint-confirmation budget exhausted'
-      :pass>=20?'pass limit exhausted':'time budget exhausted';
+    const reason=pass>=20?'pass limit exhausted':'time budget exhausted';
     throw new Error('CSS transitions did not stabilize within 20 passes or 2000ms: '+JSON.stringify({
       reason,phase,paintConfirmed,passes:pass,elapsedMs:Math.round(performance.now()-started),history,count:remaining.length,transitions:remaining.map(describeTransition)
     }));
