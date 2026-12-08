@@ -47,7 +47,8 @@ export async function settleAppearance(page){
     while(pass<20&&performance.now()-started<2000){
       pass++;
       phase='drain';paintConfirmed=false;
-      synchronizeAnimations();
+      // Later passes already follow the previous post-finish or post-paint flush.
+      if(pass===1)synchronizeAnimations();
       const current=transitions();
       for(const animation of current){
         const timing=animation.effect?.getComputedTiming();
