@@ -37,6 +37,30 @@ const context=await browser.newContext({viewport:{width:1440,height:900},acceptD
 const page=await context.newPage();
 const errors=[];
 page.on('pageerror',e=>errors.push(e.message));
+
+async function readyCalendar(on,calendar){
+  await calendar.locator('.astryx-calendar[data-pmo-calendar="astryx"] [role="grid"]').waitFor({state:'visible'});
+  const id=await calendar.getAttribute('id');
+  await on.waitForFunction(id=>document.getElementById(id)?.getAttribute('aria-busy')==='false',id);
+}
+async function chooseDate(label,iso,scope=page){
+  const trigger=scope.getByRole('button',{name:label,exact:true});await trigger.click();
+  const calendar=scope.getByRole('dialog',{name:label,exact:true});await readyCalendar(page,calendar);
+  for(let attempt=0;attempt<36;attempt++){
+    const day=calendar.locator('button[data-date="'+iso+'"]');
+    if(await day.count()){
+      assert.notEqual(await day.getAttribute('aria-disabled'),'true','Fixture date is enabled: '+iso);
+      await day.click();await calendar.waitFor({state:'hidden'});
+      assert.ok(await trigger.evaluate(el=>el===document.activeElement),'Date selection restores its trigger');
+      return;
+    }
+    const current=await calendar.locator('button[data-date]').first().getAttribute('data-date');
+    assert.ok(current,'Real Calendar exposes ISO dates');
+    await calendar.getByRole('button',{name:iso.slice(0,7)>current.slice(0,7)?'Next month':'Previous month',exact:true}).click();
+  }
+  assert.fail('Could not reach calendar date '+iso);
+}
+
 try {
   await page.goto(frontend+'/#/login',{waitUntil:'networkidle'});
   // Login uses the same design tokens and layout conventions as signup and dashboard.
@@ -260,7 +284,7 @@ try {
     assert.deepEqual(await focusRing(projectName),dropdownRing,'Text input should use the dropdown focus ring');
     await plannedStart.click();
     const calendar=page.getByRole('dialog',{name:'Planned start date'});
-    await calendar.waitFor();
+    await readyCalendar(page,calendar);
     assert.equal(await plannedStart.getAttribute('aria-expanded'),'true');
     assert.equal(await plannedStart.evaluate(el=>el===document.activeElement),false,'Calendar moves focus to a date');
     assert.equal((await focusRing(plannedStart))[0],'none','Expanded trigger does not retain focus when a date has focus');
@@ -333,6 +357,7 @@ try {
   assert.equal(await plannedStart.getAttribute('aria-required'),null,'A date-picker button cannot use aria-required');
   assert.ok(await plannedStart.evaluate(el=>(el.getAttribute('aria-describedby')||'').split(/\s+/).some(id=>document.getElementById(id)?.textContent?.trim()==='Required')),'Planned start must announce its required state');
   await plannedStart.click();
+  await readyCalendar(page,page.getByRole('dialog',{name:'Planned start date'}));
   await page.getByRole('dialog',{name:'Planned start date'}).getByRole('button',{name:'Today'}).click();
   const nextStep = page.getByRole('button',{name:'Next',exact:true});
   const memberPickerTrigger=page.getByRole('button',{name:'Add or manage project members'});
@@ -438,8 +463,10 @@ try {
   await futureSprint.getByRole('button',{name:'Edit sprint'}).click();
   await page.getByLabel('Sprint name').fill('Future release');
   await page.getByRole('button',{name:'Sprint start date'}).click();
+  await readyCalendar(page,page.getByRole('dialog',{name:'Sprint start date'}));
   await page.getByRole('dialog',{name:'Sprint start date'}).getByRole('button',{name:'Today'}).click();
   await page.getByRole('button',{name:'Sprint end date'}).click();
+  await readyCalendar(page,page.getByRole('dialog',{name:'Sprint end date'}));
   await page.getByRole('dialog',{name:'Sprint end date'}).getByRole('button',{name:'Today'}).click();
   await page.getByRole('button',{name:'Save sprint'}).click();
   await draftBoard.getByRole('region',{name:'Future release',exact:true}).waitFor();
@@ -811,7 +838,9 @@ try {
   assert.equal(await taskTitle.evaluate(el=>el===document.activeElement),true,'An invalid task should focus its first invalid field');
   await taskTitle.fill('Discovery');
   assert.equal(await taskTitle.getAttribute('aria-invalid'),null);
-  await taskEditor.getByLabel('Start date',{exact:true}).fill('2026-12-01');
+  const taskStart=taskEditor.getByRole('button',{name:'Start date',exact:true});
+  assert.ok(await taskStart.getAttribute('aria-describedby'),'Scheduled start retains its required-field description');
+  await chooseDate('Start date','2026-12-01',taskEditor);
   await taskEditor.getByLabel('Duration (calendar days)',{exact:true}).fill('16');
   await taskEditor.getByLabel('Planned hours',{exact:true}).fill('8.25');
   const taskAssignee=taskEditor.getByRole('combobox',{name:'Assignee for task 1'});
@@ -905,14 +934,15 @@ try {
   await scheduleTools.getByRole('button',{name:'Discovery',exact:true}).click();
   assert.equal(await taskTitle.evaluate(el=>el===document.activeElement),true,'Edit task should open and focus the selected editor');
   const invalidCount=await page.locator('#project-charter-form :invalid').count();
-  if (invalidCount) {
+  const invalidDateCount=await taskEditor.locator('.date-trigger[aria-invalid="true"]').count();
+  if (invalidCount||invalidDateCount) {
     const labels=['Task name','Planned hours','Duration (calendar days)','Start date'];
     const states=[];
     for (const label of labels) {
       const control=page.getByLabel(label,{exact:true});
-      states.push(label+'='+await control.inputValue()+' valid='+await control.evaluate(el=>el.checkValidity()));
+      states.push(label+'='+await control.evaluate(el=>el instanceof HTMLInputElement?el.value:el.textContent?.trim())+' valid='+await control.evaluate(el=>el instanceof HTMLInputElement?el.checkValidity():el.getAttribute('aria-invalid')!=='true'));
     }
-    throw new Error('Project schedule has '+invalidCount+' invalid native controls before Next: '+states.join('; '));
+    throw new Error('Project schedule has '+invalidCount+' invalid native controls and '+invalidDateCount+' invalid date fields before Next: '+states.join('; '));
   }
   await taskDone.click();
   await page.getByRole('button',{name:'Next',exact:true}).click();
@@ -1101,20 +1131,6 @@ try {
   await page.getByRole('dialog',{name:'New leave request'}).waitFor();
   await page.getByRole('combobox',{name:'Leave type'}).click();
   await page.getByRole('option',{name:'Annual leave'}).click();
-  async function chooseDate(label, dateString) {
-    await page.getByRole('button',{name:label,exact:true}).click();
-    const dialog=page.getByRole('dialog',{name:label,exact:true});
-    const target=new Date(dateString+'T12:00:00');
-    for(let tries=0;tries<24;tries++){
-      const month=await dialog.locator('.calendar-heading strong').textContent();
-      const expected=target.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
-      if(month===expected)break;
-      const current=new Date(Date.parse('1 '+month));
-      const delta=(target.getFullYear()-current.getFullYear())*12+target.getMonth()-current.getMonth();
-      await dialog.getByRole('button',{name:delta>=0?'Next month':'Previous month'}).click();
-    }
-    await dialog.getByRole('button',{name:target.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}).click();
-  }
   await chooseDate('Start date','2026-12-20');
   await chooseDate('End date','2026-12-21');
   await page.getByLabel('Reason and handover (required)').fill('Browser approved leave');
@@ -1243,10 +1259,51 @@ try {
   await mobileTabs.locator('a[aria-current=page]').getByText('Team calendar', {exact:true}).waitFor();
   assert.equal(await calendarTab.getAttribute('aria-current'),'page');
   await mobile.getByRole('button',{name:'Toggle navigation'}).click();
-  await mobileNav.getByRole('link',{name:'Leave Tracker',exact:true}).click();
+  // Register both data waits before navigation: the heading and policy shell mount
+  // before the history/balances finish and are not a full-page capture readiness signal.
+  const [mineResponse,balanceResponse]=await Promise.all([
+    mobile.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/api/leave/mine')&&response.request().method()==='GET'),
+    mobile.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/api/leave/balances')&&response.request().method()==='GET'),
+    mobileNav.getByRole('link',{name:'Leave Tracker',exact:true}).click()
+  ]);
+  for(const response of [mineResponse,balanceResponse]){
+    assert.ok(response.ok()||response.status()===304,'Leave capture data request failed: '+response.url());
+    assert.equal(await response.finished(),null,'Leave capture data response must complete');
+  }
   await mobile.getByRole('heading',{name:'Leave tracker'}).waitFor();
   await mobile.locator('.navigation-drawer .app-sidebar[inert]').waitFor({state:'attached'});
-  await mobile.screenshot({path:'test-results/mobile-leave.png',fullPage:true,animations:'disabled'});
+  const mobileHistory=mobile.getByRole('region',{name:'Leave request history table'});
+  const mobileApproved=mobileHistory.getByRole('row').filter({hasText:'Browser approved leave'});
+  await mobileApproved.locator('[data-label="Status"]').getByText('Approved',{exact:true}).waitFor();
+  await mobileApproved.locator('[data-label="Submitted"]').waitFor({state:'visible'});
+  assert.ok((await mobileApproved.locator('[data-label="Submitted"]').textContent()).trim(),'Loaded request exposes its submitted date');
+  await mobile.getByRole('complementary',{name:'Organization policy'}).waitFor({state:'visible'});
+  await mobile.waitForFunction(()=>!document.querySelector('.refresh-ledger')?.disabled&&
+    ![...document.querySelectorAll('main [role="status"]')].some(el=>/^(?:Loading|Refreshing|Updating leave balances)/.test(el.textContent?.trim()||'')));
+  const captureGeometry=await mobile.evaluate(async()=>{
+    await document.fonts.ready;
+    if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+    window.scrollTo({top:0,left:0,behavior:'instant'});
+    let previous='',stable=0;
+    for(let frame=0;frame<120;frame++){
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      const ledger=document.querySelector('.ledger-panel'),policy=document.querySelector('aside.ledger-policy');
+      if(!ledger||!policy)throw new Error('Loaded Leave capture landmarks are missing');
+      const state={height:document.documentElement.scrollHeight,ledgerBottom:ledger.getBoundingClientRect().bottom+scrollY,policyBottom:policy.getBoundingClientRect().bottom+scrollY};
+      const signature=JSON.stringify(state);
+      stable=signature===previous?stable+1:0;previous=signature;
+      if(stable>=3)return state;
+    }
+    throw new Error('Leave content did not reach a stable full-page height');
+  });
+  const leavePng=await mobile.screenshot({path:'test-results/mobile-leave.png',fullPage:true,animations:'disabled',scale:'css'});
+  const capturedHeight=leavePng.readUInt32BE(20);
+  const afterCapture=await mobile.evaluate(()=>({height:document.documentElement.scrollHeight,
+    ledgerBottom:document.querySelector('.ledger-panel').getBoundingClientRect().bottom+scrollY,
+    policyBottom:document.querySelector('aside.ledger-policy').getBoundingClientRect().bottom+scrollY}));
+  assert.deepEqual(afterCapture,captureGeometry,'Full-page capture must retain the settled Leave layout');
+  assert.ok(capturedHeight>=Math.ceil(Math.max(captureGeometry.height,captureGeometry.ledgerBottom,captureGeometry.policyBottom)),
+    'Leave PNG must include the loaded request history and complete organization policy: '+JSON.stringify({capturedHeight,...captureGeometry}));
   const leaveLayout=await mobile.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('main *')].filter(el=>el.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(el=>({tag:el.tagName,cls:el.className,right:el.getBoundingClientRect().right}))}));
   assert.ok(leaveLayout.scrollWidth<=leaveLayout.width+1,'Leave tracker must not cause horizontal page overflow: '+JSON.stringify(leaveLayout));
   await mobile.getByRole('button',{name:'Request leave'}).click();

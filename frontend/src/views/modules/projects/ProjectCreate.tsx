@@ -576,7 +576,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
               onChange={value=>editTask(index,{predecessor:value===''?null:Number(value)})}/></div>
             <div className="schedule-picker">
               <label htmlFor={taskId('taskStart')}>Start date</label>
-              <input {...fieldErrorProps(taskId('taskStart'), issues?.taskStart)} type="date" required disabled={item.predecessor!=null} value={item.start} onChange={e=>editTask(index,{start:e.target.value})}/>
+              <SmartDatePicker {...fieldErrorProps(taskId('taskStart'), issues?.taskStart)} ariaLabel="Start date" required disabled={item.predecessor!=null} modelValue={item.start} onChange={value=>editTask(index,{start:value})}/>
               <FieldError fieldId={taskId('taskStart')} message={issues?.taskStart} />
             </div>
             <label>Finish date<output>{item.end || '—'}</output></label>

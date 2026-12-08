@@ -96,6 +96,143 @@ async function assertIconCatalogue(main,label){
     assert.equal(icon.height,size,label+' canonical icon height');
   }
 }
+
+async function readyCalendar(calendar){
+  await calendar.locator('.astryx-calendar[data-pmo-calendar="astryx"] [role="grid"]').waitFor({state:'visible'});
+  const id=await calendar.getAttribute('id');
+  await page.waitForFunction(id=>document.getElementById(id)?.getAttribute('aria-busy')==='false',id);
+  await settlePaint();
+  assert.ok(await calendar.evaluate(el=>el.matches(':popover-open')),'Calendar uses the native top layer');
+  assert.equal(await calendar.getByRole('gridcell').count(),42,'Calendar retains six Monday-first weeks');
+}
+async function assertCalendarFits(calendar,label){
+  const box=await calendar.evaluate(el=>{
+    const r=el.getBoundingClientRect(),v=visualViewport;
+    return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:el.clientWidth,scrollWidth:el.scrollWidth,
+      viewportLeft:v?.offsetLeft||0,viewportTop:v?.offsetTop||0,viewportWidth:v?.width||innerWidth,viewportHeight:v?.height||innerHeight};
+  });
+  assert.ok(box.left>=box.viewportLeft-1&&box.top>=box.viewportTop-1&&
+    box.right<=box.viewportLeft+box.viewportWidth+1&&box.bottom<=box.viewportTop+box.viewportHeight+1,
+    label+' calendar remains inside the viewport: '+JSON.stringify(box));
+  assert.ok(box.scrollWidth<=box.width+1,label+' calendar has no horizontal clipping');
+}
+async function calendarFocus(iso){
+  await page.waitForFunction(iso=>document.activeElement?.getAttribute('data-date')===iso,iso);
+  assert.notEqual(await page.locator('button[data-date="'+iso+'"]:focus').getAttribute('aria-disabled'),'true','Focus lands on an enabled date');
+}
+async function chooseCalendarDate(calendar,iso){
+  for(let attempt=0;attempt<36;attempt++){
+    const day=calendar.locator('button[data-date="'+iso+'"]');
+    if(await day.count()){
+      assert.notEqual(await day.getAttribute('aria-disabled'),'true','Requested fixture date must be selectable: '+iso);
+      await day.click();await calendar.waitFor({state:'hidden'});return;
+    }
+    const current=await calendar.locator('button[data-date]').first().getAttribute('data-date');
+    assert.ok(current,'Calendar must expose ISO dates after lazy loading');
+    await calendar.getByRole('button',{name:iso.slice(0,7)>current.slice(0,7)?'Next month':'Previous month',exact:true}).click();
+  }
+  assert.fail('Calendar could not reach '+iso);
+}
+async function assertCalendarBehavior(main,date){
+  const output=name=>main.getByLabel(name,{exact:true});
+  const open=async(label='Preview planned date')=>{
+    await main.getByRole('button',{name:label,exact:true}).click();
+    const calendar=main.getByRole('dialog',{name:label,exact:true});await readyCalendar(calendar);return calendar;
+  };
+  let calendar=await open();
+  const selected=calendar.locator('button[data-date="2026-12-15"]');
+  assert.equal(await selected.getAttribute('data-selected'),'selected');
+  assert.equal(await selected.locator('..').getAttribute('aria-selected'),'true','Selection belongs to the gridcell');
+  await calendarFocus('2026-12-15');
+  assert.equal(await calendar.locator('button[data-date][tabindex="0"]').count(),1,'One roving day tab stop');
+  for(const iso of ['2026-12-10','2026-12-20'])assert.notEqual(await calendar.locator('button[data-date="'+iso+'"]').getAttribute('aria-disabled'),'true','Inclusive endpoint '+iso);
+  for(const iso of ['2026-12-09','2026-12-21']){
+    const blocked=calendar.locator('button[data-date="'+iso+'"]');
+    assert.equal(await blocked.getAttribute('aria-disabled'),'true','Out-of-bounds day '+iso);
+    await blocked.click({force:true});
+    assert.equal((await output('Preview date value').textContent()).trim(),'2026-12-15','Disabled activation cannot change the date');
+    assert.equal(await date.getAttribute('aria-expanded'),'true');
+  }
+  const today=await page.evaluate(()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');});
+  const todayAllowed=today>='2026-12-10'&&today<='2026-12-20';
+  const todayButton=calendar.getByRole('button',{name:'Today',exact:true});
+  assert.equal(await todayButton.isDisabled(),!todayAllowed,'Today uses the same inclusive date constraints');
+  if(!todayAllowed){
+    await todayButton.evaluate(el=>el.click());
+    assert.equal((await output('Preview date value').textContent()).trim(),'2026-12-15','Unavailable Today cannot change the date');
+  }
+  await selected.focus();
+  // Prop changes are intentional here; a pointer click outside would dismiss the popup.
+  await main.getByRole('button',{name:'Use later date bounds',exact:true}).evaluate(el=>el.click());
+  await page.waitForFunction(()=>document.querySelector('.date-popover button[data-date="2026-12-15"]')?.getAttribute('aria-disabled')==='true');
+  assert.equal((await output('Preview date value').textContent()).trim(),'2026-12-15','New bounds preserve the caller value');
+  await page.waitForFunction(()=>document.activeElement?.matches('.date-popover button[data-date]:not([aria-disabled="true"])'));
+  const narrowed=await calendar.evaluate(el=>[...el.querySelectorAll('button[data-date]:not([aria-disabled="true"])')].map(day=>day.dataset.date));
+  assert.deepEqual(narrowed,['2026-12-16','2026-12-17','2026-12-18'],'Open calendar applies new limits');
+  await main.getByRole('button',{name:'Use January date bounds',exact:true}).evaluate(el=>el.click());
+  await page.waitForFunction(()=>document.activeElement?.matches('.date-popover button[data-date^="2027-01-"]:not([aria-disabled="true"])'));
+  assert.equal((await output('Preview date value').textContent()).trim(),'2026-12-15','Cross-month focus recovery must not select a date');
+  await assertCalendarFits(calendar,'Changed month');
+  await main.getByRole('button',{name:'Restore date bounds',exact:true}).evaluate(el=>el.click());
+  await page.waitForFunction(()=>document.activeElement?.matches('.date-popover button[data-date^="2026-12-"]:not([aria-disabled="true"])'));
+  await page.keyboard.press('Escape');await calendar.waitFor({state:'hidden'});
+  assert.ok(await date.evaluate(el=>el===document.activeElement),'Escape restores the date trigger');
+  calendar=await open();
+  await calendar.getByRole('button',{name:'Clear',exact:true}).click();await calendar.waitFor({state:'hidden'});
+  assert.equal((await output('Preview date value').textContent()).trim(),'empty','Optional Clear emits an empty date');
+  assert.ok(await date.evaluate(el=>el===document.activeElement),'Clear restores focus');
+  calendar=await open();await chooseCalendarDate(calendar,'2026-12-15');
+  assert.equal((await output('Preview date value').textContent()).trim(),'2026-12-15','Calendar emits the exact local ISO day');
+  calendar=await open('Required bounded date');
+  const required=main.getByRole('button',{name:'Required bounded date',exact:true});
+  assert.ok(await required.getAttribute('aria-describedby'),'Required field describes its requirement');
+  const clear=calendar.getByRole('button',{name:'Clear',exact:true});
+  assert.ok(await clear.isDisabled(),'Required dates cannot be cleared');
+  await clear.evaluate(el=>el.click());
+  assert.equal((await output('Required date value').textContent()).trim(),'2026-12-15');
+  await page.keyboard.press('Escape');await calendar.waitFor({state:'hidden'});
+  const disabled=main.getByRole('button',{name:'Disabled planned date',exact:true});
+  assert.ok(await disabled.isDisabled(),'Disabled date trigger is native disabled');
+  await disabled.evaluate(el=>{el.focus();el.click();});
+  assert.equal(await disabled.evaluate(el=>el===document.activeElement),false);
+  assert.equal(await disabled.getAttribute('aria-expanded'),'false');
+  calendar=await open('Monday closure date');
+  const monday=calendar.locator('button[data-date="2026-12-14"]');
+  assert.equal(await monday.getAttribute('aria-disabled'),'true','Local-date predicate closes Monday');
+  const beforeHover=await monday.evaluate(el=>{const s=getComputedStyle(el);return [s.backgroundColor,s.backgroundImage];});
+  await monday.hover();
+  assert.deepEqual(await monday.evaluate(el=>{const s=getComputedStyle(el);return [s.backgroundColor,s.backgroundImage];}),beforeHover,'Disabled day has no hover surface');
+  await monday.click({force:true});
+  assert.equal((await output('Monday closure value').textContent()).trim(),'2026-12-15','Predicate also guards activation');
+  await calendar.locator('button[data-date="2026-12-13"]').focus();await page.keyboard.press('ArrowRight');await calendarFocus('2026-12-15');
+  await page.keyboard.press('ArrowLeft');await calendarFocus('2026-12-13');
+  await page.keyboard.press('Escape');await calendar.waitFor({state:'hidden'});
+  await main.getByRole('button',{name:'Use wide date bounds',exact:true}).click();
+  calendar=await open();await calendarFocus('2026-12-15');
+  for(const [key,iso] of [['ArrowRight','2026-12-16'],['ArrowLeft','2026-12-15'],['ArrowDown','2026-12-22'],['ArrowUp','2026-12-15'],['Home','2026-12-14'],['End','2026-12-20'],['Control+Home','2026-12-01'],['Control+End','2026-12-31'],['PageUp','2026-11-30'],['PageDown','2026-12-30'],['Shift+PageUp','2025-12-30'],['Shift+PageDown','2026-12-30'],['Meta+Home','2026-12-01'],['Meta+End','2026-12-31']]){
+    await page.keyboard.press(key);await calendarFocus(iso);
+    assert.equal((await output('Preview date value').textContent()).trim(),'2026-12-15','Navigation alone does not select: '+key);
+  }
+  await page.keyboard.press('Enter');await calendar.waitFor({state:'hidden'});
+  assert.equal((await output('Preview date value').textContent()).trim(),'2026-12-31','Enter selects the focused date');
+  calendar=await open();await calendar.locator('button[data-date="2026-12-15"]').focus();await page.keyboard.press('Space');await calendar.waitFor({state:'hidden'});
+  assert.equal((await output('Preview date value').textContent()).trim(),'2026-12-15','Space selects the focused date');
+  calendar=await open();
+  const wideToday=calendar.getByRole('button',{name:'Today',exact:true});
+  const withinWide=today>='2025-01-01'&&today<='2027-12-31';
+  assert.equal(await wideToday.isDisabled(),!withinWide);
+  if(withinWide){
+    await wideToday.click();await calendar.waitFor({state:'hidden'});
+    assert.equal((await output('Preview date value').textContent()).trim(),today,'Today emits the browser-local ISO date');
+    calendar=await open();await chooseCalendarDate(calendar,'2026-12-15');
+  }else{await page.keyboard.press('Escape');await calendar.waitFor({state:'hidden'});}
+  await main.getByRole('button',{name:'Restore date bounds',exact:true}).click();
+  calendar=await open();await main.getByRole('textbox',{name:'Text input',exact:true}).focus();await calendar.waitFor({state:'hidden'});
+  assert.equal(await date.getAttribute('aria-expanded'),'false','Focus departure dismisses the popup without stealing focus');
+  calendar=await open();await main.getByRole('heading',{name:'Calendars',exact:true}).click();await calendar.waitFor({state:'hidden'});
+  assert.equal((await output('Preview date value').textContent()).trim(),'2026-12-15','Outside dismissal preserves the date');
+}
+
 try{
   await mkdir('test-results',{recursive:true});
   await page.goto(frontend+'/#/login');
@@ -169,15 +306,25 @@ try{
     const selected=main.getByRole('listbox',{name:'Preview delivery method'}).locator('[aria-selected=true]');
     assert.equal(await selected.locator('.smart-check').count(),1);
     await select.press('ArrowDown');assert.equal(await selected.getAttribute('aria-selected'),'true');await select.press('Escape');
-    await date.click();const calendar=main.getByRole('dialog',{name:'Preview planned date'});await calendar.waitFor();
-    const day=calendar.locator('[aria-pressed=true]');assert.equal((await style(day)).fill,await resolve('accent'));
-    assert.equal((await style(date)).outline,'none');await day.hover();assert.equal((await style(day)).fill,await resolve('accent'));
-    await page.keyboard.press('Escape');assert.equal(await date.getAttribute('aria-expanded'),'false');
+    await date.click();const calendar=main.getByRole('dialog',{name:'Preview planned date'});await readyCalendar(calendar);
+    const day=calendar.locator('button[data-date="2026-12-15"][data-selected="selected"]');
+    assert.equal(await day.locator('..').getAttribute('aria-selected'),'true');
+    const selectedDay=await style(day);assert.equal(selectedDay.fill,await resolve('accent'));assert.equal(selectedDay.ink,await resolve('on-accent'));
+    assert.ok(contrast(selectedDay.fill,selectedDay.ink)>=4.5,theme+' '+accent+' selected calendar text contrast');
+    assert.equal((await style(date)).outline,'none');
+    await page.keyboard.press('ArrowRight');await calendarFocus('2026-12-16');await page.keyboard.press('ArrowLeft');await calendarFocus('2026-12-15');
+    const focusedDay=await style(day);assert.equal(focusedDay.outline,'solid');assert.equal(focusedDay.ring,'2px');
+    assert.equal(focusedDay.height,selectedDay.height,'Calendar focus does not resize the day');
+    await day.hover();assert.equal((await style(day)).fill,await resolve('accent'));assert.equal((await style(day)).ink,await resolve('on-accent'));
+    await assertCalendarFits(calendar,theme+' '+accent);
+    await calendar.screenshot({path:'test-results/'+prefix+'calendar-'+theme+'-'+accent+'.png',animations:'disabled'});
+    await page.keyboard.press('Escape');await calendar.waitFor({state:'hidden'});assert.equal(await date.getAttribute('aria-expanded'),'false');
     assert.ok(await date.evaluate(el=>el===document.activeElement));
     await prepareReferenceCapture();
     await main.screenshot({path:'test-results/'+prefix+'design-system-'+theme+'-'+accent+'.png',animations:'disabled'});
   }
   await apply('light','blue');
+  await assertCalendarBehavior(main,date);
   const iconAction=main.getByRole('button',{name:'Preview icon action',exact:true});
   const disabledIconAction=main.getByRole('button',{name:'Disabled icon action',exact:true});
   assert.equal(await iconAction.getAttribute('title'),'Preview icon action','Icon-only action supplies a tooltip');
@@ -202,6 +349,12 @@ try{
   for(const width of [768,390,320])for(const theme of ['light','dark']){
     await page.setViewportSize({width,height:844});await apply(theme,'blue');
     await assertIconCatalogue(main,width+'px '+theme);
+    await date.scrollIntoViewIfNeeded();
+    await date.evaluate(el=>{const r=el.getBoundingClientRect();window.scrollBy(0,r.bottom-innerHeight+28);});
+    await date.click();const calendar=main.getByRole('dialog',{name:'Preview planned date'});await readyCalendar(calendar);
+    await assertCalendarFits(calendar,width+'px '+theme);
+    await page.screenshot({path:'test-results/'+prefix+'calendar-'+width+'-'+theme+'.png',animations:'disabled'});
+    await page.keyboard.press('Escape');await calendar.waitFor({state:'hidden'});
     await prepareReferenceCapture();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Design system must fit '+width+' '+theme);
     await page.screenshot({path:'test-results/'+prefix+'design-system-'+width+'-'+theme+'.png',fullPage:true,animations:'disabled'});
@@ -276,9 +429,16 @@ try{
     await page.keyboard.press('Tab');await primary.focus();
     assert.equal((await style(primary)).ring,'2px');
     await page.screenshot({path:'test-results/design-system-forced-colors.png',animations:'disabled'});
+    await date.click();const calendar=main.getByRole('dialog',{name:'Preview planned date'});await readyCalendar(calendar);
+    await page.keyboard.press('ArrowRight');await calendarFocus('2026-12-16');
+    const forcedDay=calendar.locator('button[data-date="2026-12-16"]');
+    assert.equal((await style(forcedDay)).outline,'solid');assert.equal((await style(forcedDay)).ring,'2px');
+    await assertCalendarFits(calendar,'Forced colors');
+    await calendar.screenshot({path:'test-results/calendar-forced-colors.png',animations:'disabled'});
+    await page.keyboard.press('Escape');await calendar.waitFor({state:'hidden'});
     await page.emulateMedia({forcedColors:'none'});
   }
   await apply(initial.theme,initial.accent);
   assert.deepEqual(errors,[]);
-  console.log(engine+' UI reference: all canonical Astryx icons before Projects and throughout twelve accent/theme pairs, 8/16/20/24px sizes, accessible icon-only actions, control geometry and focus, keyboard skip navigation, selection, native keyboard controls, disabled/read-only fields, validity, long content, modal trapping, tablet/mobile/narrow reflow and system mode passed.');
+  console.log(engine+' UI reference: all canonical Astryx icons before Projects and throughout twelve accent/theme pairs, 8/16/20/24px sizes, accessible icon-only actions, control geometry and focus, keyboard skip navigation, selection, native keyboard controls, disabled/read-only fields, validity, long content, modal trapping, actual Astryx Calendar constraints/ISO selection/keyboard/dynamic bounds/clear/today, viewport-safe popup, tablet/mobile/narrow reflow and system mode passed.');
 }catch(error){await page.screenshot({path:'test-results/'+prefix+'design-system-failure.png',fullPage:true,animations:'disabled'}).catch(()=>{});throw error;}finally{await browser.close();}

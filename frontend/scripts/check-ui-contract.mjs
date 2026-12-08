@@ -52,6 +52,48 @@ for(const path of sourceFiles){
 assert.match(read(iconOwner),/@astryxdesign\/core\/Icon/,'Canonical icons must use the supported Astryx renderer');
 assert.deepEqual(iconViolations,[],'Application icons must retain one canonical renderer and artwork owner.');
 console.log('Icon source contract passed for '+sourceFiles.length+' application files; chart SVG remains a data visualization.');
+
+// Date selection and read-only event months have distinct canonical owners.
+// Keep the interactive Calendar and its styles lazy; modules only pass domain data.
+const dateFacade='frontend/src/components/SmartDatePicker.tsx';
+const calendarOwner='frontend/src/components/astryx/PmoCalendarPopover.tsx';
+const monthOwner='frontend/src/components/CalendarMonthView.tsx';
+const calendarStyles='frontend/src/styles/shared/calendar.css';
+const calendarViolations=[];
+const directCalendar=/\b(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)['"]@astryxdesign\/core\/(?:Calendar(?:\/[^'"]*)?|DateInput(?:\/[^'"]*)?)['"]/;
+for(const path of sourceFiles){
+  const source=read(path);
+  // Erased types do not load or render a second date-control implementation.
+  const runtimeSource=source.replace(/\bimport\s+type\b[\s\S]*?\bfrom\s*['"][^'"]+['"];?/g,'');
+  if(path!==calendarOwner&&path!==monthOwner&&directCalendar.test(runtimeSource))
+    calendarViolations.push(path+': use SmartDatePicker or CalendarMonthView instead of importing a date renderer');
+  if(/<input\b[^>]*\btype\s*=\s*(?:\{\s*)?['"]date['"]/i.test(source))
+    calendarViolations.push(path+': date fields must use the shared SmartDatePicker');
+}
+const facade=read(dateFacade),picker=read(calendarOwner),month=read(monthOwner);
+assert.match(facade,/\blazy\s*\(\s*\(\s*\)\s*=>\s*import\s*\(\s*['"]\.\/astryx\/PmoCalendarPopover['"]\s*\)/,'Date renderer must retain its lazy boundary');
+assert.match(facade,/styles\/shared\/calendar\.css/,'Date facade must use the canonical calendar styles');
+assert.match(picker,/import\s*\{[^}]*\bCalendar\b[^}]*\buseCalendarConstraints\b[^}]*\}\s*from\s*['"]@astryxdesign\/core\/Calendar['"]/,'Interactive dates use the released Calendar and constraints hook');
+assert.match(picker,/<Calendar\b/,'Calendar adapter must render the real Astryx component');
+assert.match(picker,/\buseCalendarConstraints\s*\(/,'Calendar footer and activation must share the released constraints hook');
+assert.match(picker,/import\s*['"]@astryxdesign\/core\/astryx\.css['"]/,'Lazy Calendar must include the released component stylesheet');
+const headlessImports=[...month.matchAll(/\bimport\s*\{([^}]+)\}\s*from\s*['"]@astryxdesign\/core\/Calendar['"]/g)];
+assert.equal(headlessImports.length,1,'Read-only month has one explicit headless API import');
+assert.deepEqual(headlessImports[0][1].split(',').map(name=>name.trim()).filter(Boolean).sort(),
+  ['useCalendarDays','useCalendarNavigation','type CalendarDay'].sort(),'Read-only months use the released calendar day/navigation hooks only');
+assert.match(month,/styles\/shared\/calendar\.css/,'Read-only month must use the canonical calendar styles');
+assert.ok(existsSync(new URL('../../'+calendarStyles,import.meta.url)),'Missing canonical calendar stylesheet');
+const compatibility='frontend/src/components/SmartDatePicker.css';
+if(existsSync(new URL('../../'+compatibility,import.meta.url))){
+  const css=postcss.parse(read(compatibility),{from:compatibility});
+  const imports=css.nodes.filter(node=>node.type==='atrule'&&node.name==='import');
+  assert.equal(imports.length,1,'Date compatibility stylesheet delegates to its canonical owner');
+  assert.match(imports[0].params,/styles\/shared\/calendar\.css/);
+  assert.ok(css.nodes.every(node=>node.type==='comment'||(node.type==='atrule'&&node.name==='import')),'Date compatibility entry must not retain competing rules');
+}
+assert.deepEqual(calendarViolations,[],'Application dates must retain their canonical implementation and styling owners.');
+console.log('Calendar source contract passed: lazy released Calendar/constraints, shared read-only month, canonical styles and no native date fields.');
+
 let failed=false;
 for(const path of files){
   let prior='';try{prior=git('show',base+':'+path);}catch{}

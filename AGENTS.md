@@ -11,6 +11,8 @@ Before modifying any frontend source, read [PMO Portal UI Design Ecosystem](docs
 - Preserve authorization, approval governance, data and existing functionality. Do not merge a failing or unverified change; do not deploy to production without explicit approval.
 - Existing deviations are remediation work, not exemptions. Do not claim full UI conformance without evidence for the entire audit inventory.
 
-## Astryx pilot boundary
+## Astryx integration boundary
 
-For Astryx integration, also read [frontend/ASTRYX.md](frontend/ASTRYX.md). Use its pinned public APIs and shared PMO adapters. The user-authorized icon migration uses the shared `Icon` component and Astryx's public Icon renderer across all routes. Other Astryx components remain confined to the Projects pilot. Do not replace the appearance owner or run upstream initialization over these instructions.
+For Astryx integration, also read [frontend/ASTRYX.md](frontend/ASTRYX.md). Use its pinned public APIs and shared PMO adapters. The user-authorized shared Icon renderer and calendar components apply across the portal; the other Astryx component adapters remain confined to the Projects pilot. Do not replace the appearance owner or run upstream initialization over these instructions.
+
+For any date field or calendar, also read [frontend/CALENDARS.md](frontend/CALENDARS.md). Reuse `SmartDatePicker` for date selection and `CalendarMonthView` with `useCalendarMonthView` for read-only event months. `frontend/src/styles/shared/calendar.css` is the single reusable owner for popup and month-grid visuals; `field-controls.css` retains trigger field states. Do not copy calendar CSS into modules or introduce another calendar implementation. Preserve each caller's date-only values, validation, range rules, timezone policy and approved-event semantics. Gantt and timeline data geometry remains owned by the scheduling components.

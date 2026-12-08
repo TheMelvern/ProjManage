@@ -88,8 +88,7 @@
   box-shadow:none;
 }
 #app :is(input,textarea)::placeholder {color:var(--pmo-muted);opacity:1;}
-#app .smart-menu,
-#app .date-popover {
+#app .smart-menu {
   border:1px solid var(--pmo-border);
   border-radius:var(--pmo-radius-control);
   background:var(--pmo-panel);
@@ -100,11 +99,6 @@
 #app .smart-menu [role=option][aria-selected=true] {background:var(--pmo-selection-fill);color:var(--pmo-accent-ink);font-weight:var(--pmo-weight-semibold);}
 #app .smart-menu [role=option][aria-selected=true].active {background:var(--pmo-selection-strong);}
 #app .smart-menu .smart-check {inline-size:16px;block-size:16px;flex:none;color:var(--pmo-accent-ink);}
-#app .date-popover button:not(:disabled):hover {background:var(--pmo-hover-fill);}
-#app .date-popover .calendar-grid button[aria-pressed=true] {background:var(--pmo-accent);color:var(--pmo-on-accent);}
-#app .date-popover .calendar-grid button[aria-pressed=true]:hover {background:var(--pmo-accent);color:var(--pmo-on-accent);}
-#app .date-popover .calendar-grid button:focus-visible {outline-offset:-2px;}
-#app .date-popover .calendar-grid button[aria-pressed=true]:focus-visible {outline-color:var(--pmo-on-accent);}
 #app .planning-approach-option:has(input:focus-visible) {
   outline:var(--pmo-keyboard-ring-width) solid var(--pmo-focus-color);
   outline-offset:var(--pmo-keyboard-ring-offset);

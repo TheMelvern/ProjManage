@@ -28,7 +28,7 @@
 .setup-studio .wide {grid-column:1/-1}
 .setup-studio .studio-sheet label:not(.team-option) {display:grid;align-content:start;gap:5px;min-width:0;font-size:13px;font-weight:500}
 .setup-studio .stacked {margin-top:16px}
-.setup-studio .studio-sheet :is(input:not([type=radio],[type=checkbox]),textarea,.date-trigger,.smart-select-trigger) {box-sizing:border-box;min-width:0;width:100%;font:inherit;font-size:14px;font-weight:400;padding:8px 10px;border-radius:7px;border:1px solid var(--pmo-border);background:var(--pmo-surface);color:var(--pmo-text);min-height:36px}
+.setup-studio .studio-sheet :is(input:not([type=radio],[type=checkbox]),textarea,.smart-select-trigger) {box-sizing:border-box;min-width:0;width:100%;font:inherit;font-size:14px;font-weight:400;padding:8px 10px;border-radius:7px;border:1px solid var(--pmo-border);background:var(--pmo-surface);color:var(--pmo-text);min-height:36px}
 .setup-studio textarea {resize:vertical}
 .setup-studio .task-list-heading {border-top:1px solid var(--pmo-border);margin-top:22px;padding:16px 0 8px}
 .setup-studio .allocation-total {justify-content:space-between;font-size:13px;padding:12px 0;border-bottom:1px solid var(--pmo-border)}
@@ -212,7 +212,7 @@
   font-weight:600;
   color:var(--pmo-text);
 }
-.setup-studio .project-info-card :is(input:not([type=radio],[type=checkbox]),textarea,.date-trigger,.smart-select-trigger) {
+.setup-studio .project-info-card :is(input:not([type=radio],[type=checkbox]),textarea,.smart-select-trigger) {
   box-sizing:border-box;
   display:flex;
   align-items:center;
@@ -473,7 +473,7 @@
   position:relative;
   top:-.02em;
 }
-.setup-studio .project-composer :is(input:not([type=radio],[type=checkbox]),textarea,.date-trigger,.smart-select-trigger,.composer-readonly) {
+.setup-studio .project-composer :is(input:not([type=radio],[type=checkbox]),textarea,.smart-select-trigger,.composer-readonly) {
   box-sizing:border-box;
   min-width:0;
   width:100%;
@@ -489,7 +489,7 @@
 .setup-studio .project-composer :is(input:not([type=radio],[type=checkbox]),textarea) {
   padding:8px 10px;
 }
-.setup-studio .project-composer :is(.date-trigger,.smart-select-trigger) {
+.setup-studio .project-composer .smart-select-trigger {
   padding:7px 10px;
 }
 .setup-studio .project-composer textarea {
@@ -902,7 +902,7 @@
   font-size:var(--pmo-type-body) !important;
   font-weight:var(--pmo-weight-normal);
 }
-.setup-studio .project-composer :is(.date-trigger,.smart-select-trigger) {
+.setup-studio .project-composer .smart-select-trigger {
   font-size:var(--pmo-type-button) !important;
   font-weight:var(--pmo-weight-bold);
 }

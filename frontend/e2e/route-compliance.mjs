@@ -102,6 +102,86 @@ async function audit(page,scope,{axe=true,capture=true}={}){
   }
   if(capture)await shot(page,scope);
 }
+
+async function readyCalendar(page,calendar){
+  await calendar.locator('.astryx-calendar[data-pmo-calendar="astryx"] [role="grid"]').waitFor({state:'visible'});
+  const id=await calendar.getAttribute('id');
+  await page.waitForFunction(id=>document.getElementById(id)?.getAttribute('aria-busy')==='false',id);
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const geometry=await calendar.evaluate(el=>{const r=el.getBoundingClientRect();return {
+    open:el.matches(':popover-open'),focused:el.contains(document.activeElement),
+    left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:innerWidth,height:innerHeight,
+    clientWidth:el.clientWidth,scrollWidth:el.scrollWidth
+  };});
+  assert.ok(geometry.open&&geometry.focused,'Loaded Astryx calendar enters the top layer and receives focus');
+  assert.ok(geometry.left>=-1&&geometry.top>=-1&&geometry.right<=geometry.width+1&&geometry.bottom<=geometry.height+1,
+    'Calendar stays inside the real dialog viewport: '+JSON.stringify(geometry));
+  assert.ok(geometry.scrollWidth<=geometry.clientWidth+1,'Calendar must not clip horizontally');
+}
+async function openCalendar(page,scope,label){
+  await scope.getByRole('button',{name:label,exact:true}).click();
+  const calendar=scope.getByRole('dialog',{name:label,exact:true});await readyCalendar(page,calendar);return calendar;
+}
+async function calendarDay(calendar,iso){
+  for(let attempt=0;attempt<36;attempt++){
+    const day=calendar.locator('button[data-date="'+iso+'"]');
+    if(await day.count())return day;
+    const current=await calendar.locator('button[data-date]').first().getAttribute('data-date');
+    assert.ok(current,'Calendar must expose ISO days');
+    await calendar.getByRole('button',{name:iso.slice(0,7)>current.slice(0,7)?'Next month':'Previous month',exact:true}).click();
+  }
+  assert.fail('Calendar did not reach '+iso);
+}
+async function selectCalendarDate(page,scope,label,iso){
+  const calendar=await openCalendar(page,scope,label),day=await calendarDay(calendar,iso);
+  assert.notEqual(await day.getAttribute('aria-disabled'),'true','Fixture date must remain allowed: '+iso);
+  await day.click();await calendar.waitFor({state:'hidden'});
+}
+async function assertTeamCalendar(page,size){
+  const month=page.locator('.calendar-scroll.month-grid');
+  const agenda=page.locator('.calendar-agenda');
+  await agenda.waitFor({state:'visible'});
+  if(size==='mobile'){
+    assert.equal(await month.isVisible(),false,'Mobile Team Calendar retains its readable agenda layout');return;
+  }
+  await page.getByRole('region',{name:'Monthly team leave calendar',exact:true}).waitFor();
+  assert.equal(await month.getAttribute('tabindex'),'0','Read-only month remains keyboard scrollable');
+  assert.equal(await month.getByRole('columnheader').count(),7);
+  assert.match((await month.getByRole('columnheader').first().textContent()).trim(),/^Mon/i,'Team month starts on Monday');
+  assert.equal(await month.locator('.pmo-calendar-week').count(),6);
+  const dates=await month.evaluate(el=>[...el.querySelectorAll('.pmo-calendar-cell[role="cell"]')].map(cell=>({
+    iso:cell.dataset.date,label:cell.querySelector('time')?.getAttribute('aria-label'),dateTime:cell.querySelector('time')?.getAttribute('datetime'),
+    buttons:cell.querySelectorAll('button').length
+  })));
+  assert.equal(dates.length,42);
+  for(let index=0;index<dates.length;index++){
+    const day=dates[index];assert.match(day.iso,/^\d{4}-\d{2}-\d{2}$/);assert.equal(day.dateTime,day.iso);
+    assert.ok(day.label&&day.label.length>10,'Read-only dates have full accessible labels');assert.equal(day.buttons,0,'Event month dates are not selection controls');
+    if(index)assert.equal(Date.parse(day.iso)-Date.parse(dates[index-1].iso),86400000,'Month grid dates are contiguous');
+  }
+  assert.equal(new Date(dates[0].iso+'T12:00:00Z').getUTCDay(),1);
+  const title=page.locator('.pmo-calendar-title'),initial=await title.textContent();
+  assert.equal(await title.getAttribute('aria-live'),'polite','Month navigation announces its heading');
+  await page.getByRole('button',{name:'Next month',exact:true}).click();
+  assert.notEqual(await title.textContent(),initial,'Next month updates the shared month state');
+  await page.getByRole('button',{name:'Previous month',exact:true}).click();
+  assert.equal(await title.textContent(),initial,'Previous month restores the visible month and summaries');
+}
+async function assertAuditDates(page){
+  await selectCalendarDate(page,page,'From','2026-12-10');
+  let calendar=await openCalendar(page,page,'To');await calendarDay(calendar,'2026-12-10');
+  assert.equal(await calendar.locator('button[data-date="2026-12-09"]').getAttribute('aria-disabled'),'true','Audit To uses From as its inclusive minimum');
+  assert.notEqual(await calendar.locator('button[data-date="2026-12-10"]').getAttribute('aria-disabled'),'true');
+  await calendar.locator('button[data-date="2026-12-20"]').click();await calendar.waitFor({state:'hidden'});
+  calendar=await openCalendar(page,page,'From');
+  assert.equal(await calendar.locator('button[data-date="2026-12-21"]').getAttribute('aria-disabled'),'true','Audit From uses To as its inclusive maximum');
+  assert.notEqual(await calendar.locator('button[data-date="2026-12-20"]').getAttribute('aria-disabled'),'true');
+  await calendar.getByRole('button',{name:'Clear',exact:true}).click();await calendar.waitFor({state:'hidden'});
+  calendar=await openCalendar(page,page,'To');
+  assert.notEqual(await calendar.locator('button[data-date="2026-12-09"]').getAttribute('aria-disabled'),'true','Clearing From removes its reciprocal constraint');
+  await calendar.getByRole('button',{name:'Clear',exact:true}).click();await calendar.waitFor({state:'hidden'});
+}
+
 async function check(scope,fn,page){
   try{await fn();}catch(error){issues(scope,{rule:'test-error',message:String(error)});await shot(page,scope+'-failure').catch(()=>{});}
 }
@@ -140,6 +220,8 @@ for(const name of selected){
         const scope=name+' '+size+' '+stablePath(path);
         await check(scope,async()=>{
           await open(page,path);
+          if(path==='/leave/team')await assertTeamCalendar(page,size);
+          if(path==='/admin/audit'&&size==='desktop')await assertAuditDates(page);
           if(path.startsWith('/timesheets/detail?')){
             const region=page.getByRole('region',{name:'Approved time entries table'});
             await region.waitFor();
@@ -250,6 +332,17 @@ for(const name of selected){
         await page.getByRole('button',{name:'Request leave'}).click();
         const leave=page.getByRole('dialog',{name:'New leave request'});await leave.waitFor();
         await audit(page,scope+' leave request');
+        // Leave permits weekend endpoints; working-day counting remains a domain rule.
+        await selectCalendarDate(page,leave,'Start date','2026-12-20');
+        const endCalendar=await openCalendar(page,leave,'End date');await calendarDay(endCalendar,'2026-12-20');
+        assert.ok(await endCalendar.getByRole('button',{name:'Clear',exact:true}).isDisabled(),'Required Leave dates cannot be cleared');
+        assert.equal(await endCalendar.locator('button[data-date="2026-12-19"]').getAttribute('aria-disabled'),'true','Leave end cannot precede its selected start');
+        assert.notEqual(await endCalendar.locator('button[data-date="2026-12-20"]').getAttribute('aria-disabled'),'true','Same-day Leave endpoint remains available');
+        await audit(page,scope+' leave calendar');
+        await page.keyboard.press('Escape');await endCalendar.waitFor({state:'hidden'});
+        assert.ok(await leave.isVisible(),'Calendar Escape preserves the parent Leave dialog');
+        assert.ok(await leave.getByRole('button',{name:'End date',exact:true}).evaluate(el=>el===document.activeElement),'Nested calendar restores the correct date trigger');
+        await selectCalendarDate(page,leave,'End date','2026-12-21');
         await leave.getByRole('button',{name:'Cancel',exact:true}).click();
         await leave.waitFor({state:'hidden'});
         await open(page,'/claims');await appearance(page,theme,'purple');
@@ -262,11 +355,13 @@ for(const name of selected){
           const date=claim.getByRole('button',{name:'Expense date',exact:true});
           await date.click();
           const calendar=claim.getByRole('dialog',{name:'Expense date'});
-          await calendar.waitFor();
+          await readyCalendar(page,calendar);
+          assert.ok(await calendar.getByRole('button',{name:'Clear',exact:true}).isDisabled(),'Expense date retains its required constraint');
           await shot(page,scope+' expense calendar');
           await page.keyboard.press('Escape');
           await calendar.waitFor({state:'hidden'});
           assert.ok(await claim.isVisible(),'Closing calendar dismissed its parent');
+          assert.ok(await date.evaluate(el=>el===document.activeElement),'Expense calendar Escape restores its trigger');
           await claim.getByRole('button',{name:'Cancel',exact:true}).click();
           await claim.waitFor({state:'hidden'});
         }else issues(scope,{rule:'fixture-coverage',message:'Claim creation unavailable for seeded administrator; cannot verify claim dialog'});

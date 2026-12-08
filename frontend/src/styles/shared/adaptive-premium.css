@@ -56,10 +56,10 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
 .app-shell .app-content :is(.project-overview,.portfolio-header){background:var(--pmo-canvas)}
 .app-shell .app-content :is(h1,h2,h3,strong,.section-heading h2,.project-choices strong,.work-row strong,.board-card strong){color:var(--pmo-text)}
 .app-shell .app-content :is(p,small,.detail-desc,.hint,.section-heading span,.panel-heading p,.project-choices small,.task-empty,.empty,.section-heading p,.kpi-card span,.kpi-card small){color:var(--pmo-muted)}
-.app-shell .app-content :is(input,select,textarea,.smart-trigger,.date-trigger):not(:where(.pmo-astryx-field *)){background:var(--pmo-input);color:var(--pmo-text);border-color:var(--pmo-border)}
+.app-shell .app-content :is(input,select,textarea,.smart-trigger):not(:where(.pmo-astryx-field *)){background:var(--pmo-input);color:var(--pmo-text);border-color:var(--pmo-border)}
 .app-shell .app-content :is(input,textarea)::placeholder{color:var(--pmo-muted)}
-.app-shell .app-content :is(.smart-menu,.date-popover){background:var(--pmo-surface);color:var(--pmo-text);border-color:var(--pmo-border);box-shadow:var(--pmo-shadow)}
-.app-shell .app-content :is(.smart-menu button,.date-popover button){color:var(--pmo-text)}
+.app-shell .app-content :is(.smart-menu){background:var(--pmo-surface);color:var(--pmo-text);border-color:var(--pmo-border);box-shadow:var(--pmo-shadow)}
+.app-shell .app-content :is(.smart-menu button){color:var(--pmo-text)}
 .app-shell .app-content .smart-menu button:hover,.app-shell .app-content .smart-menu button.selected{background:var(--pmo-accent-soft);color:var(--pmo-accent)}
 .app-shell .app-content :is(.primary,.create-project-action,.primary-action,.action-primary,.summary-panel>button,.auth-primary){background:var(--pmo-accent);color:var(--pmo-on-accent)}
 .app-shell .app-content :is(.panel-link,.secondary-link,.project-workspace-link,.back-link){color:var(--pmo-accent)}
@@ -82,14 +82,14 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
 
 /* Phase 2 consistency pass: extend design tokens to project planning and operational modules. */
-.app-shell .app-content :is(.task-dialog,.task-dialog-body,.task-dialog-head,.task-dialog-actions,.item-form,.board-column,.date-popover,.timeline-head,.phase,.project-pill){
+.app-shell .app-content :is(.task-dialog,.task-dialog-body,.task-dialog-head,.task-dialog-actions,.item-form,.board-column,.timeline-head,.phase,.project-pill){
   border-color:var(--pmo-border);
 }
-.app-shell .app-content :is(.task-dialog,.item-form,.date-popover){
+.app-shell .app-content :is(.task-dialog,.item-form){
   background:var(--pmo-surface);
   color:var(--pmo-text);
 }
-.app-shell .app-content :is(.item-form,.board-column,.phase,.information>div,.date-footer,.timeline-track){
+.app-shell .app-content :is(.item-form,.board-column,.phase,.information>div,.timeline-track){
   background:var(--pmo-surface-alt);
 }
 .app-shell .app-content :is(.item-form,.task-dialog,.board-column,.work-row,.board-card,.information>div){
@@ -99,7 +99,7 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
   background:var(--pmo-accent-soft);
   color:var(--pmo-accent);
 }
-.app-shell .app-content :is(.hub-tabs button.active,.hub-tabs button:hover,.date-footer button,.timeline-bar:not(.blocked):not(.done)){
+.app-shell .app-content :is(.hub-tabs button.active,.hub-tabs button:hover,.timeline-bar:not(.blocked):not(.done)){
   color:var(--pmo-accent);
 }
 .app-shell .app-content .hub-tabs button.active{border-bottom-color:var(--pmo-accent)}
@@ -112,7 +112,7 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
 .app-shell .app-content :is(.timeline-head,.timeline-row,.task-dialog-head,.task-dialog-actions){border-color:var(--pmo-border)}
 .app-shell .app-content .task-title{color:var(--pmo-text)}
 .app-shell .app-content .task-title:hover{color:var(--pmo-accent)}
-.app-shell .app-content :is(.calendar-heading strong,.column-head strong,.phase h3){color:var(--pmo-text)}
+.app-shell .app-content :is(.column-head strong,.phase h3){color:var(--pmo-text)}
 /* Keep semantic traffic-light hues independent of personal accent selection. */
 .app-shell .app-content .timeline-bar.done{background:var(--pmo-success);color:var(--pmo-on-success)}
 .app-shell .app-content .timeline-bar.blocked{background:var(--pmo-danger);color:var(--pmo-on-danger)}
@@ -160,10 +160,10 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
 }
 
 .app-shell .app-content :is(input[type=checkbox],input[type=radio]){accent-color:var(--pmo-accent)}
-.app-shell .app-content :is(.smart-trigger,.date-trigger,textarea,input:not([type=checkbox]):not([type=radio])):not(:where(.pmo-astryx-field *)){
+.app-shell .app-content :is(.smart-trigger,textarea,input:not([type=checkbox]):not([type=radio])):not(:where(.pmo-astryx-field *)){
  border-color:var(--pmo-border);background:var(--pmo-input);color:var(--pmo-text);
 }
-.app-shell .app-content :is(.smart-menu,.date-popover,.smart-options,.date-picker-popover){
+.app-shell .app-content :is(.smart-menu,.smart-options){
  background:var(--pmo-panel);color:var(--pmo-text);border-color:var(--pmo-border);
 }
 .app-shell .app-content :is(.smart-menu button.selected,.smart-menu button:hover,.smart-option.selected,.smart-option:hover){

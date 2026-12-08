@@ -12,14 +12,18 @@ import './DesignSystem.css';
 
 const variants=['primary','secondary','tertiary','danger'] as const;
 const surfaces=[['Canvas','canvas'],['Surface','surface'],['Secondary surface','surface-alt'],['Field fill','input'],['Text','text'],['Muted','muted'],['Control boundary','control-border'],['Accent','accent']] as const;
+const mondayClosure=[(date:Date)=>date.getDay()!==1];
 const semantic=[['Information','info'],['Success','success'],['Warning','warning'],['Danger','danger']] as const;
 
 export function DesignSystem(){
-  const invalidId=useId(),selectId=useId(),dateId=useId(),disabledId=useId(),dialogSelectId=useId();
+  const invalidId=useId(),selectId=useId(),dateId=useId(),disabledId=useId(),dialogSelectId=useId(),requiredDateId=useId(),disabledDateId=useId(),closureDateId=useId();
   const [name,setName]=useState('Sample project');
   const [search,setSearch]=useState('');
   const [select,setSelect]=useState<string|number>('Agile');
-  const [date,setDate]=useState('2026-12-05');
+  const [date,setDate]=useState('2026-12-15');
+  const [dateBounds,setDateBounds]=useState({min:'2026-12-10',max:'2026-12-20'});
+  const [requiredDate,setRequiredDate]=useState('2026-12-15');
+  const [closureDate,setClosureDate]=useState('2026-12-15');
   const [checked,setChecked]=useState(true);
   const [radio,setRadio]=useState('one');
   const [toggle,setToggle]=useState(false);
@@ -60,7 +64,6 @@ export function DesignSystem(){
         <label>Text input<input value={name} onChange={event=>setName(event.target.value)}/></label>
         <label>Search field<SearchField aria-label="Preview search" placeholder="Search work" value={search} onChange={event=>setSearch(event.target.value)}/></label>
         <div className="design-field"><label htmlFor={selectId}>Delivery method</label><SmartSelect id={selectId} ariaLabel="Preview delivery method" modelValue={select} options={['Agile','Waterfall','Hybrid']} onChange={setSelect}/></div>
-        <div className="design-field"><label htmlFor={dateId}>Planned date</label><SmartDatePicker id={dateId} ariaLabel="Preview planned date" modelValue={date} onChange={setDate}/></div>
         <div className="design-field"><label htmlFor={invalidId}>Required example</label><input {...fieldErrorProps(invalidId,invalid.trim()?'':'Enter a project name.')} value={invalid} onChange={event=>setInvalid(event.target.value)}/><FieldError fieldId={invalidId} message={invalid.trim()?'':'Enter a project name.'}/></div>
         <label>Disabled field<input disabled defaultValue="Unavailable"/></label>
         <div className="design-field"><label htmlFor={disabledId}>Disabled select</label><SmartSelect id={disabledId} disabled ariaLabel="Disabled preview select" modelValue="Agile" options={['Agile']} onChange={()=>{}}/></div>
@@ -69,6 +72,16 @@ export function DesignSystem(){
         <div className="design-field"><span className="design-caption">Native controls</span><label className="design-inline"><input type="checkbox" checked={checked} onChange={event=>setChecked(event.target.checked)}/>Include work</label><label className="design-inline"><input type="checkbox" role="switch" checked={toggle} onChange={event=>setToggle(event.target.checked)}/>Enable setting</label><label className="design-inline"><input type="radio" name="preview-choice" checked={radio==='one'} onChange={()=>setRadio('one')}/>Option one</label><label className="design-inline"><input type="radio" name="preview-choice" checked={radio==='two'} onChange={()=>setRadio('two')}/>Option two</label></div>
       </div>
       <PlanningApproachPicker value={approach} onChange={setApproach}/>
+    </section>
+    <section className="design-section" aria-labelledby="design-calendars"><h2 id="design-calendars">Calendars</h2>
+      <p className="hint">All date fields share the same calendar, keyboard behaviour and appearance. Bounds include both endpoints. Changing a rule preserves the selected value for the form to validate.</p>
+      <div className="design-field-grid">
+        <div className="design-field"><label htmlFor={dateId}>Planned date</label><SmartDatePicker id={dateId} ariaLabel="Preview planned date" modelValue={date} min={dateBounds.min} max={dateBounds.max} onChange={setDate}/><output className="design-caption" aria-label="Preview date value">{date||'empty'}</output></div>
+        <div className="design-field"><label htmlFor={requiredDateId}>Required bounded date</label><SmartDatePicker id={requiredDateId} ariaLabel="Required bounded date" modelValue={requiredDate} min="2026-12-10" max="2026-12-20" required onChange={setRequiredDate}/><output className="design-caption" aria-label="Required date value">{requiredDate||'empty'}</output></div>
+        <div className="design-field"><label htmlFor={disabledDateId}>Disabled planned date</label><SmartDatePicker id={disabledDateId} ariaLabel="Disabled planned date" modelValue="2026-12-15" min="2026-12-10" max="2026-12-20" disabled onChange={()=>{}}/></div>
+        <div className="design-field"><label htmlFor={closureDateId}>Monday closure date</label><SmartDatePicker id={closureDateId} ariaLabel="Monday closure date" modelValue={closureDate} min="2026-12-10" max="2026-12-20" dateConstraints={mondayClosure} onChange={setClosureDate}/><output className="design-caption" aria-label="Monday closure value">{closureDate||'empty'}</output></div>
+      </div>
+      <div className="design-row"><ActionButton size="compact" onClick={()=>setDateBounds({min:'2026-12-16',max:'2026-12-18'})}>Use later date bounds</ActionButton><ActionButton size="compact" onClick={()=>setDateBounds({min:'2025-01-01',max:'2027-12-31'})}>Use wide date bounds</ActionButton><ActionButton size="compact" onClick={()=>setDateBounds({min:'2027-01-10',max:'2027-01-20'})}>Use January date bounds</ActionButton><ActionButton size="compact" onClick={()=>setDateBounds({min:'2026-12-10',max:'2026-12-20'})}>Restore date bounds</ActionButton></div>
     </section>
     <section className="design-section" aria-labelledby="design-dialogs"><h2 id="design-dialogs">Dialogs and feedback</h2><p className="hint">Verify focus trapping, Escape dismissal, restored focus and nested dropdown behaviour.</p><ActionButton variant="primary" onClick={()=>setOpen(true)}>Open preview dialog</ActionButton>
       <PremiumComposeDialog open={open} title="Preview dialog" description="This form does not save anything." onClose={()=>setOpen(false)} footer={<><ActionButton onClick={()=>setOpen(false)}>Cancel</ActionButton><ActionButton variant="primary" onClick={()=>{setOpen(false);report('Dialog submit');}}>Confirm preview</ActionButton></>}><div className="design-field-grid"><label>Project name<input defaultValue="Sample project"/></label><div className="design-field"><label htmlFor={dialogSelectId}>Method</label><SmartSelect id={dialogSelectId} ariaLabel="Dialog method" modelValue={select} options={['Agile','Waterfall','Hybrid']} onChange={setSelect}/></div></div></PremiumComposeDialog>

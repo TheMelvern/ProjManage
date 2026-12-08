@@ -252,11 +252,7 @@
 .record-state[data-state=MEDIUM] {background:var(--pmo-warning-soft);color:var(--pmo-warning-ink);border-color:var(--pmo-warning-border)}
 .app-shell .app-content .availability .metrics article {min-width:0;padding:16px;background:var(--pmo-panel);border-color:var(--pmo-border);border-radius:var(--product-radius)}
 .app-shell .app-content .availability .metrics small {color:var(--pmo-muted)}
-.app-shell .app-content .availability .controls button {min-height:44px;min-width:44px}
-.app-shell .app-content .availability .controls {flex-wrap:wrap}
-.app-shell .app-content .availability :is(.day,.day-name,.absence-list article) {background:var(--pmo-panel);border-color:var(--pmo-border);color:var(--pmo-text)}
-.app-shell .app-content .availability .day.muted {background:var(--pmo-surface-alt);color:var(--pmo-muted)}
-.app-shell .app-content .availability .event {background:var(--pmo-accent-soft);color:var(--pmo-accent)}
+.app-shell .app-content .availability .absence-list article {background:var(--pmo-panel);border-color:var(--pmo-border);color:var(--pmo-text)}
 .app-shell .app-content .hub .hub-tabs {gap:8px}
 .app-shell .app-content .hub .hub-tabs button {min-height:44px;border-radius:8px}
 .app-shell .app-content .hub .board-column {background:var(--pmo-surface-alt);border-color:var(--pmo-border)}
@@ -270,7 +266,6 @@
 @media(max-width:600px) {
   .app-shell .app-content .availability .metrics {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .app-shell .app-content .availability .metrics article:last-child {grid-column:1/-1}
-  .app-shell .app-content .availability .calendar-grid {min-width:575px;grid-template-columns:repeat(7,minmax(76px,1fr))}
   .app-shell-login .account-screen .brand {display:none}
 }
 
@@ -319,18 +314,18 @@
 
 .app-shell .app-content .hub-tabs :is(a,button):not(.selected,.active):not(:hover) {color:var(--pmo-muted)}
 .app-shell .app-content .queue-record {color:var(--pmo-accent-ink)}
-.app-shell .app-content :is(.availability .controls,.portfolio-header .header-actions) button,
+.app-shell .app-content .portfolio-header .header-actions button,
 .app-shell .app-content :is(.detail-screen .link,.detail-screen .links a,.raid-workspace .module-shortcuts a,.timesheets .module-shortcuts a,.history-page .links a,.history-page .secondary,.leave-screen .secondary,.notification-page .secondary,.review-page .secondary) {
   background:var(--pmo-action-tint);
   color:var(--pmo-accent-ink);
   border:1px solid var(--pmo-action-border);
 }
-.app-shell .app-content :is(.availability .controls,.portfolio-header .header-actions) button:hover:not(:disabled) {
+.app-shell .app-content .portfolio-header .header-actions button:hover:not(:disabled) {
   background:var(--pmo-accent-soft);
   border-color:var(--pmo-accent-ink);
 }
 
-.app-shell .app-content :is(.smart-trigger,.date-trigger) :is(.pmo-icon,.smart-chevron) {color:var(--pmo-accent-ink)}
+.app-shell .app-content .smart-trigger :is(.pmo-icon,.smart-chevron) {color:var(--pmo-accent-ink)}
 .app-shell .app-content .pmo-control.primary:not(:disabled),.app-shell-login .auth-primary:not(:disabled) {
   background:var(--pmo-accent);
   color:var(--pmo-on-accent);
@@ -417,10 +412,7 @@
 .profile-modal .close-modal{min-width:44px;min-height:44px}
 .app-shell .app-content .availability .calendar-summary article{padding:8px 12px;gap:2px}
 .app-shell .app-content .availability .calendar-summary strong{font-size:19px}
-.agenda-name{display:none}
 @media(max-width:600px){
-  .app-shell .app-content .availability .month-grid{display:none}
-  .agenda-name{display:inline}
   .settings-group li{align-items:flex-start;flex-wrap:wrap}
 }
 

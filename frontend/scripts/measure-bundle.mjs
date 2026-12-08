@@ -78,6 +78,54 @@ const routePaths=projectWorkspaceKey===null?new Set():staticClosure([projectWork
 if(staticImport)for(const path of routePaths)assert.ok(initialPaths.has(path),'Static ProjectWorkspace output is missing from the initial closure: '+path);
 const projectWorkspacePaths=new Set([...initialPaths,...routePaths]);
 const projectWorkspaceAdditionalPaths=new Set([...projectWorkspacePaths].filter(path=>!initialPaths.has(path)));
+// The popup is an explicit interaction boundary, not part of the route closure.
+const calendarFacadeSource='src/components/SmartDatePicker.tsx';
+const calendarPopupSource='src/components/astryx/PmoCalendarPopover.tsx';
+const calendarFacadeText=await readFile(join(dirname(dist),calendarFacadeSource),'utf8');
+const calendarSourceChecks={
+  reactLazyImport:/^\s*import\s*\{[^}]*\blazy\b[^}]*\}\s*from\s*['"]react['"]\s*;?\s*$/m.test(calendarFacadeText),
+  lazyBinding:/^\s*const\s+PmoCalendarPopover\s*=\s*lazy\s*\(\s*\(\s*\)\s*=>\s*import\s*\(\s*['"]\.\/astryx\/PmoCalendarPopover['"]\s*\)\s*\)\s*;?\s*$/m.test(calendarFacadeText),
+  lazyImportCount:[...calendarFacadeText.matchAll(/\bimport\s*\(\s*['"]\.\/astryx\/PmoCalendarPopover['"]\s*\)/g)].length,
+  staticImport:/^\s*import(?:\s+[\w$*,{}\s]+\s+from)?\s*['"]\.\/astryx\/PmoCalendarPopover['"]/m.test(calendarFacadeText),
+  componentRender:/<PmoCalendarPopover\b/.test(calendarFacadeText),
+  legacyInlineGrid:/\bfunction\s+calendarCells\s*\(/.test(calendarFacadeText)&&/\bclassName\s*=\s*['"]calendar-grid['"]/.test(calendarFacadeText),
+  hasDynamicImport:/\bimport\s*\(/.test(calendarFacadeText)
+};
+const calendarPopupIsLazy=calendarSourceChecks.lazyBinding;
+const calendarEntries=Object.entries(manifest).filter(([key,record])=>key===calendarPopupSource||record.src===calendarPopupSource);
+assert.ok(calendarEntries.length<=1,'Ambiguous PmoCalendarPopover manifest entries');
+const calendarSources=[{path:calendarFacadeSource,sha256:hash(calendarFacadeText)}];
+if(calendarPopupIsLazy){
+  assert.equal(calendarSourceChecks.reactLazyImport,true,'The Calendar popup lazy binding must use the React lazy import');
+  assert.equal(calendarSourceChecks.lazyImportCount,1,'The Calendar popup must have one exact lazy import');
+  assert.equal(calendarSourceChecks.staticImport,false,'The Calendar popup also has a static facade import; review its deferred boundary');
+  assert.equal(calendarSourceChecks.componentRender,true,'The Calendar popup lazy import must have source evidence of rendering');
+  assert.equal(calendarSourceChecks.legacyInlineGrid,false,'Both inline and lazy Calendar implementations are present');
+  assert.equal(calendarEntries.length,1,'Lazy PmoCalendarPopover source has no corresponding Vite manifest entry');
+  assert.equal(calendarEntries[0][1].isDynamicEntry,true,'PmoCalendarPopover must be a dynamic manifest entry');
+  assert.ok(typeof calendarEntries[0][1].file==='string'&&calendarEntries[0][1].file.endsWith('.js'),'The Calendar popup manifest entry has no JavaScript output');
+  assert.ok(!initialPaths.has(calendarEntries[0][1].file),'The Calendar popup dynamic entry is already in the initial closure');
+  const popupText=await readFile(join(dirname(dist),calendarPopupSource),'utf8');
+  calendarSourceChecks.publicCalendarImport=/^\s*import\s*\{[^}]*\bCalendar\b[^}]*\}\s*from\s*['"]@astryxdesign\/core\/Calendar['"]\s*;?\s*$/m.test(popupText);
+  calendarSourceChecks.publicCalendarRender=/<Calendar\b/.test(popupText);
+  assert.equal(calendarSourceChecks.publicCalendarImport,true,'The popup must import the public Astryx Calendar');
+  assert.equal(calendarSourceChecks.publicCalendarRender,true,'The popup must render the public Astryx Calendar');
+  calendarSources.push({path:calendarPopupSource,sha256:hash(popupText)});
+}else{
+  // The exact base renders its calendar inside the facade. Missing or changed
+  // source must fail rather than silently treating an unknown boundary as zero.
+  assert.equal(calendarSourceChecks.legacyInlineGrid,true,'Calendar loading boundary is not recognized in the measured facade');
+  assert.equal(calendarSourceChecks.hasDynamicImport,false,'An unrecognized interaction import is present in the legacy Calendar facade');
+  assert.equal(calendarSourceChecks.staticImport,false,'An unrecognized static Calendar popup import is present');
+  assert.equal(calendarSourceChecks.componentRender,false,'Calendar popup rendering has no verified lazy binding');
+  assert.equal(calendarEntries.length,0,'Legacy Calendar facade unexpectedly has a separate popup manifest entry');
+}
+const calendarPopupKey=calendarEntries[0]?.[0]??null;
+const calendarPopupClosure=calendarPopupKey===null?new Set():staticClosure([calendarPopupKey]);
+const calendarPopupPaths=new Set([...initialPaths,...calendarPopupClosure]);
+const calendarPopupAdditionalPaths=new Set([...calendarPopupPaths].filter(path=>!initialPaths.has(path)));
+const projectWorkspaceWithCalendarPopupPaths=new Set([...projectWorkspacePaths,...calendarPopupPaths]);
+const calendarPopupAfterProjectWorkspaceAdditionalPaths=new Set([...projectWorkspaceWithCalendarPopupPaths].filter(path=>!projectWorkspacePaths.has(path)));
 const sum=items=>items.reduce((total,file)=>({
   files:total.files+1,
   bytes:total.bytes+file.bytes,
@@ -129,10 +177,27 @@ const report={
     additionalFiles:[...projectWorkspaceAdditionalPaths].sort(),
     followsDynamicImports:false
   },
+  calendarPopup:group(files.filter(file=>calendarPopupPaths.has(file.path))),
+  calendarPopupAdditional:group(files.filter(file=>calendarPopupAdditionalPaths.has(file.path))),
+  projectWorkspaceWithCalendarPopup:group(files.filter(file=>projectWorkspaceWithCalendarPopupPaths.has(file.path))),
+  calendarPopupAfterProjectWorkspaceAdditional:group(files.filter(file=>calendarPopupAfterProjectWorkspaceAdditionalPaths.has(file.path))),
+  calendarPopupEvidence:{
+    source:calendarPopupSource,
+    facadeSource:calendarFacadeSource,
+    resolution:calendarPopupIsLazy?'dynamic-entry':'legacy-in-facade',
+    manifestKey:calendarPopupKey,
+    sourceChecks:calendarSourceChecks,
+    sources:calendarSources,
+    includedFiles:[...calendarPopupPaths].sort(),
+    additionalFiles:[...calendarPopupAdditionalPaths].sort(),
+    withProjectWorkspaceFiles:[...projectWorkspaceWithCalendarPopupPaths].sort(),
+    additionalAfterProjectWorkspaceFiles:[...calendarPopupAfterProjectWorkspaceAdditionalPaths].sort(),
+    followsDynamicImports:false
+  },
   files,
-  method:'All JS/CSS output and the union of entry files, static imports and associated CSS. Initial + ProjectWorkspace adds its exact manifest entry and static imports/CSS to the initial set without double counting shared files. Additional ProjectWorkspace is the difference from initial. Static source inclusion is checked when that route has no separate entry. Further dynamic imports, including interaction-loaded chunks, are excluded from these closures. Compression is summed per file: gzip level 9, Brotli quality 11. These are reproducible size estimates, not measured network transfer or performance.',
+  method:'JS/CSS only. All output includes every emitted JS/CSS file. Initial is the union of entry files, static imports and associated CSS. Initial + ProjectWorkspace adds its exact manifest entry and static imports/CSS; additional ProjectWorkspace is the difference from initial. Initial + Calendar popup independently adds the exact PmoCalendarPopover dynamic entry and its static imports/CSS; additional Calendar popup is the difference from initial. Initial + ProjectWorkspace + Calendar popup is their deduplicated union, and additional Calendar popup after ProjectWorkspace is the difference from initial + ProjectWorkspace. Source checks and hashes prove each measured boundary. The legacy inline Calendar facade has no separate popup closure. Further dynamic imports are not traversed. Files shared by any measured closure are counted once; images, fonts and other non-JS/CSS assets are excluded. Compression is summed per file: gzip level 9, Brotli quality 11. These are reproducible size estimates, not measured network transfer or performance.',
   requiresReview:true
 };
 await mkdir(dirname(reportPath),{recursive:true});
 await writeFile(reportPath,JSON.stringify(report,null,2)+'\n');
-console.log('Bundle '+sourceCommit+': '+report.all.combined.bytes+' total JS/CSS bytes; '+report.initial.combined.gzipBytes+' initial gzip bytes; '+report.projectWorkspace.combined.gzipBytes+' initial + ProjectWorkspace gzip bytes; '+report.projectWorkspaceAdditional.combined.gzipBytes+' additional route gzip bytes.');
+console.log('Bundle '+sourceCommit+': '+report.all.combined.bytes+' total JS/CSS bytes; '+report.initial.combined.gzipBytes+' initial gzip bytes; '+report.projectWorkspace.combined.gzipBytes+' initial + ProjectWorkspace gzip bytes; '+report.projectWorkspaceAdditional.combined.gzipBytes+' additional route gzip bytes; '+report.calendarPopup.combined.gzipBytes+' initial + Calendar popup gzip bytes; '+report.calendarPopupAdditional.combined.gzipBytes+' additional popup gzip bytes; '+report.projectWorkspaceWithCalendarPopup.combined.gzipBytes+' initial + ProjectWorkspace + Calendar popup gzip bytes; '+report.calendarPopupAfterProjectWorkspaceAdditional.combined.gzipBytes+' additional popup after ProjectWorkspace gzip bytes.');
