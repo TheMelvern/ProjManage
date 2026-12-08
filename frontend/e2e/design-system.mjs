@@ -12,8 +12,9 @@ const context=await browser.newContext({viewport:{width:1440,height:900},reduced
 const page=await context.newPage();
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 const appearance=()=>page.locator('html').evaluate(el=>({theme:el.dataset.theme,accent:el.dataset.accent}));
-const apply=async(theme,accent)=>{
+const apply=async(theme,accent,checkFieldMotion=false)=>{
   await page.locator('html').evaluate((el,p)=>{el.dataset.theme=p.theme;el.dataset.accent=p.accent;el.style.colorScheme=p.theme==='system'?'light dark':p.theme;},{theme,accent});
+  if(checkFieldMotion)await assertFieldMotion(page.locator('main'),'Theme change '+theme+'/'+accent);
   await settleAppearance(page);
 };
 const style=control=>control.evaluate(el=>{const s=getComputedStyle(el);return {fill:s.backgroundColor,ink:s.color,border:s.borderTopColor,radius:s.borderTopLeftRadius,font:s.fontSize,height:el.getBoundingClientRect().height,outline:s.outlineStyle,ring:s.outlineWidth,offset:s.outlineOffset,ringColour:s.outlineColor,shadow:s.boxShadow};});
@@ -97,6 +98,49 @@ async function assertIconCatalogue(main,label){
   }
 }
 
+
+async function assertFieldMotion(main,label,mode='reduce',exerciseFocus=false){
+  const result=await main.evaluate((root,{exerciseFocus})=>{
+    const owners=[
+      ['Plain field',root.querySelector('[aria-labelledby="design-fields"] input')],
+      ['Description textarea',root.querySelector('[aria-labelledby="design-fields"] textarea')],
+      ['Wrapped search field',root.querySelector('.search-field-shell')],
+      ['Smart select',root.querySelector('.smart-trigger[aria-label="Preview delivery method"]')],
+      ['Date trigger',root.querySelector('.date-trigger[aria-label="Preview planned date"]')]
+    ];
+    const inspect=(phase,focused=true)=>owners.map(([name,owner])=>({
+      name,phase,focused,property:owner?getComputedStyle(owner).transitionProperty:null,
+      live:owner?owner.getAnimations().filter(animation=>animation instanceof CSSTransition&&
+        (animation.pending||!['finished','idle'].includes(animation.playState))).map(animation=>animation.transitionProperty):null
+    }));
+    const samples=inspect('current');
+    if(exerciseFocus){
+      const previous=document.activeElement;
+      try{
+        for(const [name,owner] of owners){
+          const control=owner?.matches('input,button,textarea')?owner:owner?.querySelector('input');
+          control?.focus({preventScroll:true});
+          samples.push(...inspect('focus '+name,Boolean(control&&document.activeElement===control)));
+        }
+      }finally{if(previous instanceof HTMLElement)previous.focus({preventScroll:true});}
+      samples.push(...inspect('restored focus'));
+    }
+    return {reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,samples};
+  },{exerciseFocus});
+  assert.equal(result.reduced,mode==='reduce',label+' uses the requested motion preference');
+  for(const sample of result.samples){
+    const description=label+' '+sample.name+' '+sample.phase;
+    assert.ok(sample.focused,description+' receives focus');
+    if(mode==='reduce'){
+      assert.equal(sample.property,'none',description+' disables field transition properties');
+      assert.deepEqual(sample.live,[],description+' creates no native field transitions');
+    }else{
+      const properties=(sample.property||'').split(',').map(value=>value.trim());
+      assert.ok(properties.includes('border-color')&&properties.includes('background-color'),
+        description+' retains normal border and background transitions: '+sample.property);
+    }
+  }
+}
 
 async function assertInheritedTransitionSettling(main){
   const initial=await resolve('text'),target=await resolve('accent');
@@ -345,6 +389,7 @@ try{
     assert.equal(await selected.locator('.smart-check').count(),1);
     await select.press('ArrowDown');assert.equal(await selected.getAttribute('aria-selected'),'true');await select.press('Escape');
     await date.click();const calendar=main.getByRole('dialog',{name:'Preview planned date'});await readyCalendar(calendar);
+    if(theme==='light'&&accent==='blue')await assertFieldMotion(main,'After lazy Calendar CSS');
     const day=calendar.locator('button[data-date="2026-12-15"][data-selected="selected"]');
     assert.equal(await day.locator('..').getAttribute('aria-selected'),'true');
     const selectedDay=await style(day);assert.equal(selectedDay.fill,await resolve('accent'));assert.equal(selectedDay.ink,await resolve('on-accent'));
@@ -361,8 +406,13 @@ try{
     await prepareReferenceCapture();
     await main.screenshot({path:'test-results/'+prefix+'design-system-'+theme+'-'+accent+'.png',animations:'disabled'});
   }
-  await apply('light','blue');
+  await apply('light','blue',true);
   await assertCalendarBehavior(main,date);
+  try{
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await assertFieldMotion(main,'Normal motion after Calendar load','no-preference');
+  }finally{await page.emulateMedia({reducedMotion:'reduce'});}
+  await assertFieldMotion(main,'Reduced motion focus changes','reduce',true);
   const iconAction=main.getByRole('button',{name:'Preview icon action',exact:true});
   const disabledIconAction=main.getByRole('button',{name:'Disabled icon action',exact:true});
   assert.equal(await iconAction.getAttribute('title'),'Preview icon action','Icon-only action supplies a tooltip');
@@ -476,7 +526,8 @@ try{
     await page.keyboard.press('Escape');await calendar.waitFor({state:'hidden'});
     await page.emulateMedia({forcedColors:'none'});
   }
-  await apply(initial.theme,initial.accent);
+  await apply(initial.theme,initial.accent,true);
+  await assertFieldMotion(main,'Final restored appearance');
   assert.deepEqual(errors,[]);
   console.log(engine+' UI reference: all canonical Astryx icons before Projects and throughout twelve accent/theme pairs, 8/16/20/24px sizes, accessible icon-only actions, control geometry and focus, keyboard skip navigation, selection, native keyboard controls, disabled/read-only fields, validity, long content, modal trapping, actual Astryx Calendar constraints/ISO selection/keyboard/dynamic bounds/clear/today, viewport-safe popup, tablet/mobile/narrow reflow and system mode passed.');
 }catch(error){await page.screenshot({path:'test-results/'+prefix+'design-system-failure.png',fullPage:true,animations:'disabled'}).catch(()=>{});throw error;}finally{await browser.close();}

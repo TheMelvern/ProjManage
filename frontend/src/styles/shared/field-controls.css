@@ -112,6 +112,10 @@
   }
 }
 @media(prefers-reduced-motion:reduce) {
+  /* Match the normal standalone and wrapper specificity so transition:none wins;
+     a duration-only fallback would still create border/background transitions. */
+  #app :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit],[type=reset],[type=hidden]),select,textarea,.smart-trigger,.date-trigger):not(:where([data-field-focus] *, .pmo-astryx-field *, .workspace-search *, .search-field-shell *, .input-wrap *, .schedule-utilities > select)),
+  #app :is([data-field-focus]:not(button),.workspace-search,.search-field-shell,.input-wrap),
   #app :is(input,select,textarea,.smart-trigger,.date-trigger,[data-field-focus],.workspace-search,.search-field-shell,.input-wrap) {transition:none;}
 }
 @media(forced-colors:active) {

@@ -35,7 +35,7 @@ async function ensurePlanningFixtures(page){
   for(const name of missing){
     const sprint=name==='Browser Agile Charter';
     const setup=sprint?{team:[],timeline:[],backlog:[story('Verify an email address',3,1),story('Future release',5,null)],sprints:[{number:1,name:'Sprint 1',startDate:null,endDate:null}]}:{team:[],timeline:[{title:'Release commitment',start:'2026-12-10',end:'2026-12-10'}],backlog:[story('Configured story',null,null,3.25)],sprints:[],workflowConfig:{workTypes:['EPIC','STORY','TASK','MILESTONE'],statusLabels:{TODO:'Prepared',IN_PROGRESS:'Building',BLOCKED:'Waiting',DONE:'Accepted'},estimateMode:'HOURS',views:['backlog','board','queue']}};
-    const review=await request('/reviews/operations',maker,'POST',{kind:'PROJECT_CREATE',values:{name,deliveryMethod:sprint?'AGILE':'HYBRID',planningApproach:sprint?'SPRINT':'FLOW'},summary:'Independent route fixture '+name,setup});
+    const review=await request('/reviews/operations',maker,'POST',{kind:'PROJECT_CREATE',values:{name,deliveryMethod:sprint?'KANBAN':'HYBRID',planningApproach:sprint?'SPRINT':'FLOW'},summary:'Independent route fixture '+name,setup});
     const approved=await request('/reviews/'+review.id+'/decision',checker,'POST',{decision:'APPROVED'});
     assert.equal(approved.status,'APPROVED');
   }
