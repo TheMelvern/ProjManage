@@ -97,6 +97,43 @@ async function assertIconCatalogue(main,label){
   }
 }
 
+
+async function assertInheritedTransitionSettling(main){
+  const initial=await resolve('text'),target=await resolve('accent');
+  assert.notEqual(initial,target,'Inherited transition fixture needs two distinct real theme colors');
+  try{
+    const started=await main.evaluate((root,{initial,target})=>{
+      const probe=document.createElement('div');probe.dataset.transitionCascade='';
+      probe.setAttribute('aria-hidden','true');
+      probe.style.cssText='position:fixed;left:16px;top:16px;padding:4px;background:var(--pmo-panel);pointer-events:none';
+      probe.innerHTML='<table><tbody><tr><td><span>Inherited color cascade</span></td></tr></tbody></table>';
+      const nodes=[probe,...probe.querySelectorAll('*')];
+      for(const node of nodes){
+        node.style.setProperty('color','inherit','important');
+        // Long but finite native transitions prove that the helper finishes the
+        // actual effects instead of merely waiting for reduced-motion durations.
+        node.style.setProperty('transition','color 10s linear','important');
+      }
+      probe.style.setProperty('color',initial,'important');root.appendChild(probe);
+      for(const node of nodes)getComputedStyle(node).color;
+      probe.style.setProperty('color',target,'important');
+      return probe.getAnimations({subtree:true}).filter(animation=>animation instanceof CSSTransition).length;
+    },{initial,target});
+    assert.ok(started>0,'The inherited table fixture must create real native CSS transitions');
+    await settleAppearance(page);
+    const settled=await main.evaluate(root=>{
+      const probe=root.querySelector('[data-transition-cascade]');
+      return {colors:[probe,...probe.querySelectorAll('*')].map(node=>getComputedStyle(node).color),
+        live:probe.getAnimations({subtree:true}).filter(animation=>animation instanceof CSSTransition&&
+          (animation.pending||!['finished','idle'].includes(animation.playState))).length};
+    });
+    for(const color of settled.colors)assert.equal(color,target,'Every inherited table level reaches the final color after paint confirmation');
+    assert.equal(settled.live,0,'No pending/running transition remains in the inherited table cascade');
+  }finally{
+    await main.evaluate(root=>root.querySelector('[data-transition-cascade]')?.remove());
+  }
+}
+
 async function readyCalendar(calendar){
   await calendar.locator('.astryx-calendar[data-pmo-calendar="astryx"] [role="grid"]').waitFor({state:'visible'});
   const id=await calendar.getAttribute('id');
@@ -269,6 +306,7 @@ try{
     'Skip activation must focus the actual main heading');
   assert.equal(page.url(),referenceUrl,'Skipping chrome must preserve the route');
   await prepareReferenceCapture();
+  await assertInheritedTransitionSettling(main);
   for(const theme of ['light','dark'])for(const accent of ['blue','graphite','purple','teal','green','rose']){
     await apply(theme,accent);
     await assertIconCatalogue(main,theme+' '+accent);
