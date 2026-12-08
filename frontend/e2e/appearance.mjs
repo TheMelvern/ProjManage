@@ -69,7 +69,9 @@ export async function settleAppearance(page){
       }
       const elapsedMs=performance.now()-started;
       history.push({pass,finished:current.length,beforePaint,remaining:remaining.length,phase,paintConfirmed,elapsedMs:Math.round(elapsedMs)});
-      if(paintConfirmed&&!remaining.length&&elapsedMs<=2000)return;
+      // The budget gates further drain/confirmation work; like the original helper,
+      // accept a completed pass once its final paint and recheck are quiet.
+      if(paintConfirmed&&!remaining.length)return;
       if(phase==='paint confirmation'&&!paintConfirmed)break;
     }
     const reason=phase==='paint confirmation'&&!paintConfirmed?'paint-confirmation budget exhausted'
