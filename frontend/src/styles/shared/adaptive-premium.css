@@ -79,7 +79,16 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
 .profile-modal button:not(.close-modal):not(.secondary):not(.appearance-options button):not(.accent-options button){background:var(--pmo-accent)!important;color:var(--pmo-on-accent)!important}
 .profile-modal button.secondary,.profile-modal .close-modal{background:var(--pmo-accent-soft)!important;color:var(--pmo-accent)!important}
 .profile-modal .profile-avatar{background:var(--pmo-accent-soft);color:var(--pmo-accent)}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){
+  /* A positive universal duration creates transitions on static descendants.
+     Zero both transition times; preserve the keyframe completion policy. */
+  *,*:before,*:after{
+    scroll-behavior:auto!important;
+    transition-duration:0s!important;
+    transition-delay:0s!important;
+    animation-duration:.01ms!important;
+  }
+}
 
 /* Phase 2 consistency pass: extend design tokens to project planning and operational modules. */
 .app-shell .app-content :is(.task-dialog,.task-dialog-body,.task-dialog-head,.task-dialog-actions,.item-form,.board-column,.timeline-head,.phase,.project-pill){

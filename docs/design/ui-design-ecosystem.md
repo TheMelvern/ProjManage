@@ -147,6 +147,8 @@ Page structure: application shell → page heading and principal action → opti
 
 A composite field (search with icon, password with reveal, member picker) owns **one** focus indication at the actual focus owner. A wrapper uses focus matching its direct input; opening a menu or focusing a sibling button/result MUST NOT keep the input highlighted. A visually hidden radio card has one visible card-level keyboard indicator, not an additional invisible-input ring. Moving focus from a search input to a result moves the ring to the result. Selected options and calendar days retain their selected contrast even while hovered. Escape closes the nearest open popup before closing its parent dialog. Do not use global outline:none without an equivalent accessible indication. Respect forced colours and reduced motion.
 
+The shared reduced-motion rule in `adaptive-premium.css` MUST set CSS transition duration and delay to `0s`, while preserving `scroll-behavior: auto` and the existing short `.01ms` keyframe-animation completion policy. A positive universal transition duration MUST NOT be used: with the initial `transition-property: all`, it creates transitions on otherwise static descendants during inherited theme changes. Components that wait for transition completion MUST also complete when no transition is created.
+
 ## 7. Component contracts
 
 ### 7.1 Buttons and actions

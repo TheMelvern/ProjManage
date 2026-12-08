@@ -146,19 +146,35 @@ async function assertInheritedTransitionSettling(main){
   const initial=await resolve('text'),target=await resolve('accent');
   assert.notEqual(initial,target,'Inherited transition fixture needs two distinct real theme colors');
   try{
-    const started=await main.evaluate((root,{initial,target})=>{
+    const unanimated=await main.evaluate((root,{initial,target})=>{
       const probe=document.createElement('div');probe.dataset.transitionCascade='';
       probe.setAttribute('aria-hidden','true');
       probe.style.cssText='position:fixed;left:16px;top:16px;padding:4px;background:var(--pmo-panel);pointer-events:none';
       probe.innerHTML='<table><tbody><tr><td><span>Inherited color cascade</span></td></tr></tbody></table>';
       const nodes=[probe,...probe.querySelectorAll('*')];
+      for(const node of nodes)node.style.setProperty('color','inherit','important');
+      probe.style.setProperty('color',initial,'important');root.appendChild(probe);
+      for(const node of nodes)getComputedStyle(node).color;
+      // Reduced motion must not introduce transitions on otherwise static descendants.
+      probe.style.setProperty('color',target,'important');
+      return {colors:nodes.map(node=>getComputedStyle(node).color),
+        live:probe.getAnimations({subtree:true}).filter(animation=>animation instanceof CSSTransition&&
+          (animation.pending||!['finished','idle'].includes(animation.playState))).length};
+    },{initial,target});
+    for(const color of unanimated.colors)assert.equal(color,target,'Unauthored inherited colors reach their target immediately under reduced motion');
+    assert.equal(unanimated.live,0,'Reduced motion must not create native transitions on static table descendants');
+    const started=await main.evaluate((root,{initial,target})=>{
+      const probe=root.querySelector('[data-transition-cascade]');
+      const nodes=[probe,...probe.querySelectorAll('*')];
+      probe.style.setProperty('color',initial,'important');
       for(const node of nodes){
-        node.style.setProperty('color','inherit','important');
+        if(getComputedStyle(node).color!==initial)throw new Error('Static inherited fixture must reset before authoring transitions');
+      }
+      for(const node of nodes){
         // Long but finite native transitions prove that the helper finishes the
         // actual effects instead of merely waiting for reduced-motion durations.
         node.style.setProperty('transition','color 10s linear','important');
       }
-      probe.style.setProperty('color',initial,'important');root.appendChild(probe);
       for(const node of nodes)getComputedStyle(node).color;
       probe.style.setProperty('color',target,'important');
       return probe.getAnimations({subtree:true}).filter(animation=>animation instanceof CSSTransition).length;
