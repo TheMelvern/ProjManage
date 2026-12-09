@@ -29,7 +29,7 @@ export function ErrorPromptDialog({ title, message, items, actions, onDismiss, p
     <dialog ref={dialogRef} className="error-prompt-dialog" role="alertdialog" aria-modal="true"
       aria-labelledby={headingId} aria-describedby={descriptionId}
       onCancel={event => { event.preventDefault(); onDismiss?.(); }}>
-      <div className="error-prompt-icon" aria-hidden="true"><Icon name="warning_amber" /></div>
+      <div className="error-prompt-icon" aria-hidden="true"><Icon name="warning_amber" purpose="status" /></div>
       <div className="error-prompt-copy">
         <Heading id={headingId}>{title}</Heading>
         <div id={descriptionId} className="error-prompt-description">

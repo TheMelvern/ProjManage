@@ -1,6 +1,6 @@
 # PMO Portal UI Design Ecosystem
 
-**Specification:** 1.2 | **Status:** Normative target and acceptance standard  
+**Specification:** 1.3 | **Status:** Normative target and acceptance standard  
 **Scope:** Every PMO Portal frontend route, shared component, modal, popup, responsive layout and appearance mode.  
 **Design direction:** restrained, enterprise-grade, Linear-inspired operational workspace; clear hierarchy, calm surfaces, precise interactions and efficient project delivery.  
 **Ownership:** The design ecosystem is a product contract, not optional styling guidance.
@@ -87,7 +87,7 @@ Each semantic family uses its -soft background, -border boundary, readable -ink 
 
 ## 4. Typography and iconography
 
-Initial shell milestone: expanded sidebar 240px, collapsed rail 64px, desktop location bar 48px, navigation row 36px, shell corner radius 6px; coarse-pointer/drawer targets retain 44px. Authentication retains its existing 26px desktop heading pending its module pass. Shared field/action size migration remains Phase 4; this milestone does not reduce all input hit targets.
+Initial shell milestone: expanded sidebar 240px, collapsed rail 64px, desktop location bar 48px, navigation row 36px, shell corner radius 6px; coarse-pointer/drawer targets retain 44px. Authentication retains its existing 26px desktop heading pending its module pass. Phase 4A introduces compact shared desktop working controls while retaining authentication, coarse-pointer and narrow viewport targets.
 
 Use Inter, with the existing system sans-serif fallback. Text is left aligned except numeric tabular data and intentional compact control alignment.
 
@@ -118,10 +118,10 @@ The shared wrapper and `icons.css` own icon geometry before and after lazy Astry
 |---|---|
 | Space scale | 4, 8, 12, 16, 24, 32, 48px through --pmo-space-* |
 | Status and compact inset | 4px radius |
-| Standard action, field, menu | 8px radius |
+| Standard action, field, menu | 6px radius |
 | Panel and card | 12px radius |
-| Dialog | 16px radius |
-| Standard action and single-line field | 44px minimum height |
+| Dialog | 12px radius |
+| Standard action and single-line field | 36px minimum in signed-in desktop content (fine pointer, >900px); 44px elsewhere, including narrow/touch, authentication and current Astryx Projects pilot |
 | Medium inline control | 36px minimum height |
 | Compact desktop table/icon action | 32px minimum height |
 | Field internal padding | 8px vertical, 12px horizontal |
@@ -165,7 +165,7 @@ Prefer ActionButton for new work; map existing pmo-control and legacy primary/se
 | Danger | Danger-soft surface, danger border, danger ink | Remove, reject or destructive action |
 | Icon action | Same variant, square target, centred icon | Row edit, refresh, close, overflow |
 
-All variants share typography, 8px radius, spacing, focus, disabled behaviour and motion. Default size 44px; medium and compact are explicit variants, not local arbitrary heights. Hover changes fill without a focus-like ring or lifting shadow. Solid primary hover/pressed mixes the fill with its paired foreground; secondary/tertiary use neutral hover; danger keeps its semantic family. Disabled styling is applied once, not compounded on parent and child. A pressed toggle uses selection tint and a stable border; it is not equivalent to hover. Avoid more than one competing primary action in one action group. Use a descriptive verb. Destructive confirmation uses the danger variant, not accent colour.
+All variants share typography, 6px radius, spacing, focus, disabled behaviour and motion. Default uses --pmo-action-height (36px in fine-pointer desktop content, 44px elsewhere); explicit medium/compact variants retain 36/32px desktop sizes and expand to 44px on narrow/touch displays. Pilot standard Astryx actions retain 44px. Hover changes fill without a focus-like ring or lifting shadow. Solid primary hover/pressed mixes the fill with its paired foreground; secondary/tertiary use neutral hover; danger keeps its semantic family. Disabled styling is applied once, not compounded on parent and child. A pressed toggle uses selection tint and a stable border; it is not equivalent to hover. Avoid more than one competing primary action in one action group. Use a descriptive verb. Destructive confirmation uses the danger variant, not accent colour.
 
 ### 7.2 Fields, select, date and search
 
@@ -182,14 +182,14 @@ Delivery-method and planning-approach cards share a neutral default, hover, sele
 
 ### 7.4 Dialogs and menus
 
-Use PremiumComposeDialog or the shared error dialog pattern. One consistent scrim, overlay elevation, 16px radius, title, optional concise supporting text, scrollable body, and separated action footer. Desktop width fits content; mobile keeps visible close and action controls. Focus is moved to a meaningful target, trapped within modal, and restored to the opening control on close. Escape/backdrop follow component and unsaved-change rules. Popup menus inside modals must close first and remain in the dialog's focus context. Avoid nested dialog appearance changes, duplicate Close and Cancel actions, and ad hoc backdrops.
+Use PremiumComposeDialog or the shared error dialog pattern. One consistent scrim without decorative backdrop blur, overlay elevation, 12px radius, title, optional concise supporting text, scrollable body, and separated wrapping action footer. Desktop width fits content; mobile keeps visible close and action controls. Focus is moved to a meaningful target, trapped within modal, and restored to the opening control on close. Escape/backdrop follow component and unsaved-change rules. Popup menus inside modals must close first and remain in the dialog's focus context. Avoid nested dialog appearance changes, duplicate Close and Cancel actions, and ad hoc backdrops.
 
 ### 7.5 Tables, cards, lists, feedback
 
 - Table headers use the caption role and secondary surface; body rows use primary surface, hairline separators, readable labels, numeric alignment and consistent row actions. Row hover is neutral; selected row tint is distinct. Sort direction has visible indicator and aria-sort. Empty, loading, error and pagination states are explicit. Do not hardcode white table rows or black text.
 - Cards/panels use one surface/border/radius hierarchy. Do not add shadows to every card; reserve elevation for floating elements. KPI cards have label, value and necessary context, not decorative icon clutter.
 - Badges/status chips use semantic pairs, short text and consistent padding; they are not buttons. Priority/health/status remain separate concepts. Do not encode an entire row by colour.
-- Alerts/toasts/error prompts have consistent semantic surface, border, readable text and icon. Error wording explains the problem and a corrective action. Loading skeletons must preserve layout and avoid excessive animation. Empty states explain why the view is empty and offer the relevant next action if authorized.
+- Alerts/toasts/error prompts have consistent semantic surface, border, readable text and icon. Error wording explains the problem and a corrective action. Loading skeletons must preserve layout and avoid excessive animation. Empty states explain why the view is empty and offer the relevant next action if authorized. Shared EmptyState uses feedback.css: one meaningful icon, compact 144px minimum, no decorative placeholder illustrations. Existing domain-specific empty states remain for module review.
 
 ### 7.6 Charts, schedules and delivery planning
 

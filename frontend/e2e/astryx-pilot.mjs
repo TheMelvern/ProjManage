@@ -302,7 +302,7 @@ async function inputTheme(on,field){
   assert.equal(sample.color,sample.text,'Astryx input inherits the active PMO foreground');
   assert.equal(sample.fill,sample.input,'Shared field owner uses the active input surface');
   assert.equal(sample.border,sample.controlBorder,'Unfocused field retains its neutral boundary');
-  assert.equal(sample.radius,'8px');assert.ok(sample.height>=44,'Standard field is at least 44px high');
+  assert.equal(sample.radius,'6px');assert.ok(sample.height>=44,'Standard field is at least 44px high');
   assert.ok(sample.fontSize>=(on.viewportSize().width<=600?16:14),'Pilot input respects responsive readable sizing');
   await field.focus();await settleAppearance(on);
   const focused=await field.evaluate(el=>{

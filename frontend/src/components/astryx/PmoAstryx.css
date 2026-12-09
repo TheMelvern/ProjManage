@@ -4,6 +4,7 @@
 #app .pmo-astryx-control .pmo-icon {font-size:var(--pmo-space-4);}
 #app .pmo-astryx-field label {color:var(--pmo-field-label);font-size:var(--pmo-type-label);font-weight:var(--pmo-weight-semibold);line-height:var(--pmo-line-body);}
 #app .pmo-astryx-control {
+  --pmo-field-height:var(--pmo-control-size);
   box-sizing:border-box;min-inline-size:0;min-block-size:var(--pmo-field-height);height:auto;
   padding:var(--pmo-field-padding);border:1px solid var(--pmo-control-border);
   border-radius:var(--pmo-radius-control);background:var(--pmo-input);color:var(--pmo-text);
@@ -18,7 +19,7 @@
   background:var(--pmo-disabled-fill);color:var(--pmo-muted);cursor:not-allowed;opacity:.65;
 }
 #app .pmo-astryx-control > :is(input,button[role=combobox]):disabled {opacity:1;cursor:not-allowed;}
-#app .pmo-astryx-button {height:auto;background-image:none;transform:none;white-space:normal;}
+#app .pmo-astryx-button {--pmo-action-height:var(--pmo-control-size);height:auto;background-image:none;transform:none;white-space:normal;}
 #app .pmo-astryx-dialog {
   box-sizing:border-box;max-inline-size:calc(100vw - var(--pmo-space-8));margin:auto;
   border:1px solid var(--pmo-border);border-radius:var(--pmo-radius-dialog);

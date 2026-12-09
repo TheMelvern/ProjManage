@@ -5,6 +5,7 @@ import {SmartDatePicker} from '../../../components/SmartDatePicker';
 import {SearchField} from '../../../components/SearchField';
 import {PremiumComposeDialog} from '../../../components/PremiumComposeDialog';
 import {FieldError,fieldErrorProps} from '../../../components/FieldError';
+import {EmptyState} from '../../../components/EmptyState';
 import {Icon,ICON_NAMES} from '../../../components/Icon';
 import {PlanningApproachPicker} from '../projects/PlanningApproachPicker';
 import type {PlanningApproach} from '../projects/deliveryMethod';
@@ -91,6 +92,7 @@ export function DesignSystem(){
     <section className="design-section" aria-labelledby="design-dialogs"><h2 id="design-dialogs">Dialogs and feedback</h2><p className="hint">Verify focus trapping, Escape dismissal, restored focus and nested dropdown behaviour.</p><ActionButton variant="primary" onClick={()=>setOpen(true)}>Open preview dialog</ActionButton>
       <PremiumComposeDialog open={open} title="Preview dialog" description="This form does not save anything." onClose={()=>setOpen(false)} footer={<><ActionButton onClick={()=>setOpen(false)}>Cancel</ActionButton><ActionButton variant="primary" onClick={()=>{setOpen(false);report('Dialog submit');}}>Confirm preview</ActionButton></>}><div className="design-field-grid"><label>Project name<input defaultValue="Sample project"/></label><div className="design-field"><label htmlFor={dialogSelectId}>Method</label><SmartSelect id={dialogSelectId} ariaLabel="Dialog method" modelValue={select} options={['Agile','Waterfall','Hybrid']} onChange={setSelect}/></div></div></PremiumComposeDialog>
     </section>
+    <section className="design-section" aria-labelledby="design-feedback-preview" data-feedback-preview><h2 id="design-feedback-preview">Empty state</h2><EmptyState icon="folder_open" title="No matching records" description="Try a different search or clear the filters." ><ActionButton size="medium" onClick={()=>report('Clear filters')}>Clear filters</ActionButton></EmptyState></section>
     <section className="design-section" aria-labelledby="design-tables"><h2 id="design-tables">Tables and status</h2><div className="design-table-scroll"><table><thead><tr><th scope="col">Work item</th><th scope="col">State</th><th scope="col">Estimate</th><th scope="col">Action</th></tr></thead><tbody>{semantic.map(([label,key],i)=><tr key={key}><td>Example item {i+1}</td><td><span className="design-semantic" style={{backgroundColor:'var(--pmo-'+key+'-soft)',color:'var(--pmo-'+key+'-ink)',borderColor:'var(--pmo-'+key+'-border)'}}>{label}</span></td><td>{i+1} h</td><td><ActionButton size="compact" onClick={()=>report('Table action')}>View</ActionButton></td></tr>)}</tbody></table></div></section>
   </main>;
 }

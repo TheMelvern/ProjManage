@@ -613,19 +613,6 @@
 .project-delivery .delivery-toolbar h2 { margin: 0; }
 .project-delivery .delivery-toolbar .search-field-shell { width: min(100%,16rem); }
 .app-shell .app-content .project-delivery .requests { border-radius: 8px; margin: 16px 0; padding: 14px 16px; }
-.app-shell .app-content .portal-empty {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  min-height: clamp(220px,32vh,340px); padding: 28px 16px; text-align: center;
-  border: 1px solid var(--pmo-border); border-radius: 8px; background: var(--pmo-surface);
-}
-.app-shell .app-content td > .portal-empty { border: 0; }
-.app-shell .app-content .portal-empty h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--pmo-text); }
-.app-shell .app-content .portal-empty p { margin: 0; max-width: 44ch; color: var(--pmo-muted); line-height: 1.5; }
-.empty-illustration { display: grid; gap: 5px; width: 138px; margin-bottom: 8px; pointer-events: none; mask-image: linear-gradient(transparent,#000 35%,#000 65%,transparent); }
-.empty-illustration > span { display: flex; align-items: center; gap: 9px; height: 31px; padding: 0 10px; border: 1px solid var(--pmo-border); border-radius: 5px; color: var(--pmo-muted); }
-.empty-illustration i { flex: 1; height: 6px; border-radius: 2px; background: var(--pmo-border); }
-.empty-illustration .pmo-icon { font-size: 12px; }
-.empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
 @media(max-width:600px) {
   .user-directory-page .directory-toolbar .search-field-shell { flex-basis: 100%; }
   .project-delivery .delivery-toolbar .search-field-shell { width: 100%; }
@@ -638,11 +625,11 @@
 /* Unified PMO Portal search control */
 .app-shell :is(.workspace-search, .search-field-shell) {
   box-sizing: border-box;
-  min-height: 40px;
-  gap: 8px;
-  padding-inline: 11px;
-  border: 1px solid var(--pmo-border);
-  border-radius: 10px;
+  min-height: var(--pmo-field-height);
+  gap: var(--pmo-space-2);
+  padding-inline: var(--pmo-space-3);
+  border: 1px solid var(--pmo-control-border);
+  border-radius: var(--pmo-radius-control);
   background: var(--pmo-surface);
   color: var(--pmo-muted);
   font-family: var(--pmo-font-body);
@@ -658,7 +645,7 @@
 .app-shell :is(.workspace-search, .search-field-shell) input[type="search"] {
   width: 100%;
   min-width: 0;
-  min-height: 38px;
+  min-height: calc(var(--pmo-field-height) - 2px);
   padding: 0;
   border: 0 !important;
   border-radius: 0;

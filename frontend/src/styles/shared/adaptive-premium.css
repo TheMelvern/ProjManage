@@ -202,7 +202,7 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
 }
 
 .pmo-action-group{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;min-inline-size:0}
-.pmo-control{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-block-size:var(--pmo-control-size);padding:8px 14px;border:1px solid var(--pmo-border);border-radius:10px;background:var(--pmo-surface-alt);color:var(--pmo-text);font-size:14px;font-weight:600;text-decoration:none}
+.pmo-control{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-block-size:var(--pmo-action-height);text-decoration:none}
 .pmo-control.primary{background:var(--pmo-accent);color:var(--pmo-on-accent);border-color:transparent}
 .pmo-control:hover:not(:disabled){box-shadow:0 0 0 1px var(--pmo-accent)}
 

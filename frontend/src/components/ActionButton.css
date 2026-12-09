@@ -6,8 +6,8 @@
   --action-hover:var(--pmo-hover-fill);
   --action-pressed:color-mix(in srgb,var(--pmo-text) 9%,var(--pmo-surface));
   display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
-  min-height:var(--pmo-control-size);min-width:var(--pmo-control-size);gap:var(--pmo-space-2);
-  padding:var(--pmo-space-2) var(--pmo-space-4);border:1px solid var(--action-border);
+  min-height:var(--pmo-action-height);min-width:var(--pmo-action-height);gap:var(--pmo-space-2);
+  padding:var(--pmo-action-padding);border:1px solid var(--action-border);
   border-radius:var(--pmo-radius-control);background:var(--action-fill);color:var(--action-ink);
   font-family:var(--pmo-font-body);font-size:var(--pmo-type-button)!important;
   font-weight:var(--pmo-weight-semibold);line-height:1.25;text-decoration:none;box-shadow:none;cursor:pointer;
@@ -34,5 +34,5 @@
 #app .portal-action:is([data-size=compact],[data-pmo-size=compact]) {min-height:var(--pmo-control-compact);min-width:var(--pmo-control-compact);padding:var(--pmo-space-1) var(--pmo-space-2);}
 #app .portal-action:is([data-size=medium],[data-pmo-size=medium]) {min-height:var(--pmo-control-medium);min-width:var(--pmo-control-medium);padding:var(--pmo-space-1) var(--pmo-space-3);}
 #app .portal-action[data-icon-only=true] {padding:var(--pmo-space-1);aspect-ratio:1;}
-@media(pointer:coarse){#app .portal-action:is([data-size=compact],[data-size=medium],[data-pmo-size=compact],[data-pmo-size=medium]){min-height:var(--pmo-control-size);min-width:var(--pmo-control-size);}}
+@media(pointer:coarse),(max-width:900px){#app .portal-action:is([data-size=compact],[data-size=medium],[data-pmo-size=compact],[data-pmo-size=medium]){min-height:var(--pmo-control-size);min-width:var(--pmo-control-size);}}
 @media(prefers-reduced-motion:reduce){#app :where(.portal-action,.pmo-control,.auth-primary,.premium-add-trigger,button.primary,button.secondary){transition:none;}}

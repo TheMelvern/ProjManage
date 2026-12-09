@@ -35,10 +35,14 @@
 :root {
   --pmo-space-1:4px; --pmo-space-2:8px; --pmo-space-3:12px;
   --pmo-space-4:16px; --pmo-space-6:24px; --pmo-space-8:32px; --pmo-space-12:48px;
-  --pmo-radius-status:4px; --pmo-radius-control:8px; --pmo-radius-card:12px; --pmo-radius-dialog:16px;
+  --pmo-radius-status:4px; --pmo-radius-control:6px; --pmo-radius-card:12px; --pmo-radius-dialog:12px;
   --pmo-control-compact:32px; --pmo-control-medium:36px; --pmo-control-size:44px;
   --pmo-action-radius:var(--pmo-radius-control);
+  --pmo-action-height:var(--pmo-control-size);
   --pmo-field-height:var(--pmo-control-size); --pmo-field-padding:8px 12px;
+  --pmo-action-padding:var(--pmo-space-2) var(--pmo-space-4);
+  --pmo-dialog-padding:var(--pmo-space-6);
+  --pmo-dialog-edge-padding:var(--pmo-space-4) var(--pmo-space-6);
   --pmo-field-ring-width:1px; --pmo-keyboard-ring-width:2px; --pmo-keyboard-ring-offset:2px;
   --pmo-control-motion:140ms ease;
   --pmo-overlay-shadow:0 24px 70px rgb(15 23 42 / 18%);
@@ -66,4 +70,15 @@
 
 @media (max-width:600px) {
   :root { --pmo-type-page:22px; --pmo-type-auth-heading:22px; --pmo-type-display:22px; --pmo-type-metric:22px; --product-gutter:16px; --product-panel-space:16px; }
+}
+
+/* Dense working controls are scoped to desktop content, never authentication,
+   sidebar or touch devices. The existing 44px token remains the touch target. */
+@media (min-width:901px) and (pointer:fine) {
+  .app-shell:not(.navigation-drawer) .app-content {
+    --pmo-action-height:var(--pmo-control-medium);
+    --pmo-action-padding:var(--pmo-space-1) var(--pmo-space-3);
+    --pmo-field-height:var(--pmo-control-medium);
+    --pmo-field-padding:6px var(--pmo-space-3);
+  }
 }

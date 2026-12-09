@@ -565,12 +565,17 @@ try{
     assert.equal(await currentNav.getAttribute('aria-current'),'page','Navigation selection survives focus transfer');
     assert.deepEqual([afterFocus.fill,afterFocus.ink],[selectedStyle.fill,selectedStyle.ink],'Current navigation treatment survives focus transfer');
     const a=await style(primary),b=await style(secondary),c=await style(danger);
-    assert.equal(a.radius,'8px');assert.equal(a.height,44);assert.equal(b.height,44);
+    assert.equal(a.radius,'6px');assert.equal(a.height,36);assert.equal(b.height,36);
     assert.ok(contrast(a.fill,a.ink)>=4.5,theme+' '+accent+' primary contrast');
     assert.ok(contrast(b.fill,b.ink)>=4.5,theme+' '+accent+' secondary contrast');
     assert.ok(contrast(c.fill,c.ink)>=4.5,theme+' '+accent+' danger contrast');
     for(const key of ['info','success','warning','danger'])assert.ok(contrast(await resolve(key+'-ink'),await resolve(key+'-soft'))>=4.5,theme+' '+key+' semantic text contrast');
     const field=await style(input);assert.ok(contrast(field.border,field.fill)>=3,theme+' field border contrast');
+    for(const control of [input,select,date]){const actual=await style(control);assert.equal(actual.radius,'6px','Canonical field radius');assert.ok(actual.height>=36&&actual.height<=38,'Desktop working field uses compact geometry: '+JSON.stringify(actual));}
+    const empty=main.locator('[data-feedback-preview] .portal-empty');
+    assert.equal(await empty.locator('.empty-state-symbol').count(),1,'One meaningful empty-state icon');
+    assert.equal(await empty.locator('.empty-illustration').count(),0,'No decorative empty-state artwork');
+    assert.ok(await empty.evaluate(el=>el.getBoundingClientRect().height<220),'Empty state is compact');
     for(const [name,reference] of [['Legacy primary',a],['Legacy secondary',b],['Legacy danger',c]]){
       const actual=await style(main.getByRole('button',{name,exact:true}));for(const key of ['fill','ink','radius','height','border'])assert.equal(actual[key],reference[key],theme+' '+accent+' '+name+' '+key);
     }
@@ -636,6 +641,7 @@ try{
   for(const width of [768,390,320])for(const theme of ['light','dark']){
     await page.setViewportSize({width,height:844});await apply(theme,'blue');
     await assertIconCatalogue(main,width+'px '+theme);
+    for(const control of [primary,input,select,date])assert.ok((await style(control)).height>=44,'Narrow viewport retains 44px target');
     await date.scrollIntoViewIfNeeded();
     await date.evaluate(el=>{const r=el.getBoundingClientRect();window.scrollBy(0,r.bottom-innerHeight+28);});
     assert.equal(await date.locator('svg').getAttribute('data-icon-glyph'),'calendar3','Closed picker uses outline');

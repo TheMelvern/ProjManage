@@ -1,17 +1,17 @@
-.premium-compose-overlay{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:var(--pmo-scrim);backdrop-filter:blur(10px)}
+.premium-compose-overlay{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:var(--pmo-space-4);background:var(--pmo-scrim)}
 .premium-compose-dialog{display:flex;flex-direction:column;width:min(100%,660px);max-height:min(90dvh,900px);overflow:hidden;background:var(--pmo-surface);border:1px solid var(--pmo-border);border-radius:var(--pmo-radius-dialog);box-shadow:var(--pmo-overlay-shadow);color:var(--pmo-text);outline:none}
-.premium-compose-header{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;padding:29px 32px 24px;border-bottom:1px solid var(--pmo-border)}
-.premium-compose-eyebrow{margin:0 0 9px;font-size:10px;font-weight:800;letter-spacing:.15em;color:var(--pmo-accent,var(--pmo-accent-ink))}
-.premium-compose-heading h2{font-size:var(--pmo-type-page);letter-spacing:-.035em;line-height:1.2;margin:0;font-weight:700}
+.premium-compose-header{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;padding:var(--pmo-dialog-edge-padding);border-bottom:1px solid var(--pmo-border)}
+.premium-compose-eyebrow{margin:0 0 var(--pmo-space-1);font-size:var(--pmo-type-kicker);font-weight:var(--pmo-weight-medium);letter-spacing:.03em;color:var(--pmo-muted)}
+.premium-compose-heading h2{font-size:var(--pmo-type-section);letter-spacing:var(--pmo-tracking-heading);line-height:var(--pmo-line-heading);margin:0;font-weight:var(--pmo-weight-semibold)}
 .premium-compose-description{font-size:var(--pmo-type-body);color:var(--pmo-muted);line-height:1.6;margin:9px 0 0}
 .premium-compose-close{width:var(--pmo-control-size);height:var(--pmo-control-size);border:1px solid var(--pmo-border);background:var(--pmo-surface-alt);color:var(--pmo-muted);border-radius:var(--pmo-radius-control);display:grid;place-items:center;cursor:pointer;flex:none}
-.premium-compose-body{padding:26px 32px;overflow:auto;overscroll-behavior:contain}.premium-compose-error{padding:var(--pmo-space-3) var(--pmo-space-4);background:var(--pmo-danger-soft);color:var(--pmo-danger-ink);border-radius:var(--pmo-radius-control);font-size:var(--pmo-type-label)}
+.premium-compose-body{padding:var(--pmo-dialog-padding);min-height:0;overflow:auto;overscroll-behavior:contain}.premium-compose-error{padding:var(--pmo-space-3) var(--pmo-space-4);background:var(--pmo-danger-soft);color:var(--pmo-danger-ink);border-radius:var(--pmo-radius-control);font-size:var(--pmo-type-label)}
 .premium-compose-body form{display:grid;gap:15px}
 .premium-compose-body label{display:grid;gap:8px;font-weight:var(--pmo-weight-semibold);font-size:var(--pmo-type-label);color:var(--pmo-text)}
 .premium-compose-body input,.premium-compose-body textarea{width:100%;border-radius:var(--pmo-radius-control);padding:var(--pmo-space-3) var(--pmo-space-4);background:var(--pmo-input);border:1px solid var(--pmo-border);color:var(--pmo-text);outline:none;font-size:var(--pmo-type-body)}
 .premium-compose-body form button[type=submit],.premium-compose-footer button[type=submit]{min-height:var(--pmo-control-size);padding:var(--pmo-space-3) var(--pmo-space-4);border-radius:var(--pmo-radius-control);background:var(--pmo-accent,var(--pmo-accent));color:var(--pmo-on-accent);border:none;font-size:13px;font-weight:700;cursor:pointer}
-.premium-compose-footer{padding:17px 32px 23px;display:flex;justify-content:flex-end;gap:12px;border-top:1px solid var(--pmo-border)}
-@media(max-width:650px){.premium-compose-overlay{padding:9px}.premium-compose-dialog{max-height:96dvh;border-radius:var(--pmo-radius-dialog)}.premium-compose-header{padding:21px}.premium-compose-body{padding:20px}.premium-compose-footer{padding:16px}}
+.premium-compose-footer{padding:var(--pmo-dialog-edge-padding);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--pmo-space-3);border-top:1px solid var(--pmo-border)}
+@media(max-width:650px){.premium-compose-overlay{padding:9px}.premium-compose-dialog{max-height:96dvh;border-radius:var(--pmo-radius-dialog)}.premium-compose-header,.premium-compose-body,.premium-compose-footer{padding:var(--pmo-space-4)}}
 @media(prefers-reduced-motion:reduce){.premium-compose-overlay{backdrop-filter:none}}
 
 .premium-compose-overlay[data-placement="end"] {
