@@ -970,7 +970,7 @@ try {
     const probe=document.createElement('span');probe.style.backgroundColor='var(--pmo-scrim)';el.append(probe);
     const scrim=getComputedStyle(probe).backgroundColor;probe.remove();
     return [style.backgroundColor===scrim,style.backdropFilter];
-  }),[true,'blur(6px)'],'The submission modal should use the shared scrim and retain its blur');
+  }),[true,'none'],'The submission modal must use the shared scrim without decorative backdrop blur');
   await page.screenshot({path:'test-results/project-error-modal.png'});
   await page.keyboard.press('Escape');
   await failedSubmission.waitFor({state:'hidden'});
