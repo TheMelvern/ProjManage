@@ -257,7 +257,7 @@ function WorkspaceShell() {
       <div className="sidebar-bottom">
         <QuickCreate key={'create-' + routeKey} permissions={profile.permissions} role={role} projectId={projectId} link={link} />
         <a className="sidebar-footer-link" href={link('/demo')} aria-label="Workspace guide" title="Workspace guide">
-          <Icon name="help_outline" purpose="navigation" /><span>Workspace guide</span>
+          <Icon name="help_outline" purpose="navigation" selected={active('/demo')} /><span>Workspace guide</span>
         </a>
         <div className="sidebar-account" ref={accountAnchor}
           onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setAccountOpen(false); }}
@@ -272,7 +272,7 @@ function WorkspaceShell() {
             title={userName} aria-expanded={accountOpen} aria-controls="sidebar-account-options" onClick={() => setAccountOpen(open => !open)}>
             <span className="account-avatar">{profile.avatarDataUrl ? <img src={profile.avatarDataUrl} alt="" /> : userInitials}</span>
             <span className="account-identity"><strong>{userName}</strong><small>{profile.email}</small></span>
-            <Icon name="expand_more" purpose="disclosure" />
+            <Icon name="expand_more" purpose="disclosure" selected={accountOpen} />
           </button>
           <div id="sidebar-account-options" className="account-options" hidden={!accountOpen} role="group" aria-label="Account options">
             <button type="button" onClick={() => { setAccountOpen(false); closeNavigation(); setProfileOpen(true); }}>
@@ -292,7 +292,7 @@ function WorkspaceShell() {
           <span aria-current="page">{pageLabel}</span>
         </nav>
         <div className="topbar-right">
-          <a className="topbar-icon" href={link('/demo')} aria-label="Workspace guide" title="Workspace guide"><Icon name="help_outline" purpose="utility" /></a>
+          <a className="topbar-icon" href={link('/demo')} aria-label="Workspace guide" title="Workspace guide"><Icon name="help_outline" purpose="utility" selected={active('/demo')} /></a>
 
           <div className="notification-anchor" ref={notificationAnchor}
             onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setNotificationsOpen(false); }}>
@@ -300,7 +300,7 @@ function WorkspaceShell() {
               aria-expanded={notificationsOpen} aria-haspopup="dialog" aria-controls={notificationsOpen ? 'workspace-notifications' : undefined}
               aria-describedby={inbox.unread > 0 ? 'workspace-notification-count' : undefined}
               onClick={() => setNotificationsOpen(current => !current)}>
-              <Icon name="notifications" purpose="utility" />
+              <Icon name="notifications" purpose="utility" selected={notificationsOpen} />
               {inbox.unread > 0 && <span id="workspace-notification-count" className="notification-count">{inbox.unread > 99 ? '99+' : inbox.unread} unread</span>}
             </button>
             {notificationsOpen && <section id="workspace-notifications" ref={notificationDialog} tabIndex={-1} className="notification-popover" role="dialog" aria-label="Recent notifications">

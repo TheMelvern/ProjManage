@@ -56,6 +56,11 @@ const aliasSource=read(iconOwner).split('const iconGlyphNames = {')[1].split('} 
 const filledAliases=[...aliasSource.matchAll(/^  (\w+): '([^']+)',$/gm)];
 assert.equal(filledAliases.length,68,'Existing semantic aliases remain available');
 assert.equal(filledAliases.filter(([, , glyph])=>glyph.endsWith('-fill')||glyph.startsWith('shield-fill-')).length,47,'Approved filled icon vocabulary remains intact');
+const outlineSource=read(iconOwner).split('const outlineGlyphNames = {')[1].split('} as const')[0];
+const outlineAliases=[...outlineSource.matchAll(/^  (\w+): '([^']+)',$/gm)];
+assert.deepEqual(outlineAliases.map(([,name])=>name),filledAliases.map(([,name])=>name),'Outline and active aliases match');
+assert.equal(outlineAliases.filter(([,name,glyph])=>name!=='unread'&&(glyph.endsWith('-fill')||glyph.startsWith('shield-fill-'))).length,0,'No filled idle glyph except unread marker');
+assert.equal(outlineAliases.filter(([,name,glyph],index)=>glyph!==filledAliases[index][2]).length,46,'All approved outline/active pairs are retained');
 assert.doesNotMatch(read(iconOwner),/from\s*['"]lucide-react/,'Shared application glyphs must not mix Lucide artwork');
 assert.ok(existsSync(new URL('../../frontend/public/licenses/bootstrap-icons.txt',import.meta.url)),'Retain upstream MIT license');
 assert.match(read(iconOwner),/styles\/shared\/icons\.css/,'Shared icon component imports its canonical stylesheet');

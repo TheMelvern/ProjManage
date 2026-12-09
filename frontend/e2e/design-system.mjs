@@ -47,21 +47,31 @@ async function prepareReferenceCapture(){
 const filledIconContract = {
   person_outline: 'person-fill',
   person_add: 'person-plus-fill',
+  side_panel: 'layout-sidebar',
   help_outline: 'question-circle-fill',
+  add: 'plus-lg',
   add_circle: 'plus-circle-fill',
   add_task: 'file-earmark-plus-fill',
   admin_panel_settings: 'shield-fill-check',
+  arrow_back: 'arrow-left',
+  arrow_forward: 'arrow-right',
   assignment_ind: 'clipboard-check-fill',
   badge: 'person-vcard-fill',
   calendar_month: 'calendar3-fill',
   delete: 'trash-fill',
   edit: 'pencil-fill',
+  check: 'check-lg',
+  checklist: 'list-check',
   chevron_left: 'caret-left-fill',
   chevron_right: 'caret-right-fill',
+  close: 'x-lg',
+  create_new_folder: 'folder-plus',
   dark_mode: 'moon-fill',
   dashboard: 'grid-1x2-fill',
   delivery: 'kanban-fill',
   description: 'file-earmark-text-fill',
+  devices: 'pc-display',
+  download: 'download',
   event_available: 'calendar-check-fill',
   event_note: 'calendar-event-fill',
   expand_less: 'caret-up-fill',
@@ -70,27 +80,108 @@ const filledIconContract = {
   filter_list_off: 'x-circle-fill',
   flag: 'flag-fill',
   folder: 'folder-fill',
+  folder_open: 'folder2-open',
   groups: 'people-fill',
   home: 'house-fill',
+  hourglass_empty: 'hourglass',
   info: 'info-circle-fill',
   light_mode: 'sun-fill',
   lock: 'lock-fill',
   lock_open: 'unlock-fill',
   lock_outline: 'lock-fill',
+  logout: 'box-arrow-right',
   mail: 'envelope-fill',
+  menu: 'list',
+  monitoring: 'graph-up',
   notifications: 'bell-fill',
   notifications_active: 'bell-fill',
   policy: 'shield-fill',
+  receipt_long: 'receipt',
+  refresh: 'arrow-clockwise',
   save: 'floppy-fill',
   schedule: 'clock-fill',
+  search: 'search',
   shield_lock: 'shield-lock-fill',
   summarize: 'file-earmark-bar-graph-fill',
   task_alt: 'check-circle-fill',
+  tune: 'sliders',
   verified_user: 'shield-fill-check',
   visibility: 'eye-fill',
   visibility_off: 'eye-slash-fill',
   warning_amber: 'exclamation-triangle-fill',
   bookmark: 'bookmark-fill',
+  fullscreen: 'arrows-fullscreen',
+  fullscreen_exit: 'fullscreen-exit',
+  unread: 'circle-fill',
+};
+const outlineIconContract = {
+  person_outline: 'person',
+  person_add: 'person-plus',
+  side_panel: 'layout-sidebar',
+  help_outline: 'question-circle',
+  add: 'plus-lg',
+  add_circle: 'plus-circle',
+  add_task: 'file-earmark-plus',
+  admin_panel_settings: 'shield-check',
+  arrow_back: 'arrow-left',
+  arrow_forward: 'arrow-right',
+  assignment_ind: 'clipboard-check',
+  badge: 'person-vcard',
+  calendar_month: 'calendar3',
+  delete: 'trash',
+  edit: 'pencil',
+  check: 'check-lg',
+  checklist: 'list-check',
+  chevron_left: 'caret-left',
+  chevron_right: 'caret-right',
+  close: 'x-lg',
+  create_new_folder: 'folder-plus',
+  dark_mode: 'moon',
+  dashboard: 'grid-1x2',
+  delivery: 'kanban',
+  description: 'file-earmark-text',
+  devices: 'pc-display',
+  download: 'download',
+  event_available: 'calendar-check',
+  event_note: 'calendar-event',
+  expand_less: 'caret-up',
+  expand_more: 'caret-down',
+  fact_check: 'clipboard-check',
+  filter_list_off: 'x-circle',
+  flag: 'flag',
+  folder: 'folder',
+  folder_open: 'folder2-open',
+  groups: 'people',
+  home: 'house',
+  hourglass_empty: 'hourglass',
+  info: 'info-circle',
+  light_mode: 'sun',
+  lock: 'lock',
+  lock_open: 'unlock',
+  lock_outline: 'lock',
+  logout: 'box-arrow-right',
+  mail: 'envelope',
+  menu: 'list',
+  monitoring: 'graph-up',
+  notifications: 'bell',
+  notifications_active: 'bell',
+  policy: 'shield',
+  receipt_long: 'receipt',
+  refresh: 'arrow-clockwise',
+  save: 'floppy',
+  schedule: 'clock',
+  search: 'search',
+  shield_lock: 'shield-lock',
+  summarize: 'file-earmark-bar-graph',
+  task_alt: 'check-circle',
+  tune: 'sliders',
+  verified_user: 'shield-check',
+  visibility: 'eye',
+  visibility_off: 'eye-slash',
+  warning_amber: 'exclamation-triangle',
+  bookmark: 'bookmark',
+  fullscreen: 'arrows-fullscreen',
+  fullscreen_exit: 'fullscreen-exit',
   unread: 'circle-fill',
 };
 async function assertAstryxIcons(scope,label){
@@ -108,7 +199,7 @@ async function assertAstryxIcons(scope,label){
       height:Math.max(...painted.map(box=>box.bottom))-Math.min(...painted.map(box=>box.top))
     }:{width:0,height:0};
     const svgStyle=svg?getComputedStyle(svg):null;
-    return {name:el.dataset.icon,purpose:el.dataset.iconPurpose,slotWidth:el.getBoundingClientRect().width,slotHeight:el.getBoundingClientRect().height,missing:el.dataset.iconMissing,hidden:el.getAttribute('aria-hidden'),
+    return {name:el.dataset.icon,selected:el.hasAttribute('data-icon-selected'),purpose:el.dataset.iconPurpose,slotWidth:el.getBoundingClientRect().width,slotHeight:el.getBoundingClientRect().height,missing:el.dataset.iconMissing,hidden:el.getAttribute('aria-hidden'),
       renderer:svg?.getAttribute('data-icon-renderer'),astryx:svg?.classList.contains('astryx-icon'),
       family:svg?.getAttribute('data-icon-family'),glyph:svg?.getAttribute('data-icon-glyph'),bootstrap:svg?.classList.contains('bi'),
       focusable:svg?.getAttribute('focusable'),tabStop:el.tabIndex>=0||!!el.querySelector('[tabindex]:not([tabindex="-1"])'),
@@ -131,10 +222,9 @@ async function assertAstryxIcons(scope,label){
     assert.ok(icon.bootstrap&&icon.glyph,context+' named Bootstrap SVG');
     assert.equal(icon.fill,icon.ink,context+' native filled paths inherit currentColor');
     assert.equal(icon.stroke,'none',context+' no synthetic stroke');
-    const lighterGlyphs={action:{"edit":"pencil","delete":"trash","save":"floppy","visibility":"eye","visibility_off":"eye-slash","calendar_month":"calendar3"},utility:{"help_outline":"question-circle","notifications":"bell"}};
-    const lighter=Object.hasOwn(lighterGlyphs,icon.purpose)&&Object.hasOwn(lighterGlyphs[icon.purpose],icon.name)?lighterGlyphs[icon.purpose][icon.name]:undefined;
-    const expected=lighter??(Object.hasOwn(filledIconContract,icon.name)?filledIconContract[icon.name]:undefined);
-    if(expected)assert.equal(icon.glyph,expected,context+' approved purpose-specific glyph');
+    const expected=(icon.selected?filledIconContract:outlineIconContract)[icon.name];
+    assert.ok(expected,context+' known state-specific glyph');
+    assert.equal(icon.glyph,expected,context+' outline at rest / filled when selected');
     if(icon.name==='unread')assert.equal(icon.glyph,'circle-fill',context+' solid unread marker');
   }
   return icons;
@@ -146,6 +236,7 @@ async function assertIconCatalogue(main,label){
   const icons=await assertAstryxIcons(catalogue,label+' catalogue');
   assert.equal(icons.length,count,label+' catalogue completeness');
   assert.equal(new Set(icons.map(icon=>icon.name)).size,count,label+' unique aliases');
+  assert.ok(icons.every(icon=>!icon.selected),label+' catalogue defaults to outline');
   const surface=await catalogue.evaluate(el=>getComputedStyle(el.closest('.design-section')).backgroundColor);
   for(const icon of icons)assert.ok(contrast(icon.ink,surface)>=3,label+' '+icon.name+' visible icon contrast');
   for(const [purpose,slot,glyph] of [['action',16,16],['navigation',18,16],['shortcut',28,22],['utility',18,16],['status',16,16],['disclosure',12,12],['unread',8,8]]){
@@ -431,12 +522,25 @@ try{
   for(const theme of ['light','dark'])for(const accent of ['blue','graphite','purple','teal','green','rose']){
     await apply(theme,accent);
     await assertIconCatalogue(main,theme+' '+accent);
+    if(theme==='light'&&accent==='blue'){
+      const preview=main.getByRole('button',{name:'Preview active icons',exact:true});
+      await preview.click();
+      assert.equal(await preview.getAttribute('aria-pressed'),'true');
+      const activeIcons=await assertAstryxIcons(main.locator('[data-icon-catalogue]'),'All active icon variants');
+      assert.equal(activeIcons.length,68);
+      assert.ok(activeIcons.every(icon=>icon.selected),'Preview marks every icon selected');
+      await preview.click();
+      assert.equal(await preview.getAttribute('aria-pressed'),'false');
+      await assertIconCatalogue(main,'Restored default icon variants');
+    }
     await page.mouse.move(0,0);await page.evaluate(()=>document.activeElement?.blur());
     const currentNav=page.locator('.sidebar-links a[aria-current="page"]').first();
     const currentIcon=currentNav.locator('.pmo-icon');
     assert.equal(await currentIcon.getAttribute('data-icon-selected'),'true','Current navigation marks its selected icon');
     const inactive=page.locator('.sidebar-links a:not([aria-current="page"]) .pmo-icon').first();
     assert.equal((await style(inactive)).ink,await resolve('muted'),theme+' '+accent+' inactive navigation is muted');
+    const inactiveName=await inactive.getAttribute('data-icon');
+    assert.equal(await inactive.locator('svg').getAttribute('data-icon-glyph'),outlineIconContract[inactiveName],'Inactive navigation uses outline artwork');
     const help=page.locator('.app-topbar .topbar-icon .pmo-icon');
     const bell=page.locator('.app-topbar .notification-shortcut .pmo-icon');
     for(const [control,glyph] of [[help,'question-circle'],[bell,'bell']]){
@@ -449,6 +553,8 @@ try{
     const selectedStyle=await style(currentNav);
     const currentGlyph=currentIcon.locator('svg.astryx-icon[data-icon-renderer="astryx"]');
     assert.equal(await currentGlyph.evaluate(el=>getComputedStyle(el).color),selectedStyle.ink,'Selected icon inherits its current link foreground');
+    const currentName=await currentIcon.getAttribute('data-icon');
+    assert.equal(await currentGlyph.getAttribute('data-icon-glyph'),filledIconContract[currentName],'Current route uses active glyph');
     await currentNav.hover();
     assert.equal(await currentGlyph.evaluate(el=>getComputedStyle(el).color),(await style(currentNav)).ink,'Hovered selection keeps one icon foreground owner');
     await page.mouse.move(0,0);await currentNav.focus();await input.focus();await settleAppearance(page);
@@ -476,7 +582,9 @@ try{
     const selected=main.getByRole('listbox',{name:'Preview delivery method'}).locator('[aria-selected=true]');
     assert.equal(await selected.locator('.smart-check').count(),1);
     await select.press('ArrowDown');assert.equal(await selected.getAttribute('aria-selected'),'true');await select.press('Escape');
+    assert.equal(await date.locator('svg').getAttribute('data-icon-glyph'),'calendar3','Closed picker uses outline');
     await date.click();const calendar=main.getByRole('dialog',{name:'Preview planned date'});await readyCalendar(calendar);
+    assert.equal(await date.locator('svg').getAttribute('data-icon-glyph'),'calendar3-fill','Open picker uses filled glyph');
     if(theme==='light'&&accent==='blue')await assertFieldMotion(main,'After lazy Calendar CSS');
     const day=calendar.locator('button[data-date="2026-12-15"][data-selected="selected"]');
     assert.equal(await day.locator('..').getAttribute('aria-selected'),'true');
@@ -527,7 +635,9 @@ try{
     await assertIconCatalogue(main,width+'px '+theme);
     await date.scrollIntoViewIfNeeded();
     await date.evaluate(el=>{const r=el.getBoundingClientRect();window.scrollBy(0,r.bottom-innerHeight+28);});
+    assert.equal(await date.locator('svg').getAttribute('data-icon-glyph'),'calendar3','Closed picker uses outline');
     await date.click();const calendar=main.getByRole('dialog',{name:'Preview planned date'});await readyCalendar(calendar);
+    assert.equal(await date.locator('svg').getAttribute('data-icon-glyph'),'calendar3-fill','Open picker uses filled glyph');
     await assertCalendarFits(calendar,width+'px '+theme);
     await page.screenshot({path:'test-results/'+prefix+'calendar-'+width+'-'+theme+'.png',animations:'disabled'});
     await page.keyboard.press('Escape');await calendar.waitFor({state:'hidden'});
@@ -605,7 +715,9 @@ try{
     await page.keyboard.press('Tab');await primary.focus();
     assert.equal((await style(primary)).ring,'2px');
     await page.screenshot({path:'test-results/design-system-forced-colors.png',animations:'disabled'});
+    assert.equal(await date.locator('svg').getAttribute('data-icon-glyph'),'calendar3','Closed picker uses outline');
     await date.click();const calendar=main.getByRole('dialog',{name:'Preview planned date'});await readyCalendar(calendar);
+    assert.equal(await date.locator('svg').getAttribute('data-icon-glyph'),'calendar3-fill','Open picker uses filled glyph');
     await page.keyboard.press('ArrowRight');await calendarFocus('2026-12-16');
     const forcedDay=calendar.locator('button[data-date="2026-12-16"]');
     assert.equal((await style(forcedDay)).outline,'solid');assert.equal((await style(forcedDay)).ring,'2px');

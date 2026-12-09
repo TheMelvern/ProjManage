@@ -27,6 +27,7 @@ export function DesignSystem(){
   const [checked,setChecked]=useState(true);
   const [radio,setRadio]=useState('one');
   const [toggle,setToggle]=useState(false);
+  const [catalogueActive,setCatalogueActive]=useState(false);
   const [approach,setApproach]=useState<PlanningApproach|''>('SPRINT');
   const [open,setOpen]=useState(false);
   const [invalid,setInvalid]=useState('');
@@ -40,7 +41,7 @@ export function DesignSystem(){
       <div className="design-type"><strong>Page heading · 26px</strong><h2>Section heading</h2><h3>Subsection</h3><p>Body text · Inter · The quick brown fox jumps over the lazy dog.</p><small>Caption · Secondary text</small></div>
     </section>
     <section className="design-section" aria-labelledby="design-icons"><h2 id="design-icons">Icons</h2>
-      <p className="hint">The shared catalogue uses official Bootstrap Icons through the Astryx renderer, with filled navigation, lighter utility/action artwork, muted neutral icons, and a solid unread indicator. Each purpose uses the shared icon stylesheet; selection and status retain their semantic colours.</p>
+      <p className="hint">The shared catalogue uses official Bootstrap Icons through the Astryx renderer, with outline artwork by default and matching filled artwork only when selected or active. Simple glyphs without a pair remain unchanged; the unread marker stays solid. Both states retain the shared size and colour roles.</p>
       <div className="design-icon-samples" role="group" aria-label="Icon sizes">
         <span data-icon-sample="action"><Icon name="edit" purpose="action"/>16 px action</span>
         <span data-icon-sample="navigation"><Icon name="home" purpose="navigation"/>18 px navigation slot</span>
@@ -50,7 +51,8 @@ export function DesignSystem(){
         <span data-icon-sample="disclosure"><Icon name="expand_more" purpose="disclosure"/>12 px disclosure</span>
         <span data-icon-sample="unread"><Icon name="unread" purpose="unread"/>8 px unread</span>
       </div>
-      <ul className="design-icon-grid" data-icon-catalogue data-icon-count={ICON_NAMES.length}>{ICON_NAMES.map(icon=><li key={icon}><Icon name={icon} purpose="inherit"/><span>{icon.replace(/_/g,' ')}</span></li>)}</ul>
+      <div className="design-row"><ActionButton aria-pressed={catalogueActive} onClick={()=>setCatalogueActive(value=>!value)}>Preview active icons</ActionButton><span className="design-caption">{catalogueActive?'Active variants':'Default variants'}</span></div>
+      <ul className="design-icon-grid" data-icon-catalogue data-icon-count={ICON_NAMES.length}>{ICON_NAMES.map(icon=><li key={icon}><Icon name={icon} purpose="inherit" selected={catalogueActive}/><span>{icon.replace(/_/g,' ')}</span></li>)}</ul>
       <div className="design-row">
         <ActionButton data-icon-only="true" aria-label="Preview icon action" title="Preview icon action" onClick={()=>report('Preview icon action')}><Icon name="edit"/></ActionButton>
         <ActionButton data-icon-only="true" aria-label="Disabled icon action" title="Disabled icon action" disabled><Icon name="edit"/></ActionButton>

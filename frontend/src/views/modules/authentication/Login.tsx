@@ -147,7 +147,7 @@ export function Login({ link, afterSignIn }: Props) {
               autoComplete="current-password" placeholder="••••••••" required />
             <button className="password-toggle" type="button" aria-label={showPassword ? 'Hide password' : 'Show password'}
               onClick={() => setShowPassword(!showPassword)}>
-              <Icon name={showPassword ? 'visibility_off' : 'visibility'} />
+              <Icon name={showPassword ? 'visibility_off' : 'visibility'} selected={showPassword} />
             </button>
           </div>
 

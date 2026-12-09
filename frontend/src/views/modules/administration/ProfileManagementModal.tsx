@@ -243,7 +243,7 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
             <fieldset className="appearance-fieldset"><legend>Display mode</legend>
               <div className="appearance-options">
                 {modes.map(mode => <button key={mode.value} type="button" className="pmo-control" disabled={busy} aria-pressed={appearance.themeMode === mode.value} onClick={() => chooseAppearance("themeMode", mode.value)}>
-                  <Icon name={mode.icon} />{mode.label}
+                  <Icon name={mode.icon} selected={appearance.themeMode === mode.value} />{mode.label}
                 </button>)}
               </div>
             </fieldset>

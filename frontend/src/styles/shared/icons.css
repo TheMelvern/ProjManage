@@ -29,6 +29,8 @@
   color: var(--pmo-muted);
 }
 .pmo-icon[data-icon-purpose="navigation"][data-icon-selected] { color: inherit; }
+/* Footer guide is outside the main nav link selection rule. */
+.sidebar-footer-link .pmo-icon[data-icon-selected], .topbar-icon .pmo-icon[data-icon-selected] { color: var(--pmo-accent-ink); }
 .pmo-icon[data-icon-purpose="shortcut"] {
   inline-size: var(--pmo-icon-shortcut);
   block-size: var(--pmo-icon-shortcut);

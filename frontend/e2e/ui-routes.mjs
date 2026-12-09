@@ -126,7 +126,9 @@ async function inspect(route,theme,accent,width,capture){
               const expected=purpose==='shortcut'?22:16;
               if(Math.abs(rect.width-expected)>.1||Math.abs(rect.height-expected)>.1)issues.push('role glyph geometry');
             }
-            if(el.closest('.sidebar-links')&&name==='delivery'&&svg.getAttribute('data-icon-glyph')!=='kanban-fill')issues.push('project delivery glyph');
+            const selected=el.hasAttribute('data-icon-selected'),glyphName=svg.getAttribute('data-icon-glyph')||'';
+            if(!selected&&name!=='unread'&&(glyphName.endsWith('-fill')||glyphName.startsWith('shield-fill-')))issues.push('inactive icon uses filled artwork');
+            if(el.closest('.sidebar-links')&&name==='delivery'&&glyphName!==(selected?'kanban-fill':'kanban'))issues.push('project delivery state glyph');
             const control=el.closest('button,a,[role=button],[role=combobox]');
             if(control&&!control.matches(':disabled,[aria-disabled=true]')){
               const ratio=contrast(rgb(style.color),backdrop(el));

@@ -42,7 +42,7 @@ export function QuickCreate({ permissions, role, projectId, link }: Props) {
         aria-controls="quick-create-options" aria-expanded={open} onClick={() => setOpen(!open)}>
         <Icon name="add" purpose="action" />
         <span className="create-label">Create</span>
-        <Icon name="expand_more" purpose="disclosure" className="create-chevron" />
+        <Icon name="expand_more" purpose="disclosure" selected={open} className="create-chevron" />
       </button>
       <div id="quick-create-options" className="quick-create-options" role="group" aria-label="Create options" hidden={!open}>
         {options.map(option => (

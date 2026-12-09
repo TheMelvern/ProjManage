@@ -197,8 +197,11 @@ try {
   assert.equal(await homeIcon.getAttribute('data-icon-selected'),'true','Current navigation retains explicit selection');
   assert.equal(await deliveryIcon.getAttribute('data-icon'),'delivery','Project Delivery uses a distinct project management icon');
   assert.equal(await deliveryIcon.getAttribute('data-icon-selected'),null,'Inactive navigation is not selected');
-  assert.equal(await deliveryIcon.locator('svg').getAttribute('data-icon-glyph'),'kanban-fill');
-  assert.equal(await shortcuts.getByRole('link',{name:'Projects',exact:true}).locator('svg').getAttribute('data-icon-glyph'),'kanban-fill');
+  assert.equal(await homeIcon.locator('svg').getAttribute('data-icon-glyph'),'house-fill');
+  assert.equal(await deliveryIcon.locator('svg').getAttribute('data-icon-glyph'),'kanban');
+  assert.equal(await shortcuts.getByRole('link',{name:'Projects',exact:true}).locator('svg').getAttribute('data-icon-glyph'),'kanban');
+  await deliveryIcon.locator('..').hover();
+  assert.equal(await deliveryIcon.locator('svg').getAttribute('data-icon-glyph'),'kanban','Hover does not activate an inactive navigation icon');
   const navGeometry=await deliveryIcon.evaluate(el=>({slot:el.getBoundingClientRect().width,glyph:el.querySelector('svg').getBoundingClientRect().width}));
   assert.deepEqual(navGeometry,{slot:18,glyph:16},'Navigation reserves an aligned slot with lighter artwork');
   for(const icon of [homeIcon,deliveryIcon]){
@@ -996,7 +999,15 @@ try {
     await reviewBrowser.waitForURL('**/#/projects/approvals?scope=CHECK');
     await reviewBrowser.getByRole('heading',{name:'Project approvals'}).waitFor();
   } finally { await reviewBrowser.close(); }
-  await page.getByRole('button',{name:'Recent notifications'}).click();
+  const recentNotifications=page.getByRole('button',{name:'Recent notifications'});
+  assert.equal(await recentNotifications.locator('svg').getAttribute('data-icon-glyph'),'bell','Closed notification panel uses outline');
+  await recentNotifications.click();
+  await page.getByRole('dialog',{name:'Recent notifications'}).waitFor();
+  assert.equal(await recentNotifications.locator('svg').getAttribute('data-icon-glyph'),'bell-fill','Open notification panel uses filled glyph');
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog',{name:'Recent notifications'}).waitFor({state:'hidden'});
+  assert.equal(await recentNotifications.locator('svg').getAttribute('data-icon-glyph'),'bell','Closing returns to outline');
+  await recentNotifications.click();
   await page.getByRole('dialog',{name:'Recent notifications'}).waitFor();
   await page.getByRole('link',{name:/View details · Notification Center/}).click();
   await page.getByRole('heading',{name:'Notification Center'}).waitFor();
