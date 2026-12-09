@@ -101,7 +101,7 @@ async function assertWorkspaceDisclosure(page){
           }:{width:0,height:0};
           return {width:rect.width,height:rect.height,
             name:svg.closest('.pmo-icon')?.getAttribute('data-icon'),
-            renderer:svg.getAttribute('data-icon-renderer'),astryx:svg.classList.contains('astryx-icon'),
+            renderer:svg.getAttribute('data-icon-renderer'),astryx:svg.classList.contains('astryx-icon'),family:svg.getAttribute('data-icon-family'),
             geometry:JSON.stringify(shapes.map(shape=>({tag:shape.tagName,attributes:[...shape.attributes].filter(attribute=>attribute.name!=='class').map(attribute=>[attribute.name,attribute.value])}))),
             shapeCount:shapes.length,glyphWidth:glyph.width,glyphHeight:glyph.height,
             withinButton:rect.left>=button.left-1&&rect.right<=button.right+1&&rect.top>=button.top-1&&rect.bottom<=button.bottom+1};
@@ -123,6 +123,7 @@ async function assertWorkspaceDisclosure(page){
       assert.ok(icon.shapeCount>0,label+' icon contains actual artwork');
       assert.equal(icon.renderer,'astryx',label+' canonical icon renderer');
       assert.equal(icon.astryx,true,label+' supported Astryx SVG');
+      assert.equal(icon.family,'bootstrap',label+' Bootstrap artwork');
       assert.ok(icon.withinButton,label+' icon remains within the control');
     }
     assert.deepEqual([state.fill,state.ink,state.border],expanded

@@ -198,7 +198,7 @@ try {
   assert.equal(await deliveryIcon.getAttribute('data-icon'),'task_alt','Project Delivery retains its configured canonical semantic icon');
   assert.equal(await deliveryIcon.getAttribute('data-icon-selected'),null,'Inactive navigation is not selected');
   for(const icon of [homeIcon,deliveryIcon]){
-    await icon.locator('svg.astryx-icon[data-icon-renderer="astryx"]').waitFor();
+    await icon.locator('svg.astryx-icon[data-icon-renderer="astryx"][data-icon-family="bootstrap"]').waitFor();
     assert.equal(await icon.getAttribute('aria-hidden'),'true','Navigation icon does not duplicate its link name');
     assert.equal(await icon.locator('svg').getAttribute('focusable'),'false');
     const painted=await icon.locator('svg').evaluate(svg=>{
@@ -365,7 +365,7 @@ try {
   assert.ok(memberTriggerBox && memberTriggerBox.width<=30 && memberTriggerBox.height<=30,'Member action should remain a small integrated icon control');
   const memberIcon=await memberPickerTrigger.locator('svg').boundingBox();
   assert.ok(memberIcon && memberIcon.width===18 && memberIcon.height===18,'Add Member should use the reference glyph in the compact button');
-  const memberGlyph=memberPickerTrigger.locator('.pmo-icon[data-icon="person_add"] svg.astryx-icon[data-icon-renderer="astryx"]');
+  const memberGlyph=memberPickerTrigger.locator('.pmo-icon[data-icon="person_add"] svg.astryx-icon[data-icon-renderer="astryx"][data-icon-family="bootstrap"]');
   await memberGlyph.waitFor();
   const memberIconSignature=await memberGlyph.evaluate(svg=>{
     const shapes=[...svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,use')];
@@ -383,7 +383,7 @@ try {
   await memberPickerTrigger.click();
   await page.locator('.team-option input:enabled').first().check();
   const projectRole=page.locator('.plan-role input').first();
-  const roleGlyph=page.locator('.plan-role-control .pmo-icon[data-icon="person_add"] svg.astryx-icon[data-icon-renderer="astryx"]').first();
+  const roleGlyph=page.locator('.plan-role-control .pmo-icon[data-icon="person_add"] svg.astryx-icon[data-icon-renderer="astryx"][data-icon-family="bootstrap"]').first();
   await roleGlyph.waitFor();
   const roleIconSignature=await roleGlyph.evaluate(svg=>[...svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,use')].map(shape=>({
     tag:shape.tagName,attributes:[...shape.attributes].filter(attribute=>attribute.name!=='class').map(attribute=>[attribute.name,attribute.value])
@@ -881,7 +881,7 @@ try {
   const treeToggle=gantt.locator('[data-pmo-tree-toggle]').first();
   const assertTreeIcon=async(expanded)=>{
     assert.equal(await treeToggle.getAttribute('aria-expanded'),String(expanded),'Gantt expander exposes its actual state');
-    const glyph=treeToggle.locator('.pmo-icon[data-icon="'+(expanded?'expand_more':'chevron_right')+'"] svg.astryx-icon[data-icon-renderer="astryx"]');
+    const glyph=treeToggle.locator('.pmo-icon[data-icon="'+(expanded?'expand_more':'chevron_right')+'"] svg.astryx-icon[data-icon-renderer="astryx"][data-icon-family="bootstrap"]');
     await glyph.waitFor();
     assert.ok(await glyph.evaluate(svg=>{const box=svg.getBBox(),rect=svg.getBoundingClientRect();return rect.width>0&&rect.height>0&&(box.width>0||box.height>0);}),
       'Gantt expander renders its canonical directional icon');
@@ -895,15 +895,15 @@ try {
   await gantt.getByText('Discovery',{exact:true}).waitFor();
   await assertTreeIcon(true);
   const fullscreenButton=scheduleTools.getByRole('button',{name:'Full screen',exact:true});
-  await fullscreenButton.locator('.pmo-icon[data-icon="fullscreen"] svg.astryx-icon[data-icon-renderer="astryx"]').waitFor();
+  await fullscreenButton.locator('.pmo-icon[data-icon="fullscreen"] svg.astryx-icon[data-icon-renderer="astryx"][data-icon-family="bootstrap"]').waitFor();
   await fullscreenButton.click();
   await page.waitForFunction(()=>document.fullscreenElement?.classList.contains('compact-project-gantt'));
   const exitFullscreen=page.getByRole('button',{name:'Exit full screen',exact:true});
-  await exitFullscreen.locator('.pmo-icon[data-icon="fullscreen_exit"] svg.astryx-icon[data-icon-renderer="astryx"]').waitFor();
+  await exitFullscreen.locator('.pmo-icon[data-icon="fullscreen_exit"] svg.astryx-icon[data-icon-renderer="astryx"][data-icon-family="bootstrap"]').waitFor();
   await page.screenshot({path:'test-results/project-gantt-icons-fullscreen.png',animations:'disabled'});
   await exitFullscreen.click();
   await page.waitForFunction(()=>document.fullscreenElement===null);
-  await fullscreenButton.locator('.pmo-icon[data-icon="fullscreen"] svg.astryx-icon[data-icon-renderer="astryx"]').waitFor();
+  await fullscreenButton.locator('.pmo-icon[data-icon="fullscreen"] svg.astryx-icon[data-icon-renderer="astryx"][data-icon-family="bootstrap"]').waitFor();
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const bounds=await Promise.all([scheduleControls.boundingBox(),gantt.boundingBox()]);
   assert.ok(bounds[0] && bounds[1] && Math.abs(bounds[1].y-bounds[0].y-bounds[0].height)<=12,

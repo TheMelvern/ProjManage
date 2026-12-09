@@ -32,16 +32,16 @@ function violations(path,source){
   });
   return found;
 }
-// Every application icon is rendered by the shared Astryx adapter. Chart SVG is data, not icon artwork.
+// Every application icon is rendered by the shared Astryx adapter with pinned Bootstrap artwork. Chart SVG is data, not icon artwork.
 const iconOwner='frontend/src/components/Icon.tsx';
 const dataVisualizations=new Set(['frontend/src/views/modules/projects/DeliveryAnalytics.tsx']);
 const sourceFiles=git('ls-files','frontend/src').trim().split('\n').filter(path=>/\.(?:tsx?|jsx?|css)$/.test(path));
 const iconViolations=[];
-const directIconLibrary=/\b(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)['"](?:lucide-react(?:\/[^'"]*)?|@astryxdesign\/core\/Icon)['"]/;
+const directIconLibrary=/\b(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)['"](?:lucide-react(?:\/[^'"]*)?|bootstrap-icons(?:\/[^'"]*)?|@astryxdesign\/core\/Icon)['"]/;
 for(const path of sourceFiles){
   const source=read(path);
   if(path!==iconOwner&&directIconLibrary.test(source))iconViolations.push(path+': import icons through the shared Icon component');
-  if(/<svg\b/i.test(source)&&!dataVisualizations.has(path))iconViolations.push(path+': authored icon SVG bypasses Astryx');
+  if(/<svg\b/i.test(source)&&path!==iconOwner&&!dataVisualizations.has(path))iconViolations.push(path+': authored icon SVG bypasses Astryx');
   if(/data:image\/svg\+xml/i.test(source))iconViolations.push(path+': embedded SVG icon bypasses Astryx');
   if(path.endsWith('.css')){
     postcss.parse(source,{from:path}).walkDecls('clip-path',decl=>{
@@ -50,6 +50,10 @@ for(const path of sourceFiles){
   }
 }
 assert.match(read(iconOwner),/@astryxdesign\/core\/Icon/,'Canonical icons must use the supported Astryx renderer');
+assert.match(read(iconOwner),/Bootstrap Icons v1\.13\.2/,'Canonical artwork must be pinned');
+assert.match(read(iconOwner),/data-icon-family="bootstrap"/,'Canonical icons must declare their Bootstrap glyph family');
+assert.doesNotMatch(read(iconOwner),/from\s*['"]lucide-react/,'Shared application glyphs must not mix Lucide artwork');
+assert.ok(existsSync(new URL('../../frontend/public/licenses/bootstrap-icons.txt',import.meta.url)),'Retain upstream MIT license');
 assert.deepEqual(iconViolations,[],'Application icons must retain one canonical renderer and artwork owner.');
 console.log('Icon source contract passed for '+sourceFiles.length+' application files; chart SVG remains a data visualization.');
 

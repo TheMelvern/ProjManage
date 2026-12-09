@@ -31,6 +31,8 @@ button, input, select, textarea { font-family: inherit; }
   inline-size: 1em;
   block-size: 1em;
   color: inherit;
+  fill: currentColor;
+  stroke: none;
   flex: none;
 }
 .pmo-icon:is(.smart-chevron, .smart-check) svg {

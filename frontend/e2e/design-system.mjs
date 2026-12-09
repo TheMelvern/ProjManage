@@ -60,10 +60,11 @@ async function assertAstryxIcons(scope,label){
     const svgStyle=svg?getComputedStyle(svg):null;
     return {name:el.dataset.icon,missing:el.dataset.iconMissing,hidden:el.getAttribute('aria-hidden'),
       renderer:svg?.getAttribute('data-icon-renderer'),astryx:svg?.classList.contains('astryx-icon'),
+      family:svg?.getAttribute('data-icon-family'),glyph:svg?.getAttribute('data-icon-glyph'),bootstrap:svg?.classList.contains('bi'),
       focusable:svg?.getAttribute('focusable'),tabStop:el.tabIndex>=0||!!el.querySelector('[tabindex]:not([tabindex="-1"])'),
       width:rect?.width||0,height:rect?.height||0,glyphWidth:glyph.width,glyphHeight:glyph.height,
       shapeCount:shapes.length,ink:svgStyle?.color||'',ownerInk:style.color,
-      fill:svgStyle?.fill||'',strokeWidth:svgStyle?parseFloat(svgStyle.strokeWidth):0};
+      fill:svgStyle?.fill||'',stroke:svgStyle?.stroke||''};
   }));
   assert.ok(icons.length>0,label+' must exercise rendered icons');
   for(const icon of icons){
@@ -76,8 +77,11 @@ async function assertAstryxIcons(scope,label){
     assert.equal(icon.tabStop,false,context+' decoration adds no tab stop');
     assert.ok(icon.width>0&&icon.height>0&&icon.shapeCount>0&&(icon.glyphWidth>0||icon.glyphHeight>0),context+' painted geometry');
     assert.equal(icon.ink,icon.ownerInk,context+' inherits its owner foreground');
-    assert.equal(icon.fill,icon.name==='unread'?icon.ink:'none',context+' filled unread marker and outline artwork');
-    assert.equal(icon.strokeWidth,2,context+' consistent stroke weight');
+    assert.equal(icon.family,'bootstrap',context+' official Bootstrap glyph family');
+    assert.ok(icon.bootstrap&&icon.glyph,context+' named Bootstrap SVG');
+    assert.equal(icon.fill,icon.ink,context+' native filled paths inherit currentColor');
+    assert.equal(icon.stroke,'none',context+' no synthetic stroke');
+    if(icon.name==='unread')assert.equal(icon.glyph,'circle-fill',context+' solid unread marker');
   }
   return icons;
 }
@@ -545,5 +549,5 @@ try{
   await apply(initial.theme,initial.accent,true);
   await assertFieldMotion(main,'Final restored appearance');
   assert.deepEqual(errors,[]);
-  console.log(engine+' UI reference: all canonical Astryx icons before Projects and throughout twelve accent/theme pairs, 8/16/20/24px sizes, accessible icon-only actions, control geometry and focus, keyboard skip navigation, selection, native keyboard controls, disabled/read-only fields, validity, long content, modal trapping, actual Astryx Calendar constraints/ISO selection/keyboard/dynamic bounds/clear/today, viewport-safe popup, tablet/mobile/narrow reflow and system mode passed.');
+  console.log(engine+' UI reference: all canonical Bootstrap icons through Astryx before Projects and throughout twelve accent/theme pairs, 8/16/20/24px sizes, accessible icon-only actions, control geometry and focus, keyboard skip navigation, selection, native keyboard controls, disabled/read-only fields, validity, long content, modal trapping, actual Astryx Calendar constraints/ISO selection/keyboard/dynamic bounds/clear/today, viewport-safe popup, tablet/mobile/narrow reflow and system mode passed.');
 }catch(error){await page.screenshot({path:'test-results/'+prefix+'design-system-failure.png',fullPage:true,animations:'disabled'}).catch(()=>{});throw error;}finally{await browser.close();}

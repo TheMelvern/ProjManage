@@ -110,14 +110,16 @@ async function inspect(route,theme,accent,width,capture){
             }:{width:0,height:0};
             if(!(rect.width>0&&rect.height>0&&shapes.length>0&&(box.width>0||box.height>0)))issues.push('missing painted geometry');
             if(style.color!==owner.color)issues.push('foreground inheritance');
-            if(name==='unread'&&style.fill!==style.color)issues.push('unread marker fill');
+            if(svg.getAttribute('data-icon-family')!=='bootstrap'||!svg.classList.contains('bi')||!svg.getAttribute('data-icon-glyph'))issues.push('noncanonical Bootstrap artwork');
+            if(style.fill!==style.color)issues.push('Bootstrap fill inheritance');
+            if(name==='unread'&&svg.getAttribute('data-icon-glyph')!=='circle-fill')issues.push('unread marker glyph');
             const marker=el.closest('.unread-marker');
             if(marker){
               const markerRect=marker.getBoundingClientRect();
               if(marker.getAttribute('role')!=='img'||!marker.getAttribute('aria-label')?.trim())issues.push('unread marker label');
               if(markerRect.width!==8||markerRect.height!==8||rect.width!==8||rect.height!==8)issues.push('unread marker geometry');
             }
-            if(parseFloat(style.strokeWidth)!==2)issues.push('stroke weight');
+            if(style.stroke!=='none')issues.push('synthetic stroke');
             const control=el.closest('button,a,[role=button],[role=combobox]');
             if(control&&!control.matches(':disabled,[aria-disabled=true]')){
               const ratio=contrast(rgb(style.color),backdrop(el));
@@ -209,7 +211,7 @@ try{
 
 }catch(error){failures.push({kind:'route execution',message:String(error),route:currentCase?.route||page.url(),case:currentCase});}
 finally{
-  await writeFile('test-results/'+prefix+'ui-route-audit.json',JSON.stringify({evidence,failures,browser:engine,note:'Admin route resting-state, controls and visible Astryx icon contract matrix; no production data or full accessibility certification.'},null,2));
+  await writeFile('test-results/'+prefix+'ui-route-audit.json',JSON.stringify({evidence,failures,browser:engine,note:'Admin route resting-state, controls and visible Bootstrap artwork / Astryx renderer contract matrix; no production data or full accessibility certification.'},null,2));
   await browser.close();
 }
 console.log(engine+' UI route audit: '+evidence.length+' matrix checks; '+failures.length+' findings');

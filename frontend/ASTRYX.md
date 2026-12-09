@@ -22,12 +22,12 @@ Do not run `astryx init` over the repository instructions. It may replace guidan
 
 ## Portal icon ownership
 
-The public `@astryxdesign/core/Icon` component accepts an SVG component through its `icon` prop. PMO uses that supported direct component mode with named Lucide imports, matching the artwork family used by Neutral's icon registry. Astryx supplies the renderer and semantic system, not a separate comprehensive glyph pack. No new icon dependency or global theme provider is needed.
+The public `@astryxdesign/core/Icon` component accepts an SVG component through its `icon` prop. PMO uses that supported direct component mode with a locally embedded subset of official Bootstrap Icons v1.13.2 SVG artwork (MIT, upstream commit `afbfcbcb9bea79ea9923fa9ef82ea03d7ee6c01f`). The shared owner retains the semantic aliases; Astryx supplies the renderer. No CDN, icon font, new npm dependency or global theme provider is needed. Built-in Astryx controls retain their upstream-owned affordances. The upstream license is distributed at `public/licenses/bootstrap-icons.txt`.
 
-- Keep all named glyph imports and legacy semantic aliases in `src/components/Icon.tsx`; its exported `ICON_NAMES` drives the complete design-reference catalogue.
-- Retain `span.pmo-icon > svg.astryx-icon`, decorative ARIA, nonfocusable SVGs, inherited currentColor and stroke width 2. The shared stylesheet owns physical/logical dimensions, including SmartSelect's explicit inner slot.
-- Selected navigation uses the same outline glyph and the existing parent selected/current treatment. Do not recreate hand-drawn filled variants.
-- The `unread` status alias uses the public SVG `fill="currentColor"` prop so its existing 8px notification dot remains visibly solid. Other aliases retain `fill="none"`. This semantic status treatment does not encode navigation selection. Verify the real 8px sample and notification captures; computed foreground alone cannot establish legibility of a subpixel outline.
+- Keep all pinned Bootstrap glyph geometry and legacy semantic aliases in `src/components/Icon.tsx`; its exported `ICON_NAMES` drives the complete design-reference catalogue.
+- Retain `span.pmo-icon > svg.astryx-icon`, decorative ARIA, nonfocusable SVGs, inherited `currentColor` fill, `stroke: none`, and native 16×16 viewBox. The shared stylesheet owns physical/logical dimensions, including SmartSelect's explicit inner slot.
+- Selected navigation uses the same glyph and the existing parent selected/current treatment. Do not recreate hand-drawn filled variants.
+- The `unread` status alias uses the official `circle-fill` glyph so its existing 8px notification dot remains visibly solid. All glyphs use `fill="currentColor"` with their original path geometry. This semantic status treatment does not encode navigation selection. Verify the real 8px sample and notification captures; computed foreground alone cannot establish legibility of a subpixel outline.
 - Unknown names carry `data-icon-missing` and a visible fallback; source and browser checks must reject missing names.
 - The Gantt library still owns its disclosure hit targets, keyboard semantics and row state. Shared React Icon portals supply only the artwork; preserve delegated `gantt_open`/`gantt_close` classes and clean up portal targets with the chart.
 - Keep actual data-chart SVG, timeline/legend geometry, browser-native affordances and brand/avatar identity outside the artwork catalogue.

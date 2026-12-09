@@ -40,7 +40,7 @@ export function DesignSystem(){
       <div className="design-type"><strong>Page heading · 26px</strong><h2>Section heading</h2><h3>Subsection</h3><p>Body text · Inter · The quick brown fox jumps over the lazy dog.</p><small>Caption · Secondary text</small></div>
     </section>
     <section className="design-section" aria-labelledby="design-icons"><h2 id="design-icons">Icons</h2>
-      <p className="hint">The shared Astryx icon catalogue uses outline artwork and a solid unread indicator. Icons inherit their control's colour; selected navigation retains its own state treatment.</p>
+      <p className="hint">The shared catalogue uses official Bootstrap Icons through the Astryx renderer, with outline-style artwork and a solid unread indicator. Icons inherit their control's colour; selected navigation retains its own state treatment.</p>
       <div className="design-icon-samples" role="group" aria-label="Icon sizes">
         <span data-icon-size="16"><Icon name="add" className="design-icon-action"/>16 px action</span>
         <span data-icon-size="20"><Icon name="home" className="design-icon-navigation"/>20 px navigation</span>
