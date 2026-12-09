@@ -43,6 +43,56 @@ async function prepareReferenceCapture(){
   assert.equal(skip.focusVisible,false,'Resting skip control must not retain keyboard focus styling');
   assert.ok(skip.bottom<=0,'Unfocused skip control must remain above the viewport: '+JSON.stringify(skip));
 }
+// The approved filled variants must be present in the actual rendered catalogue.
+const filledIconContract = {
+  person_outline: 'person-fill',
+  person_add: 'person-plus-fill',
+  help_outline: 'question-circle-fill',
+  add_circle: 'plus-circle-fill',
+  add_task: 'file-earmark-plus-fill',
+  admin_panel_settings: 'shield-fill-check',
+  assignment_ind: 'clipboard-check-fill',
+  badge: 'person-vcard-fill',
+  calendar_month: 'calendar3-fill',
+  delete: 'trash-fill',
+  edit: 'pencil-fill',
+  chevron_left: 'caret-left-fill',
+  chevron_right: 'caret-right-fill',
+  dark_mode: 'moon-fill',
+  dashboard: 'grid-1x2-fill',
+  delivery: 'kanban-fill',
+  description: 'file-earmark-text-fill',
+  event_available: 'calendar-check-fill',
+  event_note: 'calendar-event-fill',
+  expand_less: 'caret-up-fill',
+  expand_more: 'caret-down-fill',
+  fact_check: 'clipboard-check-fill',
+  filter_list_off: 'x-circle-fill',
+  flag: 'flag-fill',
+  folder: 'folder-fill',
+  groups: 'people-fill',
+  home: 'house-fill',
+  info: 'info-circle-fill',
+  light_mode: 'sun-fill',
+  lock: 'lock-fill',
+  lock_open: 'unlock-fill',
+  lock_outline: 'lock-fill',
+  mail: 'envelope-fill',
+  notifications: 'bell-fill',
+  notifications_active: 'bell-fill',
+  policy: 'shield-fill',
+  save: 'floppy-fill',
+  schedule: 'clock-fill',
+  shield_lock: 'shield-lock-fill',
+  summarize: 'file-earmark-bar-graph-fill',
+  task_alt: 'check-circle-fill',
+  verified_user: 'shield-fill-check',
+  visibility: 'eye-fill',
+  visibility_off: 'eye-slash-fill',
+  warning_amber: 'exclamation-triangle-fill',
+  bookmark: 'bookmark-fill',
+  unread: 'circle-fill',
+};
 async function assertAstryxIcons(scope,label){
   // Avoid re-resolving the named role in Firefox's main world: https://github.com/microsoft/playwright/issues/43967.
   const icons=await scope.evaluate(root=>[...root.querySelectorAll('.pmo-icon')].filter(el=>{
@@ -81,6 +131,7 @@ async function assertAstryxIcons(scope,label){
     assert.ok(icon.bootstrap&&icon.glyph,context+' named Bootstrap SVG');
     assert.equal(icon.fill,icon.ink,context+' native filled paths inherit currentColor');
     assert.equal(icon.stroke,'none',context+' no synthetic stroke');
+    if(Object.hasOwn(filledIconContract,icon.name))assert.equal(icon.glyph,filledIconContract[icon.name],context+' approved filled glyph');
     if(icon.name==='unread')assert.equal(icon.glyph,'circle-fill',context+' solid unread marker');
   }
   return icons;
