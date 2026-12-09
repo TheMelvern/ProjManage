@@ -199,7 +199,7 @@ async function assertAstryxIcons(scope,label){
       height:Math.max(...painted.map(box=>box.bottom))-Math.min(...painted.map(box=>box.top))
     }:{width:0,height:0};
     const svgStyle=svg?getComputedStyle(svg):null;
-    return {name:el.dataset.icon,selected:el.hasAttribute('data-icon-selected'),purpose:el.dataset.iconPurpose,slotWidth:el.getBoundingClientRect().width,slotHeight:el.getBoundingClientRect().height,missing:el.dataset.iconMissing,hidden:el.getAttribute('aria-hidden'),
+    return {name:el.dataset.icon,selected:el.hasAttribute('data-icon-selected'),variant:el.dataset.iconVariant,purpose:el.dataset.iconPurpose,slotWidth:el.getBoundingClientRect().width,slotHeight:el.getBoundingClientRect().height,missing:el.dataset.iconMissing,hidden:el.getAttribute('aria-hidden'),
       renderer:svg?.getAttribute('data-icon-renderer'),astryx:svg?.classList.contains('astryx-icon'),
       family:svg?.getAttribute('data-icon-family'),glyph:svg?.getAttribute('data-icon-glyph'),bootstrap:svg?.classList.contains('bi'),
       focusable:svg?.getAttribute('focusable'),tabStop:el.tabIndex>=0||!!el.querySelector('[tabindex]:not([tabindex="-1"])'),
@@ -222,9 +222,11 @@ async function assertAstryxIcons(scope,label){
     assert.ok(icon.bootstrap&&icon.glyph,context+' named Bootstrap SVG');
     assert.equal(icon.fill,icon.ink,context+' native filled paths inherit currentColor');
     assert.equal(icon.stroke,'none',context+' no synthetic stroke');
-    const expected=(icon.selected?filledIconContract:outlineIconContract)[icon.name];
+    const filled=icon.selected||['navigation','shortcut','status'].includes(icon.purpose)||icon.name==='unread';
+    assert.equal(icon.variant,filled?'filled':'outline',context+' visual role and state');
+    const expected=(filled?filledIconContract:outlineIconContract)[icon.name];
     assert.ok(expected,context+' known state-specific glyph');
-    assert.equal(icon.glyph,expected,context+' outline at rest / filled when selected');
+    assert.equal(icon.glyph,expected,context+' approved role/state artwork');
     if(icon.name==='unread')assert.equal(icon.glyph,'circle-fill',context+' solid unread marker');
   }
   return icons;
@@ -540,7 +542,7 @@ try{
     const inactive=page.locator('.sidebar-links a:not([aria-current="page"]) .pmo-icon').first();
     assert.equal((await style(inactive)).ink,await resolve('muted'),theme+' '+accent+' inactive navigation is muted');
     const inactiveName=await inactive.getAttribute('data-icon');
-    assert.equal(await inactive.locator('svg').getAttribute('data-icon-glyph'),outlineIconContract[inactiveName],'Inactive navigation uses outline artwork');
+    assert.equal(await inactive.locator('svg').getAttribute('data-icon-glyph'),filledIconContract[inactiveName],'Inactive navigation retains its filled silhouette');
     const help=page.locator('.app-topbar .topbar-icon .pmo-icon');
     const bell=page.locator('.app-topbar .notification-shortcut .pmo-icon');
     for(const [control,glyph] of [[help,'question-circle'],[bell,'bell']]){
@@ -553,6 +555,7 @@ try{
     const selectedStyle=await style(currentNav);
     const currentGlyph=currentIcon.locator('svg.astryx-icon[data-icon-renderer="astryx"]');
     assert.equal(await currentGlyph.evaluate(el=>getComputedStyle(el).color),selectedStyle.ink,'Selected icon inherits its current link foreground');
+    assert.equal(await currentNav.evaluate(el=>getComputedStyle(el).borderTopColor),'rgba(0, 0, 0, 0)','Selected navigation has no visible border');
     const currentName=await currentIcon.getAttribute('data-icon');
     assert.equal(await currentGlyph.getAttribute('data-icon-glyph'),filledIconContract[currentName],'Current route uses active glyph');
     await currentNav.hover();

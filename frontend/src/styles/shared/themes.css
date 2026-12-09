@@ -7,10 +7,10 @@
   --pmo-swatch-green:#366B50;--pmo-swatch-green-dark:#9BCBAA;
   --pmo-swatch-rose:#913F60;--pmo-swatch-rose-dark:#E2ABC0;
   --pmo-accent:var(--pmo-swatch-blue);--pmo-accent-rgb:49,95,173;--pmo-on-accent:#fff;
-  --pmo-canvas:#f5f5f7;--pmo-surface:#fff;--pmo-surface-alt:#fafafb;
-  --pmo-panel:#fff;--pmo-text:#1d1d1f;--pmo-muted:#6e6e73;
+  --pmo-canvas:#f7f7f8;--pmo-surface:#fff;--pmo-surface-alt:#fafafa;
+  --pmo-panel:#fff;--pmo-text:#26272b;--pmo-muted:#595c65;
   --pmo-field-label:#31445f;
-  --pmo-border:#e5e5ea;--pmo-sidebar:#fbfbfd;
+  --pmo-border:#e0e1e5;--pmo-sidebar:#f0f1f3;
   --pmo-shadow:0 16px 48px rgba(30,35,50,.055);--pmo-input:#fff;
   --pmo-danger:#c43e50;--pmo-success:#13805b;
   color-scheme:light;
@@ -23,18 +23,18 @@
 :root[data-accent=rose]{--pmo-accent:var(--pmo-swatch-rose);--pmo-accent-rgb:145,63,96}
 @media(prefers-color-scheme:dark){
  :root:not([data-theme=light]):not([data-theme=dark]){
-  --pmo-canvas:#111827;--pmo-surface:#1c1e24;--pmo-surface-alt:#25272e;--pmo-panel:#1c1e24;
+  --pmo-canvas:#18191c;--pmo-surface:#202125;--pmo-surface-alt:#292a2e;--pmo-panel:#202125;
   --pmo-field-label:#b6c2d2;
-  --pmo-text:#f5f5f7;--pmo-muted:#a6a8b2;--pmo-border:#353740;--pmo-sidebar:#161f2e;
-  --pmo-shadow:0 20px 54px rgba(0,0,0,.25);--pmo-input:#23252d;--pmo-on-accent:#101115;
+  --pmo-text:#f0f0f2;--pmo-muted:#a8aab3;--pmo-border:#36373d;--pmo-sidebar:#17181b;
+  --pmo-shadow:0 20px 54px rgba(0,0,0,.25);--pmo-input:#26272c;--pmo-on-accent:#101115;
   color-scheme:dark;
  }
 }
 :root[data-theme=dark]{
- --pmo-canvas:#111827;--pmo-surface:#1c1e24;--pmo-surface-alt:#25272e;--pmo-panel:#1c1e24;
+ --pmo-canvas:#18191c;--pmo-surface:#202125;--pmo-surface-alt:#292a2e;--pmo-panel:#202125;
  --pmo-field-label:#b6c2d2;
- --pmo-text:#f5f5f7;--pmo-muted:#a6a8b2;--pmo-border:#353740;--pmo-sidebar:#161f2e;
- --pmo-shadow:0 20px 54px rgba(0,0,0,.25);--pmo-input:#23252d;--pmo-on-accent:#101115;
+ --pmo-text:#f0f0f2;--pmo-muted:#a8aab3;--pmo-border:#36373d;--pmo-sidebar:#17181b;
+ --pmo-shadow:0 20px 54px rgba(0,0,0,.25);--pmo-input:#26272c;--pmo-on-accent:#101115;
  color-scheme:dark;
 }
 :root[data-theme=dark][data-accent=blue]{--pmo-accent:var(--pmo-swatch-blue-dark)}
@@ -55,19 +55,19 @@
   --pmo-shadow: none;
 }
 :root[data-theme=light] {
-  --pmo-canvas: #f5f5f7;
-  --pmo-text: #1d1d1f;
-  --pmo-muted: #56565e;
-  --pmo-border: #dedee3;
-  --pmo-sidebar: #f0f0f2;
+  --pmo-canvas: #f7f7f8;
+  --pmo-text: #26272b;
+  --pmo-muted: #595c65;
+  --pmo-border: #e0e1e5;
+  --pmo-sidebar: #f0f1f3;
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme=system] {
-    --pmo-canvas: #f5f5f7;
-    --pmo-text: #1d1d1f;
-    --pmo-muted: #56565e;
-    --pmo-border: #dedee3;
-    --pmo-sidebar: #f0f0f2;
+    --pmo-canvas: #f7f7f8;
+    --pmo-text: #26272b;
+    --pmo-muted: #595c65;
+    --pmo-border: #e0e1e5;
+    --pmo-sidebar: #f0f1f3;
   }
 }
 /* Action colors are paired so a different accent updates fill, ink and tint together. */

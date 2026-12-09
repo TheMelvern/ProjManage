@@ -32,7 +32,7 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
 .app-shell .sidebar-signout:hover{background:var(--pmo-surface-alt);color:var(--pmo-text)}
 .app-shell .app-topbar{background:var(--pmo-surface);border-color:var(--pmo-border);min-height:74px}
 .app-shell .topbar-label{color:var(--pmo-text);font-weight:650}
-.app-shell .notification-shortcut{background:var(--pmo-surface-alt);color:var(--pmo-accent);border-radius:12px}
+/* Header utility visuals are owned by the workspace frame and icons.css. */
 .app-shell .profile-badge{background:var(--pmo-accent-soft);color:var(--pmo-accent);border-color:var(--pmo-surface);box-shadow:0 0 0 1px var(--pmo-border)}
 
 .app-shell .notification-popover-head,.app-shell .notification-popover-item{border-color:var(--pmo-border)}

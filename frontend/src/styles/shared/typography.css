@@ -18,19 +18,19 @@ button, input, select, textarea { font-family: inherit; }
 /* Shared application hierarchy: all operational modules follow one scale. */
 .app-shell .app-content main h1 {
   font-size: var(--pmo-type-page) !important;
-  font-weight: var(--pmo-weight-bold) !important;
+  font-weight: var(--pmo-weight-semibold) !important;
   line-height: var(--pmo-line-heading) !important;
   letter-spacing: var(--pmo-tracking-heading);
 }
 .app-shell .app-content main h2 {
   font-size: var(--pmo-type-section) !important;
-  font-weight: var(--pmo-weight-bold) !important;
+  font-weight: var(--pmo-weight-semibold) !important;
   line-height: 1.3;
   letter-spacing: -0.015em;
 }
 .app-shell .app-content main h3 {
   font-size: var(--pmo-type-subsection) !important;
-  font-weight: var(--pmo-weight-bold) !important;
+  font-weight: var(--pmo-weight-semibold) !important;
   line-height: 1.35;
 }
 .app-shell .app-content main p {
@@ -51,7 +51,7 @@ button, input, select, textarea { font-family: inherit; }
 }
 .app-shell .app-content main :is(table th, thead th) {
   font-size: var(--pmo-type-caption) !important;
-  font-weight: var(--pmo-weight-bold) !important;
+  font-weight: var(--pmo-weight-semibold) !important;
   line-height: 1.4;
 }
 .app-shell .app-content main :is(table td, tbody td) {
@@ -76,7 +76,7 @@ button, input, select, textarea { font-family: inherit; }
 
 /* Sign-in, sign-up and account recovery use the same semantic scale as each other. */
 .app-shell-login :is(.auth-form-card, .account-card) h2 {
-  font-size: var(--pmo-type-page) !important;
+  font-size: var(--pmo-type-auth-heading) !important;
   font-weight: var(--pmo-weight-bold) !important;
   line-height: var(--pmo-line-heading);
   letter-spacing: var(--pmo-tracking-heading);
@@ -125,7 +125,7 @@ button, input, select, textarea { font-family: inherit; }
   font-size: var(--pmo-type-button);
 }
 .app-shell-login :is(.auth-form-card #login-heading, .account-card h1) {
-  font-size: var(--pmo-type-page) !important;
+  font-size: var(--pmo-type-auth-heading) !important;
   line-height: var(--pmo-line-heading);
 }
 @media (max-width: 600px) {

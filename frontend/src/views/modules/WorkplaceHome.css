@@ -20,7 +20,7 @@
 }
 .destination-shelf {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 12px;
   margin-block: 1.25rem;
   padding-block: 14px;
@@ -28,18 +28,17 @@
 }
 .app-shell .app-content .destination-shelf a {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-height: 72px;
-  padding: 9px 4px;
-  border-radius: 15px;
+  justify-content: flex-start;
+  gap: var(--pmo-space-2);
+  min-height: var(--pmo-control-size);
+  padding: var(--pmo-space-2);
+  border-radius: var(--pmo-shell-radius);
   color: var(--pmo-text);
   text-align: center;
   text-decoration: none;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: var(--pmo-weight-medium);
 }
 .app-shell .app-content .destination-shelf a:hover { background: var(--pmo-hover-fill); }
 .app-shell .app-content .workplace-section h2 {
@@ -92,7 +91,7 @@
 }
 @media (max-width: 560px) {
   .area-grid, .area-card-main { grid-template-columns: minmax(0, 1fr); }
-  .destination-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .destination-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
   .app-shell .app-content .destination-shelf a { font-size: 12px; }
 }
 

@@ -38,10 +38,10 @@ export function DesignSystem(){
     <section className="design-section" aria-labelledby="design-colours"><h2 id="design-colours">Colour and typography</h2>
       <div className="design-swatches">{surfaces.map(([label,key])=><div key={key} className="design-swatch"><span style={{backgroundColor:'var(--pmo-'+key+')'}} aria-hidden="true"/><strong>{label}</strong><small>{'--pmo-'+key}</small></div>)}</div>
       <div className="design-feedback">{semantic.map(([label,key])=><span className="design-semantic" key={key} style={{backgroundColor:'var(--pmo-'+key+'-soft)',color:'var(--pmo-'+key+'-ink)',borderColor:'var(--pmo-'+key+'-border)'}}><Icon name={key==='success'?'check':'info'}/>{label}</span>)}</div>
-      <div className="design-type"><strong>Page heading · 26px</strong><h2>Section heading</h2><h3>Subsection</h3><p>Body text · Inter · The quick brown fox jumps over the lazy dog.</p><small>Caption · Secondary text</small></div>
+      <div className="design-type"><strong>Page heading · 22px</strong><h2>Section heading</h2><h3>Subsection</h3><p>Body text · Inter · The quick brown fox jumps over the lazy dog.</p><small>Caption · Secondary text</small></div>
     </section>
     <section className="design-section" aria-labelledby="design-icons"><h2 id="design-icons">Icons</h2>
-      <p className="hint">The shared catalogue uses official Bootstrap Icons through the Astryx renderer, with outline artwork by default and matching filled artwork only when selected or active. Simple glyphs without a pair remain unchanged; the unread marker stays solid. Both states retain the shared size and colour roles.</p>
+      <p className="hint">The shared catalogue uses official Bootstrap Icons through the Astryx renderer, with stable filled navigation and shortcut silhouettes, outline routine actions and utility icons, and filled semantic status icons. Selection uses colour and surface rather than changing navigation geometry. The catalogue previews both official glyph variants.</p>
       <div className="design-icon-samples" role="group" aria-label="Icon sizes">
         <span data-icon-sample="action"><Icon name="edit" purpose="action"/>16 px action</span>
         <span data-icon-sample="navigation"><Icon name="home" purpose="navigation"/>18 px navigation slot</span>

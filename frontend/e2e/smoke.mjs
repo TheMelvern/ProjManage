@@ -172,9 +172,9 @@ try {
   assert.equal(await topbar.getByRole('button',{name:'Recent notifications'}).count(),1);
 
   const headingSize=await page.getByRole('heading',{name:'Portfolio Overview'}).evaluate(el=>getComputedStyle(el).fontSize);
-  assert.equal(headingSize,'26px','Portfolio should use the shared page heading size');
+  assert.equal(headingSize,'22px','Portfolio should use the shared page heading size');
   const portfolioH2=await page.getByRole('heading',{name:'Portfolio health'}).evaluate(el=>getComputedStyle(el).fontSize);
-  assert.equal(portfolioH2,'18px','Portfolio should use the shared section heading size');
+  assert.equal(portfolioH2,'16px','Portfolio should use the shared section heading size');
   const tableHeader=await page.locator('thead th').first().evaluate(el=>getComputedStyle(el).fontSize);
   assert.equal(tableHeader,'12px','Table headings should share type scale');
 
@@ -198,12 +198,13 @@ try {
   assert.equal(await deliveryIcon.getAttribute('data-icon'),'delivery','Project Delivery uses a distinct project management icon');
   assert.equal(await deliveryIcon.getAttribute('data-icon-selected'),null,'Inactive navigation is not selected');
   assert.equal(await homeIcon.locator('svg').getAttribute('data-icon-glyph'),'house-fill');
-  assert.equal(await deliveryIcon.locator('svg').getAttribute('data-icon-glyph'),'kanban');
-  assert.equal(await shortcuts.getByRole('link',{name:'Projects',exact:true}).locator('svg').getAttribute('data-icon-glyph'),'kanban');
+  assert.equal(await deliveryIcon.locator('svg').getAttribute('data-icon-glyph'),'kanban-fill');
+  assert.equal(await shortcuts.getByRole('link',{name:'Projects',exact:true}).locator('svg').getAttribute('data-icon-glyph'),'kanban-fill');
   await deliveryIcon.locator('..').hover();
-  assert.equal(await deliveryIcon.locator('svg').getAttribute('data-icon-glyph'),'kanban','Hover does not activate an inactive navigation icon');
+  assert.equal(await deliveryIcon.locator('svg').getAttribute('data-icon-glyph'),'kanban-fill','Hover retains navigation silhouette without changing selection');
   const navGeometry=await deliveryIcon.evaluate(el=>({slot:el.getBoundingClientRect().width,glyph:el.querySelector('svg').getBoundingClientRect().width}));
-  assert.deepEqual(navGeometry,{slot:18,glyph:16},'Navigation reserves an aligned slot with lighter artwork');
+  assert.deepEqual(navGeometry,{slot:18,glyph:16},'Navigation reserves an aligned slot with balanced artwork');
+  assert.equal(await sidebar.evaluate(el=>Math.round(el.getBoundingClientRect().width)),240,'Expanded desktop sidebar uses the shared shell width');
   for(const icon of [homeIcon,deliveryIcon]){
     await icon.locator('svg.astryx-icon[data-icon-renderer="astryx"][data-icon-family="bootstrap"]').waitFor();
     assert.equal(await icon.getAttribute('aria-hidden'),'true','Navigation icon does not duplicate its link name');

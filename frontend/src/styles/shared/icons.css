@@ -31,6 +31,7 @@
 .pmo-icon[data-icon-purpose="navigation"][data-icon-selected] { color: inherit; }
 /* Footer guide is outside the main nav link selection rule. */
 .sidebar-footer-link .pmo-icon[data-icon-selected], .topbar-icon .pmo-icon[data-icon-selected] { color: var(--pmo-accent-ink); }
+/* The navigation and shortcut families use a fixed silhouette, not a fill jump. */
 .pmo-icon[data-icon-purpose="shortcut"] {
   inline-size: var(--pmo-icon-shortcut);
   block-size: var(--pmo-icon-shortcut);
@@ -38,6 +39,7 @@
   color: var(--pmo-accent-ink);
 }
 .pmo-icon[data-icon-purpose="utility"] {
+  color: var(--pmo-muted);
   inline-size: var(--pmo-icon-utility);
   block-size: var(--pmo-icon-utility);
   --pmo-icon-glyph-size: var(--pmo-icon-utility-glyph);
@@ -47,11 +49,9 @@
 .pmo-icon[data-icon-purpose="disclosure"] { font-size: var(--pmo-icon-disclosure); }
 .pmo-icon[data-icon-purpose="unread"] { font-size: var(--pmo-icon-unread); }
 .pmo-icon.destination-icon {
-  inline-size: 46px;
-  block-size: 46px;
-  border-radius: 15px;
-  background: var(--pmo-accent-soft);
-  color: var(--pmo-accent-ink);
+  inline-size: var(--pmo-icon-shortcut);
+  block-size: var(--pmo-icon-shortcut);
+  color: var(--pmo-muted);
 }
 #app :where(.portal-action,.pmo-control) .pmo-icon:where([data-icon-purpose="inherit"],[data-icon-purpose="action"]) { font-size: var(--pmo-icon-action); }
 .smart-select .smart-trigger .smart-chevron, .app-shell .app-content .smart-trigger .smart-chevron {

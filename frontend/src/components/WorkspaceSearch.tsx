@@ -60,7 +60,7 @@ export function WorkspaceSearch({query,onChange,canSearchProjects,link,onNavigat
       }
     }}>
     <Icon name="search" className="search-icon" />
-    <input ref={field} type="search" value={query} aria-label="Search workspace" placeholder={canSearchProjects?'Search workspace':'Search modules'}
+    <input ref={field} type="search" value={query} aria-label="Search workspace" placeholder="Search"
       maxLength={100} onChange={event=>onChange(event.target.value)} />
     <kbd aria-hidden="true">{/Mac/.test(navigator.platform)?'⌘ K':'Ctrl K'}</kbd>
     {focused && searching && <section className="workspace-search-results" aria-label="Search results">

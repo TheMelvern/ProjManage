@@ -283,9 +283,10 @@ export function Icon({ name, className = '', selected = false, purpose }: { name
   const known = owns(iconGlyphNames, name);
   const resolvedPurpose = purpose ?? (name === 'unread' ? 'unread' : defaultActionNames.has(name) ? 'action' : 'inherit');
   const alias = name as keyof typeof iconGlyphNames;
-  const glyph = bootstrapGlyphs[known ? (selected ? iconGlyphNames[alias] : outlineGlyphNames[alias]) : 'question-circle'];
+  const filled = selected || resolvedPurpose === 'navigation' || resolvedPurpose === 'shortcut' || resolvedPurpose === 'status' || name === 'unread';
+  const glyph = bootstrapGlyphs[known ? (filled ? iconGlyphNames[alias] : outlineGlyphNames[alias]) : 'question-circle'];
   return <span className={className ? 'pmo-icon ' + className : 'pmo-icon'}
-    aria-hidden="true" data-icon={name} data-icon-purpose={resolvedPurpose} data-icon-selected={selected || undefined}
+    aria-hidden="true" data-icon={name} data-icon-purpose={resolvedPurpose} data-icon-variant={filled ? 'filled' : 'outline'} data-icon-selected={selected || undefined}
     data-icon-missing={known ? undefined : name}>
     <AstryxIcon icon={glyph} color="inherit" focusable="false" strokeWidth={0}
       fill="currentColor" data-icon-renderer="astryx" />

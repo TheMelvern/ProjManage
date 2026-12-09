@@ -1,6 +1,6 @@
 # PMO Portal UI Design Ecosystem
 
-**Specification:** 1.1 | **Status:** Normative target and acceptance standard  
+**Specification:** 1.2 | **Status:** Normative target and acceptance standard  
 **Scope:** Every PMO Portal frontend route, shared component, modal, popup, responsive layout and appearance mode.  
 **Design direction:** restrained, enterprise-grade, Linear-inspired operational workspace; clear hierarchy, calm surfaces, precise interactions and efficient project delivery.  
 **Ownership:** The design ecosystem is a product contract, not optional styling guidance.
@@ -42,15 +42,15 @@ The canonical effective values for explicit light and dark appearance modes are:
 
 | Role | CSS token | Light | Dark |
 |---|---|---|---|
-| App canvas | --pmo-canvas | #F5F5F7 | #111827 |
-| Primary surface / panel | --pmo-surface / --pmo-panel | #FFFFFF | #1C1E24 |
-| Secondary surface | --pmo-surface-alt | #FAFAFB | #25272E |
-| Sidebar | --pmo-sidebar | #F0F0F2 | #161F2E |
-| Field fill | --pmo-input | #FFFFFF | #23252D |
-| Primary text | --pmo-text | #1D1D1F | #F5F5F7 |
-| Secondary text | --pmo-muted | #56565E | #A6A8B2 |
+| App canvas | --pmo-canvas | #F7F7F8 | #18191C |
+| Primary surface / panel | --pmo-surface / --pmo-panel | #FFFFFF | #202125 |
+| Secondary surface | --pmo-surface-alt | #FAFAFA | #292A2E |
+| Sidebar | --pmo-sidebar | #F0F1F3 | #17181B |
+| Field fill | --pmo-input | #FFFFFF | #26272C |
+| Primary text | --pmo-text | #26272B | #F0F0F2 |
+| Secondary text | --pmo-muted | #595C65 | #A8AAB3 |
 | Field labels | --pmo-field-label | #31445F | #B6C2D2 |
-| Hairline border | --pmo-border | #DEDEE3 | #353740 |
+| Hairline border | --pmo-border | #E0E1E5 | #36373D |
 | Actionable control border | --pmo-control-border | #777780 | #858B99 |
 
 Use surface and border separation rather than decorative gradients or excessive shadows. The subtle border token is for structural separation; an actionable boundary, focus indicator or meaningful chart element MUST have sufficient contrast against its actual adjacent surface. Where an ordinary field border is too faint, use a dedicated accessible control-border token rather than darkening all panel dividers.
@@ -87,15 +87,17 @@ Each semantic family uses its -soft background, -border boundary, readable -ink 
 
 ## 4. Typography and iconography
 
+Initial shell milestone: expanded sidebar 240px, collapsed rail 64px, desktop location bar 48px, navigation row 36px, shell corner radius 6px; coarse-pointer/drawer targets retain 44px. Authentication retains its existing 26px desktop heading pending its module pass. Shared field/action size migration remains Phase 4; this milestone does not reduce all input hit targets.
+
 Use Inter, with the existing system sans-serif fallback. Text is left aligned except numeric tabular data and intentional compact control alignment.
 
 | Role | Token | Desktop | Mobile (<=600px) | Weight |
 |---|---|---:|---:|---:|
-| Display / workplace | --pmo-type-display | 29px | 25px | 700–800 |
-| Page heading | --pmo-type-page | 26px | 22px | 700 |
+| Display / workplace | --pmo-type-display | 24px | 22px | 600 |
+| Page heading | --pmo-type-page | 22px | 22px | 600 |
 | KPI value | --pmo-type-metric | 24px | 22px | 700 |
-| Section | --pmo-type-section | 18px | 18px | 700 |
-| Subsection | --pmo-type-subsection | 14px | 14px | 700 |
+| Section | --pmo-type-section | 16px | 16px | 600 |
+| Subsection | --pmo-type-subsection | 14px | 14px | 600 |
 | Body and field value | --pmo-type-body | 14px | 14px; editable fields 16px | 400 |
 | Label | --pmo-type-label | 13px | 13px | 600 |
 | Button | --pmo-type-button | 13px | 13px | 600 |
@@ -106,7 +108,7 @@ Body line-height 1.5; heading line-height 1.22; headings use the shared tracking
 
 Use the shared `frontend/src/components/Icon.tsx` component across every route. It renders the pinned Astryx public `@astryxdesign/core/Icon` API with official Bootstrap Icons v1.13.2 SVG glyphs (MIT, pinned upstream commit `afbfcbcb9bea79ea9923fa9ef82ea03d7ee6c01f`). Astryx remains the renderer; Bootstrap supplies the application artwork. Use the local reviewed subset, not a CDN or icon font. Astryx-owned internal component affordances remain upstream-owned. Keep the semantic name-to-glyph map in this one owner, including notifications, story markers and Gantt controls. Do not import icon libraries or draw replacement icon paths in modules.
 
-Use Bootstrap's original 16×16 SVG path geometry (currentColor, no synthetic stroke) and the role-specific tokens and reusable `frontend/src/styles/shared/icons.css`. Use official outline artwork by default; switch to the corresponding filled glyph only when the owning control has a real selected/current/expanded/pressed state, passed through the shared Icon `selected` prop. Hover, keyboard focus and ordinary clicks are not persistent selection. Navigation reserves an 18px slot with 16px artwork and muted foreground; selected navigation inherits its accent. Shortcuts reserve a 28px slot with 22px outline accent artwork (existing tiles remain 46px). Utilities reserve 18px with 16px artwork, action and status icons use 16px, disclosure uses 12px, unread uses 8px. Existing compact control slots retain documented geometry. The `purpose` prop selects reusable styling; `inherit` preserves legacy context sizing. Project Delivery uses the Kanban outline/filled pair, not a completion symbol. The reference catalogue previews both states. Simple action marks and icons without a suitable pair remain unchanged; the unread indicator remains solid because it signifies unread status. Use official artwork, never remove fill from a solid SVG to simulate an outline. Decorative icons are hidden from assistive technology and SVGs are nonfocusable; icon-only buttons require accessible names and tooltips. Meaningful status indicators retain their accessible label on the owning element. Icons inherit the control foreground except explicit role or semantic state colours.
+Use the official 16×16 Bootstrap geometry and shared `icons.css`. Navigation and workplace shortcuts keep a stable filled silhouette at rest and when selected; semantic status icons also use filled artwork where available. Ordinary actions and utilities use outline artwork; real selected/expanded controls may use their official filled counterpart. No hover/focus fill switching. Navigation reserves 18px with 16px artwork, shortcuts 28px with 22px artwork without decorative tiles, utilities 18px with 16px artwork, actions/status 16px, disclosure 12px, unread 8px. Keep simple unpaired glyphs unchanged. Selection uses accent ink and subtle tint, not a visible permanent border. Maintain contrast, accessible names, decorative ARIA and focus on the owning control. `purpose` and `selected` are the shared component API; never simulate an outline by removing fill from SVG paths. The reference previews both variants. Project Delivery retains Kanban artwork.
 
 The shared wrapper and `icons.css` own icon geometry before and after lazy Astryx component styles load. Unknown names display an explicit fallback with a missing-name diagnostic and fail verification; never silently ship a blank glyph. The design reference lists every supported name, and each route matrix checks rendered icons. Data-chart geometry, timeline milestones, native browser affordances, avatar images/initials and the PMO brand are not interchangeable icon artwork.
 
