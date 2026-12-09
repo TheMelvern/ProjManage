@@ -44,6 +44,7 @@
   block-size: var(--pmo-icon-utility);
   --pmo-icon-glyph-size: var(--pmo-icon-utility-glyph);
 }
+.pmo-icon[data-icon-purpose="utility"][data-icon-selected] { color: var(--pmo-accent-ink); }
 .pmo-icon[data-icon-purpose="action"] { font-size: var(--pmo-icon-action); }
 .pmo-icon[data-icon-purpose="status"] { font-size: var(--pmo-icon-status); }
 .pmo-icon[data-icon-purpose="disclosure"] { font-size: var(--pmo-icon-disclosure); }

@@ -7,8 +7,8 @@ import '../styles/shared/icons.css';
  * Glyph geometry is copied from the official SVG sprite; only JSX attribute
  * spelling is adapted. License: public/licenses/bootstrap-icons.txt.
  * https://github.com/twbs/icons/tree/afbfcbcb9bea79ea9923fa9ef82ea03d7ee6c01f
- * Prefer official outline variants at rest and matching filled variants only
- * for explicit selected/active states. Retain simple unpaired glyphs. Keep the stable PMO semantic aliases in the shared owner.
+ * Stable filled navigation/shortcut/status silhouettes; outline ordinary
+ * actions with official filled variants for genuine selected states. Retain unpaired glyphs. Keep the stable PMO semantic aliases in the shared owner.
  */
 function makeBootstrapGlyph(name: string, artwork: () => ReactNode) {
   return function BootstrapGlyph({ className, ...props }: SVGProps<SVGSVGElement>) {

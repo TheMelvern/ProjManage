@@ -44,7 +44,7 @@
   --pmo-overlay-shadow:0 24px 70px rgb(15 23 42 / 18%);
 }
 :root {
-  --product-sidebar: 240px;
+  --product-sidebar: var(--pmo-shell-sidebar);
   --pmo-shell-sidebar: 240px;
   --pmo-shell-rail: 64px;
   --pmo-shell-header: 48px;
@@ -65,5 +65,5 @@
 }
 
 @media (max-width:600px) {
-  :root { --pmo-type-page:22px; --pmo-type-display:22px; --pmo-type-metric:22px; --product-gutter:16px; --product-panel-space:16px; }
+  :root { --pmo-type-page:22px; --pmo-type-auth-heading:22px; --pmo-type-display:22px; --pmo-type-metric:22px; --product-gutter:16px; --product-panel-space:16px; }
 }

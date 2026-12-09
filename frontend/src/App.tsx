@@ -256,7 +256,7 @@ function WorkspaceShell() {
       </nav>
       <div className="sidebar-bottom">
         <QuickCreate key={'create-' + routeKey} permissions={profile.permissions} role={role} projectId={projectId} link={link} />
-        <a className="sidebar-footer-link" href={link('/demo')} aria-label="Workspace guide" title="Workspace guide">
+        <a className="sidebar-footer-link" href={link('/demo')} aria-label="Workspace guide" title="Workspace guide" aria-current={active('/demo') ? 'page' : undefined}>
           <Icon name="help_outline" purpose="navigation" selected={active('/demo')} /><span>Workspace guide</span>
         </a>
         <div className="sidebar-account" ref={accountAnchor}
@@ -292,7 +292,7 @@ function WorkspaceShell() {
           <span aria-current="page">{pageLabel}</span>
         </nav>
         <div className="topbar-right">
-          <a className="topbar-icon" href={link('/demo')} aria-label="Workspace guide" title="Workspace guide"><Icon name="help_outline" purpose="utility" selected={active('/demo')} /></a>
+          <a className="topbar-icon" href={link('/demo')} aria-label="Workspace guide" title="Workspace guide" aria-current={active('/demo') ? 'page' : undefined}><Icon name="help_outline" purpose="utility" selected={active('/demo')} /></a>
 
           <div className="notification-anchor" ref={notificationAnchor}
             onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setNotificationsOpen(false); }}>
