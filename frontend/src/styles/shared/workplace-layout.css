@@ -298,8 +298,6 @@
 .app-shell .app-topbar .quick-create > .create-trigger:is(:hover,[aria-expanded=true]) {
   border-color:var(--pmo-accent-ink); background:var(--pmo-accent-soft);
 }
-.quick-create .pmo-icon { font-size:17px; }
-.quick-create .create-chevron { font-size:14px; opacity:.75; }
 
 @media (min-width: 901px) {
   .app-shell:not(.navigation-drawer) { --workspace-sidebar: 216px; }
@@ -521,7 +519,6 @@
   box-shadow: none; font-weight: var(--pmo-weight-semibold);
 }
 .app-shell .app-sidebar .sidebar-links a::before { display: none; }
-.app-shell .sidebar-links a .pmo-icon { color: currentColor; font-size: 16px; }
 .app-shell .sidebar-bottom { border-top: 1px solid var(--workspace-line); }
 .app-shell .app-topbar { min-height: 48px; min-block-size: 48px; background: var(--pmo-surface); border-bottom: 1px solid var(--workspace-line); }
 .workspace-location { font-size: 13px; color: var(--pmo-text); font-weight: 550; }
@@ -553,12 +550,11 @@
 .app-shell .app-topbar :is(.topbar-icon,.notification-shortcut) {
   display: inline-grid; place-items: center; position: relative; flex: none; padding: 0;
   width: 32px; min-width: 32px; height: 32px; min-height: 32px;
-  border: 1px solid transparent; border-radius: var(--pmo-radius-control); color: var(--pmo-text);
+  border: 1px solid transparent; border-radius: var(--pmo-radius-control); color: var(--pmo-muted);
   background: transparent; box-shadow: none; cursor: pointer;
 }
 .app-shell .app-topbar :is(.topbar-icon,.notification-shortcut):hover { background: var(--pmo-hover-fill); }
 .app-shell .app-topbar :is(.topbar-icon,.notification-shortcut)[aria-expanded=true] {color:var(--pmo-accent-ink);background:var(--pmo-selection-fill);border-color:var(--pmo-action-border);}
-.app-shell .app-topbar .pmo-icon { font-size: 16px; }
 .app-shell .app-topbar .notification-count {
   inset: 4px 5px auto auto; width: 6px; height: 6px; min-width: 0; padding: 0; font-size: 0;
   border-radius: 50%; background: var(--pmo-accent); box-shadow: 0 0 0 1px var(--pmo-surface);
@@ -636,7 +632,6 @@
 
 .app-shell .app-sidebar .sidebar-links a:hover { background:var(--pmo-hover-fill); }
 .app-shell .app-sidebar .sidebar-links a[aria-current=page]:hover {background:var(--pmo-selection-strong);}
-.app-shell .app-sidebar .sidebar-links a[aria-current=page] .pmo-icon {color:currentColor; background:transparent; flex:none;}
 
 
 /* Unified PMO Portal search control */

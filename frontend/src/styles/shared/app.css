@@ -13,10 +13,8 @@ button,input,textarea,select{font:inherit}
 .sidebar-links a{display:flex;align-items:center;gap:14px;padding:13px 14px;color:var(--pmo-muted);text-decoration:none;font-size:13px;font-weight:600;border-radius:11px}
 .sidebar-links a:hover{background:var(--pmo-surface-alt)}
 .sidebar-links a[aria-current=page]{background:var(--pmo-accent);color:var(--pmo-on-accent)}
-.sidebar-links .pmo-icon{font-size:21px}
 .sidebar-bottom{flex:0 0 auto;margin-top:auto;padding:14px 12px 22px;border-top:1px solid var(--pmo-border)}
 .sidebar-signout{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:13px 14px;border:0;border-radius:11px;background:transparent;color:var(--pmo-muted);font-size:13px;font-weight:650;cursor:pointer;transition:background .15s ease,color .15s ease}
-.sidebar-signout .pmo-icon{font-size:21px}
 .sidebar-signout:hover{background:var(--pmo-hover-fill);color:var(--pmo-text)}
 
 .app-content{margin-left:245px;min-width:0;flex:1}
@@ -34,7 +32,6 @@ button,input,textarea,select{font:inherit}
 
 
 .notification-shortcut{display:inline-flex;align-items:center;justify-content:center;position:relative;width:36px;height:36px;border-radius:9px;background:var(--pmo-accent-soft);text-decoration:none;color:var(--pmo-accent-ink)}
-.notification-shortcut .pmo-icon{font-size:21px}
 .notification-count{position:absolute;top:-6px;right:-7px;min-width:19px;height:19px;display:inline-grid;place-items:center;background:var(--pmo-danger);color:var(--pmo-on-danger);border-radius:10px;padding:0 4px;font-size:10px;font-weight:800}
 
 .profile-badge-button{border:2px solid var(--pmo-surface);cursor:pointer;padding:0;font:inherit;transition:box-shadow .15s ease,transform .15s ease}

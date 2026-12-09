@@ -40,14 +40,17 @@ export function DesignSystem(){
       <div className="design-type"><strong>Page heading · 26px</strong><h2>Section heading</h2><h3>Subsection</h3><p>Body text · Inter · The quick brown fox jumps over the lazy dog.</p><small>Caption · Secondary text</small></div>
     </section>
     <section className="design-section" aria-labelledby="design-icons"><h2 id="design-icons">Icons</h2>
-      <p className="hint">The shared catalogue uses official Bootstrap Icons through the Astryx renderer, with filled variants wherever appropriate and a solid unread indicator. Icons inherit their control's colour; selected navigation retains its own state treatment.</p>
+      <p className="hint">The shared catalogue uses official Bootstrap Icons through the Astryx renderer, with filled navigation, lighter utility/action artwork, muted neutral icons, and a solid unread indicator. Each purpose uses the shared icon stylesheet; selection and status retain their semantic colours.</p>
       <div className="design-icon-samples" role="group" aria-label="Icon sizes">
-        <span data-icon-size="16"><Icon name="add" className="design-icon-action"/>16 px action</span>
-        <span data-icon-size="20"><Icon name="home" className="design-icon-navigation"/>20 px navigation</span>
-        <span data-icon-size="24"><Icon name="info" className="design-icon-status"/>24 px status</span>
-        <span data-icon-size="8"><Icon name="unread" className="design-icon-unread"/>8 px unread</span>
+        <span data-icon-sample="action"><Icon name="edit" purpose="action"/>16 px action</span>
+        <span data-icon-sample="navigation"><Icon name="home" purpose="navigation"/>18 px navigation slot</span>
+        <span data-icon-sample="shortcut"><Icon name="delivery" purpose="shortcut"/>28 px shortcut slot</span>
+        <span data-icon-sample="utility"><Icon name="notifications" purpose="utility"/>18 px utility slot</span>
+        <span data-icon-sample="status"><Icon name="info" purpose="status"/>16 px status</span>
+        <span data-icon-sample="disclosure"><Icon name="expand_more" purpose="disclosure"/>12 px disclosure</span>
+        <span data-icon-sample="unread"><Icon name="unread" purpose="unread"/>8 px unread</span>
       </div>
-      <ul className="design-icon-grid" data-icon-catalogue data-icon-count={ICON_NAMES.length}>{ICON_NAMES.map(icon=><li key={icon}><Icon name={icon}/><span>{icon.replace(/_/g,' ')}</span></li>)}</ul>
+      <ul className="design-icon-grid" data-icon-catalogue data-icon-count={ICON_NAMES.length}>{ICON_NAMES.map(icon=><li key={icon}><Icon name={icon} purpose="inherit"/><span>{icon.replace(/_/g,' ')}</span></li>)}</ul>
       <div className="design-row">
         <ActionButton data-icon-only="true" aria-label="Preview icon action" title="Preview icon action" onClick={()=>report('Preview icon action')}><Icon name="edit"/></ActionButton>
         <ActionButton data-icon-only="true" aria-label="Disabled icon action" title="Disabled icon action" disabled><Icon name="edit"/></ActionButton>

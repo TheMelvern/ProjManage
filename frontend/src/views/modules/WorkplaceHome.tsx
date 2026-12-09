@@ -69,7 +69,7 @@ export function WorkplaceHome({ role, userId, permissions, link }: Props) {
       <nav className="destination-shelf" aria-label="Workspace shortcuts">
         {shortcuts.map(item => (
           <a key={item.to} href={link(item.to)}>
-            <Icon name={item.icon} className="destination-icon" />
+            <Icon name={item.icon} purpose="shortcut" className="destination-icon" />
             <span>{item.label}</span>
           </a>
         ))}
@@ -92,7 +92,7 @@ export function WorkplaceHome({ role, userId, permissions, link }: Props) {
           {groups.map(group => (
             <section key={group.title} className={group.title === 'Delivery' ? 'area-card area-card-main' : 'area-card'}>
               <div className="area-intro">
-                <Icon name={group.icon} className="destination-icon" />
+                <Icon name={group.icon} purpose="shortcut" className="destination-icon" />
                 <h3>{group.title}</h3>
                 <p>{group.description}</p>
               </div>
@@ -101,7 +101,7 @@ export function WorkplaceHome({ role, userId, permissions, link }: Props) {
                   <li key={item.to}>
                     <a href={link(item.to)}>
                       <span>{item.label}</span>
-                      <Icon name="chevron_right" />
+                      <Icon name="chevron_right" purpose="disclosure" />
                     </a>
                   </li>
                 ))}
@@ -110,7 +110,7 @@ export function WorkplaceHome({ role, userId, permissions, link }: Props) {
           ))}
           <section className="area-card inbox-card">
             <div className="area-intro">
-              <Icon name="notifications" className="destination-icon" />
+              <Icon name="notifications" purpose="shortcut" className="destination-icon" />
               <h3>Notification inbox</h3>
               <p>Check approval requests and decisions addressed to you.</p>
             </div>

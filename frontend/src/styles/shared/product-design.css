@@ -10,7 +10,6 @@
 .app-shell .sidebar-links .nav-category {padding:0;margin:12px 8px 3px;font-size:11px;line-height:16px;letter-spacing:.035em;text-transform:uppercase}
 .app-shell .sidebar-links a {min-height:40px;padding:8px 10px;gap:10px;border-radius:8px}
 .app-shell .sidebar-links a[aria-current=page] {background:var(--pmo-accent-soft);color:var(--pmo-accent)}
-.app-shell .sidebar-links .pmo-icon {font-size:19px}
 .app-shell .sidebar-bottom {padding:8px 12px}
 .app-shell .sidebar-signout {min-height:44px}
 .drawer-close {margin-inline-start:auto;flex:none;display:grid;place-items:center;min-width:44px;min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--pmo-text)}
@@ -57,9 +56,6 @@
   background: color-mix(in srgb, var(--pmo-text) 7%, transparent);
 }
 
-.app-topbar :is(.menu-toggle, .notification-shortcut) .pmo-icon {
-  font-size: 18px;
-}
 .app-topbar :is(.topbar-avatar-image, .topbar-avatar-initials) {
   inline-size: 30px;
   block-size: 30px;
@@ -506,8 +502,6 @@
 }
 .smart-value { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .smart-value.placeholder, .smart-empty { color:var(--pmo-muted); }
-.smart-select .smart-trigger .smart-chevron, .app-shell .app-content .smart-trigger .smart-chevron { inline-size:15px; block-size:15px; flex:none; color:var(--pmo-muted); }
-.smart-trigger[aria-expanded=true] .smart-chevron { transform:rotate(180deg); }
 .smart-select .smart-trigger:disabled { opacity:.55; cursor:not-allowed; }
 .smart-select .smart-menu,
 .app-shell .app-content .smart-select .smart-menu {

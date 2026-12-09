@@ -52,11 +52,15 @@ for(const path of sourceFiles){
 assert.match(read(iconOwner),/@astryxdesign\/core\/Icon/,'Canonical icons must use the supported Astryx renderer');
 assert.match(read(iconOwner),/Bootstrap Icons v1\.13\.2/,'Canonical artwork must be pinned');
 assert.match(read(iconOwner),/data-icon-family="bootstrap"/,'Canonical icons must declare their Bootstrap glyph family');
-const filledAliases=[...read(iconOwner).matchAll(/^  (\w+): '([^']+)',$/gm)];
+const aliasSource=read(iconOwner).split('const iconGlyphNames = {')[1].split('} as const')[0];
+const filledAliases=[...aliasSource.matchAll(/^  (\w+): '([^']+)',$/gm)];
 assert.equal(filledAliases.length,68,'Existing semantic aliases remain available');
 assert.equal(filledAliases.filter(([, , glyph])=>glyph.endsWith('-fill')||glyph.startsWith('shield-fill-')).length,47,'Approved filled icon vocabulary remains intact');
 assert.doesNotMatch(read(iconOwner),/from\s*['"]lucide-react/,'Shared application glyphs must not mix Lucide artwork');
 assert.ok(existsSync(new URL('../../frontend/public/licenses/bootstrap-icons.txt',import.meta.url)),'Retain upstream MIT license');
+assert.match(read(iconOwner),/styles\/shared\/icons\.css/,'Shared icon component imports its canonical stylesheet');
+assert.ok(existsSync(new URL('../../frontend/src/styles/shared/icons.css',import.meta.url)),'Canonical icon stylesheet exists');
+assert.doesNotMatch(read('frontend/src/styles/shared/typography.css'),/\.pmo-icon\s*\{/,'Base icon rules must not be duplicated in typography');
 assert.deepEqual(iconViolations,[],'Application icons must retain one canonical renderer and artwork owner.');
 console.log('Icon source contract passed for '+sourceFiles.length+' application files; chart SVG remains a data visualization.');
 

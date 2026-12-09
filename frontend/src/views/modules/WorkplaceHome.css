@@ -41,17 +41,6 @@
   font-size: 13px;
   font-weight: 650;
 }
-.destination-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 15px;
-  background: var(--pmo-accent-soft);
-  color: var(--pmo-accent-ink);
-  font-size: 24px;
-  flex: none;
-}
 .app-shell .app-content .destination-shelf a:hover { background: var(--pmo-hover-fill); }
 .app-shell .app-content .workplace-section h2 {
   margin: 0 0 16px;
@@ -97,7 +86,6 @@
   font-weight: 600;
 }
 .app-shell .app-content .area-links a:hover { color: var(--pmo-accent-ink); }
-.area-links .pmo-icon { font-size: 18px; }
 .inbox-card { background: var(--pmo-surface-alt); }
 @media (max-width: 800px) {
   .area-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

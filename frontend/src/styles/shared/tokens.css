@@ -12,8 +12,15 @@
   --pmo-type-kicker: 11px;
   --pmo-type-button: 13px;
   --pmo-icon-action: 16px;
-  --pmo-icon-navigation: 20px;
-  --pmo-icon-status: 24px;
+  --pmo-icon-navigation: 18px;
+  --pmo-icon-navigation-glyph: 16px;
+  --pmo-icon-shortcut: 28px;
+  --pmo-icon-shortcut-glyph: 22px;
+  --pmo-icon-utility: 18px;
+  --pmo-icon-utility-glyph: 16px;
+  --pmo-icon-disclosure: 12px;
+  --pmo-icon-status: 16px;
+  --pmo-icon-unread: 8px;
   --pmo-weight-normal: 400;
   --pmo-weight-medium: 500;
   --pmo-weight-semibold: 600;

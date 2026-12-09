@@ -124,7 +124,7 @@ export function SmartDatePicker({
         else { setReady(false); setOpen(true); }
       }}>
       <span>{displayCalendarDate(modelValue)}</span>
-      <Icon name="calendar_month" />
+      <Icon name="calendar_month" purpose="action" />
     </button>
     {required && <span id={requiredHint} className="date-required-hint">Required</span>}
     {open && <div ref={popup} id={popupId} popover="manual" tabIndex={-1}

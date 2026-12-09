@@ -14,33 +14,6 @@ button, input, select, textarea, optgroup, option {
 }
 body { font-size: var(--pmo-type-body); line-height: var(--pmo-line-body); }
 button, input, select, textarea { font-family: inherit; }
-.pmo-icon {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  font-size: 1em;
-  line-height: 1;
-  vertical-align: middle;
-  pointer-events: none;
-}
-/* Explicit geometry also applies before the lazy Astryx component CSS loads. */
-.pmo-icon svg {
-  display: block;
-  width: 1em;
-  height: 1em;
-  inline-size: 1em;
-  block-size: 1em;
-  color: inherit;
-  fill: currentColor;
-  stroke: none;
-  flex: none;
-}
-.pmo-icon:is(.smart-chevron, .smart-check) svg {
-  width: 100%;
-  height: 100%;
-  inline-size: 100%;
-  block-size: 100%;
-}
 
 /* Shared application hierarchy: all operational modules follow one scale. */
 .app-shell .app-content main h1 {

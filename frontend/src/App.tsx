@@ -239,9 +239,9 @@ function WorkspaceShell() {
       <div className="app-brand"><span className="brand-symbol">P</span><span>PMO Portal</span>
         {!compact && <button type="button" className="sidebar-resize" aria-controls="workspace-navigation" aria-expanded={!collapsed}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          onClick={() => resizeSidebar(!collapsed)}><Icon name="side_panel" /></button>}
+          onClick={() => resizeSidebar(!collapsed)}><Icon name="side_panel" purpose="utility" /></button>}
         {compact && <button className="drawer-close" type="button" aria-label="Close navigation" onClick={() => closeNavigation(true)}>
-          <Icon name="close" /></button>}
+          <Icon name="close" purpose="utility" /></button>}
       </div>
       {(!compact || menuOpen) && search}
       <nav className="sidebar-links" aria-label="PMO modules">
@@ -250,14 +250,14 @@ function WorkspaceShell() {
           {group.title && <p className="nav-category">{group.title}</p>}
           {group.items.map(item => <a key={item.to} href={link(item.to)} title={item.label} aria-label={item.label}
             aria-current={active(item.to) ? 'page' : undefined} onClick={() => { setSearchTerm(''); closeNavigation(compact && route.pathname === item.to); }}>
-            <Icon name={item.icon} selected={active(item.to)} /><span className="sidebar-item-label">{item.label}</span>
+            <Icon name={item.icon} purpose="navigation" selected={active(item.to)} /><span className="sidebar-item-label">{item.label}</span>
           </a>)}
         </Fragment>)}
       </nav>
       <div className="sidebar-bottom">
         <QuickCreate key={'create-' + routeKey} permissions={profile.permissions} role={role} projectId={projectId} link={link} />
         <a className="sidebar-footer-link" href={link('/demo')} aria-label="Workspace guide" title="Workspace guide">
-          <Icon name="help_outline" /><span>Workspace guide</span>
+          <Icon name="help_outline" purpose="navigation" /><span>Workspace guide</span>
         </a>
         <div className="sidebar-account" ref={accountAnchor}
           onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setAccountOpen(false); }}
@@ -272,7 +272,7 @@ function WorkspaceShell() {
             title={userName} aria-expanded={accountOpen} aria-controls="sidebar-account-options" onClick={() => setAccountOpen(open => !open)}>
             <span className="account-avatar">{profile.avatarDataUrl ? <img src={profile.avatarDataUrl} alt="" /> : userInitials}</span>
             <span className="account-identity"><strong>{userName}</strong><small>{profile.email}</small></span>
-            <Icon name="expand_more" />
+            <Icon name="expand_more" purpose="disclosure" />
           </button>
           <div id="sidebar-account-options" className="account-options" hidden={!accountOpen} role="group" aria-label="Account options">
             <button type="button" onClick={() => { setAccountOpen(false); closeNavigation(); setProfileOpen(true); }}>
@@ -286,13 +286,13 @@ function WorkspaceShell() {
       <header className="app-topbar">
         <button type="button" ref={menuTrigger} className="menu-toggle" aria-controls="workspace-navigation" aria-expanded={menuOpen}
           aria-label="Toggle navigation" onClick={() => setMenuOpen(true)}>
-          <Icon name="menu" /></button>
+          <Icon name="menu" purpose="utility" /></button>
         <nav className="workspace-crumb" aria-label="Breadcrumb">
           {canViewWorkflow('/workplace', profile.permissions) && pageLabel !== 'Home' && <><a href={link('/workplace')}><Icon name="home" />Home</a><span aria-hidden="true">/</span></>}
           <span aria-current="page">{pageLabel}</span>
         </nav>
         <div className="topbar-right">
-          <a className="topbar-icon" href={link('/demo')} aria-label="Workspace guide" title="Workspace guide"><Icon name="help_outline" /></a>
+          <a className="topbar-icon" href={link('/demo')} aria-label="Workspace guide" title="Workspace guide"><Icon name="help_outline" purpose="utility" /></a>
 
           <div className="notification-anchor" ref={notificationAnchor}
             onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setNotificationsOpen(false); }}>
@@ -300,7 +300,7 @@ function WorkspaceShell() {
               aria-expanded={notificationsOpen} aria-haspopup="dialog" aria-controls={notificationsOpen ? 'workspace-notifications' : undefined}
               aria-describedby={inbox.unread > 0 ? 'workspace-notification-count' : undefined}
               onClick={() => setNotificationsOpen(current => !current)}>
-              <Icon name="notifications" />
+              <Icon name="notifications" purpose="utility" />
               {inbox.unread > 0 && <span id="workspace-notification-count" className="notification-count">{inbox.unread > 99 ? '99+' : inbox.unread} unread</span>}
             </button>
             {notificationsOpen && <section id="workspace-notifications" ref={notificationDialog} tabIndex={-1} className="notification-popover" role="dialog" aria-label="Recent notifications">

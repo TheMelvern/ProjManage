@@ -108,7 +108,7 @@ async function assertAstryxIcons(scope,label){
       height:Math.max(...painted.map(box=>box.bottom))-Math.min(...painted.map(box=>box.top))
     }:{width:0,height:0};
     const svgStyle=svg?getComputedStyle(svg):null;
-    return {name:el.dataset.icon,missing:el.dataset.iconMissing,hidden:el.getAttribute('aria-hidden'),
+    return {name:el.dataset.icon,purpose:el.dataset.iconPurpose,slotWidth:el.getBoundingClientRect().width,slotHeight:el.getBoundingClientRect().height,missing:el.dataset.iconMissing,hidden:el.getAttribute('aria-hidden'),
       renderer:svg?.getAttribute('data-icon-renderer'),astryx:svg?.classList.contains('astryx-icon'),
       family:svg?.getAttribute('data-icon-family'),glyph:svg?.getAttribute('data-icon-glyph'),bootstrap:svg?.classList.contains('bi'),
       focusable:svg?.getAttribute('focusable'),tabStop:el.tabIndex>=0||!!el.querySelector('[tabindex]:not([tabindex="-1"])'),
@@ -131,7 +131,10 @@ async function assertAstryxIcons(scope,label){
     assert.ok(icon.bootstrap&&icon.glyph,context+' named Bootstrap SVG');
     assert.equal(icon.fill,icon.ink,context+' native filled paths inherit currentColor');
     assert.equal(icon.stroke,'none',context+' no synthetic stroke');
-    if(Object.hasOwn(filledIconContract,icon.name))assert.equal(icon.glyph,filledIconContract[icon.name],context+' approved filled glyph');
+    const lighterGlyphs={action:{"edit":"pencil","delete":"trash","save":"floppy","visibility":"eye","visibility_off":"eye-slash","calendar_month":"calendar3"},utility:{"help_outline":"question-circle","notifications":"bell"}};
+    const lighter=Object.hasOwn(lighterGlyphs,icon.purpose)&&Object.hasOwn(lighterGlyphs[icon.purpose],icon.name)?lighterGlyphs[icon.purpose][icon.name]:undefined;
+    const expected=lighter??(Object.hasOwn(filledIconContract,icon.name)?filledIconContract[icon.name]:undefined);
+    if(expected)assert.equal(icon.glyph,expected,context+' approved purpose-specific glyph');
     if(icon.name==='unread')assert.equal(icon.glyph,'circle-fill',context+' solid unread marker');
   }
   return icons;
@@ -145,11 +148,14 @@ async function assertIconCatalogue(main,label){
   assert.equal(new Set(icons.map(icon=>icon.name)).size,count,label+' unique aliases');
   const surface=await catalogue.evaluate(el=>getComputedStyle(el.closest('.design-section')).backgroundColor);
   for(const icon of icons)assert.ok(contrast(icon.ink,surface)>=3,label+' '+icon.name+' visible icon contrast');
-  for(const size of [8,16,20,24]){
-    const sample=main.locator('[data-icon-size="'+size+'"]');
-    const [icon]=await assertAstryxIcons(sample,label+' '+size+'px sample');
-    assert.equal(icon.width,size,label+' canonical icon width');
-    assert.equal(icon.height,size,label+' canonical icon height');
+  for(const [purpose,slot,glyph] of [['action',16,16],['navigation',18,16],['shortcut',28,22],['utility',18,16],['status',16,16],['disclosure',12,12],['unread',8,8]]){
+    const sample=main.locator('[data-icon-sample="'+purpose+'"]');
+    const [icon]=await assertAstryxIcons(sample,label+' '+purpose+' sample');
+    assert.equal(icon.purpose,purpose,label+' canonical icon purpose');
+    assert.equal(icon.slotWidth,slot,label+' canonical slot width');
+    assert.equal(icon.slotHeight,slot,label+' canonical slot height');
+    assert.equal(icon.width,glyph,label+' canonical glyph width');
+    assert.equal(icon.height,glyph,label+' canonical glyph height');
   }
 }
 
@@ -600,5 +606,5 @@ try{
   await apply(initial.theme,initial.accent,true);
   await assertFieldMotion(main,'Final restored appearance');
   assert.deepEqual(errors,[]);
-  console.log(engine+' UI reference: all canonical Bootstrap icons through Astryx before Projects and throughout twelve accent/theme pairs, 8/16/20/24px sizes, accessible icon-only actions, control geometry and focus, keyboard skip navigation, selection, native keyboard controls, disabled/read-only fields, validity, long content, modal trapping, actual Astryx Calendar constraints/ISO selection/keyboard/dynamic bounds/clear/today, viewport-safe popup, tablet/mobile/narrow reflow and system mode passed.');
+  console.log(engine+' UI reference: all canonical Bootstrap icons through Astryx before Projects and throughout twelve accent/theme pairs, purpose-specific slots and artwork sizes, accessible icon-only actions, control geometry and focus, keyboard skip navigation, selection, native keyboard controls, disabled/read-only fields, validity, long content, modal trapping, actual Astryx Calendar constraints/ISO selection/keyboard/dynamic bounds/clear/today, viewport-safe popup, tablet/mobile/narrow reflow and system mode passed.');
 }catch(error){await page.screenshot({path:'test-results/'+prefix+'design-system-failure.png',fullPage:true,animations:'disabled'}).catch(()=>{});throw error;}finally{await browser.close();}

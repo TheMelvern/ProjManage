@@ -195,8 +195,12 @@ try {
   const deliveryIcon=sidebar.getByRole('link',{name:'Project Delivery',exact:true}).locator('.pmo-icon');
   assert.equal(await homeIcon.getAttribute('data-icon'),'home','Home uses the canonical semantic icon');
   assert.equal(await homeIcon.getAttribute('data-icon-selected'),'true','Current navigation retains explicit selection');
-  assert.equal(await deliveryIcon.getAttribute('data-icon'),'task_alt','Project Delivery retains its configured canonical semantic icon');
+  assert.equal(await deliveryIcon.getAttribute('data-icon'),'delivery','Project Delivery uses a distinct project management icon');
   assert.equal(await deliveryIcon.getAttribute('data-icon-selected'),null,'Inactive navigation is not selected');
+  assert.equal(await deliveryIcon.locator('svg').getAttribute('data-icon-glyph'),'kanban-fill');
+  assert.equal(await shortcuts.getByRole('link',{name:'Projects',exact:true}).locator('svg').getAttribute('data-icon-glyph'),'kanban-fill');
+  const navGeometry=await deliveryIcon.evaluate(el=>({slot:el.getBoundingClientRect().width,glyph:el.querySelector('svg').getBoundingClientRect().width}));
+  assert.deepEqual(navGeometry,{slot:18,glyph:16},'Navigation reserves an aligned slot with lighter artwork');
   for(const icon of [homeIcon,deliveryIcon]){
     await icon.locator('svg.astryx-icon[data-icon-renderer="astryx"][data-icon-family="bootstrap"]').waitFor();
     assert.equal(await icon.getAttribute('aria-hidden'),'true','Navigation icon does not duplicate its link name');

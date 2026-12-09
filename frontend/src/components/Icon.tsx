@@ -1,5 +1,6 @@
 import { Icon as AstryxIcon, type IconType } from '@astryxdesign/core/Icon';
 import type { ReactNode, SVGProps } from 'react';
+import '../styles/shared/icons.css';
 
 /**
  * Bootstrap Icons v1.13.2 (MIT), upstream commit afbfcbcb9bea79ea9923fa9ef82ea03d7ee6c01f.
@@ -20,6 +21,14 @@ function makeBootstrapGlyph(name: string, artwork: () => ReactNode) {
 }
 
 const bootstrapGlyphs = {
+  'pencil': makeBootstrapGlyph('pencil', () => <><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/></>),
+  'trash': makeBootstrapGlyph('trash', () => <><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></>),
+  'floppy': makeBootstrapGlyph('floppy', () => <><path d="M11 2H9v3h2z"/><path d="M1.5 0h11.586a1.5 1.5 0 0 1 1.06.44l1.415 1.414A1.5 1.5 0 0 1 16 2.914V14.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 14.5v-13A1.5 1.5 0 0 1 1.5 0M1 1.5v13a.5.5 0 0 0 .5.5H2v-4.5A1.5 1.5 0 0 1 3.5 9h9a1.5 1.5 0 0 1 1.5 1.5V15h.5a.5.5 0 0 0 .5-.5V2.914a.5.5 0 0 0-.146-.353l-1.415-1.415A.5.5 0 0 0 13.086 1H13v4.5A1.5 1.5 0 0 1 11.5 7h-7A1.5 1.5 0 0 1 3 5.5V1H1.5a.5.5 0 0 0-.5.5m3 4a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5V1H4zM3 15h10v-4.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5z"/></>),
+  'eye': makeBootstrapGlyph('eye', () => <><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/><path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/></>),
+  'eye-slash': makeBootstrapGlyph('eye-slash', () => <><path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7 7 0 0 0-2.79.588l.77.771A6 6 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755q-.247.248-.517.486z"/><path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829"/><path d="M3.35 5.47q-.27.24-.518.487A13 13 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7 7 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12z"/></>),
+  'calendar3': makeBootstrapGlyph('calendar3', () => <><path d="M14 0H2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2M1 3.857C1 3.384 1.448 3 2 3h12c.552 0 1 .384 1 .857v10.286c0 .473-.448.857-1 .857H2c-.552 0-1-.384-1-.857z"/><path d="M6.5 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/></>),
+  'question-circle': makeBootstrapGlyph('question-circle', () => <><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286m1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94"/></>),
+  'bell': makeBootstrapGlyph('bell', () => <><path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2M8 1.918l-.797.161A4 4 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4 4 0 0 0-3.203-3.92zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5 5 0 0 1 13 6c0 .88.32 4.2 1.22 6"/></>),
   'arrow-clockwise': makeBootstrapGlyph('arrow-clockwise', () => <><path fillRule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z"/><path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466"/></>),
   'arrow-left': makeBootstrapGlyph('arrow-left', () => <><path fillRule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/></>),
   'arrow-right': makeBootstrapGlyph('arrow-right', () => <><path fillRule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></>),
@@ -159,11 +168,30 @@ const iconGlyphNames = {
 
 export const ICON_NAMES: readonly string[] = Object.freeze(Object.keys(iconGlyphNames));
 
-export function Icon({ name, className = '', selected = false }: { name: string; className?: string; selected?: boolean }) {
-  const known = Object.prototype.hasOwnProperty.call(iconGlyphNames, name);
-  const glyph = bootstrapGlyphs[known ? iconGlyphNames[name as keyof typeof iconGlyphNames] : 'question-circle-fill'];
+export type IconPurpose = 'inherit' | 'navigation' | 'shortcut' | 'utility' | 'action' | 'disclosure' | 'status' | 'unread';
+
+// Role-specific artwork is still from the pinned official SVG set.
+const actionGlyphs: Readonly<Partial<Record<string, keyof typeof bootstrapGlyphs>>> = {
+  edit: 'pencil',
+  delete: 'trash',
+  save: 'floppy',
+  visibility: 'eye',
+  visibility_off: 'eye-slash',
+  calendar_month: 'calendar3',
+};
+const utilityGlyphs: Readonly<Partial<Record<string, keyof typeof bootstrapGlyphs>>> = {
+  help_outline: 'question-circle',
+  notifications: 'bell',
+};
+const owns = (object: object, key: string) => Object.prototype.hasOwnProperty.call(object, key);
+export function Icon({ name, className = '', selected = false, purpose }: { name: string; className?: string; selected?: boolean; purpose?: IconPurpose }) {
+  const known = owns(iconGlyphNames, name);
+  const resolvedPurpose = purpose ?? (name === 'unread' ? 'unread' : owns(actionGlyphs, name) ? 'action' : 'inherit');
+  const override = resolvedPurpose === 'action' && owns(actionGlyphs, name) ? actionGlyphs[name]
+    : resolvedPurpose === 'utility' && owns(utilityGlyphs, name) ? utilityGlyphs[name] : undefined;
+  const glyph = bootstrapGlyphs[known ? override ?? iconGlyphNames[name as keyof typeof iconGlyphNames] : 'question-circle-fill'];
   return <span className={className ? 'pmo-icon ' + className : 'pmo-icon'}
-    aria-hidden="true" data-icon={name} data-icon-selected={selected || undefined}
+    aria-hidden="true" data-icon={name} data-icon-purpose={resolvedPurpose} data-icon-selected={selected || undefined}
     data-icon-missing={known ? undefined : name}>
     <AstryxIcon icon={glyph} color="inherit" focusable="false" strokeWidth={0}
       fill="currentColor" data-icon-renderer="astryx" />

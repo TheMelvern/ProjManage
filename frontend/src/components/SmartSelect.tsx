@@ -124,7 +124,7 @@ export function SmartSelect({
         <span className={selected ? 'smart-value' : 'smart-value placeholder'} title={selected?.label}>
           {selected?.label || placeholder}
         </span>
-        <Icon name="expand_more" className="smart-chevron" />
+        <Icon name="expand_more" purpose="disclosure" className="smart-chevron" />
       </button>
       {open && (
         <div ref={menu} id={listId} className={placement.opensUp ? 'smart-menu opens-up' : 'smart-menu'}

@@ -34,6 +34,5 @@
 #app .portal-action:is([data-size=compact],[data-pmo-size=compact]) {min-height:var(--pmo-control-compact);min-width:var(--pmo-control-compact);padding:var(--pmo-space-1) var(--pmo-space-2);}
 #app .portal-action:is([data-size=medium],[data-pmo-size=medium]) {min-height:var(--pmo-control-medium);min-width:var(--pmo-control-medium);padding:var(--pmo-space-1) var(--pmo-space-3);}
 #app .portal-action[data-icon-only=true] {padding:var(--pmo-space-1);aspect-ratio:1;}
-#app :where(.portal-action,.pmo-control) .pmo-icon {font-size:16px;}
 @media(pointer:coarse){#app .portal-action:is([data-size=compact],[data-size=medium],[data-pmo-size=compact],[data-pmo-size=medium]){min-height:var(--pmo-control-size);min-width:var(--pmo-control-size);}}
 @media(prefers-reduced-motion:reduce){#app :where(.portal-action,.pmo-control,.auth-primary,.premium-add-trigger,button.primary,button.secondary){transition:none;}}
