@@ -120,6 +120,13 @@ async function inspect(route,theme,accent,width,capture){
               if(markerRect.width!==8||markerRect.height!==8||rect.width!==8||rect.height!==8)issues.push('unread marker geometry');
             }
             if(style.stroke!=='none')issues.push('synthetic stroke');
+            const purpose=el.dataset.iconPurpose;
+            if(!['inherit','navigation','shortcut','utility','action','disclosure','status','unread'].includes(purpose))issues.push('unknown icon purpose');
+            if(purpose==='navigation'||purpose==='utility'||purpose==='shortcut'){
+              const expected=purpose==='shortcut'?22:16;
+              if(Math.abs(rect.width-expected)>.1||Math.abs(rect.height-expected)>.1)issues.push('role glyph geometry');
+            }
+            if(el.closest('.sidebar-links')&&name==='delivery'&&svg.getAttribute('data-icon-glyph')!=='kanban-fill')issues.push('project delivery glyph');
             const control=el.closest('button,a,[role=button],[role=combobox]');
             if(control&&!control.matches(':disabled,[aria-disabled=true]')){
               const ratio=contrast(rgb(style.color),backdrop(el));

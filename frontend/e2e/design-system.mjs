@@ -435,6 +435,17 @@ try{
     const currentNav=page.locator('.sidebar-links a[aria-current="page"]').first();
     const currentIcon=currentNav.locator('.pmo-icon');
     assert.equal(await currentIcon.getAttribute('data-icon-selected'),'true','Current navigation marks its selected icon');
+    const inactive=page.locator('.sidebar-links a:not([aria-current="page"]) .pmo-icon').first();
+    assert.equal((await style(inactive)).ink,await resolve('muted'),theme+' '+accent+' inactive navigation is muted');
+    const help=page.locator('.app-topbar .topbar-icon .pmo-icon');
+    const bell=page.locator('.app-topbar .notification-shortcut .pmo-icon');
+    for(const [control,glyph] of [[help,'question-circle'],[bell,'bell']]){
+      const [icon]=await assertAstryxIcons(control.locator('..'),theme+' '+accent+' header utility');
+      assert.equal(icon.glyph,glyph,'Header uses lightweight utility artwork');
+      assert.equal(icon.purpose,'utility');
+      assert.equal(icon.ink,await resolve('muted'),'Header utility uses neutral ink');
+      assert.deepEqual([icon.slotWidth,icon.width],[18,16],'Header utility geometry');
+    }
     const selectedStyle=await style(currentNav);
     const currentGlyph=currentIcon.locator('svg.astryx-icon[data-icon-renderer="astryx"]');
     assert.equal(await currentGlyph.evaluate(el=>getComputedStyle(el).color),selectedStyle.ink,'Selected icon inherits its current link foreground');

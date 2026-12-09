@@ -51,7 +51,7 @@
   background: var(--pmo-accent-soft);
   color: var(--pmo-accent-ink);
 }
-#app :where(.portal-action,.pmo-control) .pmo-icon:not([data-icon-purpose="disclosure"],[data-icon-purpose="unread"]) { font-size: var(--pmo-icon-action); }
+#app :where(.portal-action,.pmo-control) .pmo-icon:where([data-icon-purpose="inherit"],[data-icon-purpose="action"]) { font-size: var(--pmo-icon-action); }
 .smart-select .smart-trigger .smart-chevron, .app-shell .app-content .smart-trigger .smart-chevron {
   inline-size: 15px;
   block-size: 15px;
