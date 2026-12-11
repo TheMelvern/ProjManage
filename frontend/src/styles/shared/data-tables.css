@@ -12,3 +12,11 @@
 .pmo-metric{display:grid;align-content:start;gap:var(--pmo-space-2);min-width:0;padding:var(--pmo-space-3);border:1px solid var(--pmo-border);border-radius:var(--pmo-radius-card);background:var(--pmo-surface);overflow-wrap:anywhere}
 .pmo-metric > :is(span,small){font-size:var(--pmo-type-caption);color:var(--pmo-muted);line-height:var(--pmo-line-body)}
 .pmo-metric > strong{font-size:var(--pmo-type-metric);line-height:var(--pmo-line-heading);font-weight:var(--pmo-weight-bold);color:var(--pmo-text);font-variant-numeric:tabular-nums}
+
+/* Four summary figures retain their 2x2 reading order on smaller screens. */
+.pmo-metrics-four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pmo-metric-label{display:flex;align-items:center;gap:var(--pmo-space-2);min-inline-size:0;overflow-wrap:anywhere}
+.pmo-metric-label .pmo-icon{flex:none;color:var(--pmo-muted)}
+.pmo-metric[data-tone=green] .pmo-metric-label .pmo-icon{color:var(--pmo-success-ink)}
+.pmo-metric[data-tone=amber] .pmo-metric-label .pmo-icon{color:var(--pmo-warning-ink)}
+@media(max-width:1050px){.pmo-metrics-four{grid-template-columns:repeat(2,minmax(0,1fr))}}

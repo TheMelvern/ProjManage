@@ -52,7 +52,9 @@ try{
     results.push({name,available:true,filename,changedPixelPercent:pair.changedPixelPercent});
     // Bounded previews for a GitHub-only review session; the other sheets and
     // original PNGs remain downloadable. CI contains synthetic fixtures only.
-    const preview=(['workplace','projects','admin-users'].includes(route)&&width===1440)||(route==='workplace'&&width===390);
+    // Every representative route has both themes and both responsive widths.
+    // These are bounded synthetic-fixture review sheets, never production data.
+    const preview=true;
     if(preview){
       const parts=encoded.match(/.{1,6000}/g)||[];
       console.log('PMO_REVIEW_META '+JSON.stringify({filename,parts:parts.length,baseSha,headSha}));

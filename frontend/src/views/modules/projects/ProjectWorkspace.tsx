@@ -252,21 +252,28 @@ export function ProjectWorkspace({ link }: { link: (path: string) => string }) {
       {!liveMode && <InlineNotice tone="info">Connect your local API and set VITE_USE_LIVE_API=true to use the persistent workspace.</InlineNotice>}
       {error && !quickViewOpen && <InlineNotice tone="danger">{error}</InlineNotice>}
       {success && !quickViewOpen && <InlineNotice tone="success">{success}</InlineNotice>}
-      <section className="delivery-snapshot" aria-label="Project delivery summary">
+      <section className="delivery-snapshot pmo-metrics pmo-metrics-four" aria-label="Project delivery summary">
         {[
           {label:'Projects',value:projects.length,icon:'folder',tone:'blue'},
           {label:'On track',value:projects.filter(p=>p.health==='GREEN').length,icon:'task_alt',tone:'green'},
           {label:'At risk or critical',value:projects.filter(p=>['AMBER','RED'].includes(p.health)).length,icon:'flag',tone:'amber'},
           {label:'Work items',value:projects.reduce((n,p)=>n+(p._count?.tasks ?? 0),0),icon:'assignment_ind',tone:'violet'},
-        ].map(metric=><article key={metric.label} data-tone={metric.tone}><span className="metric-symbol"><Icon name={metric.icon}/></span>
-          <div><small>{metric.label}</small><strong>{loading || error ? '—' : metric.value}</strong></div></article>)}
+        ].map(metric=><article key={metric.label} className="pmo-metric" data-tone={metric.tone}>
+          <small className="pmo-metric-label"><Icon name={metric.icon} purpose="status"/>{metric.label}</small>
+          <strong>{loading || error ? '—' : metric.value}</strong></article>)}
       </section>
       <div className="project-overview"><section className="workspace-card project-list">
         <div className="delivery-toolbar">
           <h2>Active projects</h2>
-          <div className="project-directory-search">
-            <PmoAstryxTextInput label="Search projects" isLabelHidden value={query}
-              onChange={changeQuery} placeholder="Project or client" type="search" />
+          <div className="project-directory-tools" role="group" aria-label="Project filters">
+            <div className="project-directory-search">
+              <PmoAstryxTextInput label="Search projects" isLabelHidden value={query}
+                onChange={changeQuery} placeholder="Project or client" type="search" />
+            </div>
+            {!loading && projects.length > 0 && <div className="project-directory-filters">
+              <PmoAstryxSelector id="project-health-filter" label="Project health filter" isLabelHidden
+                value={healthFilter} options={healthOptions} onChange={changeHealthFilter} />
+            </div>}
           </div>
         </div>
         {loading ? <LoadingState label="Loading projects…" />
@@ -274,10 +281,6 @@ export function ProjectWorkspace({ link }: { link: (path: string) => string }) {
             {can('projects.create') && <a className="pmo-control primary" href={link('/projects/new')}>Create project</a>}
             <a className="pmo-control quiet" href={link('/projects/approvals')}>View approvals</a>
           </EmptyState> : <>
-            <div className="project-directory-filters" role="group" aria-label="Project filters">
-              <PmoAstryxSelector id="project-health-filter" label="Project health filter"
-                value={healthFilter} options={healthOptions} onChange={changeHealthFilter} />
-            </div>
             <FilterSummary chips={chips} count={visible.length} total={projects.length} noun="projects"
               onRemove={key => key === 'name' ? changeQuery('') : changeHealthFilter('')}
               onClear={clearFilters} />

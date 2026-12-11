@@ -352,7 +352,26 @@ async function actionInteractions(on,action){
   assert.ok(focus.visible);assert.equal(focus.outline,'solid');assert.equal(focus.width,'2px');
   assert.equal(focus.offset,'2px');assert.equal(focus.color,focus.expected,'Keyboard action ring uses the active focus color');
 }
+async function checkDirectorySummary(on){
+  const summary=on.getByRole('region',{name:'Project delivery summary'});
+  const figures=summary.locator('.pmo-metric');
+  assert.equal(await figures.count(),4,'Four existing summary measures remain present');
+  const results=await summary.evaluate(el=>({
+    columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,width:innerWidth,
+    values:[...el.querySelectorAll('strong')].map(v=>({numeric:getComputedStyle(v).fontVariantNumeric,text:v.textContent}))
+  }));
+  assert.equal(results.columns,results.width<=1050?2:4,'Four metrics use the shared responsive grid');
+  for(const value of results.values){assert.equal(value.numeric,'tabular-nums');assert.match(value.text,/^(?:\d+|—)$/);}
+  const tools=on.getByRole('group',{name:'Project filters'});
+  const search=tools.getByRole('searchbox',{name:'Search projects'});
+  const filter=tools.getByRole('combobox',{name:'Project health filter',exact:true});
+  await search.waitFor();await filter.waitFor();
+  const boxes=await Promise.all([search.boundingBox(),filter.boundingBox()]);
+  assert.ok(boxes.every(b=>b&&b.width>0),'Both directory controls are visible and keep their accessible names');
+  if(results.width>=1280)assert.ok(Math.abs(boxes[0].y-boxes[1].y)<=4,'Desktop search and health filter share a row');
+}
 async function popupTheme(on){
+  await checkDirectorySummary(on);
   const filter=on.getByRole('combobox',{name:'Project health filter',exact:true});
   await filter.click();
   const listbox=on.getByRole('listbox');await listbox.waitFor();

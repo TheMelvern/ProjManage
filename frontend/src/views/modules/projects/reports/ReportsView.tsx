@@ -153,7 +153,7 @@ export function ReportsView({ link }: { link: (path: string) => string }) {
       {report && (report.projects.length === 0 ? <EmptyState icon="monitoring" title="No projects to report yet" description="Approved projects will appear in the live portfolio.">
           <a className="pmo-control quiet" href={link('/projects')}>View projects and requests</a>
         </EmptyState> : <>
-        <div className="report-metrics">{metrics.map(metric => <article key={metric.label} className="report-metric">
+        <div className="pmo-metrics pmo-metrics-four" aria-label="Report summary">{metrics.map(metric => <article key={metric.label} className="pmo-metric">
           <span>{metric.label}</span><strong>{metric.value}</strong><small>{metric.note}</small>
         </article>)}</div>
         <article className="report-table-card">
