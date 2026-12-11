@@ -235,7 +235,7 @@
   margin-block-start: 0;
 }
 .app-shell .app-content .operational-page :is(.table-scroll, .table-wrap, .report-scroll, .scroll) { max-width: 100%; }
-.app-shell .app-content .operational-page table th { letter-spacing: .025em; }
+.app-shell .app-content .operational-page table:not(.pmo-data-table) th { letter-spacing: .025em; }
 
 /* Keep summary figures together and reserve separate panels for records. */
 .app-shell .app-content .operational-page :is(.review-metrics, .calendar-summary, .report-metrics),

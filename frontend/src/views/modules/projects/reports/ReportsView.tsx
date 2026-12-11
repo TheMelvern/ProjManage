@@ -158,14 +158,14 @@ export function ReportsView({ link }: { link: (path: string) => string }) {
         </article>)}</div>
         <article className="report-table-card">
           <div className="report-table-heading"><h2>Project portfolio</h2><p>Generated {formatDate(report.generatedAt)}</p></div>
-          <div className="report-scroll"><table>
-            <thead><tr>{['Project', 'Status', 'Health', 'Progress', 'Overdue tasks'].map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
+          <div className="report-scroll pmo-table-region" role="region" tabIndex={0} aria-label="Project portfolio table"><table className="pmo-data-table">
+            <thead><tr>{['Project', 'Status', 'Health', 'Progress', 'Overdue tasks'].map(column => <th key={column} scope="col" className={column==='Progress'||column==='Overdue tasks'?'pmo-data-numeric':undefined}>{column}</th>)}</tr></thead>
             <tbody>{report.projects.map(project => <tr key={project.id}>
               <td><a className="queue-record" href={link('/reports/detail?projectId=' + encodeURIComponent(project.id))}>{project.name}</a>
                 {project.client && <small>{project.client}</small>}</td>
               <td>{formatLabel(project.status)}</td>
               <td><span className={'health health-' + project.health.toLowerCase()}>{formatLabel(project.health)}</span></td>
-              <td>{project.progressPercent}%</td><td>{project.overdueTasks}</td>
+              <td className="pmo-data-numeric">{project.progressPercent}%</td><td className="pmo-data-numeric">{project.overdueTasks}</td>
             </tr>)}</tbody>
           </table></div>
         </article>

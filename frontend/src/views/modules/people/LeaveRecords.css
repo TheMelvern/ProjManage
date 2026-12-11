@@ -12,10 +12,7 @@
 .ledger-filters{padding:12px 20px;background:var(--pmo-surface-alt);border-block:1px solid var(--pmo-border)}
 .ledger-filters label{display:grid;gap:4px;font-size:12px;font-weight:650}
 .ledger-count{margin-inline-start:auto;align-self:center;font-size:12px;color:var(--pmo-muted)}
-.ledger-scroll{max-inline-size:100%;overflow:auto}
-.ledger-scroll table{border-collapse:collapse;text-align:start;width:100%;min-width:600px;font-size:13px}
-.ledger-scroll :is(th,td){text-align:start;padding:13px 20px;border-bottom:1px solid var(--pmo-border)}
-.ledger-scroll tbody th{background:transparent}
+.ledger-scroll table{min-width:600px}
 .ledger-scroll :is(strong,small){display:block}
 .ledger-scroll small{margin-top:3px;color:var(--pmo-muted)}
 .ledger-empty{display:flex;align-items:center;gap:12px;padding:18px 20px;border-top:1px solid var(--pmo-border)}

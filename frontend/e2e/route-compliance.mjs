@@ -100,6 +100,19 @@ async function audit(page,scope,{axe=true,capture=true}={}){
     });
     for(const v of violations)issues(scope,v);
   }
+  const tableFindings=await page.evaluate(()=>{
+    const findings=[];
+    for(const table of document.querySelectorAll('table.pmo-data-table')){
+      if(!table.getBoundingClientRect().width)continue;
+      const region=table.closest('.pmo-table-region'),header=table.querySelector('thead th');
+      if(!region||region.tabIndex!==0||region.getAttribute('role')!=='region'||!region.getAttribute('aria-label'))findings.push({rule:'data-table-scroll-region',message:'Shared tables require a named keyboard reachable local scroll region'});
+      if(!header||!header.hasAttribute('scope'))findings.push({rule:'data-table-heading',message:'Shared tables require a scoped column heading'});
+      if(header&&header.getBoundingClientRect().width>1&&getComputedStyle(header).textTransform==='uppercase')findings.push({rule:'data-table-heading-case',message:'Ordinary column headings must not be transformed to uppercase'});
+      for(const cell of table.querySelectorAll('.pmo-data-numeric'))if(getComputedStyle(cell).fontVariantNumeric!=='tabular-nums')findings.push({rule:'data-table-numeric',message:'Numeric columns use tabular numerals'});
+    }
+    return findings;
+  });
+  for(const finding of tableFindings)issues(scope,finding);
   if(capture)await shot(page,scope);
 }
 

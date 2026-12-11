@@ -106,8 +106,8 @@ export function AuditLog({ reference }: { reference?: string }) {
         {!loading && !error && <FilterSummary chips={chips} count={visible.length} total={rows.length} noun="events"
           onRemove={key => updateFilter(key as Filter, '')} onClear={() => setFilters(emptyFilters)} />}
         {loading ? <p role="status">Loading audit records{'\u2026'}</p> : (
-          <div className="scroll" tabIndex={0} role="region" aria-label="Administrative audit events">
-            <table>
+          <div className="scroll pmo-table-region" tabIndex={0} role="region" aria-label="Administrative audit events">
+            <table className="pmo-data-table">
               <thead><tr>{['Timestamp', 'Actor', 'Event', 'Entity', 'Reference'].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
               <tbody>
                 {visible.map(record => (

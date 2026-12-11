@@ -195,10 +195,10 @@ export function TimesheetWorkspace({ requestedProject, create, onProjectChange, 
             <a className="pmo-control quiet" href={link('/timesheets/detail?projectId=' + encodeURIComponent(projectId))}>Full history</a>
           </div>}
         </div>
-        {weekly.length > 0 ? <div className="table-scroll" tabIndex={0} role="region" aria-label="Approved time entries this week">
-          <table><thead><tr><th scope="col">Date</th><th scope="col">Work</th><th scope="col">Hours</th></tr></thead>
+        {weekly.length > 0 ? <div className="table-scroll pmo-table-region" tabIndex={0} role="region" aria-label="Approved time entries this week">
+          <table className="pmo-data-table"><thead><tr><th scope="col">Date</th><th scope="col">Work</th><th scope="col" className="pmo-data-numeric">Hours</th></tr></thead>
             <tbody>{weekly.map(entry => <tr key={entry.id}>
-              <td>{formatDate(entry.workDate)}</td><td>{entry.description || 'No description'}</td><td className="hours">{Number(entry.hours).toFixed(2)}</td>
+              <td>{formatDate(entry.workDate)}</td><td>{entry.description || 'No description'}</td><td className="hours pmo-data-numeric">{Number(entry.hours).toFixed(2)}</td>
             </tr>)}</tbody>
           </table>
         </div> : !loading && !error && <p className="work-panel-empty">No approved time for this week. Entries appear after independent review.</p>}

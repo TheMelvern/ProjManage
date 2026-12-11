@@ -61,8 +61,8 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
 .app-shell .app-content :is(.panel-link,.secondary-link,.project-workspace-link,.back-link){color:var(--pmo-accent)}
 .app-shell .app-content :is(.project-workspace-link,.back-link){background:var(--pmo-accent-soft)}
 .app-shell .app-content :is(.information>div,.board-column,.timeline-track,.preview,.phase,.project-choices button.selected){background:var(--pmo-surface-alt)}
-.app-shell .app-content table :is(td,th){border-color:var(--pmo-border);color:var(--pmo-text)}
-.app-shell .app-content table th{background:var(--pmo-surface-alt);color:var(--pmo-muted)}
+.app-shell .app-content table:not(.pmo-data-table) :is(td,th){border-color:var(--pmo-border);color:var(--pmo-text)}
+.app-shell .app-content table:not(.pmo-data-table) th{background:var(--pmo-surface-alt);color:var(--pmo-muted)}
 .app-shell .app-content .health-label{font-weight:750} /* status colors remain semantic */
 .app-shell .app-content .progress-fill{background:var(--pmo-accent)}
 .app-shell .app-content main :is(.section-number,.type,.priority-number){background:var(--pmo-accent-soft);color:var(--pmo-accent)}

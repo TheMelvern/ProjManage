@@ -1,0 +1,8 @@
+/* Native data presentation. Keep business rows, sorting, paging and adaptive layouts with their owners. */
+.pmo-table-region{min-inline-size:0;max-inline-size:100%;overflow:auto}
+.pmo-data-table{inline-size:100%;border-collapse:collapse;text-align:start;background:var(--pmo-surface);color:var(--pmo-text);font-size:var(--pmo-type-label);line-height:var(--pmo-line-body)}
+.pmo-data-table :where(th,td){padding:var(--pmo-space-3) var(--pmo-space-4);text-align:start;vertical-align:middle;border-block-end:1px solid var(--pmo-border);overflow-wrap:anywhere}
+.pmo-data-table :where(thead th){background:var(--pmo-surface-alt);color:var(--pmo-muted);font-size:var(--pmo-type-caption);font-weight:var(--pmo-weight-semibold);text-transform:none;letter-spacing:normal}
+.pmo-data-table :where(tbody th){background:transparent;color:var(--pmo-text);font-weight:var(--pmo-weight-semibold)}
+.pmo-data-table :where(tbody tr:hover){background:var(--pmo-hover-fill)}
+.pmo-data-table .pmo-data-numeric{font-variant-numeric:tabular-nums;text-align:end}

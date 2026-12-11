@@ -31,7 +31,8 @@
 | Floating surfaces | frontend/src/styles/shared/overlays.css and frontend/src/components/Tooltip.tsx | Shared popup appearance and non-interactive native top-layer tooltip; callers retain domain placement and dismissal |
 | Calendars | frontend/src/styles/shared/calendar.css; SmartDatePicker.tsx, astryx/PmoCalendarPopover.tsx and CalendarMonthView.tsx in frontend/src/components/ | Reusable date-popup and read-only month visuals, scoped public Astryx tokens, shared calendar behavior and date-only boundaries |
 | Components | frontend/src/components/ | Select, date picker, search, icons, dialogs, errors and other shared primitives |
-| Shell and composition | frontend/src/styles/shared/workplace-layout.css and product-design.css | Navigation, page composition, tables, panels and responsive layout |
+| Native data tables | frontend/src/styles/shared/data-tables.css | Shared opt-in native table surface, cells, column headers, numeric alignment and scroll region; domain columns and adaptive layouts remain with their modules |
+| Shell and composition | frontend/src/styles/shared/workplace-layout.css and product-design.css | Navigation, page composition, legacy tables, panels and responsive layout |
 | Compatibility | frontend/src/styles/shared/adaptive-premium.css | Transitional legacy mappings only; remove conflicts during remediation |
 | Module | frontend/src/views/modules/ | Content layout and domain-specific composition; no independent visual language |
 

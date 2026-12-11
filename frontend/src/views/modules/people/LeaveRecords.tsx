@@ -102,8 +102,8 @@ export function LeaveRecords({ records, balances, loaded, loading, recordsError,
         {!loading && !recordsError && records.length > 0 && <FilterSummary chips={chips} count={visible.length}
           total={records.length} noun="requests" onRemove={key => key === 'type' ? setType('') : setStatus('')}
           onClear={() => { setType(''); setStatus(''); }} />}
-        {visible.length > 0 ? <div className="ledger-scroll" tabIndex={0} role="region" aria-label="Leave request history table">
-          <table>
+        {visible.length > 0 ? <div className="ledger-scroll pmo-table-region" tabIndex={0} role="region" aria-label="Leave request history table">
+          <table className="pmo-data-table">
             <thead><tr>{['Leave type', 'Dates', 'Duration', 'Status', 'Submitted', 'Actions'].map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
             <tbody>{visible.map(record => <tr key={record.id}>
               <th scope="row"><strong>{label(record.type)} leave</strong><small>Ref {record.id.slice(0, 8)}</small></th>
