@@ -1,4 +1,5 @@
 import { EmptyState } from '../../../components/EmptyState';
+import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import { usePortalProfile } from '../../../App';
 import { ModuleTabs } from '../ModuleTabs';
 import { SearchField } from '../../../components/SearchField';
@@ -187,8 +188,8 @@ export function UserAdmin() {
     <main className="users-screen operational-page user-directory-page">
       <header className="page-head operational-heading"><div><h1>Users</h1></div>{canAdd && <button type="button" className="pmo-control primary" onClick={() => openAction({ kind: 'add' })}><Icon name="add" />Add user</button>}</header>
       <ModuleTabs />
-      {error && !editing && !action && <p className="alert error" role="alert">{error}</p>}
-      {notice && <p className="alert" role="status">{notice}</p>}
+      {error && !editing && !action && <InlineNotice tone="danger">{error}</InlineNotice>}
+      {notice && <InlineNotice tone="success">{notice}</InlineNotice>}
       <section id="users-directory" aria-label="User directory">
         <div className="directory-toolbar">
           <SearchField id="user-search" aria-label="Search members" value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} placeholder="Search name or work email" />
@@ -199,7 +200,7 @@ export function UserAdmin() {
             <button type="button" className="directory-refresh" aria-label="Refresh" title="Refresh directory" onClick={load}><Icon name="refresh" /></button>
           </div>
         </div>
-        {loading ? <p role="status">Loading team members…</p> : error && !people ? <p>Use Refresh to try loading the directory again.</p> :
+        {loading ? <LoadingState label="Loading team members…"/> : error && !people ? <p>Use Refresh to try loading the directory again.</p> :
           <div className="scroll" tabIndex={0} role="region" aria-label="Users table">
             <table><thead><tr>{['User', 'Department', 'Status', 'Last login', 'Actions'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
               <tbody>{visible.map(person => <tr key={person.membershipId}>
@@ -344,7 +345,7 @@ function WorkflowAccess({ capabilities, permissions, onChange, disabled }: {
             onChange([...next]);
           }
           return <td key={action}>
-            <label className="user-access-workflow-status">
+            <label className="user-access-workflow-status pmo-native-option">
               <input type="checkbox" role="switch" aria-label={name + ': ' + action} checked={enabled}
                 title={disablesApproval ? 'Turning off viewing also turns off the associated approval access.' : undefined}
                 disabled={disabled || !adjustable.length} onChange={toggle} />

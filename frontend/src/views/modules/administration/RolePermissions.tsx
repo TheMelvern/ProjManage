@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
 import { Icon } from '../../../components/Icon';
+import { StatusBadge, ToastNotice } from '../../../components/Feedback';
 import { PremiumComposeDialog } from '../../../components/PremiumComposeDialog';
 
 interface Capability {
@@ -295,12 +296,7 @@ export function RolePermissions({ directory, onCreated, onUpdated, onDeleted }: 
         {roleFields()}
       </form>
     </PremiumComposeDialog>}
-    {feedback && <aside className="access-notice" data-error={feedback.error}>
-      <span className="access-notice-mark" aria-hidden="true">{feedback.error ? '!' : <Icon name="check" />}</span>
-      <span role={feedback.error ? 'alert' : 'status'}>{feedback.message}</span>
-      <button type="button" className="access-notice-dismiss" aria-label="Dismiss role notification"
-        onClick={() => setFeedback(null)}><Icon name="close" /></button>
-    </aside>}
+    {feedback && <ToastNotice tone={feedback.error?'danger':'success'} dismissLabel="Dismiss role notification" onDismiss={()=>setFeedback(null)}>{feedback.message}</ToastNotice>}
   </section>;
 }
 
@@ -323,7 +319,7 @@ export function RolePermissionMatrix({ capabilities, permissions, selected = per
           return <td key={column} data-column={column}>{items.length ? items.map(item => {
             const inherited = Boolean(item.impliedBy && selected.includes(item.impliedBy));
             const granted = inherited || (item.configurable ? selected : permissions).includes(item.key);
-            return <label className="permission-grid-action" key={item.key}>
+            return <label className={"permission-grid-action"+(!inherited&&item.configurable&&onChange?" pmo-native-option":"")} key={item.key}>
               <span>{item.name}</span>
               {inherited ? <span className="permission-included">Included</span> : item.configurable && onChange
                 ? <PermissionToggle aria-label={item.name} checked={granted} disabled={busy}
@@ -338,10 +334,7 @@ export function RolePermissionMatrix({ capabilities, permissions, selected = per
 }
 
 export function AccessStatus({ status }: { status: 'Active' | 'Inactive' | 'Suspended' | 'Unassigned' }) {
-  return <span className="access-role-status" data-status={status}>
-    {status === 'Unassigned' ? <span aria-hidden="true">–</span> : <Icon name={status === 'Suspended' ? 'lock' : 'check'} />}
-    {status}
-  </span>;
+  return <StatusBadge tone={status==='Active'?'success':'neutral'} icon={status==='Unassigned'?undefined:status==='Suspended'?'lock':'check'}>{status}</StatusBadge>;
 }
 
 function PermissionToggle(props: Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'className'>) {

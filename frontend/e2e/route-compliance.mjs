@@ -348,6 +348,26 @@ for(const name of selected){
         await page.getByRole('button',{name:'Add user',exact:true}).click();
         const add=page.getByRole('dialog',{name:'Add user'});
         await add.waitFor();
+        const permission=add.locator('input[role="switch"]:not(:disabled)').first();
+        await permission.waitFor({state:'visible'});
+        const before=await permission.isChecked();
+        const sample=()=>permission.evaluate(el=>{
+          const s=getComputedStyle(el),probe=document.createElement('span');
+          el.parentElement.appendChild(probe);
+          probe.style.color='var(--pmo-accent)';const accent=getComputedStyle(probe).color;
+          probe.style.color='var(--pmo-surface-alt)';const neutral=getComputedStyle(probe).color;
+          probe.remove();const r=el.getBoundingClientRect(),label=el.closest('label').getBoundingClientRect();
+          return {fill:s.backgroundColor,accent,neutral,checked:el.checked,width:r.width,height:r.height,target:label.height,focus:s.outlineStyle};
+        });
+        await permission.focus();await page.keyboard.press('Space');
+        assert.equal(await permission.isChecked(),!before,'Real permission switch changes only draft state via keyboard');
+        const toggled=await sample();
+        assert.deepEqual([toggled.width,toggled.height],[36,20],'Permission switch shares canonical track geometry');
+        assert.equal(toggled.fill,toggled.checked?toggled.accent:toggled.neutral,'Permission switch uses canonical state fill');
+        assert.equal(toggled.focus,'solid','Keyboard focus is visible on permission switch');
+        assert.ok(toggled.target>=(width<=900?44:32),'Permission label supplies a full hit target');
+        await page.keyboard.press('Space');
+        assert.equal(await permission.isChecked(),before,'Second activation restores draft selection before cancellation');
         await audit(page,scope+' add user');
         await add.getByRole('button',{name:'Cancel',exact:true}).click();
         await add.waitFor({state:'hidden'});

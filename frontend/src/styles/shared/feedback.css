@@ -48,7 +48,7 @@ td > .portal-empty {border:0;}
 .pmo-feedback-message > span:last-child {min-inline-size:0;}
 .pmo-toast {align-items:center;box-shadow:var(--pmo-overlay-shadow);}
 .pmo-toast[data-placement=floating] {
-  position:fixed;z-index:180;inset-inline-end:var(--pmo-space-4);inset-block-end:var(--pmo-space-4);
+  position:fixed;z-index:180;inset-inline-end:var(--pmo-space-4);inset-block-end:max(var(--pmo-space-4),env(safe-area-inset-bottom));
   inline-size:min(360px,calc(100vw - 2 * var(--pmo-space-4)));
   max-block-size:calc(100dvh - 2 * var(--pmo-space-4));overflow:auto;
 }

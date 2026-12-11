@@ -127,11 +127,11 @@
 /* Switches preserve the native checkbox's accessible interaction. */
 #app input[role=switch] {
   appearance:none;display:inline-flex;align-items:center;justify-content:flex-start;
-  inline-size:36px;block-size:20px;min-block-size:20px;flex:none;
-  margin:0;padding:2px;border:1px solid var(--pmo-control-border);border-radius:20px;
+  inline-size:var(--pmo-switch-width);block-size:var(--pmo-switch-height);min-block-size:var(--pmo-switch-height);flex:none;
+  margin:0;padding:var(--pmo-switch-inset);border:1px solid var(--pmo-control-border);border-radius:var(--pmo-switch-height);
   background:var(--pmo-surface-alt);color:var(--pmo-muted);cursor:pointer;
 }
-#app input[role=switch]::before {content:'';inline-size:14px;block-size:14px;border-radius:50%;background:currentColor;}
+#app input[role=switch]::before {content:'';inline-size:var(--pmo-switch-thumb);block-size:var(--pmo-switch-thumb);flex:none;border-radius:50%;background:currentColor;}
 #app input[role=switch]:checked {justify-content:flex-end;background:var(--pmo-accent);border-color:var(--pmo-accent);color:var(--pmo-on-accent);}
 #app input[role=switch]:disabled {opacity:.65;cursor:not-allowed;}
 @media(forced-colors:active){#app input[role=switch]{appearance:auto}#app input[role=switch]::before{display:none}}
@@ -156,7 +156,7 @@
 /* Native labels are the full hit targets; preserve native input semantics. */
 .pmo-native-option {display:flex;align-items:center;gap:var(--pmo-space-2);min-block-size:var(--pmo-control-compact);cursor:pointer;}
 .pmo-native-option > input:not([role=switch]) {inline-size:var(--pmo-icon-action);block-size:var(--pmo-icon-action);flex:none;margin:0;}
-.pmo-native-option:has(> input:disabled) {cursor:not-allowed;color:var(--pmo-muted);}
+.pmo-native-option:has(input:disabled) {cursor:not-allowed;color:var(--pmo-muted);}
 @media(max-width:900px),(pointer:coarse) {.pmo-native-option {min-block-size:var(--pmo-control-size);}}
 /* Selection-card treatment is independent of the radio's keyboard focus. */
 .pmo-selection-card {border:1px solid var(--pmo-control-border);border-radius:var(--pmo-radius-card);background:var(--pmo-surface);color:var(--pmo-text);cursor:pointer;}

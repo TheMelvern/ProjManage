@@ -24,9 +24,9 @@ export function LoadingState({label,skeletonRows=0,announce=true}:{label:string;
   </div>;
 }
 /** A caller-controlled toast: no auto-dismiss, persistence or business side effects. */
-export function ToastNotice({tone='info',children,onDismiss,placement='floating'}:{tone?:FeedbackTone;children:ReactNode;onDismiss:()=>void;placement?:'floating'|'inline'}) {
+export function ToastNotice({tone='info',children,onDismiss,placement='floating',dismissLabel='Dismiss message'}:{tone?:FeedbackTone;children:ReactNode;onDismiss:()=>void;placement?:'floating'|'inline';dismissLabel?:string}) {
   return <div className="pmo-toast" data-tone={tone} data-placement={placement}>
     <Message tone={tone}>{children}</Message>
-    <ActionButton variant="tertiary" size="compact" data-icon-only="true" aria-label="Dismiss message" title="Dismiss message" onClick={onDismiss}><Icon name="close" purpose="action"/></ActionButton>
+    <ActionButton variant="tertiary" size="compact" data-icon-only="true" aria-label={dismissLabel} title={dismissLabel} onClick={onDismiss}><Icon name="close" purpose="action"/></ActionButton>
   </div>;
 }

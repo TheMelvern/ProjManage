@@ -37,6 +37,7 @@
   --pmo-space-4:16px; --pmo-space-6:24px; --pmo-space-8:32px; --pmo-space-12:48px;
   --pmo-radius-status:4px; --pmo-radius-control:6px; --pmo-radius-card:12px; --pmo-radius-dialog:12px;
   --pmo-control-compact:32px; --pmo-control-medium:36px; --pmo-control-size:44px;
+  --pmo-switch-width:var(--pmo-control-medium); --pmo-switch-height:20px; --pmo-switch-thumb:14px; --pmo-switch-inset:2px;
   --pmo-action-radius:var(--pmo-radius-control);
   --pmo-action-height:var(--pmo-control-size);
   --pmo-field-height:var(--pmo-control-size); --pmo-field-padding:8px 12px;
