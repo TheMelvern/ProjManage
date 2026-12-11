@@ -102,7 +102,7 @@ export function DesignSystem(){
     <section className="design-section" aria-labelledby="design-shared-feedback" data-feedback-components><h2 id="design-shared-feedback">Shared feedback</h2>
       <div className="design-feedback"><StatusBadge>Draft</StatusBadge>{semantic.map(([label,key])=><StatusBadge key={key} tone={key}>{label}</StatusBadge>)}</div>
       {semantic.map(([label,key])=><InlineNotice key={key} tone={key} announce={false}>{label} feedback example.</InlineNotice>)}
-      <LoadingState label="Loading example records…" skeletonRows={3}/>
+      <LoadingState label="Loading example records…" skeletonRows={3} announce={false}/>
       <div className="design-row"><ActionButton id={toastTriggerId} onClick={()=>setPreviewToast(true)}>Preview toast</ActionButton><Tooltip text="This preview changes no project data.">{props=><ActionButton {...props}>Preview tooltip</ActionButton>}</Tooltip></div>
       {previewToast&&<ToastNotice tone="success" onDismiss={()=>{setPreviewToast(false);document.getElementById(toastTriggerId)?.focus();}}>Preview saved. No project data was changed.</ToastNotice>}
       <ActionButton onClick={()=>setPreviewFilter(true)}>Restore example filter</ActionButton>

@@ -17,9 +17,9 @@ function Message({tone,children,announce=true}:{tone:FeedbackTone;children:React
 export function InlineNotice({tone='info',children,announce=true}:{tone?:FeedbackTone;children:ReactNode;announce?:boolean}) {
   return <div className="pmo-inline-notice" data-tone={tone}><Message tone={tone} announce={announce}>{children}</Message></div>;
 }
-export function LoadingState({label,skeletonRows=0}:{label:string;skeletonRows?:number}) {
+export function LoadingState({label,skeletonRows=0,announce=true}:{label:string;skeletonRows?:number;announce?:boolean}) {
   return <div className="pmo-loading">
-    <div className="pmo-loading-label" role="status"><span className="pmo-loading-spinner" aria-hidden="true"/>{label}</div>
+    <div className="pmo-loading-label" role={announce?'status':undefined}><span className="pmo-loading-spinner" aria-hidden="true"/>{label}</div>
     {skeletonRows>0&&<div className="pmo-skeleton" aria-hidden="true">{Array.from({length:Math.min(6,Math.floor(skeletonRows))},(_,i)=><span key={i}/>)}</div>}
   </div>;
 }

@@ -698,6 +698,7 @@ try{
   const feedback=main.locator('[data-feedback-components]');
   assert.equal(await feedback.locator('.pmo-skeleton > span').count(),3,'Skeleton uses three decorative placeholders');
   assert.equal(await feedback.locator('.pmo-skeleton').getAttribute('aria-hidden'),'true');
+  assert.equal(await feedback.locator('.pmo-loading-label').getAttribute('role'),null,'Static demonstration is not a live loading announcement');
   assert.equal(await feedback.locator('.pmo-loading-spinner').evaluate(el=>getComputedStyle(el).animationName),'none','Reduced motion stops spinner animation');
   const filterChip=feedback.getByRole('button',{name:'Remove Status filter'});
   assert.equal((await style(filterChip)).radius,'6px','Filter uses the shared control radius');
