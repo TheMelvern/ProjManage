@@ -94,7 +94,7 @@ export function AgileBacklog({items, start, edit, actions, backlogActions, filte
     return edit ? <button type="button" className="agile-title" onClick={()=>edit(item)}>{item.title}</button> : item.title;
   }
   return <section className="agile-plan" aria-label="Agile planning">
-    <div className="agile-tools"><nav className="agile-tabs" aria-label="Agile views">
+    <div className="agile-tools"><nav className="agile-tabs pmo-view-controls" data-treatment="underline" aria-label="Agile views">
       {availableTabs.map(tab=><button key={tab.value} type="button" aria-pressed={view===tab.value} onClick={()=>setView(tab.value)}>{tab.label}</button>)}
     </nav>{(sprintView || view==='team') && (view==='backlog' ? backlogActions ?? actions : actions)}</div>
     {view==='backlog' ? sprintView : view==='team' ? teamView : <>

@@ -34,6 +34,8 @@ export function DesignSystem(){
   const [checked,setChecked]=useState(true);
   const [radio,setRadio]=useState('one');
   const [toggle,setToggle]=useState(false);
+  const [view,setView]=useState('Overview');
+  const [scheduleView,setScheduleView]=useState('Timeline');
   const [catalogueActive,setCatalogueActive]=useState(false);
   const [approach,setApproach]=useState<PlanningApproach|''>('SPRINT');
   const [open,setOpen]=useState(false);
@@ -70,6 +72,10 @@ export function DesignSystem(){
       <div className="design-row"><ActionButton size="compact" onClick={()=>report('Compact')}>Compact</ActionButton><ActionButton size="medium" onClick={()=>report('Medium')}>Medium</ActionButton><ActionButton onClick={()=>report('Standard')}>Standard</ActionButton><ActionButton size="compact" data-icon-only="true" aria-label="Edit preview" title="Edit preview" onClick={()=>report('Icon action')}><Icon name="edit"/></ActionButton><ActionButton aria-pressed={toggle} onClick={()=>setToggle(!toggle)}>Toggle action</ActionButton><ActionButton disabled aria-busy="true">Submitting…</ActionButton></div>
       <div className="design-row"><button className="pmo-control primary" type="button" onClick={()=>report('Legacy primary')}>Legacy primary</button><button className="pmo-control" type="button" onClick={()=>report('Legacy secondary')}>Legacy secondary</button><button className="pmo-control danger" type="button" onClick={()=>report('Legacy danger')}>Legacy danger</button></div>
       <p role="status" className="design-caption">{notice||'Activate an example to check behaviour. Tab through the actions to check keyboard focus.'}</p>
+    </section>
+    <section className="design-section" aria-labelledby="design-view-controls"><h2 id="design-view-controls">View controls</h2>
+      <nav className="pmo-view-controls" data-treatment="underline" aria-label="Preview view navigation">{['Overview','Details','Activity'].map(item=><button key={item} type="button" aria-pressed={view===item} onClick={()=>setView(item)}>{item}</button>)}</nav>
+      <nav className="pmo-view-controls" data-treatment="segment" aria-label="Preview schedule views">{['Timeline','List'].map(item=><button key={item} type="button" aria-pressed={scheduleView===item} onClick={()=>setScheduleView(item)}>{item}</button>)}</nav>
     </section>
     <section className="design-section" aria-labelledby="design-fields"><h2 id="design-fields">Fields and selection</h2>
       <div className="design-field-grid">

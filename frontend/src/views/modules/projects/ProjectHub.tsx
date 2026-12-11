@@ -386,7 +386,7 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
         <article className="pmo-metric"><small>{agile?'Work completed':'Completed'}</small><strong>{progressItems.length ? progress+'%' : '—'}</strong><progress aria-label={agile?'Work completed':'Tasks completed'} value={progress} max={100}/></article>
         <article className="pmo-metric"><small>Approved time</small><strong>{hours.toFixed(1)} h</strong></article>
       </section>}
-      <nav className="hub-tabs" aria-label="Project workspace views">{workspaceTabs.map(([key, label]) => <button key={key} type="button"
+      <nav className="hub-tabs pmo-view-controls" data-treatment="underline" aria-label="Project workspace views">{workspaceTabs.map(([key, label]) => <button key={key} type="button"
         className={view === key ? 'active' : undefined} aria-pressed={view === key} onClick={() => patchQuery({ view: key })}>{hybrid && key==='waterfall' ? 'Delivery phases' : label}</button>)}</nav>
       {view === 'info' && <section className="panel">
         <div className="section-title"><h2>Project information</h2><span>Approved project charter</span></div>

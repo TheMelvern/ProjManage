@@ -1,5 +1,4 @@
 .sprint-workspace { min-width:0; color:var(--pmo-text); }
-.sprint-workspace .agile-tabs button { padding:8px 12px; font-size:.875rem; }
 .sprint-backlog { display:grid; min-width:0; gap:16px; font-size:.875rem; }
 .sprint-tools { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding-top:12px; }
 .sprint-tools .search-field-shell { width:min(220px,100%); }

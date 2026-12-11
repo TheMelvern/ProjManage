@@ -62,7 +62,7 @@
 
 .schedule-picker {display:grid;align-content:start;gap:5px;min-width:0;font-size:13px;font-weight:500}
 
-.planning-identity,.planning-title,.planning-board .schedule-views,.work-split,.work-split summary {
+.planning-identity,.planning-title,.work-split,.work-split summary {
   display:flex;
   align-items:center;
 }
@@ -83,20 +83,6 @@
   font-size:var(--pmo-type-caption);
   text-transform:capitalize;
 }
-.planning-board .schedule-views {gap:2px}
-.planning-board .schedule-views button {
-  border:0;
-  border-radius:6px;
-  padding:5px 9px;
-  min-height:34px;
-  background:transparent;
-  color:var(--pmo-text);
-  cursor:pointer;
-  font:inherit;
-  font-size:var(--pmo-type-label);
-}
-.planning-board .schedule-views button:hover {background:var(--pmo-surface-alt)}
-.planning-board .schedule-views [aria-pressed=true] {color:var(--pmo-accent-ink);background:var(--pmo-accent-soft)}
 .setup-studio .charter-wizard:has(.planning-board) .charter-actions {width:100%}
 .premium-compose-overlay[data-placement="end"] .schedule-task-editor {width:min(100%,36rem)}
 .schedule-editor-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}

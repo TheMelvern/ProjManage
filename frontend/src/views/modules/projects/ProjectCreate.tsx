@@ -530,7 +530,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
           {agile && !hybrid && includeTimeline && draft.timeline.length>0 && <details className="agile-legacy"><summary>Previously scheduled work ({draft.timeline.length})</summary>
             <ScheduleGrid projectName={name} tasks={draft.timeline} team={team} view="List" edit={openTaskEditor}/></details>}
           {hybrid && <div className="planning-approach-summary"><span>Scheduled work<strong>Milestones and phase commitments</strong></span></div>}
-          {(!agile || hybrid) && <ScheduleGrid views={<nav className="schedule-views" aria-label="Schedule views">
+          {(!agile || hybrid) && <ScheduleGrid views={<nav className="schedule-views pmo-view-controls" data-treatment="segment" aria-label="Schedule views">
             <button type="button" aria-pressed={!showList} onClick={()=>setShowList(false)}>{methodView==='Sprints'?'Sprint timeline':'Gantt'}</button>
             <button type="button" aria-pressed={showList} onClick={()=>setShowList(true)}>List</button>
           </nav>} actions={workActions} projectName={name} tasks={draft.timeline} team={team}

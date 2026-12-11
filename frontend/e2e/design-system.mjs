@@ -503,6 +503,10 @@ try{
   const invalid=main.getByRole('textbox',{name:'Required example',exact:true});
   const select=main.getByRole('combobox',{name:'Preview delivery method'});
   const date=main.getByRole('button',{name:'Preview planned date'});
+  const viewNavigation=main.getByRole('navigation',{name:'Preview view navigation'});
+  const scheduleNavigation=main.getByRole('navigation',{name:'Preview schedule views'});
+  const activeView=()=>viewNavigation.locator('[aria-pressed=true]');
+  const activeSegment=()=>scheduleNavigation.locator('[aria-pressed=true]');
   const initial=await appearance();
   await prepareReferenceCapture();
   const skip=page.getByRole('button',{name:'Skip to main content',exact:true});
@@ -524,6 +528,10 @@ try{
   for(const theme of ['light','dark'])for(const accent of ['blue','graphite','purple','teal','green','rose']){
     await apply(theme,accent);
     await assertIconCatalogue(main,theme+' '+accent);
+    assert.equal(await activeView().count(),1);
+    assert.equal(await activeView().evaluate(el=>getComputedStyle(el).borderBottomColor),await resolve('accent'));
+    assert.equal((await style(activeSegment())).fill,await resolve('selection-fill'));
+    assert.equal((await style(activeSegment())).ink,await resolve('accent-ink'));
     if(theme==='light'&&accent==='blue'){
       const preview=main.getByRole('button',{name:'Preview active icons',exact:true});
       await preview.click();
@@ -648,13 +656,22 @@ try{
   await toggle.hover();assert.equal((await style(toggle)).fill,await resolve('selection-strong'),'Selected action retains its selection treatment while hovered');
   await page.mouse.move(0,0);await input.focus();
   assert.equal((await style(toggle)).fill,await resolve('selection-fill'),'Selection persists after focus leaves');
+  const detailsView=viewNavigation.getByRole('button',{name:'Details',exact:true});
+  await detailsView.click();assert.equal(await activeView().textContent(),'Details');
+  const listView=scheduleNavigation.getByRole('button',{name:'List',exact:true});
+  await listView.focus();await page.keyboard.press('Space');
+  assert.equal(await activeSegment().textContent(),'List');
+  await listView.hover();assert.equal((await style(listView)).fill,await resolve('selection-strong'));
+  await page.mouse.move(0,0);await input.focus();
+  assert.equal((await style(listView)).fill,await resolve('selection-fill'));
+  assert.equal(await detailsView.evaluate(el=>getComputedStyle(el).borderBottomColor),await resolve('accent'));
   await main.getByRole('button',{name:'Open preview dialog'}).click();const dialog=page.getByRole('dialog',{name:'Preview dialog'});await dialog.waitFor();
   await dialog.getByRole('combobox',{name:'Dialog method'}).click();await page.keyboard.press('Escape');assert.ok(await dialog.isVisible());await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
   assert.ok(await main.getByRole('button',{name:'Open preview dialog'}).evaluate(el=>el===document.activeElement));
   for(const width of [768,390,320])for(const theme of ['light','dark']){
     await page.setViewportSize({width,height:844});await apply(theme,'blue');
     await assertIconCatalogue(main,width+'px '+theme);
-    for(const control of [primary,input,select,date])assert.ok((await style(control)).height>=44,'Narrow viewport retains 44px target');
+    for(const control of [primary,input,select,date,activeView(),activeSegment()])assert.ok((await style(control)).height>=44,'Narrow viewport retains 44px target');
     await date.scrollIntoViewIfNeeded();
     await date.evaluate(el=>{const r=el.getBoundingClientRect();window.scrollBy(0,r.bottom-innerHeight+28);});
     assert.equal(await date.locator('svg').getAttribute('data-icon-glyph'),'calendar3','Closed picker uses outline');

@@ -25,6 +25,7 @@
 | Theme | frontend/src/styles/shared/themes.css | Light/dark surfaces, text, accent, borders and semantic colour pairs |
 | Typography | frontend/src/styles/shared/typography.css | Role-based text hierarchy |
 | Actions | frontend/src/components/ActionButton.tsx and ActionButton.css | Action variants, sizes and states |
+| View controls | frontend/src/styles/shared/view-controls.css | Shared underline and segmented button navigation, selection/hover/disabled and responsive hit targets |
 | Fields and interaction | frontend/src/styles/shared/field-controls.css | Common field, focus, validation, native option and selection-card treatment, including date triggers |
 | Filters | frontend/src/components/FilterSummary.tsx and frontend/src/styles/shared/filter-controls.css | Removable filters, clear action, result count and responsive targets |
 | Feedback | frontend/src/components/Feedback.tsx and frontend/src/styles/shared/feedback.css | Status badges, loading/skeleton, inline feedback, unread marker and caller-controlled toast |

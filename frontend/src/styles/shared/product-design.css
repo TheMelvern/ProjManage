@@ -292,7 +292,6 @@
   min-block-size:44px;
 }
 
-.app-shell .app-content .hub-tabs :is(a,button):not(.selected,.active):not(:hover) {color:var(--pmo-muted)}
 .app-shell .app-content .queue-record {color:var(--pmo-accent-ink)}
 .app-shell .app-content .portfolio-header .header-actions button,
 .app-shell .app-content :is(.detail-screen .link,.detail-screen .links a,.raid-workspace .module-shortcuts a,.timesheets .module-shortcuts a,.history-page .links a,.history-page .secondary,.leave-screen .secondary,.notification-page .secondary,.review-page .secondary) {

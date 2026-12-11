@@ -4,7 +4,7 @@
   outline:var(--pmo-keyboard-ring-width) solid var(--pmo-focus-color);
   outline-offset:var(--pmo-keyboard-ring-offset);
 }
-#app :is(.sidebar-links a,.sidebar-panel a,.module-tabs-track a,.record-list .record-row,.portfolio-filter,.workspace-search-results a):focus-visible {
+#app :is(.sidebar-links a,.sidebar-panel a,.module-tabs-track a,.pmo-view-controls>button,.record-list .record-row,.portfolio-filter,.workspace-search-results a):focus-visible {
   outline-offset:-2px;
 }
 #app :is(input[type=checkbox],input[type=radio]) {

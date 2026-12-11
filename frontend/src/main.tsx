@@ -20,6 +20,7 @@ import './styles/shared/auth-layout.css';
 import './styles/shared/feedback.css';
 import './styles/shared/overlays.css';
 import './styles/shared/data-tables.css';
+import './styles/shared/view-controls.css';
 import { App, usePortalLink, usePortalProfile } from './App';
 import { initializeAppearance } from './utils/appearance';
 import type { ReviewModule } from './views/modules/administration/ReviewCenter';
