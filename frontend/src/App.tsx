@@ -1,5 +1,6 @@
 import { notificationLink } from './utils/notificationLink';
 import { Icon } from './components/Icon';
+import { InlineNotice, LoadingState } from './components/Feedback';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { Navigate, Outlet, useHref, useLocation, useNavigate, useOutletContext, useParams } from 'react-router';
 import api from './api/axiosConfig';
@@ -274,7 +275,7 @@ function WorkspaceShell() {
             <span className="account-identity"><strong>{userName}</strong><small>{profile.email}</small></span>
             <Icon name="expand_more" purpose="disclosure" selected={accountOpen} />
           </button>
-          <div id="sidebar-account-options" className="account-options" hidden={!accountOpen} role="group" aria-label="Account options">
+          <div id="sidebar-account-options" className="account-options pmo-popover" hidden={!accountOpen} role="group" aria-label="Account options">
             <button type="button" onClick={() => { setAccountOpen(false); closeNavigation(); setProfileOpen(true); }}>
               <Icon name="badge" />Manage profile</button>
             <button type="button" onClick={logout}><Icon name="logout" />Sign out</button>
@@ -303,14 +304,14 @@ function WorkspaceShell() {
               <Icon name="notifications" purpose="utility" selected={notificationsOpen} />
               {inbox.unread > 0 && <span id="workspace-notification-count" className="notification-count">{inbox.unread > 99 ? '99+' : inbox.unread} unread</span>}
             </button>
-            {notificationsOpen && <section id="workspace-notifications" ref={notificationDialog} tabIndex={-1} className="notification-popover" role="dialog" aria-label="Recent notifications">
+            {notificationsOpen && <section id="workspace-notifications" ref={notificationDialog} tabIndex={-1} className="notification-popover pmo-popover" role="dialog" aria-label="Recent notifications">
               <div className="notification-popover-head"><strong>Recent activity</strong><span>{inbox.unread} unread</span></div>
-              {notificationError ? <p className="notification-popover-error" role="alert">{notificationError}</p>
-                : notificationLoading ? <p className="notification-popover-empty" role="status">Loading updates…</p>
-                : inbox.items.length === 0 ? <p className="notification-popover-empty">No notifications or activity yet.</p>
+              {notificationError ? <div className="notification-popover-state"><InlineNotice tone="danger">{notificationError}</InlineNotice></div>
+                : notificationLoading ? <div className="notification-popover-state"><LoadingState label="Loading updates…"/></div>
+                : inbox.items.length === 0 ? <div className="notification-popover-state"><p>No notifications or activity yet.</p></div>
                 : <div className="notification-popover-list">{inbox.items.map(item => <article key={item.id}
                   className={item.readAt ? 'notification-popover-item' : 'notification-popover-item unread'}>
-                  <strong>{notificationLink(item.link)
+                  <strong>{!item.readAt&&<span className="unread-marker" role="img" aria-label="Unread"><Icon name="unread" purpose="unread"/></span>}{notificationLink(item.link)
                     ? <a href={link(item.link)} onClick={() => setNotificationsOpen(false)}>{item.title}</a>
                     : item.title}</strong><p>{item.body}</p><small>{new Date(item.createdAt).toLocaleString()}</small>
                 </article>)}</div>}

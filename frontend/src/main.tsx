@@ -18,6 +18,7 @@ import './styles/shared/workplace-layout.css';
 import './styles/shared/field-controls.css';
 import './styles/shared/auth-layout.css';
 import './styles/shared/feedback.css';
+import './styles/shared/overlays.css';
 import { App, usePortalLink, usePortalProfile } from './App';
 import { initializeAppearance } from './utils/appearance';
 import { ModuleWorkspace } from './views/modules/ModuleWorkspace';

@@ -40,14 +40,4 @@ button,input,textarea,select{font:inherit}
 /* Topbar activity preview and profile image */
 .notification-anchor{position:relative}
 .notification-shortcut{border:0;cursor:pointer}
-.notification-popover{position:absolute;right:0;top:calc(100% + 14px);width:min(385px,calc(100vw - 30px));max-height:min(520px,75vh);overflow:hidden;display:flex;flex-direction:column;background:var(--pmo-panel);border:1px solid var(--pmo-border);border-radius:var(--pmo-radius-control);box-shadow:var(--pmo-overlay-shadow);z-index:60;color:var(--pmo-text)}
-.notification-popover-head{display:flex;align-items:center;justify-content:space-between;padding:19px;border-bottom:1px solid var(--pmo-border);font-size:14px}
-.notification-popover-head span{font-size:11px;color:var(--pmo-muted)}
-.notification-popover-list{overflow:auto}
-.notification-popover-item{padding:13px 18px;border-bottom:1px solid var(--pmo-border);display:grid;gap:5px}
-.notification-popover-item.unread{background:var(--pmo-accent-soft);border-left:3px solid var(--pmo-accent)}
-.notification-popover-item strong{font-size:12px}.notification-popover-item p{margin:0;font-size:12px;color:var(--pmo-muted);line-height:1.5}.notification-popover-item small{font-size:10px;color:var(--pmo-muted)}
-.notification-popover-empty,.notification-popover-error{padding:20px;font-size:12px;color:var(--pmo-muted)}
-.notification-popover-error{color:var(--pmo-danger-ink)}
-.notification-view-all{display:block;text-align:center;margin:12px;padding:12px;border-radius:10px;background:var(--pmo-accent-soft);color:var(--pmo-accent-ink);text-decoration:none;font-size:12px;font-weight:800}
 .topbar-avatar-image{width:100%;height:100%;object-fit:cover;border-radius:50%}

@@ -294,6 +294,11 @@ for(const name of selected){
       const dialog=page.getByRole('dialog',{name:'Recent notifications'});
       await dialog.waitFor();
       assert.ok(await dialog.evaluate(el=>el===document.activeElement),'Notification focus did not enter preview');
+      const previewStyle=await dialog.evaluate(el=>{
+        const s=getComputedStyle(el),r=el.getBoundingClientRect();
+        return {radius:s.borderTopLeftRadius,inside:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1};
+      });
+      assert.deepEqual(previewStyle,{radius:'6px',inside:true},'Notification preview uses canonical surface and fits viewport');
       await audit(page,name+' shell notifications');
       await page.keyboard.press('Escape');
       await dialog.waitFor({state:'hidden'});
@@ -383,6 +388,14 @@ for(const name of selected){
         await page.keyboard.press('Escape');
         await page.locator('.app-sidebar[inert]').waitFor({state:'attached'});
         await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Toggle navigation');
+        const recent=page.getByRole('button',{name:'Recent notifications'});
+        await recent.click();const preview=page.getByRole('dialog',{name:'Recent notifications'});await preview.waitFor();
+        assert.ok(await preview.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;}),'Notification preview fits '+width+'px viewport');
+        await preview.getByText('Loading updates…',{exact:true}).waitFor({state:'hidden'});
+        assert.equal(await preview.evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'6px');
+        await shot(page,scope+' notification preview');
+        await page.keyboard.press('Escape');await preview.waitFor({state:'hidden'});
+        assert.ok(await recent.evaluate(el=>el===document.activeElement),'Notification Escape restores focus on narrow layout');
       },page);
     }
     await check(name+' profile appearance persistence and dismissal',async()=>{

@@ -63,7 +63,7 @@ export function WorkspaceSearch({query,onChange,canSearchProjects,link,onNavigat
     <input ref={field} type="search" value={query} aria-label="Search workspace" placeholder="Search"
       maxLength={100} onChange={event=>onChange(event.target.value)} />
     <kbd aria-hidden="true">{/Mac/.test(navigator.platform)?'⌘ K':'Ctrl K'}</kbd>
-    {focused && searching && <section className="workspace-search-results" aria-label="Search results">
+    {focused && searching && <section className="workspace-search-results pmo-popover" aria-label="Search results">
       <p className="search-note" role="status">{!current?'Searching projects and work items…':current.error?'Search unavailable. Try again.':!current.data?.projects.length&&!current.data?.tasks.length?'No matching projects or work items.':'Approved records'}</p>
       {!!current?.data?.projects.length && <><h3>Projects</h3><ul>{current.data.projects.map(item=><li key={item.id}><a href={link('/projects/'+encodeURIComponent(item.id)+'/workspace')} onClick={onNavigate}><Icon name="folder" /><span>{item.name}</span></a></li>)}</ul></>}
       {!!current?.data?.tasks.length && <><h3>Work items</h3><ul>{current.data.tasks.map(item=><li key={item.id}><a href={link('/projects/'+encodeURIComponent(item.project.id)+'/workspace?workItem='+encodeURIComponent(item.id))} onClick={onNavigate}><Icon name="checklist" /><span>{item.title}<small>{item.project.name} · {item.itemType.toLowerCase()}</small></span></a></li>)}</ul></>}

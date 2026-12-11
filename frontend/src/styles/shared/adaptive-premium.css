@@ -35,10 +35,6 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
 /* Header utility visuals are owned by the workspace frame and icons.css. */
 .app-shell .profile-badge{background:var(--pmo-accent-soft);color:var(--pmo-accent);border-color:var(--pmo-surface);box-shadow:0 0 0 1px var(--pmo-border)}
 
-.app-shell .notification-popover-head,.app-shell .notification-popover-item{border-color:var(--pmo-border)}
-.app-shell .notification-popover-item.unread{background:var(--pmo-accent-soft);border-left-color:var(--pmo-accent)}
-.app-shell .notification-popover-item p,.app-shell .notification-popover-item small,.app-shell .notification-popover-head span{color:var(--pmo-muted)}
-.app-shell .notification-view-all{background:var(--pmo-accent-soft);color:var(--pmo-accent)}
 /* Shared surfaces used by currently active modules. Scoped styles are deliberately overridden at the shell boundary. */
 .app-shell .app-content .module-space,
 .app-shell .app-content main,

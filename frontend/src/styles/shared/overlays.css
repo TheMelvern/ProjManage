@@ -1,0 +1,28 @@
+/* Shared floating-surface presentation. Callers retain geometry, permissions,
+   focus, dismissal and content/scroll behavior. */
+.pmo-popover {
+  background:var(--pmo-panel);color:var(--pmo-text);border:1px solid var(--pmo-border);
+  border-radius:var(--pmo-radius-control);box-shadow:var(--pmo-overlay-shadow);
+}
+.notification-popover {
+  position:absolute;inset-inline-end:0;inset-block-start:calc(100% + var(--pmo-space-2));
+  inline-size:min(360px,calc(100vw - 2 * var(--pmo-space-3)));max-block-size:min(520px,75vh);
+  z-index:60;display:flex;flex-direction:column;overflow:hidden;
+}
+.notification-popover-head {display:flex;align-items:center;justify-content:space-between;gap:var(--pmo-space-2);padding:var(--pmo-space-3);border-block-end:1px solid var(--pmo-border);font-size:var(--pmo-type-body);flex:none;}
+.notification-popover-head span {font-size:var(--pmo-type-caption);color:var(--pmo-muted);}
+.notification-popover-list {min-block-size:0;overflow:auto;overscroll-behavior:contain;flex:1;}
+.notification-popover-item {display:grid;gap:var(--pmo-space-1);padding:var(--pmo-space-3);border-block-end:1px solid var(--pmo-border);border-inline-start:3px solid transparent;overflow-wrap:anywhere;}
+.notification-popover-item.unread {background:var(--pmo-selection-fill);border-inline-start-color:var(--pmo-accent);}
+.notification-popover-item strong {display:flex;align-items:center;gap:var(--pmo-space-2);font-size:var(--pmo-type-label);font-weight:var(--pmo-weight-semibold);min-inline-size:0;}
+.notification-popover-item strong a {color:var(--pmo-accent-ink);min-inline-size:0;text-decoration:underline;}
+.notification-popover-item p,.notification-popover-item small {margin:0;font-size:var(--pmo-type-caption);color:var(--pmo-muted);line-height:var(--pmo-line-body);}
+.notification-popover-state {padding:var(--pmo-space-3);}
+.notification-popover-state > p {margin:0;font-size:var(--pmo-type-caption);color:var(--pmo-muted);}
+.notification-view-all {
+  display:flex;align-items:center;justify-content:center;flex:none;min-block-size:var(--pmo-action-height);
+  margin:var(--pmo-space-3);padding:var(--pmo-space-2) var(--pmo-space-3);border:1px solid var(--pmo-control-border);
+  border-radius:var(--pmo-radius-control);background:var(--pmo-surface);color:var(--pmo-accent-ink);
+  text-decoration:none;text-align:center;font-size:var(--pmo-type-button);font-weight:var(--pmo-weight-semibold);
+}
+.notification-view-all:hover {background:var(--pmo-hover-fill);}
