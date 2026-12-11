@@ -434,34 +434,12 @@
   .claim-form { grid-template-columns:minmax(0,1fr); }
 }
 
-/* Applied filters stay visible beside the records they affect. */
-.filter-summary {
-  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
-  gap:8px 12px; min-height:28px; margin-block:6px 10px;
-}
-:is(.ledger-panel,.claims-ledger,.register) .filter-summary { padding-inline:16px; }
-.filter-chips { display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-width:0; }
-.app-shell .app-content .filter-summary :is(.filter-chip,.filter-clear) {
-  display:inline-flex; align-items:center; gap:5px; min-height:32px; max-width:100%;
-  padding:4px 8px; border-radius:8px; border:1px solid var(--pmo-border);
-  color:var(--pmo-accent-ink); background:var(--pmo-action-tint); cursor:pointer;
-}
-.app-shell .app-content .filter-summary .filter-chip > span:first-child { min-width:0; overflow-wrap:anywhere; }
-.app-shell .app-content .filter-summary .filter-chip small { color:var(--pmo-muted); }
-.filter-chip .pmo-icon { font-size:14px; flex:none; }
-.app-shell .app-content .filter-summary .filter-clear { border-color:transparent; background:transparent; }
-.app-shell .app-content .filter-summary :is(.filter-chip,.filter-clear):hover { border-color:var(--pmo-action-border); background:var(--pmo-accent-soft); }
-.filter-result-count { margin-inline-start:auto; color:var(--pmo-muted); font-size:11px; white-space:nowrap; }
-
 .app-shell .app-content .record-list .record-row {
   min-height:60px; padding-block:10px; border-radius:9px;
 }
 .app-shell .app-content .record-list .record-row small { margin-block-start:3px; color:var(--pmo-muted); }
 .app-shell .app-content .record-list .record-row:hover { background:var(--pmo-surface-alt); }
 .app-shell .app-content .record-list .record-row:focus-visible { outline-offset:-2px; }
-@media (max-width:600px) {
-  .app-shell .app-content .filter-summary :is(.filter-chip,.filter-clear) { min-height:44px; }
-}
 
 .app-shell .app-content .filter-toolbar .smart-select-filter {
   inline-size:auto;

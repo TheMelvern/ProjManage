@@ -1,0 +1,19 @@
+/* FilterSummary owns the shared removable filter controls. */
+.filter-summary {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--pmo-space-2) var(--pmo-space-3);min-height:var(--pmo-control-compact);margin-block:var(--pmo-space-2);}
+:is(.ledger-panel,.claims-ledger,.register) .filter-summary {padding-inline:var(--pmo-space-4);}
+.filter-chips {display:flex;flex-wrap:wrap;align-items:center;gap:var(--pmo-space-2);min-width:0;max-inline-size:100%;}
+.app-shell .app-content .filter-summary :is(.filter-chip,.filter-clear) {
+  display:inline-flex;align-items:center;gap:var(--pmo-space-1);min-block-size:var(--pmo-control-compact);min-inline-size:var(--pmo-control-compact);max-inline-size:100%;
+  padding:var(--pmo-space-1) var(--pmo-space-2);border-radius:var(--pmo-radius-control);border:1px solid var(--pmo-control-border);
+  color:var(--pmo-accent-ink);background:var(--pmo-selection-fill);cursor:pointer;
+}
+.app-shell .app-content .filter-summary .filter-chip > span:first-child {min-width:0;overflow-wrap:anywhere;}
+.app-shell .app-content .filter-summary .filter-chip small {color:var(--pmo-muted);}
+.filter-chip .pmo-icon {font-size:var(--pmo-icon-action);flex:none;}
+.app-shell .app-content .filter-summary .filter-clear {border-color:transparent;background:transparent;}
+.app-shell .app-content .filter-summary .filter-chip:hover {background:var(--pmo-selection-strong);}
+.app-shell .app-content .filter-summary .filter-clear:hover {background:var(--pmo-hover-fill);}
+.filter-result-count {margin-inline-start:auto;color:var(--pmo-muted);font-size:var(--pmo-type-caption);white-space:nowrap;}
+@media(max-width:900px),(pointer:coarse) {
+  .app-shell .app-content .filter-summary :is(.filter-chip,.filter-clear) {min-block-size:var(--pmo-control-size);min-inline-size:var(--pmo-control-size);}
+}

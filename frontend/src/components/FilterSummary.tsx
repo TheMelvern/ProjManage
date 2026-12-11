@@ -1,5 +1,6 @@
 import { Icon } from './Icon';
 import { useRef } from 'react';
+import '../styles/shared/filter-controls.css';
 
 export interface FilterChip {
   key: string;

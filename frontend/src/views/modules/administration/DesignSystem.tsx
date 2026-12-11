@@ -7,6 +7,7 @@ import {PremiumComposeDialog} from '../../../components/PremiumComposeDialog';
 import {FieldError,fieldErrorProps} from '../../../components/FieldError';
 import {EmptyState} from '../../../components/EmptyState';
 import {InlineNotice,LoadingState,StatusBadge,ToastNotice} from '../../../components/Feedback';
+import {FilterSummary} from '../../../components/FilterSummary';
 import {Icon,ICON_NAMES} from '../../../components/Icon';
 import {PlanningApproachPicker} from '../projects/PlanningApproachPicker';
 import type {PlanningApproach} from '../projects/deliveryMethod';
@@ -21,6 +22,7 @@ export function DesignSystem(){
   const invalidId=useId(),selectId=useId(),dateId=useId(),disabledId=useId(),dialogSelectId=useId(),requiredDateId=useId(),disabledDateId=useId(),closureDateId=useId();
   const toastTriggerId=useId();
   const [previewToast,setPreviewToast]=useState(false);
+  const [previewFilter,setPreviewFilter]=useState(true);
   const [name,setName]=useState('Sample project');
   const [search,setSearch]=useState('');
   const [select,setSelect]=useState<string|number>('Agile');
@@ -78,7 +80,7 @@ export function DesignSystem(){
         <div className="design-field"><label htmlFor={disabledId}>Disabled select</label><SmartSelect id={disabledId} disabled ariaLabel="Disabled preview select" modelValue="Agile" options={['Agile']} onChange={()=>{}}/></div>
         <label>Read-only field<input readOnly value="Approved record"/></label>
         <label>Description<textarea rows={3} defaultValue="Project scope and assumptions."/></label>
-        <div className="design-field"><span className="design-caption">Native controls</span><label className="design-inline"><input type="checkbox" checked={checked} onChange={event=>setChecked(event.target.checked)}/>Include work</label><label className="design-inline"><input type="checkbox" role="switch" checked={toggle} onChange={event=>setToggle(event.target.checked)}/>Enable setting</label><label className="design-inline"><input type="radio" name="preview-choice" checked={radio==='one'} onChange={()=>setRadio('one')}/>Option one</label><label className="design-inline"><input type="radio" name="preview-choice" checked={radio==='two'} onChange={()=>setRadio('two')}/>Option two</label></div>
+        <div className="design-field"><span className="design-caption">Native controls</span><label className="pmo-native-option"><input type="checkbox" checked={checked} onChange={event=>setChecked(event.target.checked)}/>Include work</label><label className="pmo-native-option"><input type="checkbox" role="switch" checked={toggle} onChange={event=>setToggle(event.target.checked)}/>Enable setting</label><label className="pmo-native-option"><input type="radio" name="preview-choice" checked={radio==='one'} onChange={()=>setRadio('one')}/>Option one</label><label className="pmo-native-option"><input type="radio" name="preview-choice" checked={radio==='two'} onChange={()=>setRadio('two')}/>Option two</label></div>
       </div>
       <PlanningApproachPicker value={approach} onChange={setApproach}/>
     </section>
@@ -102,6 +104,8 @@ export function DesignSystem(){
       <LoadingState label="Loading example records…" skeletonRows={3}/>
       <div className="design-row"><ActionButton id={toastTriggerId} onClick={()=>setPreviewToast(true)}>Preview toast</ActionButton></div>
       {previewToast&&<ToastNotice tone="success" onDismiss={()=>{setPreviewToast(false);document.getElementById(toastTriggerId)?.focus();}}>Preview saved. No project data was changed.</ToastNotice>}
+      <ActionButton onClick={()=>setPreviewFilter(true)}>Restore example filter</ActionButton>
+      <FilterSummary chips={previewFilter?[{key:'example',label:'Status',value:'In progress'}]:[]} count={previewFilter?1:3} total={3} noun="example records" onRemove={()=>setPreviewFilter(false)} onClear={()=>setPreviewFilter(false)}/>
     </section>
     <section className="design-section" aria-labelledby="design-tables"><h2 id="design-tables">Tables and status</h2><div className="design-table-scroll"><table><thead><tr><th scope="col">Work item</th><th scope="col">State</th><th scope="col">Estimate</th><th scope="col">Action</th></tr></thead><tbody>{semantic.map(([label,key],i)=><tr key={key}><td>Example item {i+1}</td><td><StatusBadge tone={key}>{label}</StatusBadge></td><td>{i+1} h</td><td><ActionButton size="compact" onClick={()=>report('Table action')}>View</ActionButton></td></tr>)}</tbody></table></div></section>
   </main>;
