@@ -1,4 +1,6 @@
 import { Icon } from '../../../components/Icon';
+import { ActionButton } from '../../../components/ActionButton';
+import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
@@ -205,16 +207,16 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
             <h2 id="profile-modal-heading">Profile management</h2>
             <p>Manage your account information and credentials.</p></div>
         </div>
-        <button type="button" className="close-modal" aria-label="Close profile management" disabled={busy||recoveryPending} onClick={close}>
-          <Icon name="close" />
-        </button>
+        <ActionButton variant="tertiary" className="close-modal" data-icon-only="true" aria-label="Close profile management" disabled={busy||recoveryPending} onClick={close}>
+          <Icon name="close" purpose="action"/>
+        </ActionButton>
       </header>
       <div className="profile-content">
-        {error && <p className="profile-message error" role="alert">{error}</p>}
-        {notice && <p className="profile-message success" role="status">{notice}</p>}
-        {loading ? <p role="status">Loading profile…</p> : <>
+        {error && <InlineNotice tone="danger">{error}</InlineNotice>}
+        {notice && <InlineNotice tone="success">{notice}</InlineNotice>}
+        {loading ? <LoadingState label="Loading profile…"/> : <>
           <div className="work-actions profile-navigation" role="group" aria-label="Account settings section">
-            {sections.map(item => <button key={item} type="button" className="pmo-control quiet" aria-pressed={section === item} disabled={busy||recoveryPending} onClick={() => setSection(item)}>{item}</button>)}
+            {sections.map(item => <ActionButton key={item} variant="tertiary" aria-pressed={section === item} disabled={busy||recoveryPending} onClick={() => setSection(item)}>{item}</ActionButton>)}
           </div>
           <section hidden={section !== "Profile"} className="profile-section avatar-section">
             <div className="section-heading"><h3>Profile photo</h3><p>Use a square, clear photo for your workspace identity.</p></div>
@@ -242,9 +244,9 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
             <div className="section-heading"><h3>Appearance</h3><p>Your theme follows you across modules and devices after sign-in.</p></div>
             <fieldset className="appearance-fieldset"><legend>Display mode</legend>
               <div className="appearance-options">
-                {modes.map(mode => <button key={mode.value} type="button" className="pmo-control" disabled={busy} aria-pressed={appearance.themeMode === mode.value} onClick={() => chooseAppearance("themeMode", mode.value)}>
+                {modes.map(mode => <ActionButton key={mode.value} disabled={busy} aria-pressed={appearance.themeMode === mode.value} onClick={() => chooseAppearance("themeMode", mode.value)}>
                   <Icon name={mode.icon} selected={appearance.themeMode === mode.value} />{mode.label}
-                </button>)}
+                </ActionButton>)}
               </div>
             </fieldset>
             <fieldset className="appearance-fieldset"><legend>Accent color</legend>
@@ -270,11 +272,11 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
         </>}
       </div>
       <footer className="profile-foot">
-        <button type="button" className="pmo-control quiet" disabled={busy||recoveryPending} onClick={close}>Close</button>
+        <ActionButton disabled={busy||recoveryPending} onClick={close}>Close</ActionButton>
         {!loading&&!recoveryPending && (section === "Profile" ?
-          <button type="submit" form="save-profile-form" className="pmo-control primary" disabled={busy || name.trim().length < 2 || name.trim() === profile.name}>Save changes</button>
-          : section === "Appearance" ? <button type="button" className="pmo-control primary" disabled={busy || !appearanceDirty} onClick={saveAppearancePreferences}>Save appearance</button>
-          : <button type="submit" form="change-password-form" className="pmo-control primary" disabled={busy || !currentPassword || newPassword.length<12 || !confirmPassword}>Update password</button>
+          <ActionButton type="submit" form="save-profile-form" variant="primary" disabled={busy || name.trim().length < 2 || name.trim() === profile.name}>Save changes</ActionButton>
+          : section === "Appearance" ? <ActionButton variant="primary" disabled={busy || !appearanceDirty} onClick={saveAppearancePreferences}>Save appearance</ActionButton>
+          : <ActionButton type="submit" form="change-password-form" variant="primary" disabled={busy || !currentPassword || newPassword.length<12 || !confirmPassword}>Update password</ActionButton>
         )}
       </footer>
     </section>

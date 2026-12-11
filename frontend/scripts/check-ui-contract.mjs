@@ -124,6 +124,8 @@ for(const path of ['frontend/src/styles/shared/app.css','frontend/src/styles/sha
 assert.doesNotMatch(read('frontend/src/styles/shared/product-design.css'),/^\.record-state(?:\s*\{|:|\[)/m,'Record-state visuals belong to feedback.css');
 assert.doesNotMatch(read('frontend/src/styles/shared/workplace-layout.css'),/^\.filter-summary\s*\{/m,'FilterSummary owns its shared stylesheet');
 assert.doesNotMatch(read('frontend/src/views/modules/administration/UserAdmin.css'),/\.permission-checkbox\s+input|\.user-access-workflow-status\s+input/,'Permission switches must use the shared field owner');
+assert.doesNotMatch(read('frontend/src/styles/shared/adaptive-premium.css'),/^\.profile-modal\b/m,'Profile actions and fields must not be overwritten by compatibility selectors');
+assert.doesNotMatch(read('frontend/src/views/modules/administration/ProfileManagementModal.css'),/backdrop-filter\s*:/,'Profile dialog uses the canonical unblurred scrim');
 let failed=false;
 for(const path of files){
   let prior='';try{prior=git('show',base+':'+path);}catch{}

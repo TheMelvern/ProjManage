@@ -67,14 +67,6 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
 .app-shell .app-content .progress-fill{background:var(--pmo-accent)}
 .app-shell .app-content main :is(.section-number,.type,.priority-number){background:var(--pmo-accent-soft);color:var(--pmo-accent)}
 /* Profile management stays accessible in the topbar, never in the sidebar bottom. */
-.profile-modal{background:var(--pmo-surface)!important;color:var(--pmo-text)!important;border-color:var(--pmo-border)!important}
-.profile-modal :is(.profile-head,.profile-foot,.profile-section+.profile-section){border-color:var(--pmo-border)!important}
-.profile-modal :is(h2,h3,label,.profile-grid strong){color:var(--pmo-text)!important}
-.profile-modal :is(p,.profile-grid span,.profile-hint){color:var(--pmo-muted)}
-.profile-modal :is(input,.profile-grid>div){background:var(--pmo-surface-alt)!important;border-color:var(--pmo-border)!important;color:var(--pmo-text)!important}
-.profile-modal button:not(.close-modal):not(.secondary):not(.appearance-options button):not(.accent-options button){background:var(--pmo-accent)!important;color:var(--pmo-on-accent)!important}
-.profile-modal button.secondary,.profile-modal .close-modal{background:var(--pmo-accent-soft)!important;color:var(--pmo-accent)!important}
-.profile-modal .profile-avatar{background:var(--pmo-accent-soft);color:var(--pmo-accent)}
 @media(prefers-reduced-motion:reduce){
   /* A positive universal duration creates transitions on static descendants.
      Zero both transition times; preserve the keyframe completion policy. */

@@ -1,3 +1,4 @@
+import { ActionButton } from '../../../components/ActionButton';
 import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import { useEffect,useState,type FormEvent } from 'react';
 import api from '../../../api/axiosConfig';
@@ -62,18 +63,18 @@ export function MfaSettings({busy,perform,onRecoveryPending,onSecurityChanged}:P
       <p className="profile-hint">Save these one-use recovery codes in a secure place. They are shown only now. Do not share them.</p>
       <label htmlFor="mfa-recovery-codes">Recovery codes</label>
       <textarea id="mfa-recovery-codes" readOnly rows={8} value={recovery.join('\n')} />
-      <label><input type="checkbox" checked={acknowledged} onChange={event=>setAcknowledged(event.target.checked)}/> I have saved my recovery codes.</label>
-      <button type="button" className="pmo-control primary" disabled={!acknowledged||busy} onClick={onSecurityChanged}>Done — sign out</button>
+      <label className="pmo-native-option"><input type="checkbox" checked={acknowledged} onChange={event=>setAcknowledged(event.target.checked)}/> I have saved my recovery codes.</label>
+      <ActionButton variant="primary" disabled={!acknowledged||busy} onClick={onSecurityChanged}>Done — sign out</ActionButton>
     </div>:status&&!loading&&<>
       <p className="profile-hint">{status.enabled?'Enabled · '+status.recoveryCodesRemaining+' unused recovery codes':'Not enabled'}</p>
-      {!status.available?<p className="profile-message error">Authenticator protection is not configured on this server. Contact your administrator.</p>:status.enabled?
+      {!status.available?<InlineNotice tone="danger">Authenticator protection is not configured on this server. Contact your administrator.</InlineNotice>:status.enabled?
         <form className="profile-section" onSubmit={disable}>
           <p className="profile-hint">Disabling protection requires your password and an authenticator or unused recovery code. All existing sessions will be revoked.</p>
           <label htmlFor="mfa-settings-password">Authenticator settings password</label>
           <input id="mfa-settings-password" type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required disabled={busy}/>
           <label htmlFor="mfa-settings-code">Authenticator or recovery code</label>
           <input id="mfa-settings-code" autoComplete="one-time-code" value={code} onChange={e=>setCode(e.target.value)} required maxLength={32} disabled={busy}/>
-          <button type="submit" className="pmo-control danger" disabled={busy||!password||code.trim().length<6}>Disable authenticator protection</button>
+          <ActionButton type="submit" variant="danger" disabled={busy||!password||code.trim().length<6}>Disable authenticator protection</ActionButton>
         </form>:enrollment?
         <form className="profile-section" onSubmit={confirm}>
           <p className="profile-hint">In your authenticator app, add a time-based account named PMO Portal with the setup key below. Complete setup within 10 minutes.</p>
@@ -81,13 +82,13 @@ export function MfaSettings({busy,perform,onRecoveryPending,onSecurityChanged}:P
           <input id="mfa-setup-key" readOnly value={enrollment.secret} autoComplete="off"/>
           <label htmlFor="mfa-enrollment-code">Six-digit authenticator code</label>
           <input id="mfa-enrollment-code" inputMode="numeric" pattern="[0-9]{6}" autoComplete="one-time-code" value={code} onChange={e=>setCode(e.target.value)} required maxLength={6} disabled={busy}/>
-          <div className="profile-actions"><button type="button" className="pmo-control quiet" disabled={busy} onClick={()=>{setEnrollment(null);setCode('')}}>Cancel setup</button>
-          <button type="submit" className="pmo-control primary" disabled={busy||!/^\d{6}$/.test(code)}>Confirm authenticator setup</button></div>
+          <div className="profile-actions"><ActionButton disabled={busy} onClick={()=>{setEnrollment(null);setCode('')}}>Cancel setup</ActionButton>
+          <ActionButton type="submit" variant="primary" disabled={busy||!/^\d{6}$/.test(code)}>Confirm authenticator setup</ActionButton></div>
         </form>:
         <form className="profile-section" onSubmit={begin}>
           <label htmlFor="mfa-settings-password">Authenticator settings password</label>
           <input id="mfa-settings-password" type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required disabled={busy}/>
-          <button type="submit" className="pmo-control primary" disabled={busy||!password}>Set up authenticator protection</button>
+          <ActionButton type="submit" variant="primary" disabled={busy||!password}>Set up authenticator protection</ActionButton>
         </form>}
     </>}
   </section>;

@@ -388,10 +388,6 @@
 .settings-proposals li{padding:8px 20px}
 .settings-group li small{display:block;overflow-wrap:anywhere}
 .role-matrix summary{font-size:16px;font-weight:650;cursor:pointer}
-.profile-navigation{margin-bottom:14px}
-.profile-modal .profile-navigation .pmo-control{min-height:44px;background:var(--pmo-surface);color:var(--pmo-accent-ink);border:1px solid var(--pmo-border)}
-.profile-modal .profile-navigation .pmo-control[aria-pressed=true]{background:var(--pmo-action-tint);border-color:var(--pmo-action-border)}
-.profile-modal .close-modal{min-width:44px;min-height:44px}
 .app-shell .app-content .availability .calendar-summary article{padding:8px 12px;gap:2px}
 .app-shell .app-content .availability .calendar-summary strong{font-size:19px}
 @media(max-width:600px){
@@ -437,10 +433,6 @@
 .portfolio-onboarding .work-actions {margin-top:12px}
 .work-empty > .pmo-control {grid-column:2;justify-self:start}
 .work-empty > div {min-width:0}
-.profile-modal .profile-foot {gap:8px;flex-wrap:wrap}
-.profile-modal .profile-foot .pmo-control {min-height:44px}
-.profile-modal .profile-foot .pmo-control.quiet {background:transparent;color:var(--pmo-accent-ink);border:1px solid var(--pmo-border)}
-.profile-modal .profile-foot .pmo-control.primary {background:var(--pmo-accent);color:var(--pmo-on-accent)}
 .charter-actions {display:grid;gap:8px}
 .charter-actions .primary {order:-1}
 .charter-actions .pmo-control {min-height:44px}

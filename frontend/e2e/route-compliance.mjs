@@ -449,7 +449,30 @@ for(const name of selected){
         await sidebar.getByRole('button',{name:/Account menu for/}).click();
         await sidebar.getByRole('button',{name:'Manage profile',exact:true}).click();
         const dialog=page.getByRole('dialog',{name:'Profile management'});
+        await dialog.getByRole('textbox',{name:'Full name'}).waitFor();
+        const field=dialog.getByRole('textbox',{name:'Full name'});
+        const geometry=await field.evaluate(el=>{
+          const s=getComputedStyle(el),overlay=getComputedStyle(el.closest('.profile-overlay')),probe=document.createElement('span');
+          el.parentElement.appendChild(probe);
+          probe.style.color='var(--pmo-input)';const fill=getComputedStyle(probe).color;
+          probe.style.color='var(--pmo-control-border)';const border=getComputedStyle(probe).color;probe.remove();
+          return {radius:s.borderTopLeftRadius,fill:s.backgroundColor,expectedFill:fill,border:s.borderColor,expectedBorder:border,blur:overlay.backdropFilter||overlay.webkitBackdropFilter};
+        });
+        assert.equal(geometry.radius,'6px');assert.equal(geometry.fill,geometry.expectedFill);assert.equal(geometry.border,geometry.expectedBorder);
+        assert.equal(geometry.blur,'none','Profile uses the shared scrim without decorative blur');
         await dialog.getByRole('button',{name:'Appearance',exact:true}).click();
+        const active=dialog.getByRole('button',{name:'Appearance',exact:true});
+        const idle=dialog.getByRole('button',{name:'Profile',exact:true});
+        await page.mouse.move(0,0);
+        const colours=await active.evaluate(el=>{
+          const p=document.createElement('span');el.appendChild(p);
+          p.style.color='var(--pmo-selection-fill)';const selected=getComputedStyle(p).color;p.remove();
+          return {fill:getComputedStyle(el).backgroundColor,selected};
+        });
+        assert.equal(await active.getAttribute('aria-pressed'),'true');
+        assert.equal(await idle.getAttribute('aria-pressed'),'false');
+        assert.equal(colours.fill,colours.selected,'Selected settings navigation uses the shared selection fill');
+        assert.notEqual(await idle.evaluate(el=>getComputedStyle(el).backgroundColor),colours.selected,'Unselected navigation is not primary or selected');
         await dialog.getByRole('button',{name:theme,exact:true}).click();
         await dialog.getByRole('button',{name:accent,exact:true}).click();
         await dialog.getByRole('button',{name:'Save appearance',exact:true}).click();
