@@ -357,14 +357,18 @@ for(const name of selected){
           probe.style.color='var(--pmo-accent)';const accent=getComputedStyle(probe).color;
           probe.style.color='var(--pmo-surface-alt)';const neutral=getComputedStyle(probe).color;
           probe.remove();const r=el.getBoundingClientRect(),label=el.closest('label').getBoundingClientRect();
-          return {fill:s.backgroundColor,accent,neutral,checked:el.checked,width:r.width,height:r.height,target:label.height,focus:s.outlineStyle};
+          return {fill:s.backgroundColor,accent,neutral,checked:el.checked,width:r.width,height:r.height,target:label.height,focus:s.outlineStyle,ring:s.outlineWidth,offset:s.outlineOffset,focusVisible:el.matches(':focus-visible'),focused:el===document.activeElement};
         });
-        await permission.focus();await page.keyboard.press('Space');
+        // Reach the switch through actual keyboard navigation, not focus() after a pointer click.
+        for(let i=0;i<12 && !await permission.evaluate(el=>el===document.activeElement);i++) await page.keyboard.press('Tab');
+        assert.ok(await permission.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),'Permission switch is keyboard reachable with visible focus');
+        await page.keyboard.press('Space');
         assert.equal(await permission.isChecked(),!before,'Real permission switch changes only draft state via keyboard');
         const toggled=await sample();
         assert.deepEqual([toggled.width,toggled.height],[36,20],'Permission switch shares canonical track geometry');
         assert.equal(toggled.fill,toggled.checked?toggled.accent:toggled.neutral,'Permission switch uses canonical state fill');
-        assert.equal(toggled.focus,'solid','Keyboard focus is visible on permission switch');
+        assert.ok(toggled.focused&&toggled.focusVisible,'Keyboard activation retains visible focus');
+        assert.deepEqual([toggled.focus,toggled.ring,toggled.offset],['solid','2px','2px'],'Permission switch retains canonical keyboard focus ring');
         assert.ok(toggled.target>=(width<=900?44:32),'Permission label supplies a full hit target');
         await page.keyboard.press('Space');
         assert.equal(await permission.isChecked(),before,'Second activation restores draft selection before cancellation');
