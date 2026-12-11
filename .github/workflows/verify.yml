@@ -151,8 +151,9 @@ jobs:
           POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: bash scripts/ci-restore-drill.sh
 
+  # Pin the browser OS to avoid unplanned runner-image/apt repository changes.
   browser-engine:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -373,7 +374,7 @@ jobs:
   browser-e2e:
     needs: browser-engine
     if: always() && !cancelled()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       actions: read
