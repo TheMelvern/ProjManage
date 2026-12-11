@@ -249,9 +249,9 @@ export function DetailWorkspace({ area, requestedProject, link }: {
         </section>}
         {area === 'timesheets' && <section className="card">
           <h2>Approved time entries</h2><p>Only independently approved hours contribute to the project effort log.</p>
-          <div className="table-wrap" role="region" aria-label="Approved time entries table" tabIndex={0}><table>
-            <thead><tr>{['Date', 'Hours', 'Description', 'User'].map(col => <th key={col} scope="col">{col}</th>)}</tr></thead>
-            <tbody>{entries.map(item => <tr key={item.id}><td>{formatDate(item.workDate)}</td><td>{Number(item.hours).toFixed(2)}</td>
+          <div className="table-wrap pmo-table-region" role="region" aria-label="Approved time entries table" tabIndex={0}><table className="pmo-data-table">
+            <thead><tr>{['Date', 'Hours', 'Description', 'User'].map(col => <th key={col} scope="col" className={col==='Hours'?'pmo-data-numeric':undefined}>{col}</th>)}</tr></thead>
+            <tbody>{entries.map(item => <tr key={item.id}><td>{formatDate(item.workDate)}</td><td className="pmo-data-numeric">{Number(item.hours).toFixed(2)}</td>
               <td>{item.description || '—'}</td><td><span className="person"><span className="avatar">
                 {item.userName?.trim().split(/\s+/).slice(0, 2).map(word => word.charAt(0)).join('').toUpperCase() || 'TM'}
               </span>{item.userName || 'Team member'}</span></td></tr>)}

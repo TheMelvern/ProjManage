@@ -131,14 +131,14 @@ export function PortfolioOverview({ canCreateProject, link }: { canCreateProject
           <div className="panel-heading"><h2>Portfolio health</h2><p>{healthFilter
             ? visibleProjects.length + ' of ' + projects.length + ' projects · ' + healthLabel(healthFilter)
             : 'Open a project to inspect delivery health and outstanding work.'}</p></div>
-          <div className="portfolio-table-wrap" tabIndex={0} role="region" aria-label="Portfolio health table">
-            <table>
-              <thead><tr>{['Project', 'Health', 'Progress', 'Overdue', 'Open risks'].map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
+          <div className="portfolio-table-wrap pmo-table-region" tabIndex={0} role="region" aria-label="Portfolio health table">
+            <table className="pmo-data-table">
+              <thead><tr>{['Project', 'Health', 'Progress', 'Overdue', 'Open risks'].map(column => <th key={column} scope="col" className={['Progress','Overdue','Open risks'].includes(column)?'pmo-data-numeric':undefined}>{column}</th>)}</tr></thead>
               <tbody>{visibleProjects.map(project => <tr key={project.id}>
                 <td><a className="queue-record" href={link(projectLink(project.id))}>{project.name}</a>{project.client && <small>{project.client}</small>}</td>
                 <td><span className="record-state" data-state={project.health}>{healthLabel(project.health)}</span></td>
-                <td><div className="portfolio-progress"><progress value={project.progressPercent} max={100} aria-label={'Progress for ' + project.name} /><span>{project.progressPercent}%</span></div></td>
-                <td>{project.overdueTasks}</td><td>{project.openRisks ?? 0}</td>
+                <td className="pmo-data-numeric"><div className="portfolio-progress"><progress value={project.progressPercent} max={100} aria-label={'Progress for ' + project.name} /><span>{project.progressPercent}%</span></div></td>
+                <td className="pmo-data-numeric">{project.overdueTasks}</td><td className="pmo-data-numeric">{project.openRisks ?? 0}</td>
               </tr>)}
                 {visibleProjects.length === 0 && <tr><td colSpan={5} className="empty-cell">No projects match this status.</td></tr>}
               </tbody>

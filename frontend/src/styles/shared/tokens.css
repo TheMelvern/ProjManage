@@ -48,6 +48,7 @@
   --pmo-control-motion:140ms ease;
   --pmo-overlay-shadow:0 24px 70px rgb(15 23 42 / 18%);
   --pmo-tooltip-max-width:240px;
+  --pmo-metric-min-width:150px;
 }
 :root {
   --product-sidebar: var(--pmo-shell-sidebar);

@@ -6,3 +6,9 @@
 .pmo-data-table :where(tbody th){background:transparent;color:var(--pmo-text);font-weight:var(--pmo-weight-semibold)}
 .pmo-data-table :where(tbody tr:hover){background:var(--pmo-hover-fill)}
 .pmo-data-table .pmo-data-numeric{font-variant-numeric:tabular-nums;text-align:end}
+
+/* Metric groups keep labels, values and necessary context together. */
+.pmo-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--pmo-metric-min-width)),1fr));gap:var(--pmo-space-3);margin-block:var(--pmo-space-4)}
+.pmo-metric{display:grid;align-content:start;gap:var(--pmo-space-2);min-width:0;padding:var(--pmo-space-3);border:1px solid var(--pmo-border);border-radius:var(--pmo-radius-card);background:var(--pmo-surface);overflow-wrap:anywhere}
+.pmo-metric > :is(span,small){font-size:var(--pmo-type-caption);color:var(--pmo-muted);line-height:var(--pmo-line-body)}
+.pmo-metric > strong{font-size:var(--pmo-type-metric);line-height:var(--pmo-line-heading);font-weight:var(--pmo-weight-bold);color:var(--pmo-text);font-variant-numeric:tabular-nums}
