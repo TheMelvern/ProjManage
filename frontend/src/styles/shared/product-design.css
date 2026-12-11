@@ -235,8 +235,6 @@
 .app-shell .app-content .availability .metrics article {min-width:0;padding:16px;background:var(--pmo-panel);border-color:var(--pmo-border);border-radius:var(--product-radius)}
 .app-shell .app-content .availability .metrics small {color:var(--pmo-muted)}
 .app-shell .app-content .availability .absence-list article {background:var(--pmo-panel);border-color:var(--pmo-border);color:var(--pmo-text)}
-.app-shell .app-content .hub .hub-tabs {gap:8px}
-.app-shell .app-content .hub .hub-tabs button {min-height:44px;border-radius:8px}
 .app-shell .app-content .hub .board-column {background:var(--pmo-surface-alt);border-color:var(--pmo-border)}
 .app-shell .app-content .hub .board-card {border-radius:10px}
 .app-shell .app-content .hub .hub-header :is(h1,p) {overflow-wrap:anywhere}

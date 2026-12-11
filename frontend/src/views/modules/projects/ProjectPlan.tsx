@@ -29,9 +29,9 @@ function shiftDay(day: string, count: number) {
 }
 
 export function TaskPlan({items,team}:{items:TimelineItem[];team:TeamAllocation[]}) {
-  return <div style={{overflowX:'auto'}}><table className="team-plan"><thead><tr>{['Task','Assignee','Planned hours','Duration','Predecessor'].map(label=><th key={label}>{label}</th>)}</tr></thead>
+  return <div className="pmo-table-region" role="region" aria-label="Planned tasks table" tabIndex={0}><table className="pmo-data-table"><thead><tr>{['Task','Assignee','Planned hours','Duration','Predecessor'].map(label=><th scope="col" key={label} className={['Planned hours','Duration'].includes(label)?'pmo-data-numeric':undefined}>{label}</th>)}</tr></thead>
     <tbody>{items.map((item,index)=><tr key={index}><td>{item.title}</td><td>{team.find(member=>member.userId===item.assigneeId)?.name || '—'}</td>
-      <td>{item.plannedHours ?? '—'}</td><td>{durationDays(item)} d</td><td>{item.predecessor == null ? '—' : items[item.predecessor]?.title}</td></tr>)}</tbody></table></div>;
+      <td className="pmo-data-numeric">{item.plannedHours ?? '—'}</td><td className="pmo-data-numeric">{durationDays(item)} d</td><td>{item.predecessor == null ? '—' : items[item.predecessor]?.title}</td></tr>)}</tbody></table></div>;
 }
 
 export function totalHours(team: TeamAllocation[]) {
@@ -39,9 +39,9 @@ export function totalHours(team: TeamAllocation[]) {
 }
 
 export function TeamPlan({ team, hours=true }: { team: TeamAllocation[]; hours?: boolean }) {
-  return <table className="team-plan"><thead><tr><th>Team member</th><th>Project role</th>{hours && <th>Planned hours</th>}</tr></thead>
-    <tbody>{team.map(member => <tr key={member.userId}><td>{member.name}</td><td>{member.projectRole || "Team member"}</td>{hours && <td>{member.plannedHours}</td>}</tr>)}</tbody>{hours && <tfoot><tr><th colSpan={2}>Total planned time</th><td>{totalHours(team)} h</td></tr></tfoot>}
-  </table>;
+  return <div className="pmo-table-region" role="region" aria-label="Project team table" tabIndex={0}><table className="pmo-data-table"><thead><tr><th scope="col">Team member</th><th scope="col">Project role</th>{hours && <th scope="col" className="pmo-data-numeric">Planned hours</th>}</tr></thead>
+    <tbody>{team.map(member => <tr key={member.userId}><td>{member.name}</td><td>{member.projectRole || "Team member"}</td>{hours && <td className="pmo-data-numeric">{member.plannedHours}</td>}</tr>)}</tbody>{hours && <tfoot><tr><th colSpan={2} scope="row">Total planned time</th><td className="pmo-data-numeric">{totalHours(team)} h</td></tr></tfoot>}
+  </table></div>;
 }
 
 export function TimelinePreview({items, method, team,projectName,start,end}:{projectName?:string;start?:string;end?:string;items:TimelineItem[]; method:unknown; team:TeamAllocation[]}) {

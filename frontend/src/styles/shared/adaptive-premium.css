@@ -43,10 +43,10 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
 .app-shell .app-content .hub,
 .app-shell .app-content .create-page,
 .app-shell .app-content .detail-screen{background:var(--pmo-canvas);color:var(--pmo-text)}
-.app-shell .app-content :is(.workspace-card,.portfolio-panel,.kpi-card,.card,.panel,.project-list,.project-detail,.summary-panel,.insights article,.project-choices button,.project-tile,.board-card,.phase,.work-row,.task-create,.create-form,.profile-section,.notice:not(.error):not(.success)){
+.app-shell .app-content :is(.workspace-card,.portfolio-panel,.kpi-card,.card,.panel,.project-list,.project-detail,.summary-panel,.project-choices button,.project-tile,.board-card,.phase,.work-row,.task-create,.create-form,.profile-section,.notice:not(.error):not(.success)){
  border-color:var(--pmo-border);box-shadow:var(--pmo-shadow);
 }
-.app-shell .app-content :is(.workspace-card,.portfolio-panel,.kpi-card,.card,.panel,.project-list,.project-detail,.summary-panel,.insights article,.board-card,.work-row,.project-choices button,.project-tile){
+.app-shell .app-content :is(.workspace-card,.portfolio-panel,.kpi-card,.card,.panel,.project-list,.project-detail,.summary-panel,.board-card,.work-row,.project-choices button,.project-tile){
  background:var(--pmo-panel)!important;color:var(--pmo-text);
 }
 .app-shell .app-content :is(.project-overview,.portfolio-header){background:var(--pmo-canvas)}
@@ -96,10 +96,9 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
   background:var(--pmo-accent-soft);
   color:var(--pmo-accent);
 }
-.app-shell .app-content :is(.hub-tabs button.active,.hub-tabs button:hover,.timeline-bar:not(.blocked):not(.done)){
+.app-shell .app-content .timeline-bar:not(.blocked):not(.done){
   color:var(--pmo-accent);
 }
-.app-shell .app-content .hub-tabs button.active{border-bottom-color:var(--pmo-accent)}
 .app-shell .app-content .timeline-bar:not(.blocked):not(.done){background:var(--pmo-accent)}
 .app-shell .app-content .task-dialog .primary{color:var(--pmo-on-accent)}
 
@@ -149,7 +148,7 @@ html,body,#app{background:var(--pmo-canvas);color:var(--pmo-text)}
 .app-shell .app-content :is(button.secondary,.secondary,.nav-link,.report-detail-link,.heading-link){
  color:var(--pmo-accent);border-color:var(--pmo-border);
 }
-.app-shell .app-content :is(.tabs button.active,.hub-tabs button.active,.method-card.picked){
+.app-shell .app-content :is(.tabs button.active,.method-card.picked){
  color:var(--pmo-accent)!important;border-color:var(--pmo-accent)!important;
 }
 .app-shell .app-content :is(.tabs button.active,.method-card.picked){

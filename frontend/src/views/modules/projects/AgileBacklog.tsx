@@ -1,3 +1,4 @@
+import { InlineNotice } from '../../../components/Feedback';
 import { ActionButton } from '../../../components/ActionButton';
 import { useId, useState, type ReactNode } from 'react';
 import { Icon } from '../../../components/Icon';
@@ -247,6 +248,6 @@ export function AgileCharter({items,start,onChange,teamView,sprints,onSprintsCha
             onChange={value=>update({priority:String(value)})}/></label>
           <StoryEstimate mode={config?.estimateMode} hours={hours} setHours={value=>{setHours(value);setHoursError('');}} points={String(draft.storyPoints ?? '')} sprint={String(draft.sprintNumber ?? '')}
             setPoints={value=>update({storyPoints:value==='' ? null : Number(value)})} setSprint={value=>update({sprintNumber:value==='' ? null : Number(value)})}
-            sprintOptions={[{value:'',label:'Backlog'},...sprints.map(s=>({value:String(s.number),label:s.name}))]} sprintId={fieldId+'-sprint'} sprintError={sprintError}/>{hoursError&&<p role="alert" className="alert error">{hoursError}</p>}</>}
+            sprintOptions={[{value:'',label:'Backlog'},...sprints.map(s=>({value:String(s.number),label:s.name}))]} sprintId={fieldId+'-sprint'} sprintError={sprintError}/>{hoursError&&<InlineNotice tone="danger">{hoursError}</InlineNotice>}</>}
       </div></PremiumComposeDialog>}</>;
 }

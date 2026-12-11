@@ -3,8 +3,6 @@
 .charter-timeline small { display:block; color:var(--pmo-muted); }
 .charter-timeline li > div { background:var(--pmo-surface-alt); }
 .charter-timeline i { display:block; height:10px; background:var(--pmo-accent); border-radius:3px; }
-.team-plan { width:100%; text-align:start; border-collapse:collapse; }
-.team-plan :is(th,td) { text-align:start; padding:8px; border-bottom:1px solid var(--pmo-border); }
 .plan-board {display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.75rem;margin-block:1rem}
 .plan-board section {padding:.75rem;background:var(--pmo-surface-alt);border-radius:.5rem}
 .plan-board article {padding:.6rem;margin-top:.5rem;background:var(--pmo-surface);border:1px solid var(--pmo-border);border-radius:.4rem;overflow-wrap:anywhere}
@@ -26,7 +24,7 @@
 .setup-studio :is(.sheet-head small,.task-list-heading span) {margin-left:auto;color:var(--pmo-muted);font-size:12px}
 .setup-studio .field-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
 .setup-studio .wide {grid-column:1/-1}
-.setup-studio .studio-sheet label:not(.team-option) {display:grid;align-content:start;gap:5px;min-width:0;font-size:13px;font-weight:500}
+.setup-studio .studio-sheet label:not(.pmo-native-option) {display:grid;align-content:start;gap:5px;min-width:0;font-size:13px;font-weight:500}
 .setup-studio .stacked {margin-top:16px}
 .setup-studio .studio-sheet :is(input:not([type=radio],[type=checkbox]),textarea,.smart-select-trigger) {box-sizing:border-box;min-width:0;width:100%;font:inherit;font-size:14px;font-weight:400;padding:8px 10px;border-radius:7px;border:1px solid var(--pmo-border);background:var(--pmo-surface);color:var(--pmo-text);min-height:36px}
 .setup-studio textarea {resize:vertical}
@@ -42,7 +40,7 @@
 .setup-studio dl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .setup-studio dd {margin:3px 0;overflow-wrap:anywhere}
 
-@media(max-width:620px){.setup-studio :is(.field-grid,.plan-member,dl){grid-template-columns:1fr}.setup-studio .team-plan{font-size:12px}}
+@media(max-width:620px){.setup-studio :is(.field-grid,.plan-member,dl){grid-template-columns:1fr}}
 
 .setup-studio .selected-team {display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0 0 12px}
 .selected-team li {display:inline-flex;align-items:center;gap:5px;padding:2px 4px 2px 9px;border:1px solid var(--pmo-border);border-radius:6px;background:var(--pmo-surface-alt);font-size:12px}
@@ -761,11 +759,6 @@
 .setup-studio .compact-member-picker .team-option {
   min-width:0;
   gap:8px;
-}
-.setup-studio .compact-member-picker .team-option input[type=checkbox] {
-  width:15px;
-  height:15px;
-  flex:none;
 }
 .setup-studio .compact-member-picker .team-option .member-avatar {
   width:28px;
