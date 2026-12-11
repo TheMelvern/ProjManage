@@ -9,3 +9,6 @@ Portfolio health, frozen report snapshots, approved-time detail, weekly capacity
 
 ## GitHub-only visual inspection support
 The aggregate browser job now generates labeled before/after JPEG sheets from its existing comparison report and exact base/head SHA, with full-resolution PNG artifacts and complete pixel comparison unchanged. Eight bounded CI-fixture preview images are emitted in transportable log parts; all available representative sheets and manifest are retained as a separate artifact. This supplements, not replaces, actual visual inspection and does not authorize a merge. Unavailable pairs are recorded rather than fabricated.
+
+## Schedule, backlog and access data patterns
+Adopt the shared native-table base and named keyboard-reachable regions for schedule list, epic timeline/register, users, roles and both permission matrices. Domain-specific row grouping, sticky timeline columns, responsive list layouts and permission relationships remain with the module. Schedule estimates and backlog estimates use tabular numerals; backlog mobile estimate label follows the configured hours/points/none mode rather than incorrectly always saying Points. Removed retired feedback CSS rules from project/detail/portfolio/report owners. Existing workflows and data are unchanged; verify actual rendered responsive and accessibility states before acceptance.

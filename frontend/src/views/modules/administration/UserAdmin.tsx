@@ -201,8 +201,8 @@ export function UserAdmin() {
           </div>
         </div>
         {loading ? <LoadingState label="Loading team members…"/> : error && !people ? <p>Use Refresh to try loading the directory again.</p> :
-          <div className="scroll" tabIndex={0} role="region" aria-label="Users table">
-            <table><thead><tr>{['User', 'Department', 'Status', 'Last login', 'Actions'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+          <div className="scroll pmo-table-region" tabIndex={0} role="region" aria-label="Users table">
+            <table className="pmo-data-table"><thead><tr>{['User', 'Department', 'Status', 'Last login', 'Actions'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
               <tbody>{visible.map(person => <tr key={person.membershipId}>
                 <td><span className="person"><span className="avatar" aria-hidden="true">{initials(person.name)}</span>
                   <span className="member-identity"><strong>{person.name}</strong><small>{person.email}</small></span></span></td>
@@ -315,8 +315,8 @@ function WorkflowAccess({ capabilities, permissions, onChange, disabled }: {
   const byKey = new Map(capabilities.map(item => [item.key, item]));
   const hasAccess = (item: Capability) => granted.has(item.key) || Boolean(item.impliedBy && granted.has(item.impliedBy));
 
-  return <div className="user-access-workflow-scroll" role="region" aria-label="Workflow access controls" tabIndex={0}>
-    <table className="user-access-workflows" aria-label="User permissions">
+  return <div className="user-access-workflow-scroll pmo-table-region" role="region" aria-label="Workflow access controls" tabIndex={0}>
+    <table className="user-access-workflows pmo-data-table" aria-label="User permissions">
       <thead><tr><th scope="col">Workflow</th>{actions.map(action => <th key={action} scope="col">{action}</th>)}</tr></thead>
       <tbody>{sidebarWorkflows.map(({ to, label: name, icon }) => <tr key={to}>
         <th scope="row"><span className="user-access-workflow-name">

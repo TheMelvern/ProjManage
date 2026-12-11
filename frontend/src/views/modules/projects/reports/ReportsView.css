@@ -14,7 +14,6 @@
 .report-actions .primary { background:var(--pmo-accent); border-color:var(--pmo-accent); color:var(--pmo-on-accent); }
 .report-actions button:disabled { opacity:.5; cursor:not-allowed; }
 .report-notice { background:var(--pmo-panel); border:1px solid var(--pmo-border); border-radius:12px; padding:18px; margin:12px 0; display:flex; align-items:center; gap:12px; flex-wrap:wrap; font-size:13px; } .report-notice select { border:1px solid var(--pmo-border); border-radius:9px; padding:9px; background:var(--pmo-accent-soft); color:var(--pmo-text); } .report-notice small { color:var(--pmo-muted); }
-.report-error { color:var(--pmo-danger-ink); }
 .report-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin:24px 0; }
 .report-metric { background:var(--pmo-panel); border:1px solid var(--pmo-border); border-radius:var(--pmo-radius-card); padding:var(--pmo-space-6); display:flex; flex-direction:column; gap:12px; }
 .report-metric span { color:var(--pmo-muted); font-size:12px; font-weight:700; text-transform:uppercase; }

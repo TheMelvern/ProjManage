@@ -121,8 +121,8 @@ export function AgileBacklog({items, start, edit, actions, backlogActions, filte
           </article>)}
         </section>;
       })}
-    </section> : view==='timeline' ? <div className="agile-scroll" tabIndex={0} role="region" aria-label="Epic and sprint timeline">
-      <table className="agile-matrix"><thead><tr><th scope="col">Epic ID</th><th scope="col">Summary</th>{showUnscheduled && <th scope="col">Unscheduled</th>}{sprints.map(n=>
+    </section> : view==='timeline' ? <div className="agile-scroll pmo-table-region" tabIndex={0} role="region" aria-label="Epic and sprint timeline">
+      <table className="agile-matrix pmo-data-table"><thead><tr><th scope="col">Epic ID</th><th scope="col">Summary</th>{showUnscheduled && <th scope="col">Unscheduled</th>}{sprints.map(n=>
         <th key={n} scope="col" title={estimate(stories.filter(story=>story.sprintNumber===n),config)}>{records?.find(s=>s.number===n)?.name ?? 'Sprint '+n}<small>{records ? [records.find(s=>s.number===n)?.startDate,records.find(s=>s.number===n)?.endDate].filter(Boolean).map(value=>sprintDates(value??'',1)).join(' – ') : sprintDates(start,n)}</small></th>)}</tr></thead>
         <tbody>{filtered.map(group=><tr key={group.epic?.id ?? 'standalone'}><td>{group.epic ? epicKey(group.epic) : '—'}</td>
           <th scope="row">{group.epic ? title(group.epic) : 'No epic'}</th>
@@ -130,7 +130,7 @@ export function AgileBacklog({items, start, edit, actions, backlogActions, filte
           {sprints.map(n=><td key={n}><div className="agile-lane">{group.stories.filter(story=>story.sprintNumber===n).map(story=>
             <div className="agile-card" data-priority={story.priority} key={story.id}>{title(story)}{estimateValue(story,config)!==null && <small>{estimateLabel(story,config)}</small>}</div>)}</div></td>)}
         </tr>)}</tbody></table>
-    </div> : filtered.length>0 && <table className="agile-register" aria-label="Epic backlog">
+    </div> : filtered.length>0 && <div className="pmo-table-region" tabIndex={0} role="region" aria-label="Epic backlog list"><table className="agile-register pmo-data-table" role="table" aria-label="Epic backlog">
       <colgroup><col className="agile-name-column"/><col/><col/><col/></colgroup>
       <thead><tr>{['Epic / Story','Priority','Sprint',config?.estimateMode==='HOURS'?'Hours':config?.estimateMode==='NONE'?'Estimate':'Points'].map(label=><th key={label} scope="col">{label}</th>)}</tr></thead>
       {filtered.map(group=>{
@@ -158,11 +158,11 @@ export function AgileBacklog({items, start, edit, actions, backlogActions, filte
             <th scope="row"><div className="agile-story-name">{title(story)}{story.status && <small>{config ? statusLabel(story.status,config) : priorityLabel(story.status.replaceAll('_',' '))}</small>}</div></th>
             <td data-label="Priority">{priorityLabel(story.priority)}</td>
             <td data-label="Sprint">{records?.find(s=>s.number===story.sprintNumber)?.name ?? sprintLabel(story.sprintNumber)}</td>
-            <td data-label="Points">{estimateLabel(story,config)}</td>
+            <td data-label={config?.estimateMode==='HOURS'?'Hours':config?.estimateMode==='NONE'?'Estimate':'Points'} className="pmo-data-numeric">{estimateLabel(story,config)}</td>
           </tr>)}
         </tbody>;
       })}
-    </table>}
+    </table></div>}
     {view!=='queue' && view!=='board' && !filtered.length && <p className="agile-empty">{rows.length ? 'No matching epics or stories.' : 'No epics or stories yet.'}</p>}
     </>}
     {view!=='board'&&view!=='queue'&&view!=='team'&&otherWork}

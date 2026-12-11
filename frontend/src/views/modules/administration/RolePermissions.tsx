@@ -235,8 +235,8 @@ export function RolePermissions({ directory, onCreated, onUpdated, onDeleted }: 
       }} placeholder="Find roles" />
     </div>
     {visible.length === 0 ? <p className="access-feedback">No roles match your search.</p> :
-      <div className="access-directory" tabIndex={0} role="region" aria-label="Role directory">
-        <table aria-label="Workspace roles">
+      <div className="access-directory pmo-table-region" tabIndex={0} role="region" aria-label="Role directory">
+        <table className="pmo-data-table" aria-label="Workspace roles">
           <thead><tr><th scope="col">Role name</th><th scope="col">Description</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
           <tbody>{visible.map(role => <tr key={role.id}>
             <th scope="row">{role.name}</th>
@@ -310,7 +310,8 @@ export function RolePermissionMatrix({ capabilities, permissions, selected = per
 }) {
   const groups = [...new Set(capabilities.map(item => item.group))];
   return (
-    <table className="permission-grid" aria-label={label}>
+    <div className="pmo-table-region" role="region" aria-label={label+' controls'} tabIndex={0}>
+    <table className="permission-grid pmo-data-table" aria-label={label}>
       <thead><tr><th scope="col">Workflow</th>{permissionColumns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
       <tbody>{groups.map(group => <tr key={group}>
         <th scope="row">{group}</th>
@@ -330,6 +331,7 @@ export function RolePermissionMatrix({ capabilities, permissions, selected = per
         })}
       </tr>)}</tbody>
     </table>
+    </div>
   );
 }
 
