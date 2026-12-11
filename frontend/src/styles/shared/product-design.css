@@ -156,8 +156,6 @@
 .record-icon {display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:8px;background:var(--pmo-accent-soft);color:var(--pmo-accent);font-size:19px}
 .request-row strong {font-size:14px;overflow-wrap:anywhere}
 .request-row time,.request-row .row-arrow {font-size:12px;color:var(--pmo-muted)}
-.record-state {display:inline-flex;white-space:nowrap;width:max-content;align-items:center;padding:var(--pmo-space-1) var(--pmo-space-2);border-radius:var(--pmo-radius-status);background:var(--pmo-surface-alt);border:1px solid var(--pmo-border);font-size:12px;font-weight:650}
-.record-state[data-state=PENDING] {background:var(--pmo-warning-soft);color:var(--pmo-warning-ink);border-color:var(--pmo-warning-border)}
 .app-shell .app-content .empty-project-landing {
   display:flex;gap:14px;align-items:center;text-align:start;
   padding:20px;border:1px dashed var(--pmo-border);border-radius:var(--product-radius);
@@ -210,9 +208,6 @@
 .project-identity small,.project-target {color:var(--pmo-muted);font-size:12px}
 .project-arrow {font-size:18px;color:var(--pmo-muted)}
 .project-quick-view {min-height:44px;padding:6px 10px;border:0;border-radius:8px;background:var(--pmo-surface-alt);color:var(--pmo-accent);white-space:nowrap}
-.record-state:is([data-state=GREEN],[data-state=APPROVED],[data-state=DONE]) {background:var(--pmo-success-soft);color:var(--pmo-success-ink);border-color:var(--pmo-success-border)}
-.record-state:is([data-state=AMBER],[data-state=RETURNED]) {background:var(--pmo-warning-soft);color:var(--pmo-warning-ink);border-color:var(--pmo-warning-border)}
-.record-state:is([data-state=RED],[data-state=REJECTED],[data-state=BLOCKED]) {background:var(--pmo-danger-soft);color:var(--pmo-danger-ink);border-color:var(--pmo-danger-border)}
 .app-shell .app-content :is(.audit-screen,.users-screen) .scroll th {font-size:12px;line-height:16px}
 .app-shell .app-content :is(.audit-screen,.users-screen) .scroll td {font-size:13px;line-height:20px}
 .app-shell .app-content .audit-screen .action {font-size:12px}
@@ -241,8 +236,6 @@
 .app-shell .app-content .register .operational-row {border-radius:8px;min-inline-size:0}
 .operational-row > div {min-inline-size:0;overflow-wrap:anywhere}
 .operational-row .record-state {text-transform:capitalize;margin-inline-end:6px}
-.record-state[data-state=HIGH],.record-state[data-state=CRITICAL] {background:var(--pmo-danger-soft);color:var(--pmo-danger-ink);border-color:var(--pmo-danger-border)}
-.record-state[data-state=MEDIUM] {background:var(--pmo-warning-soft);color:var(--pmo-warning-ink);border-color:var(--pmo-warning-border)}
 .app-shell .app-content .availability .metrics article {min-width:0;padding:16px;background:var(--pmo-panel);border-color:var(--pmo-border);border-radius:var(--product-radius)}
 .app-shell .app-content .availability .metrics small {color:var(--pmo-muted)}
 .app-shell .app-content .availability .absence-list article {background:var(--pmo-panel);border-color:var(--pmo-border);color:var(--pmo-text)}

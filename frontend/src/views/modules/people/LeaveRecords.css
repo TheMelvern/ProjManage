@@ -18,9 +18,6 @@
 .ledger-scroll tbody th{background:transparent}
 .ledger-scroll :is(strong,small){display:block}
 .ledger-scroll small{margin-top:3px;color:var(--pmo-muted)}
-.ledger-scroll .record-state[data-state=APPROVED]{background:var(--pmo-success-soft);color:var(--pmo-success-ink);border-color:var(--pmo-success-border)}
-.ledger-scroll .record-state[data-state=RETURNED]{background:var(--pmo-warning-soft);color:var(--pmo-warning-ink);border-color:var(--pmo-warning-border)}
-.ledger-scroll .record-state[data-state=REJECTED]{background:var(--pmo-danger-soft);color:var(--pmo-danger-ink);border-color:var(--pmo-danger-border)}
 .ledger-empty{display:flex;align-items:center;gap:12px;padding:18px 20px;border-top:1px solid var(--pmo-border)}
 .ledger-empty h3{font-size:15px;margin:0}
 .ledger-feedback{padding:0 20px}

@@ -6,6 +6,7 @@ import {SearchField} from '../../../components/SearchField';
 import {PremiumComposeDialog} from '../../../components/PremiumComposeDialog';
 import {FieldError,fieldErrorProps} from '../../../components/FieldError';
 import {EmptyState} from '../../../components/EmptyState';
+import {InlineNotice,LoadingState,StatusBadge,ToastNotice} from '../../../components/Feedback';
 import {Icon,ICON_NAMES} from '../../../components/Icon';
 import {PlanningApproachPicker} from '../projects/PlanningApproachPicker';
 import type {PlanningApproach} from '../projects/deliveryMethod';
@@ -18,6 +19,8 @@ const semantic=[['Information','info'],['Success','success'],['Warning','warning
 
 export function DesignSystem(){
   const invalidId=useId(),selectId=useId(),dateId=useId(),disabledId=useId(),dialogSelectId=useId(),requiredDateId=useId(),disabledDateId=useId(),closureDateId=useId();
+  const toastTriggerId=useId();
+  const [previewToast,setPreviewToast]=useState(false);
   const [name,setName]=useState('Sample project');
   const [search,setSearch]=useState('');
   const [select,setSelect]=useState<string|number>('Agile');
@@ -38,7 +41,7 @@ export function DesignSystem(){
     <header className="operational-heading"><div><h1 id="design-system-title">Design system</h1><p className="hint">Interactive reference for the UI design ecosystem. Uses the current workspace appearance. Examples never change project or account data.</p></div></header>
     <section className="design-section" aria-labelledby="design-colours"><h2 id="design-colours">Colour and typography</h2>
       <div className="design-swatches">{surfaces.map(([label,key])=><div key={key} className="design-swatch"><span style={{backgroundColor:'var(--pmo-'+key+')'}} aria-hidden="true"/><strong>{label}</strong><small>{'--pmo-'+key}</small></div>)}</div>
-      <div className="design-feedback">{semantic.map(([label,key])=><span className="design-semantic" key={key} style={{backgroundColor:'var(--pmo-'+key+'-soft)',color:'var(--pmo-'+key+'-ink)',borderColor:'var(--pmo-'+key+'-border)'}}><Icon name={key==='success'?'check':'info'}/>{label}</span>)}</div>
+      <div className="design-feedback">{semantic.map(([label,key])=><StatusBadge key={key} tone={key} icon={key==='success'?'task_alt':key==='warning'||key==='danger'?'warning_amber':'info'}>{label}</StatusBadge>)}</div>
       <div className="design-type"><strong>Page heading · 22px</strong><h2>Section heading</h2><h3>Subsection</h3><p>Body text · Inter · The quick brown fox jumps over the lazy dog.</p><small>Caption · Secondary text</small></div>
     </section>
     <section className="design-section" aria-labelledby="design-icons"><h2 id="design-icons">Icons</h2>
@@ -93,6 +96,13 @@ export function DesignSystem(){
       <PremiumComposeDialog open={open} title="Preview dialog" description="This form does not save anything." onClose={()=>setOpen(false)} footer={<><ActionButton onClick={()=>setOpen(false)}>Cancel</ActionButton><ActionButton variant="primary" onClick={()=>{setOpen(false);report('Dialog submit');}}>Confirm preview</ActionButton></>}><div className="design-field-grid"><label>Project name<input defaultValue="Sample project"/></label><div className="design-field"><label htmlFor={dialogSelectId}>Method</label><SmartSelect id={dialogSelectId} ariaLabel="Dialog method" modelValue={select} options={['Agile','Waterfall','Hybrid']} onChange={setSelect}/></div></div></PremiumComposeDialog>
     </section>
     <section className="design-section" aria-labelledby="design-feedback-preview" data-feedback-preview><h2 id="design-feedback-preview">Empty state</h2><EmptyState icon="folder_open" title="No matching records" description="Try a different search or clear the filters." ><ActionButton size="medium" onClick={()=>report('Clear filters')}>Clear filters</ActionButton></EmptyState></section>
-    <section className="design-section" aria-labelledby="design-tables"><h2 id="design-tables">Tables and status</h2><div className="design-table-scroll"><table><thead><tr><th scope="col">Work item</th><th scope="col">State</th><th scope="col">Estimate</th><th scope="col">Action</th></tr></thead><tbody>{semantic.map(([label,key],i)=><tr key={key}><td>Example item {i+1}</td><td><span className="design-semantic" style={{backgroundColor:'var(--pmo-'+key+'-soft)',color:'var(--pmo-'+key+'-ink)',borderColor:'var(--pmo-'+key+'-border)'}}>{label}</span></td><td>{i+1} h</td><td><ActionButton size="compact" onClick={()=>report('Table action')}>View</ActionButton></td></tr>)}</tbody></table></div></section>
+    <section className="design-section" aria-labelledby="design-shared-feedback" data-feedback-components><h2 id="design-shared-feedback">Shared feedback</h2>
+      <div className="design-feedback"><StatusBadge>Draft</StatusBadge>{semantic.map(([label,key])=><StatusBadge key={key} tone={key}>{label}</StatusBadge>)}</div>
+      {semantic.map(([label,key])=><InlineNotice key={key} tone={key} announce={false}>{label} feedback example.</InlineNotice>)}
+      <LoadingState label="Loading example records…" skeletonRows={3}/>
+      <div className="design-row"><ActionButton id={toastTriggerId} onClick={()=>setPreviewToast(true)}>Preview toast</ActionButton></div>
+      {previewToast&&<ToastNotice tone="success" onDismiss={()=>{setPreviewToast(false);document.getElementById(toastTriggerId)?.focus();}}>Preview saved. No project data was changed.</ToastNotice>}
+    </section>
+    <section className="design-section" aria-labelledby="design-tables"><h2 id="design-tables">Tables and status</h2><div className="design-table-scroll"><table><thead><tr><th scope="col">Work item</th><th scope="col">State</th><th scope="col">Estimate</th><th scope="col">Action</th></tr></thead><tbody>{semantic.map(([label,key],i)=><tr key={key}><td>Example item {i+1}</td><td><StatusBadge tone={key}>{label}</StatusBadge></td><td>{i+1} h</td><td><ActionButton size="compact" onClick={()=>report('Table action')}>View</ActionButton></td></tr>)}</tbody></table></div></section>
   </main>;
 }

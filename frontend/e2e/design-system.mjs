@@ -569,7 +569,20 @@ try{
     assert.ok(contrast(a.fill,a.ink)>=4.5,theme+' '+accent+' primary contrast');
     assert.ok(contrast(b.fill,b.ink)>=4.5,theme+' '+accent+' secondary contrast');
     assert.ok(contrast(c.fill,c.ink)>=4.5,theme+' '+accent+' danger contrast');
-    for(const key of ['info','success','warning','danger'])assert.ok(contrast(await resolve(key+'-ink'),await resolve(key+'-soft'))>=4.5,theme+' '+key+' semantic text contrast');
+    for(const key of ['info','success','warning','danger']){
+      assert.ok(contrast(await resolve(key+'-ink'),await resolve(key+'-soft'))>=4.5,theme+' '+key+' semantic text contrast');
+      const badge=main.locator('[data-feedback-components] .record-state[data-tone="'+key+'"]');
+      const notice=main.locator('[data-feedback-components] .pmo-inline-notice[data-tone="'+key+'"]');
+      for(const component of [badge,notice]){
+        const actual=await style(component);
+        assert.equal(actual.fill,await resolve(key+'-soft'));
+        assert.equal(actual.ink,await resolve(key+'-ink'));
+        assert.equal(actual.border,await resolve(key+'-border'));
+        assert.ok(contrast(actual.fill,actual.ink)>=4.5,theme+' '+key+' rendered semantic contrast');
+      }
+      assert.equal((await style(badge)).radius,'4px');
+      assert.equal((await style(notice)).radius,'6px');
+    }
     const field=await style(input);assert.ok(contrast(field.border,field.fill)>=3,theme+' field border contrast');
     for(const control of [input,select,date]){const actual=await style(control);assert.equal(actual.radius,'6px','Canonical field radius');assert.ok(actual.height>=36&&actual.height<=38,'Desktop working field uses compact geometry: '+JSON.stringify(actual));}
     const empty=main.locator('[data-feedback-preview] .portal-empty');
@@ -682,6 +695,19 @@ try{
   await main.getByRole('radio',{name:'Option one',exact:true}).focus();
   await page.keyboard.press('ArrowRight');
   assert.ok(await main.getByRole('radio',{name:'Option two',exact:true}).isChecked(),'Radio group supports arrow-key selection');
+  const feedback=main.locator('[data-feedback-components]');
+  assert.equal(await feedback.locator('.pmo-skeleton > span').count(),3,'Skeleton uses three decorative placeholders');
+  assert.equal(await feedback.locator('.pmo-skeleton').getAttribute('aria-hidden'),'true');
+  assert.equal(await feedback.locator('.pmo-loading-spinner').evaluate(el=>getComputedStyle(el).animationName),'none','Reduced motion stops spinner animation');
+  const toastTrigger=feedback.getByRole('button',{name:'Preview toast'});
+  await toastTrigger.click();
+  const toast=feedback.locator('.pmo-toast');
+  await toast.getByRole('status').getByText('Preview saved. No project data was changed.').waitFor();
+  await toast.screenshot({path:'test-results/'+prefix+'design-system-toast.png',animations:'disabled'});
+  await toast.getByRole('button',{name:'Dismiss message'}).click();
+  await toast.waitFor({state:'hidden'});
+  assert.ok(await toastTrigger.evaluate(el=>el===document.activeElement),'Toast dismissal restores the preview trigger');
+  await feedback.screenshot({path:'test-results/'+prefix+'design-system-feedback.png',animations:'disabled'});
   await invalid.fill('Valid project');
   assert.notEqual(await invalid.getAttribute('aria-invalid'),'true','Correcting the required field clears its invalid state');
   await invalid.fill('');
