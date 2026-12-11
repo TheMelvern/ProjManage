@@ -260,8 +260,8 @@ export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuer
       <ModuleTabs />
     {error && <InlineNotice tone="danger">{error}</InlineNotice>}
     {notice && <InlineNotice tone="info">{notice}</InlineNotice>}
-    {!requestedId && <section className="approval-totals" aria-label="Filter by approval status">
-      {statuses.map(item => <button key={item.value} type="button" className="approval-total"
+    {!requestedId && <section className="pmo-metrics pmo-metrics-four" aria-label="Filter by approval status">
+      {statuses.map(item => <button key={item.value} type="button" className="pmo-metric pmo-metric-filter"
         aria-pressed={filter === item.value} onClick={() => setFilter(filter === item.value ? 'ALL' : item.value)}>
         <span>{item.label}</span><strong>{(loading || error) && reviews.length === 0 ? '—' : (pageInfo ? (pageInfo.counts[item.value] ?? 0) : scoped.filter(review => review.status === item.value).length)}</strong>
       </button>)}

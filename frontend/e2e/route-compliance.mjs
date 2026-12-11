@@ -110,6 +110,12 @@ async function audit(page,scope,{axe=true,capture=true}={}){
       if(header&&header.getBoundingClientRect().width>1&&getComputedStyle(header).textTransform==='uppercase')findings.push({rule:'data-table-heading-case',message:'Ordinary column headings must not be transformed to uppercase'});
       for(const cell of table.querySelectorAll('.pmo-data-numeric'))if(getComputedStyle(cell).fontVariantNumeric!=='tabular-nums')findings.push({rule:'data-table-numeric',message:'Numeric columns use tabular numerals'});
     }
+    for(const metric of document.querySelectorAll('.pmo-metric')){
+      if(!metric.getBoundingClientRect().width)continue;
+      const value=metric.querySelector(':scope > strong');
+      if(value&&getComputedStyle(value).fontVariantNumeric!=='tabular-nums')findings.push({rule:'metric-numeric',message:'Shared metric values use tabular numerals'});
+      if(metric.matches('button')&&(!metric.hasAttribute('aria-pressed')||metric.getBoundingClientRect().height<44))findings.push({rule:'metric-filter',message:'Interactive metrics retain selection semantics and usable hit targets'});
+    }
     return findings;
   });
   for(const finding of tableFindings)issues(scope,finding);

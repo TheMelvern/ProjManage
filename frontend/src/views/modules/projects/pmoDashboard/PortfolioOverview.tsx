@@ -120,11 +120,11 @@ export function PortfolioOverview({ canCreateProject, link }: { canCreateProject
             </a>
           </li>)}</ol>
         </section>}
-        <section className="portfolio-kpis" aria-label="Portfolio metrics">
-          {healthOptions.map(item => <button key={item.label} className="kpi-card portfolio-filter" type="button"
+        <section className="pmo-metrics pmo-metrics-four" aria-label="Portfolio metrics">
+          {healthOptions.map(item => <button key={item.label} className="pmo-metric pmo-metric-filter" type="button"
             aria-pressed={healthFilter === item.health} onClick={() => setHealthFilter(healthFilter === item.health ? '' : item.health)}>
             <span>{item.label}</span>
-            <strong className={item.tone}>{item.health ? projects.filter(project => project.health === item.health).length : report.summary?.activeProjects ?? '—'}</strong>
+            <strong data-tone={item.tone}>{item.health ? projects.filter(project => project.health === item.health).length : report.summary?.activeProjects ?? '—'}</strong>
             <small>{item.health ? 'Of ' + projects.length + ' active projects' : 'All project health statuses'}</small>
           </button>)}
         </section>

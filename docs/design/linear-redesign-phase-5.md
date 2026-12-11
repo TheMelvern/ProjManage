@@ -21,3 +21,6 @@ Workspace summary, approved-time and team/charter planning tables use shared met
 
 ## Team calendar, sprint and schedule
 Team availability adopts shared summary figures and approved status treatment, keeping absence calculations and calendar constraints. Sprint estimate totals have visible labels in addition to their accessible names and colors; the same approved numeric totals and work status mapping are retained. Narrow/touch rows use the common target height. Schedule task popup uses the shared surface and Escape restores its trigger; chart editing and selected task remain unchanged. Tests retain actual approval and schedule editing flows; add visible estimate labels and keyboard popup dismissal. Exact-head browser and visual verification pending.
+
+## Interactive and read-only summary figures
+Portfolio health filters, approval status filters and leave balances adopt the common metric geometry, typography and semantic colors. Portfolio and approval filters remain native toggle buttons with aria-pressed and existing domain callbacks; selection and hover are separate. Leave figures remain read-only and stack at narrow widths. Retired conflicting module and compatibility rules instead of adding overrides. Browser route audit checks numeric alignment and interactive metric semantics. Exact candidate verification remains required.

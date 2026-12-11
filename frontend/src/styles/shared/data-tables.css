@@ -20,3 +20,16 @@
 .pmo-metric[data-tone=green] .pmo-metric-label .pmo-icon{color:var(--pmo-success-ink)}
 .pmo-metric[data-tone=amber] .pmo-metric-label .pmo-icon{color:var(--pmo-warning-ink)}
 @media(max-width:1050px){.pmo-metrics-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Interactive metric filters keep the same geometry as read-only metrics. */
+.pmo-metrics-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pmo-metric-filter{appearance:none;text-align:start;font:inherit;color:var(--pmo-text);cursor:pointer;min-block-size:44px;justify-items:start}
+.pmo-metric-filter:hover:not(:disabled){background:var(--pmo-hover-fill)}
+.pmo-metric-filter[aria-pressed=true]{background:var(--pmo-selection-fill);border-color:var(--pmo-accent)}
+.pmo-metric-filter[aria-pressed=true]:hover:not(:disabled){background:var(--pmo-selection-strong)}
+.pmo-metric-filter:disabled{cursor:not-allowed;opacity:.6}
+.app-shell .app-content .pmo-metric > strong[data-tone=blue]{color:var(--pmo-accent-ink)}
+.app-shell .app-content .pmo-metric > strong[data-tone=green]{color:var(--pmo-success-ink)}
+.app-shell .app-content .pmo-metric > strong[data-tone=amber]{color:var(--pmo-warning-ink)}
+.app-shell .app-content .pmo-metric > strong[data-tone=red]{color:var(--pmo-danger-ink)}
+@media(max-width:580px){.pmo-metrics-two{grid-template-columns:minmax(0,1fr)}}

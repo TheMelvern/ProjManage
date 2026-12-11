@@ -201,10 +201,10 @@ export function LeaveTracker({ request, revise, isAdmin, link }: Props) {
       <ModuleTabs />
       {error && <InlineNotice tone="danger">{error}</InlineNotice>}
       {success && <InlineNotice tone="success">{success}</InlineNotice>}
-      <div className="summary">
-        <section><span>Annual leave available</span><strong>{balance?.remaining.ANNUAL ?? '—'}</strong>
+      <div className="pmo-metrics pmo-metrics-two" aria-label="Leave balances">
+        <section className="pmo-metric"><span>Annual leave available</span><strong>{balance?.remaining.ANNUAL ?? '—'}</strong>
           <small>{balance?.entitlement?.ANNUAL != null ? (balance.used?.ANNUAL ?? '—') + ' used of ' + balance.entitlement.ANNUAL + ' days' : 'Weekdays remaining this year'}</small></section>
-        <section><span>Medical leave available</span><strong>{balance?.remaining.MEDICAL ?? '—'}</strong><small>Approved entitlement remaining</small></section>
+        <section className="pmo-metric"><span>Medical leave available</span><strong>{balance?.remaining.MEDICAL ?? '—'}</strong><small>Approved entitlement remaining</small></section>
       </div>
       {balanceLoading && <LoadingState label="Updating leave balances…"/>}
       {balanceError && <InlineNotice tone="danger" action={<button type="button" className="pmo-control" onClick={() => refreshBalance(current => current + 1)}>Retry balances</button>}>{balanceError}{balance ? ' Showing the last available balance.' : ''}</InlineNotice>}

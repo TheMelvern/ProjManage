@@ -123,23 +123,6 @@
 .app-shell .app-content .portfolio-page { max-width: 1490px; margin-inline: auto; padding-block-start: clamp(24px, 4vw, 56px); }
 .app-shell .app-content .portfolio-header { margin-block-end: 28px; }
 .app-shell .app-content .portfolio-header p { margin-block-start: 10px; }
-.app-shell .app-content .portfolio-kpis {
-  gap: 0;
-  margin: 0 0 20px;
-  overflow: hidden;
-  border: 1px solid var(--pmo-border);
-  border-radius: var(--pmo-radius-card);
-  background: var(--pmo-panel);
-}
-.app-shell .app-content .portfolio-kpis .kpi-card {
-  min-height: 0;
-  padding: clamp(14px, 2vw, 25px);
-  border: 0;
-  border-radius: 0;
-  background: transparent !important;
-}
-.portfolio-kpis .kpi-card + .kpi-card { border-inline-start: 1px solid var(--pmo-border) !important; }
-
 .app-shell .app-content .portfolio-page .portfolio-panel {
   min-width: 0;
   min-height: 0;
@@ -165,10 +148,6 @@
 }
 .portfolio-onboarding .record-icon { width: 46px; height: 46px; border-radius: 14px; }
 .portfolio-onboarding .work-actions { margin-block-start: 15px; }
-@media (max-width: 1050px) {
-  .portfolio-kpis .kpi-card:nth-child(odd) { border-inline-start: 0 !important; }
-  .portfolio-kpis .kpi-card:nth-child(n+3) { border-block-start: 1px solid var(--pmo-border) !important; }
-}
 @media (max-width: 600px) {
   .app-shell .app-topbar { gap: 6px; padding-inline: 8px; }
   .workspace-search { min-height: 44px; gap: 5px; padding-inline: 7px; }
@@ -238,16 +217,14 @@
 .app-shell .app-content .operational-page table:not(.pmo-data-table) th { letter-spacing: .025em; }
 
 /* Keep summary figures together and reserve separate panels for records. */
-.app-shell .app-content .operational-page .review-metrics,
-.app-shell .app-content .leave-screen > .summary {
+.app-shell .app-content .operational-page .review-metrics {
   gap: 0;
   border: 1px solid var(--pmo-border);
   border-radius: var(--pmo-radius-card);
   background: var(--pmo-panel);
   margin-block: 0 18px;
 }
-.app-shell .app-content .operational-page .review-metrics > *,
-.app-shell .app-content .leave-screen > .summary > section {
+.app-shell .app-content .operational-page .review-metrics > * {
   min-width: 0;
   margin: 0;
   padding: clamp(10px, 1.6vw, 19px);
@@ -256,8 +233,7 @@
   border-radius: 0;
   box-shadow: none;
 }
-.app-shell .app-content .operational-page .review-metrics > * + *,
-.app-shell .app-content .leave-screen > .summary > section + section {
+.app-shell .app-content .operational-page .review-metrics > * + * {
   border-inline-start: 1px solid var(--pmo-border);
 }
 .app-shell .app-content .operational-page .live-report-actions {
@@ -338,10 +314,6 @@
 .demo-records div { padding:12px; border:1px solid var(--pmo-border); border-radius:12px; }
 .demo-records dt { color:var(--pmo-muted); }
 .demo-records dd { margin:4px 0 0; font-weight:650; }
-.app-shell .app-content .portfolio-kpis .portfolio-filter { color:var(--pmo-text); text-align:start; cursor:pointer; }
-.app-shell .app-content .portfolio-kpis .portfolio-filter:hover { background:var(--pmo-hover-fill) !important; }
-.app-shell .app-content .portfolio-kpis .portfolio-filter[aria-pressed=true] {background:var(--pmo-selection-fill) !important;}
-.app-shell .app-content .portfolio-kpis .portfolio-filter:focus-visible { outline-offset:-3px; }
 .approval-detail-stack { display:grid; gap:16px; min-width:0; align-content:start; }
 .app-shell .app-content .approval-row[aria-current=page] { background:var(--pmo-accent-soft); }
 .adjacent-queue { display:none; }
@@ -406,8 +378,7 @@
 /* A single accent ring distinguishes keyboard focus from the selected state. */
 
 .app-shell .app-content .module-tabs-track a:focus-visible,
-.app-shell .sidebar-panel a:focus-visible,
-.app-shell .app-content .portfolio-filter:focus-visible { outline-offset:-2px; }
+.app-shell .sidebar-panel a:focus-visible { outline-offset:-2px; }
 
 .claims-ledger { border:1px solid var(--pmo-border); border-radius:18px; background:var(--pmo-panel); }
 .claims-list { padding:0 16px; margin:0; list-style:none; }
@@ -677,9 +648,6 @@
   }
   .app-shell .app-content main.leave-screen.operational-page > .operational-heading > .pmo-control {
     inline-size: 100%; white-space: normal;
-  }
-  .app-shell .app-content .leave-screen > .summary > section + section {
-    border-inline-start: 0; border-block-start: 1px solid var(--pmo-border);
   }
 }
 
