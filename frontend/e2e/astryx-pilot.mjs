@@ -647,7 +647,9 @@ try{
         await page.emulateMedia({colorScheme:scheme});
         await appearance(page,'system','rose');
         const sample=await inputTheme(page,search(page));
-        assert.equal(sample.text,scheme==='light'?'rgb(29, 29, 31)':'rgb(245, 245, 247)');
+        // Independent palette values from UI Design Ecosystem section 3.1.
+        // inputTheme separately checks the actual field foreground against the token.
+        assert.equal(sample.text,scheme==='light'?'rgb(38, 39, 43)':'rgb(240, 240, 242)');
         await openQuick();await actionTheme(page,settings().getByRole('button',{name:'Submit for check',exact:true}));
         await capture(page,'system-'+scheme,{modal:true});
         await closeQuick();
