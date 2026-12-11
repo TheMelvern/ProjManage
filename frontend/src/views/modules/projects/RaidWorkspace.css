@@ -6,8 +6,6 @@
 .raid-header h1{font-size:30px;font-weight:750;margin:6px 0}
 .raid-header p:not(.eyebrow){color:var(--pmo-muted);font-size:14px}
 .nav-link{background:var(--pmo-panel);border-radius:10px;padding:13px;color:var(--pmo-accent-ink);font-size:13px;font-weight:700}
-.notice{padding:17px;background:var(--pmo-accent-soft);border-radius:12px;color:var(--pmo-accent-ink);margin-bottom:20px}
-.notice.error{background:var(--pmo-danger-soft);color:var(--pmo-danger-ink)}.notice.success{background:var(--pmo-success-soft);color:var(--pmo-success-ink)}
 .selector{display:flex;gap:16px;align-items:center;background:var(--pmo-panel);border-radius:16px;padding:22px;margin-bottom:20px}
 .selector label,.add-form label,.entry label{font-size:12px;color:var(--pmo-muted);font-weight:700}
 select,input{padding:11px;border:1px solid var(--pmo-border);background:var(--pmo-panel);border-radius:9px;color:var(--pmo-text);min-width:0}

@@ -14,8 +14,10 @@ function Message({tone,children,announce=true}:{tone:FeedbackTone;children:React
     <Icon name={toneIcons[tone]} purpose="status"/><span>{children}</span>
   </div>;
 }
-export function InlineNotice({tone='info',children,announce=true}:{tone?:FeedbackTone;children:ReactNode;announce?:boolean}) {
-  return <div className="pmo-inline-notice" data-tone={tone}><Message tone={tone} announce={announce}>{children}</Message></div>;
+export function InlineNotice({tone='info',children,announce=true,action}:{tone?:FeedbackTone;children:ReactNode;announce?:boolean;action?:ReactNode}) {
+  return <div className="pmo-inline-notice" data-tone={tone}><Message tone={tone} announce={announce}>{children}</Message>
+    {action && <div className="pmo-feedback-action">{action}</div>}
+  </div>;
 }
 export function LoadingState({label,skeletonRows=0,announce=true}:{label:string;skeletonRows?:number;announce?:boolean}) {
   return <div className="pmo-loading">

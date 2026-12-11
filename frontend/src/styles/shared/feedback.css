@@ -43,6 +43,9 @@ td > .portal-empty {border:0;}
   display:flex;align-items:flex-start;gap:var(--pmo-space-3);min-inline-size:0;
   padding:var(--pmo-space-3);border-radius:var(--pmo-radius-control);font-size:var(--pmo-type-body);
 }
+.pmo-inline-notice {flex-wrap:wrap;align-items:center;}
+.pmo-inline-notice .pmo-feedback-message {flex:1 1 14rem;}
+.pmo-feedback-action {display:flex;align-items:center;flex-wrap:wrap;gap:var(--pmo-space-2);max-inline-size:100%;}
 .pmo-feedback-message {display:flex;align-items:flex-start;gap:var(--pmo-space-2);flex:1;min-inline-size:0;overflow-wrap:anywhere;}
 .pmo-feedback-message > .pmo-icon {flex:none;margin-block-start:var(--pmo-space-1);}
 .pmo-feedback-message > span:last-child {min-inline-size:0;}

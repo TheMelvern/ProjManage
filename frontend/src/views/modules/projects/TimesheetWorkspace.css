@@ -18,8 +18,6 @@ input,select,textarea{padding:12px;border:1px solid var(--pmo-border);border-rad
 .section-title h2{font-size:20px;font-weight:750}.section-title span{font-size:13px;color:var(--pmo-muted)}
 table{min-width:520px}
 .hours{font-weight:700;color:var(--pmo-accent-ink)}.empty{text-align:center;padding:35px;color:var(--pmo-muted)}
-.notice{padding:15px 19px;border-radius:10px;background:var(--pmo-accent-soft);color:var(--pmo-accent-ink);margin-bottom:20px}
-.notice.error{background:var(--pmo-danger-soft);color:var(--pmo-danger-ink)}.notice.success{background:var(--pmo-success-soft);color:var(--pmo-success-ink)}
 @media(max-width:680px){:scope{padding:16px}.page-heading{flex-direction:column;align-items:start}.panel{padding:18px}.entry-form{grid-template-columns:1fr}.form-bottom{flex-direction:column;align-items:start}}
 @media(max-width:600px){
   .work-panel table{min-width:0;table-layout:fixed}

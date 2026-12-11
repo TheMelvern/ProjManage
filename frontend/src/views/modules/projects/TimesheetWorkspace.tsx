@@ -1,3 +1,4 @@
+import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import { EmptyState } from '../../../components/EmptyState';
 import { ModuleTabs } from '../ModuleTabs';
 import { usePortalProfile } from '../../../App';
@@ -146,10 +147,10 @@ export function TimesheetWorkspace({ requestedProject, create, onProjectChange, 
         </button>}
       </header>
       <ModuleTabs />
-      {!liveMode && <p className="notice" role="status">Sign in to a connected workspace to log time.</p>}
-      {error && <p className="notice error" role="alert">{error}</p>}
-      {message && <p className="notice success" role="status">{message}</p>}
-      {loading && <p role="status">Loading time entries{'\u2026'}</p>}
+      {!liveMode && <InlineNotice>Sign in to a connected workspace to log time.</InlineNotice>}
+      {error && <InlineNotice tone="danger">{error}</InlineNotice>}
+      {message && <InlineNotice tone="success">{message}</InlineNotice>}
+      {loading && <LoadingState label="Loading time entries…"/>}
       {liveMode && !loading && !error && projects.length === 0 && <EmptyState icon="schedule" title="No active project yet" description="Once a project is approved, you can log time and see approved entries here.">
           <a className="pmo-control primary" href={link('/projects')}>View projects and requests</a>
         </EmptyState>}

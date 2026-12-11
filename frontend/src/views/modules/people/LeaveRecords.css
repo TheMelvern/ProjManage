@@ -17,8 +17,7 @@
 .ledger-scroll small{margin-top:3px;color:var(--pmo-muted)}
 .ledger-empty{display:flex;align-items:center;gap:12px;padding:18px 20px;border-top:1px solid var(--pmo-border)}
 .ledger-empty h3{font-size:15px;margin:0}
-.ledger-feedback{padding:0 20px}
-.ledger-alert{color:var(--pmo-danger)}
+.ledger-feedback{display:grid;gap:var(--pmo-space-2);padding:var(--pmo-space-3) var(--pmo-space-4)}
 .ledger-policy{display:flex;align-items:flex-start;gap:12px;padding:16px 4px;margin-block-start:16px}
 .ledger-policy h2{font-size:16px;line-height:22px}
 .ledger-policy .policy-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:650}

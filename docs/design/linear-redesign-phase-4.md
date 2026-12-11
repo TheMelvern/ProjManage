@@ -26,3 +26,6 @@ Run [451](https://github.com/TheMelvern/ProjManage/actions/runs/48815465477) Chr
 
 ## Native permission controls and feedback migration
 User access and role access now use the shared switch geometry, palette, checked/disabled state and focus owner. Removed competing role-switch CSS, checked-disabled opacity override, custom access status and role toast CSS. Existing role feedback timeout, permission relationships, changeset and submission behavior are retained. Actual add-user route tests exercise keyboard draft toggling, independent focus, state fill, track size and full label hit target on desktop and mobile; cancel remains the only action. User directory feedback consumes the shared primitive. CI and screenshot review still required.
+
+## Operational module feedback migration
+Leave Records, Leave request, Claims, Timesheets, RAID and Parameters now use shared inline notices and live loading states. Retired local message/notice palettes; ledger retains only layout spacing. Retry balances stays the original action, rendered outside the live announcement by the new optional action slot. Returned-request guidance remains static. No changes to submission, balance calculation, export, permission or approval behavior. Exact-head verification required.

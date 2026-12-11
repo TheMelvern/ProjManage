@@ -1,3 +1,4 @@
+import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import { EmptyState } from '../../../components/EmptyState';
 import { ModuleTabs } from '../ModuleTabs';
 import { SearchField } from '../../../components/SearchField';
@@ -153,9 +154,9 @@ export function RaidWorkspace({ requestedProject, onProjectChange, link }: { req
         </div>
       </header>
       <ModuleTabs />
-      {!liveMode && <p role="status" className="notice">This workspace requires local API mode. Set VITE_USE_LIVE_API=true and sign in.</p>}
-      {error && <p role="alert" className="notice error">{error}</p>}
-      {message && <p role="status" className="notice success">{message}</p>}
+      {!liveMode && <InlineNotice>This workspace requires local API mode. Set VITE_USE_LIVE_API=true and sign in.</InlineNotice>}
+      {error && <InlineNotice tone="danger">{error}</InlineNotice>}
+      {message && <InlineNotice tone="success">{message}</InlineNotice>}
       {projects.length > 0 && <div className="selector filter-toolbar">
         <label htmlFor="raid-project">Project</label>
         <SmartSelect id="raid-project" modelValue={projectId} ariaLabel="Project" disabled={loading || busy}
@@ -201,7 +202,7 @@ export function RaidWorkspace({ requestedProject, onProjectChange, link }: { req
           <FilterSummary chips={chips} count={visible.length} total={records.length} noun="entries"
             onRemove={key => filter(key as keyof typeof blankFilters, '')} onClear={() => setFilters(blankFilters)} />
         </>}
-        {registerLoading ? <p role="status">Loading register…</p> : <div className="entries">
+        {registerLoading ? <LoadingState label="Loading register…"/> : <div className="entries">
           {visible.map(item => {
             const stamp = item.createdAt || item.decidedAt;
             return <article key={item.id} className="entry operational-row">
@@ -217,7 +218,7 @@ export function RaidWorkspace({ requestedProject, onProjectChange, link }: { req
           })}
           {visible.length === 0 && <p className="empty">{records.length ? 'No entries match these filters.' : 'No ' + tab.key + ' recorded for this project.'}</p>}
         </div>}
-      </section> : loading ? <p role="status">Loading projects…</p>
+      </section> : loading ? <LoadingState label="Loading projects…"/>
         : liveMode && !error && projects.length === 0 && <EmptyState icon="fact_check" title="No active projects yet" description="Once a project is approved, you can track its risks, issues, decisions and actions here.">
           <a className="pmo-control" href={link('/projects')}>View projects and requests</a>
         </EmptyState>}

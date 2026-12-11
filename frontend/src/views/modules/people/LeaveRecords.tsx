@@ -1,3 +1,4 @@
+import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import { EmptyState } from '../../../components/EmptyState';
 import { Icon } from '../../../components/Icon';
 import { useState } from 'react';
@@ -92,9 +93,11 @@ export function LeaveRecords({ records, balances, loaded, loading, recordsError,
             </button>}
           </div>
         </header>
-        {exportError && <p className="ledger-feedback ledger-alert" role="alert">{exportError}</p>}
-        {loading && <p className="ledger-feedback" role="status">{loaded ? 'Refreshing requests\u2026' : 'Loading your requests\u2026'}</p>}
-        {recordsError && <p className="ledger-feedback ledger-alert" role="alert">{recordsError}{loaded ? ' Showing your last available requests.' : ' Use Refresh to try again.'}</p>}
+        {(exportError || loading || recordsError) && <div className="ledger-feedback">
+          {exportError && <InlineNotice tone="danger">{exportError}</InlineNotice>}
+          {loading && <LoadingState label={loaded ? 'Refreshing requests…' : 'Loading your requests…'}/>}
+          {recordsError && <InlineNotice tone="danger">{recordsError}{loaded ? ' Showing your last available requests.' : ' Use Refresh to try again.'}</InlineNotice>}
+        </div>}
         {records.length > 0 && <div className="ledger-filters filter-toolbar" role="group" aria-label="Filter requests">
           <SmartSelect modelValue={type} filterLabel="Leave type" ariaLabel="Leave type filter" options={types} onChange={value => setType(String(value))} />
           <SmartSelect modelValue={status} filterLabel="Status" ariaLabel="Leave status filter" options={statuses} onChange={value => setStatus(String(value))} />

@@ -1,3 +1,4 @@
+import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import { ModuleTabs } from '../ModuleTabs';
 import { usePortalProfile } from '../../../App';
 import { useEffect, useState, type FormEvent } from 'react';
@@ -198,22 +199,22 @@ export function LeaveTracker({ request, revise, isAdmin, link }: Props) {
         <button type="button" className="pmo-control primary" disabled={!canSubmit} onClick={() => setComposeOpen(true)}>Request leave</button>
       </header>
       <ModuleTabs />
-      {error && <p className="message error" role="alert">{error}</p>}
-      {success && <p className="message" role="status">{success}</p>}
+      {error && <InlineNotice tone="danger">{error}</InlineNotice>}
+      {success && <InlineNotice tone="success">{success}</InlineNotice>}
       <div className="summary">
         <section><span>Annual leave available</span><strong>{balance?.remaining.ANNUAL ?? '—'}</strong>
           <small>{balance?.entitlement?.ANNUAL != null ? (balance.used?.ANNUAL ?? '—') + ' used of ' + balance.entitlement.ANNUAL + ' days' : 'Weekdays remaining this year'}</small></section>
         <section><span>Medical leave available</span><strong>{balance?.remaining.MEDICAL ?? '—'}</strong><small>Approved entitlement remaining</small></section>
       </div>
-      {balanceLoading && <p role="status">Updating leave balances…</p>}
-      {balanceError && <p role="alert">{balanceError}{balance ? ' Showing the last available balance.' : ''} <button type="button" className="pmo-control" onClick={() => refreshBalance(current => current + 1)}>Retry balances</button></p>}
+      {balanceLoading && <LoadingState label="Updating leave balances…"/>}
+      {balanceError && <InlineNotice tone="danger" action={<button type="button" className="pmo-control" onClick={() => refreshBalance(current => current + 1)}>Retry balances</button>}>{balanceError}{balance ? ' Showing the last available balance.' : ''}</InlineNotice>}
       <PremiumComposeDialog open={composeOpen && canSubmit} title="New leave request" eyebrow="PEOPLE / LEAVE"
         description="Choose your dates and prepare a clear handover before requesting approval." error={error} onClose={closeRequest}
         footer={<>
           <button type="button" className="pmo-control" disabled={busy} onClick={closeRequest}>Cancel</button>
           <button type="submit" form="leave-request-form" className="pmo-control primary" disabled={busy || !startDate || !endDate || reason.trim().length < 3 || Boolean(previewError)}>{busy ? 'Submitting…' : 'Submit for review'}</button>
         </>}>
-        {original && <p className="notice">Revising a returned request. {original.comment && <strong>Checker: {original.comment}</strong>}</p>}
+        {original && <InlineNotice tone="warning" announce={false}>Revising a returned request. {original.comment && <strong>Checker: {original.comment}</strong>}</InlineNotice>}
         <form id="leave-request-form" onSubmit={submit}>
           <label htmlFor="leave-type">Leave type</label>
           <SmartSelect id="leave-type" ariaLabel="Leave type" modelValue={type} options={types} onChange={value => update('type', String(value))} />
