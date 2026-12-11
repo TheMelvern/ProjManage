@@ -368,7 +368,16 @@ async function checkDirectorySummary(on){
   await search.waitFor();await filter.waitFor();
   const boxes=await Promise.all([search.boundingBox(),filter.boundingBox()]);
   assert.ok(boxes.every(b=>b&&b.width>0),'Both directory controls are visible and keep their accessible names');
-  if(results.width>=1280)assert.ok(Math.abs(boxes[0].y-boxes[1].y)<=4,'Desktop search and health filter share a row');
+  const fields=await tools.locator('.pmo-astryx-control').evaluateAll(elements=>elements.map(el=>{
+    const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,height:r.height,width:r.width};
+  }));
+  assert.equal(fields.length,2,'Both visual field boundaries are present');
+  assert.ok(fields.every(f=>f.width>0&&f.height>=44),'Both visible fields retain their full targets');
+  if(results.width>=1280){
+    assert.ok(Math.abs(fields[0].top-fields[1].top)<=1&&Math.abs(fields[0].bottom-fields[1].bottom)<=1&&fields[0].right<=fields[1].left,'Desktop search and health filter share an aligned, non-overlapping row: '+JSON.stringify(fields));
+  }else if(results.width<=600){
+    assert.ok(fields[0].bottom<=fields[1].top,'Narrow search and filter stack without overlap: '+JSON.stringify(fields));
+  }
 }
 async function popupTheme(on){
   await checkDirectorySummary(on);
