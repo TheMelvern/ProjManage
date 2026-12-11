@@ -3,7 +3,7 @@ import '@astryxdesign/core/astryx.css';
 import '@astryxdesign/theme-neutral/theme.css';
 import { EmptyState } from '../../../components/EmptyState';
 import { ModuleTabs } from '../ModuleTabs';
-import { ModuleWorkspace } from '../ModuleWorkspace';
+import { ModuleFrame } from '../ModuleFrame';
 import { usePortalLink, usePortalProfile } from '../../../App';
 import { Icon } from '../../../components/Icon';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -51,7 +51,7 @@ function describe(failure: unknown) {
 // The data router loads this directory and its styles before committing navigation.
 export function ProjectWorkspaceRoute() {
   const link = usePortalLink();
-  return <ModuleWorkspace module="projects" projectContent={<ProjectWorkspace link={link} />} />;
+  return <ModuleFrame module="projects"><ProjectWorkspace link={link} /></ModuleFrame>;
 }
 
 export function ProjectWorkspace({ link }: { link: (path: string) => string }) {
