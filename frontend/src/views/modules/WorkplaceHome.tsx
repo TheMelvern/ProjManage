@@ -1,3 +1,4 @@
+import { InlineNotice, LoadingState } from '../../components/Feedback';
 import { useEffect, useState } from 'react';
 import api from '../../api/axiosConfig';
 import { useWorkRequests } from './useWorkRequests';
@@ -50,8 +51,8 @@ export function WorkplaceHome({ role, userId, permissions, link }: Props) {
 
       <section className="workplace-attention" aria-labelledby="workplace-attention">
         <header><h2 id="workplace-attention">Needs attention</h2><a href={link('/my-work')}>My work</a></header>
-        {work.loading ? <p role="status">Loading your requests…</p> : work.error
-          ? <p role="alert">Could not load your requests. <button type="button" className="pmo-control quiet" onClick={work.refresh}>Retry</button></p>
+        {work.loading ? <LoadingState label="Loading your requests…" /> : work.error
+          ? <InlineNotice tone="danger" action={<button type="button" className="pmo-control quiet" onClick={work.refresh}>Retry</button>}>Could not load your requests.</InlineNotice>
           : nextItems.length === 0 ? <p>No requests need your attention.</p>
           : <ul>{nextItems.map(item => <li key={item.id}>
             <a href={link(reviewPath(item) + '?scope=' + (item.canDecide ? 'CHECK' : 'MINE'))}>

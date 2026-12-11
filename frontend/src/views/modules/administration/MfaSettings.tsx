@@ -1,3 +1,4 @@
+import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import { useEffect,useState,type FormEvent } from 'react';
 import api from '../../../api/axiosConfig';
 interface Status {available:boolean;enabled:boolean;recoveryCodesRemaining:number;enabledAt?:string}
@@ -54,10 +55,10 @@ export function MfaSettings({busy,perform,onRecoveryPending,onSecurityChanged}:P
       <h3 id="mfa-settings-heading">Authenticator protection</h3>
       <p>Require a time-based authenticator code or a single-use recovery code after your password.</p>
     </div>
-    {loading&&<p role="status">Loading authenticator settings…</p>}
-    {loadError&&<p role="alert" className="profile-message error">{loadError}</p>}
+    {loading&&<LoadingState label="Loading authenticator settings…" />}
+    {loadError&&<InlineNotice tone="danger">{loadError}</InlineNotice>}
     {recovery.length>0?<div className="profile-section">
-      <p className="profile-message success" role="status">Authenticator protection enabled. Previous sessions have been revoked.</p>
+      <InlineNotice tone="success">Authenticator protection enabled. Previous sessions have been revoked.</InlineNotice>
       <p className="profile-hint">Save these one-use recovery codes in a secure place. They are shown only now. Do not share them.</p>
       <label htmlFor="mfa-recovery-codes">Recovery codes</label>
       <textarea id="mfa-recovery-codes" readOnly rows={8} value={recovery.join('\n')} />

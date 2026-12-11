@@ -1,3 +1,4 @@
+import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import { EmptyState } from '../../../components/EmptyState';
 import { usePortalProfile } from '../../../App';
 import { Icon } from '../../../components/Icon';
@@ -194,8 +195,8 @@ export function DetailWorkspace({ area, requestedProject, link }: {
           {backToHub ? 'Back to project workspace' : defaultBack}
         </a>
       </header>
-      {error && <p className="message error" role="alert">{error}</p>}
-      {notice && <p className="message" role="status">{notice}</p>}
+      {error && <InlineNotice tone="danger">{error}</InlineNotice>}
+      {notice && <InlineNotice tone="success">{notice}</InlineNotice>}
       {projects.length > 0 && <section className="card project-select">
         <label htmlFor="detail-project">Project</label>
         <SmartSelect id="detail-project" modelValue={projectId} ariaLabel="Project" disabled={busy}
@@ -203,7 +204,7 @@ export function DetailWorkspace({ area, requestedProject, link }: {
           onChange={value => setProjectId(String(value))} />
         <a className="link" href={link(approvalPath)}>Open approval queue</a>
       </section>}
-      {loading || loadingProjects ? <p role="status">Loading project records…</p> : projectId && project ? <>
+      {loading || loadingProjects ? <LoadingState label="Loading project records…" /> : projectId && project ? <>
         {area === 'projects' && <section className="card">
           <h2>Project details &amp; delivery configuration</h2><p>Approved changes are applied only after a second authorized reviewer confirms them.</p>
           <form onSubmit={saveProject}>

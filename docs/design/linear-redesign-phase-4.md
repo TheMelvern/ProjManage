@@ -29,3 +29,6 @@ User access and role access now use the shared switch geometry, palette, checked
 
 ## Operational module feedback migration
 Leave Records, Leave request, Claims, Timesheets, RAID and Parameters now use shared inline notices and live loading states. Retired local message/notice palettes; ledger retains only layout spacing. Retry balances stays the original action, rendered outside the live announcement by the new optional action slot. Returned-request guidance remains static. No changes to submission, balance calculation, export, permission or approval behavior. Exact-head verification required.
+
+## Project, workplace and security feedback
+Project directory/quick view, project detail, portfolio, report and approved snapshot loading/errors, My Work, Workplace and authenticator settings adopt shared feedback. Retry and snapshot links retain their original handlers and destinations outside the announcement. Independent submission and approval, account security and loading guards remain unchanged. Firefox permission regression in run 48818291611 used programmatic focus immediately after pointer input; candidate 47f4f3c requires actual Tab traversal, :focus-visible, and the 2px ring/offset before accepting keyboard activation. Exact-head CI decides whether further implementation repair is needed.

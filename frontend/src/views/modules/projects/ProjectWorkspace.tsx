@@ -1,3 +1,4 @@
+import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import '@astryxdesign/core/astryx.css';
 import '@astryxdesign/theme-neutral/theme.css';
 import { EmptyState } from '../../../components/EmptyState';
@@ -248,9 +249,9 @@ export function ProjectWorkspace({ link }: { link: (path: string) => string }) {
         {can('projects.create') && <a href={link('/projects/new')} className="create-project-action"><Icon name="add" />Create project</a>}
       </header>
       <ModuleTabs />
-      {!liveMode && <p className="notice" role="status">Connect your local API and set VITE_USE_LIVE_API=true to use the persistent workspace.</p>}
-      {error && !quickViewOpen && <p className="notice error" role="alert">{error}</p>}
-      {success && !quickViewOpen && <p className="notice success" role="status">{success}</p>}
+      {!liveMode && <InlineNotice tone="info">Connect your local API and set VITE_USE_LIVE_API=true to use the persistent workspace.</InlineNotice>}
+      {error && !quickViewOpen && <InlineNotice tone="danger">{error}</InlineNotice>}
+      {success && !quickViewOpen && <InlineNotice tone="success">{success}</InlineNotice>}
       <section className="delivery-snapshot" aria-label="Project delivery summary">
         {[
           {label:'Projects',value:projects.length,icon:'folder',tone:'blue'},
@@ -268,7 +269,7 @@ export function ProjectWorkspace({ link }: { link: (path: string) => string }) {
               onChange={changeQuery} placeholder="Project or client" type="search" />
           </div>
         </div>
-        {loading ? <div className="loading" role="status">Loading projects…</div>
+        {loading ? <LoadingState label="Loading projects…" />
           : projects.length === 0 ? !error && <EmptyState icon="folder_open" title="No active projects yet" description="Projects appear here after approval. Open an approved project to manage its work items and milestones.">
             {can('projects.create') && <a className="pmo-control primary" href={link('/projects/new')}>Create project</a>}
             <a className="pmo-control quiet" href={link('/projects/approvals')}>View approvals</a>
@@ -308,7 +309,7 @@ export function ProjectWorkspace({ link }: { link: (path: string) => string }) {
           onClick={() => setQuickViewOpen(false)} />}>
         <div id="project-quick-details" className="project-quick-content">
           <a className="project-quick-workspace-link" href={link(projectPath(selected.id))}>Open project workspace <Icon name="arrow_forward" /></a>
-          {success && <p className="notice success" role="status">{success}</p>}
+          {success && <InlineNotice tone="success">{success}</InlineNotice>}
           {can('projects.update') && <form className="detail-settings" onSubmit={saveProject} aria-busy={busy}>
             <PmoAstryxSelector id="project-status" label="Status" value={status}
               disabled={disabled} options={displayOptions(projectStatuses)} onChange={setStatus} />
@@ -325,7 +326,7 @@ export function ProjectWorkspace({ link }: { link: (path: string) => string }) {
             <PmoAstryxButton label="Add delivery task" disabled={!can('tasks.create') || busy}
               aria-haspopup="dialog" aria-expanded={composeOpen} onClick={() => setComposeOpen(true)} />
           </div>
-          {tasksLoading ? <p role="status">Loading delivery tasks…</p> : <ul className="tasks">
+          {tasksLoading ? <LoadingState label="Loading delivery tasks…" /> : <ul className="tasks">
             {tasks.map(task => <li key={task.id}>
               <div className="task-details"><strong>{task.title}</strong>
                 <small>{task.dueDate ? 'Due ' + new Date(task.dueDate).toLocaleDateString() : 'No due date'}</small></div>
@@ -353,8 +354,8 @@ export function ProjectWorkspace({ link }: { link: (path: string) => string }) {
       </PmoAstryxDialog>}
       {liveMode && <section className="workspace-card requests" aria-labelledby="my-project-requests">
         <h2 id="my-project-requests">My project requests</h2>
-        {requestsLoading ? <p role="status">Loading your requests…</p>
-          : requestsError ? <p role="alert">Could not load requests. <PmoAstryxButton label="Retry" onClick={() => refreshRequests(value => value + 1)} /></p>
+        {requestsLoading ? <LoadingState label="Loading your requests…" />
+          : requestsError ? <InlineNotice tone="danger" action={<PmoAstryxButton label="Retry" onClick={() => refreshRequests(value => value + 1)} />}>Could not load requests.</InlineNotice>
           : requests.length === 0 ? <p>You have no project creation requests.</p>
           : <ul>{requests.map(item => {
             const updated = item.updatedAt || item.createdAt;

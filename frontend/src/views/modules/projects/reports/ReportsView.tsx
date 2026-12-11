@@ -1,3 +1,4 @@
+import { InlineNotice, LoadingState } from '../../../../components/Feedback';
 import { EmptyState } from '../../../../components/EmptyState';
 import { ModuleTabs } from '../../ModuleTabs';
 import { usePortalProfile } from '../../../../App';
@@ -128,15 +129,14 @@ export function ReportsView({ link }: { link: (path: string) => string }) {
         <p className="report-description">Portfolio health calculated from saved projects and task completion.</p>
       </div></header>
       <ModuleTabs />
-      {!liveMode ? <p className="report-notice" role="status">Live reporting is not enabled. Set VITE_USE_LIVE_API=true and sign in with your local API account.</p>
-        : loading ? <p className="report-notice" role="status">Loading portfolio report…</p>
-        : error && <div className="report-notice report-error" role="alert">
+      {!liveMode ? <InlineNotice tone="info">Live reporting is not enabled. Set VITE_USE_LIVE_API=true and sign in with your local API account.</InlineNotice>
+        : loading ? <LoadingState label="Loading portfolio report…" />
+        : error && <InlineNotice tone="danger" action={<button type="button" className="pmo-control" onClick={() => refreshReport(current => current + 1)}>Try again</button>}>
           {error}{report && ' Showing the last available portfolio.'}
-          <button type="button" onClick={() => refreshReport(current => current + 1)}>Try again</button>
-        </div>}
-      {notice && <p className="report-notice" role={notice.error ? 'alert' : 'status'}>
-        {notice.text}{notice.id && <> <a href={link('/reports/approvals/' + encodeURIComponent(notice.id))}>Open submitted snapshot</a></>}
-      </p>}
+        </InlineNotice>}
+      {notice && <InlineNotice tone={notice.error ? 'danger' : 'success'} action={notice.id ? <a href={link('/reports/approvals/' + encodeURIComponent(notice.id))}>Open submitted snapshot</a> : undefined}>
+        {notice.text}
+      </InlineNotice>}
       <PremiumComposeDialog open={confirmPublication} title="Submit executive snapshot"
         description="The portal captures a new version when you submit. An independent checker reviews that version before it can be downloaded."
         onClose={() => setConfirmPublication(false)}>
@@ -174,8 +174,8 @@ export function ReportsView({ link }: { link: (path: string) => string }) {
         <div className="pmo-action-group"><h2 id="approved-heading">Approved snapshots</h2>
           <button type="button" className="pmo-control quiet" disabled={publicationsLoading} onClick={() => refreshPublications(current => current + 1)}>Refresh snapshots</button>
         </div>
-        {publicationsLoading && <p role="status">Loading approved snapshots…</p>}
-        {publicationsError && <p role="alert">{publicationsError}{published?.length ? ' Showing the last available snapshots.' : ''} Use Refresh snapshots to retry.</p>}
+        {publicationsLoading && <LoadingState label="Loading approved snapshots…" />}
+        {publicationsError && <InlineNotice tone="danger">{publicationsError}{published?.length ? ' Showing the last available snapshots.' : ''} Use Refresh snapshots to retry.</InlineNotice>}
         {!publicationsLoading && published?.length === 0 && <p>No approved snapshots yet. A checker must approve a submitted snapshot before export.</p>}
         {selected && <>
           <SmartSelect id="approved-report" modelValue={selected.id} ariaLabel="Approved executive snapshots"

@@ -1,3 +1,4 @@
+import { InlineNotice, LoadingState } from '../../../../components/Feedback';
 import { EmptyState } from '../../../../components/EmptyState';
 import { Icon } from '../../../../components/Icon';
 import { useEffect, useState } from 'react';
@@ -103,9 +104,9 @@ export function PortfolioOverview({ canCreateProject, link }: { canCreateProject
           </button>
         </div>
       </header>
-      {!liveMode ? <p className="portfolio-message" role="status">Connect your local API and enable VITE_USE_LIVE_API=true to see real portfolio data.</p>
-        : loading ? <p className="portfolio-message" role="status">{report ? 'Refreshing portfolio…' : 'Loading portfolio metrics…'}</p>
-        : error && <p className="portfolio-message error" role="alert">{error} {report && 'Showing the last available portfolio.'}</p>}
+      {!liveMode ? <InlineNotice tone="info">Connect your local API and enable VITE_USE_LIVE_API=true to see real portfolio data.</InlineNotice>
+        : loading ? <LoadingState label={report ? 'Refreshing portfolio…' : 'Loading portfolio metrics…'} />
+        : error && <InlineNotice tone="danger">{error} {report && 'Showing the last available portfolio.'}</InlineNotice>}
       {report && (projects.length === 0 ? <EmptyState icon="folder_open" title="No active projects yet" description="Approved projects appear here with delivery health and progress.">
           {canCreateProject && <a className="pmo-control primary" href={link('/projects/new')}>Create project</a>}
             <a className={canCreateProject ? 'pmo-control quiet' : 'pmo-control primary'} href={link('/projects')}>View projects and requests</a>
