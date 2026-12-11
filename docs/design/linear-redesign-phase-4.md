@@ -11,3 +11,11 @@ Baseline 7a61aa375327ad8f683d82ae4e9d37aff5cc3445. [Run 48334129916](https://git
 
 ## Remaining
 Exact-commit build/browser/visual checks, actual screenshot review, complete icon-family comparison and shell acceptance remain pending. Phase 4B still covers comprehensive control inventory, loading, toast, popover, tooltip, status badges, native form variants and module-specific legacy overrides. Phases 5–11 remain pending. No backend/database/dependency changes or production deployment.
+
+## Phase 4B shared-component implementation (candidate; acceptance pending)
+- Geometry-only revision 106c27a passed all 1,044 appearance rows per engine (3,132 total, zero findings) in run 48813725106. The remaining Astryx pilot system-theme assertion expected the previous palette; 95e38b3 corrects the independent values, retaining field-to-token checks. Full exact-candidate acceptance is separate.
+- 588863b centralizes legacy record-state badges, semantic feedback, loading/skeleton, unread marker and caller-controlled toast. Notification Center consumes the real loading/error components; badges retain health, approval and RAID severity meaning.
+- 3df9d41 centralizes shell notification, search, quick-create and account popup surfaces and adds real desktop/narrow notification assertions. Existing opening, focus, permissions and dismissal remain caller-owned.
+- 1572951 gives FilterSummary a single reusable stylesheet, native reference labels shared hit targets, planning cards shared state presentation and approval queues shared feedback. Removal/clear, decision rules and radio values remain unchanged.
+- The tooltip increment adds a viewport-bounded native top-layer description with focus, hover, hover transfer and Escape, plus actual shell-guide use and reference checks. No blanket replacement of existing native titles or upstream Astryx internal tooltips.
+- New automated assertions and screenshots cover rendered semantic pairs, toast dismissal, filter removal/focus, planning selection, reduced-motion loading and actual notification/tooltip states. Exact-source CI and actual screenshot review are required. Legacy native permission variants, module-specific feedback/selection/tooltip consumers, alternate icon comparison and all Phases 5–11 still require systematic review. No backend, dependency or database changes.

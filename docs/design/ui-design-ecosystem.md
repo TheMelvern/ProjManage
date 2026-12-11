@@ -25,7 +25,10 @@
 | Theme | frontend/src/styles/shared/themes.css | Light/dark surfaces, text, accent, borders and semantic colour pairs |
 | Typography | frontend/src/styles/shared/typography.css | Role-based text hierarchy |
 | Actions | frontend/src/components/ActionButton.tsx and ActionButton.css | Action variants, sizes and states |
-| Fields and interaction | frontend/src/styles/shared/field-controls.css | Common field, focus, validation and state treatment, including date triggers |
+| Fields and interaction | frontend/src/styles/shared/field-controls.css | Common field, focus, validation, native option and selection-card treatment, including date triggers |
+| Filters | frontend/src/components/FilterSummary.tsx and frontend/src/styles/shared/filter-controls.css | Removable filters, clear action, result count and responsive targets |
+| Feedback | frontend/src/components/Feedback.tsx and frontend/src/styles/shared/feedback.css | Status badges, loading/skeleton, inline feedback, unread marker and caller-controlled toast |
+| Floating surfaces | frontend/src/styles/shared/overlays.css and frontend/src/components/Tooltip.tsx | Shared popup appearance and non-interactive native top-layer tooltip; callers retain domain placement and dismissal |
 | Calendars | frontend/src/styles/shared/calendar.css; SmartDatePicker.tsx, astryx/PmoCalendarPopover.tsx and CalendarMonthView.tsx in frontend/src/components/ | Reusable date-popup and read-only month visuals, scoped public Astryx tokens, shared calendar behavior and date-only boundaries |
 | Components | frontend/src/components/ | Select, date picker, search, icons, dialogs, errors and other shared primitives |
 | Shell and composition | frontend/src/styles/shared/workplace-layout.css and product-design.css | Navigation, page composition, tables, panels and responsive layout |

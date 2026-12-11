@@ -1,6 +1,7 @@
 import { notificationLink } from './utils/notificationLink';
 import { Icon } from './components/Icon';
 import { InlineNotice, LoadingState } from './components/Feedback';
+import { Tooltip } from './components/Tooltip';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { Navigate, Outlet, useHref, useLocation, useNavigate, useOutletContext, useParams } from 'react-router';
 import api from './api/axiosConfig';
@@ -293,7 +294,7 @@ function WorkspaceShell() {
           <span aria-current="page">{pageLabel}</span>
         </nav>
         <div className="topbar-right">
-          <a className="topbar-icon" href={link('/demo')} aria-label="Workspace guide" title="Workspace guide" aria-current={active('/demo') ? 'page' : undefined}><Icon name="help_outline" purpose="utility" selected={active('/demo')} /></a>
+          <Tooltip text="Open the workspace guide.">{props=><a {...props} className="topbar-icon" href={link('/demo')} aria-label="Workspace guide" aria-current={active('/demo') ? 'page' : undefined}><Icon name="help_outline" purpose="utility" selected={active('/demo')} /></a>}</Tooltip>
 
           <div className="notification-anchor" ref={notificationAnchor}
             onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setNotificationsOpen(false); }}>

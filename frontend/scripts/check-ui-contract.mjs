@@ -110,6 +110,19 @@ if(existsSync(new URL('../../'+compatibility,import.meta.url))){
 assert.deepEqual(calendarViolations,[],'Application dates must retain their canonical implementation and styling owners.');
 console.log('Calendar source contract passed: lazy released Calendar/constraints, shared read-only month, canonical styles and no native date fields.');
 
+// Extended shared-component ownership: prevent reintroducing the retired declarations.
+const feedbackOwner='frontend/src/styles/shared/feedback.css';
+const overlayOwner='frontend/src/styles/shared/overlays.css';
+const filterOwner='frontend/src/styles/shared/filter-controls.css';
+assert.match(read('frontend/src/main.tsx'),/styles\/shared\/feedback\.css/,'Legacy status aliases load their shared owner eagerly');
+assert.match(read('frontend/src/components/Feedback.tsx'),/styles\/shared\/feedback\.css/);
+assert.match(read('frontend/src/components/FilterSummary.tsx'),/styles\/shared\/filter-controls\.css/);
+assert.match(read('frontend/src/components/Tooltip.tsx'),/popover="manual"/,'Shared tooltip retains its native top-layer boundary');
+for(const owner of [feedbackOwner,overlayOwner,filterOwner])assert.ok(existsSync(new URL('../../'+owner,import.meta.url)),'Missing shared owner '+owner);
+for(const path of ['frontend/src/styles/shared/app.css','frontend/src/styles/shared/adaptive-premium.css','frontend/src/styles/shared/product-design.css'])
+  assert.doesNotMatch(read(path),/^\s*(?:\.app-shell |\.app-topbar )?\.notification-(?:popover|view-all)[^\n]*\{/m,'Notification preview visual ownership belongs to overlays.css');
+assert.doesNotMatch(read('frontend/src/styles/shared/product-design.css'),/^\.record-state(?:\s*\{|:|\[)/m,'Record-state visuals belong to feedback.css');
+assert.doesNotMatch(read('frontend/src/styles/shared/workplace-layout.css'),/^\.filter-summary\s*\{/m,'FilterSummary owns its shared stylesheet');
 let failed=false;
 for(const path of files){
   let prior='';try{prior=git('show',base+':'+path);}catch{}

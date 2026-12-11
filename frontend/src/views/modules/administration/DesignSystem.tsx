@@ -8,6 +8,7 @@ import {FieldError,fieldErrorProps} from '../../../components/FieldError';
 import {EmptyState} from '../../../components/EmptyState';
 import {InlineNotice,LoadingState,StatusBadge,ToastNotice} from '../../../components/Feedback';
 import {FilterSummary} from '../../../components/FilterSummary';
+import {Tooltip} from '../../../components/Tooltip';
 import {Icon,ICON_NAMES} from '../../../components/Icon';
 import {PlanningApproachPicker} from '../projects/PlanningApproachPicker';
 import type {PlanningApproach} from '../projects/deliveryMethod';
@@ -102,7 +103,7 @@ export function DesignSystem(){
       <div className="design-feedback"><StatusBadge>Draft</StatusBadge>{semantic.map(([label,key])=><StatusBadge key={key} tone={key}>{label}</StatusBadge>)}</div>
       {semantic.map(([label,key])=><InlineNotice key={key} tone={key} announce={false}>{label} feedback example.</InlineNotice>)}
       <LoadingState label="Loading example records…" skeletonRows={3}/>
-      <div className="design-row"><ActionButton id={toastTriggerId} onClick={()=>setPreviewToast(true)}>Preview toast</ActionButton></div>
+      <div className="design-row"><ActionButton id={toastTriggerId} onClick={()=>setPreviewToast(true)}>Preview toast</ActionButton><Tooltip text="This preview changes no project data.">{props=><ActionButton {...props}>Preview tooltip</ActionButton>}</Tooltip></div>
       {previewToast&&<ToastNotice tone="success" onDismiss={()=>{setPreviewToast(false);document.getElementById(toastTriggerId)?.focus();}}>Preview saved. No project data was changed.</ToastNotice>}
       <ActionButton onClick={()=>setPreviewFilter(true)}>Restore example filter</ActionButton>
       <FilterSummary chips={previewFilter?[{key:'example',label:'Status',value:'In progress'}]:[]} count={previewFilter?1:3} total={3} noun="example records" onRemove={()=>setPreviewFilter(false)} onClear={()=>setPreviewFilter(false)}/>

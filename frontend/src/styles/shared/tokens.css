@@ -46,6 +46,7 @@
   --pmo-field-ring-width:1px; --pmo-keyboard-ring-width:2px; --pmo-keyboard-ring-offset:2px;
   --pmo-control-motion:140ms ease;
   --pmo-overlay-shadow:0 24px 70px rgb(15 23 42 / 18%);
+  --pmo-tooltip-max-width:240px;
 }
 :root {
   --product-sidebar: var(--pmo-shell-sidebar);

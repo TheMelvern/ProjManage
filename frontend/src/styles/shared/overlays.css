@@ -26,3 +26,11 @@
   text-decoration:none;text-align:center;font-size:var(--pmo-type-button);font-weight:var(--pmo-weight-semibold);
 }
 .notification-view-all:hover {background:var(--pmo-hover-fill);}
+
+/* Tooltip is a native top-layer description, not an interactive menu. */
+.pmo-tooltip-anchor {display:inline-flex;max-inline-size:100%;}
+.pmo-tooltip {
+  position:fixed;inset:auto;margin:0;padding:var(--pmo-space-2) var(--pmo-space-3);
+  max-inline-size:var(--pmo-tooltip-max-width);overflow:auto;overflow-wrap:anywhere;
+  font-size:var(--pmo-type-caption);line-height:var(--pmo-line-body);
+}

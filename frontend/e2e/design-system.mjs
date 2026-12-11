@@ -722,6 +722,18 @@ try{
   await toast.getByRole('button',{name:'Dismiss message'}).click();
   await toast.waitFor({state:'hidden'});
   assert.ok(await toastTrigger.evaluate(el=>el===document.activeElement),'Toast dismissal restores the preview trigger');
+  const tooltipTrigger=feedback.getByRole('button',{name:'Preview tooltip'});
+  const tooltip=feedback.getByRole('tooltip');
+  await page.mouse.move(0,0);await tooltipTrigger.focus();await tooltip.waitFor();
+  assert.equal(await tooltipTrigger.getAttribute('aria-describedby'),await tooltip.getAttribute('id'));
+  assert.ok(await tooltip.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;}),'Tooltip remains inside viewport');
+  await page.screenshot({path:'test-results/'+prefix+'design-system-tooltip.png',animations:'disabled'});
+  await page.keyboard.press('Escape');await tooltip.waitFor({state:'hidden'});
+  assert.ok(await tooltipTrigger.evaluate(el=>el===document.activeElement),'Tooltip Escape retains trigger focus');
+  await input.focus();await page.mouse.move(0,0);
+  await tooltipTrigger.hover();await tooltip.waitFor();
+  await tooltip.hover();assert.ok(await tooltip.isVisible(),'Tooltip remains hoverable');
+  await page.mouse.move(0,0);await tooltip.waitFor({state:'hidden'});
   await feedback.screenshot({path:'test-results/'+prefix+'design-system-feedback.png',animations:'disabled'});
   await invalid.fill('Valid project');
   assert.notEqual(await invalid.getAttribute('aria-invalid'),'true','Correcting the required field clears its invalid state');

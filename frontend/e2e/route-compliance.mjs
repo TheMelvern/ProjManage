@@ -289,6 +289,11 @@ for(const name of selected){
       await page.waitForURL('**/#/projects');
       assert.ok(await page.locator('.sidebar-collapsed').count(),'Rail expanded on normal navigation');
       await sidebar.getByRole('button',{name:'Expand sidebar'}).click();
+      const guide=page.locator('.app-topbar').getByRole('link',{name:'Workspace guide'});
+      await guide.focus();const guideTip=page.getByRole('tooltip',{name:'Open the workspace guide.'});await guideTip.waitFor();
+      assert.equal(await guide.getAttribute('aria-describedby'),await guideTip.getAttribute('id'));
+      await shot(page,name+' shell guide tooltip');await page.keyboard.press('Escape');await guideTip.waitFor({state:'hidden'});
+      assert.ok(await guide.evaluate(el=>el===document.activeElement),'Guide tooltip Escape retains focus');
       const trigger=page.getByRole('button',{name:'Recent notifications'});
       await trigger.click();
       const dialog=page.getByRole('dialog',{name:'Recent notifications'});
