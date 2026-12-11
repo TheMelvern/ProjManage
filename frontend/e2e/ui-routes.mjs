@@ -87,8 +87,17 @@ async function inspect(route,theme,accent,width,capture){
             if(ratio<4.5)lowContrast.push({name,ratio:Math.round(ratio*100)/100,foreground:s.color,background:backdrop(el),selector:el.className.toString().slice(0,90)});
           }
           if(el.matches('.portal-action')&&!el.hasAttribute('data-icon-only')){
-            const expected=el.dataset.size==='compact'?32:el.dataset.size==='medium'?36:44;
-            if(rect.height+0.5<expected||s.borderTopLeftRadius!=='8px')geometry.push({name,height:Math.round(rect.height),radius:s.borderTopLeftRadius,expected});
+            // Independent acceptance values from the design contract, sections 5 and 7.1.
+            // Do not derive the expected geometry from the CSS under test.
+            const narrowOrTouch=matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+            const denseDesktop=matchMedia('(min-width: 901px) and (pointer: fine)').matches
+              && Boolean(el.closest('.app-shell:not(.navigation-drawer) .app-content'));
+            const size=el.dataset.size||el.dataset.pmoSize||'standard';
+            const astryx=el.classList.contains('pmo-astryx-button');
+            const expected=narrowOrTouch?44:size==='compact'?32:size==='medium'?36:denseDesktop&&!astryx?36:44;
+            if(rect.height+0.5<expected||s.borderTopLeftRadius!=='6px')geometry.push({
+              name,height:Math.round(rect.height),radius:s.borderTopLeftRadius,expected,expectedRadius:'6px',size,astryx,narrowOrTouch,denseDesktop
+            });
           }
         }
         const iconFindings=[],icons=[...document.querySelectorAll('.pmo-icon')].filter(visible);
@@ -226,5 +235,19 @@ finally{
   await browser.close();
 }
 console.log(engine+' UI route audit: '+evidence.length+' matrix checks; '+failures.length+' findings');
-if(failures.length)console.error(JSON.stringify(failures.slice(0,30),null,2));
+if(failures.length){
+  // Keep the full JSON artifact and original failure gate. Summarize every
+  // finding in the job log even when the detailed sample is truncated.
+  const kinds={};
+  const actionGeometry={};
+  for(const failure of failures){
+    kinds[failure.kind]=(kinds[failure.kind]||0)+1;
+    if(failure.kind==='action geometry')for(const item of failure.items){
+      const key=JSON.stringify({height:item.height,radius:item.radius,expected:item.expected,expectedRadius:item.expectedRadius,size:item.size,astryx:item.astryx,narrowOrTouch:item.narrowOrTouch,denseDesktop:item.denseDesktop});
+      actionGeometry[key]=(actionGeometry[key]||0)+1;
+    }
+  }
+  console.error('All matrix finding counts: '+JSON.stringify({kinds,actionGeometry}));
+  console.error(JSON.stringify(failures.slice(0,30),null,2));
+}
 assert.equal(failures.length,0,'Route matrix found UI defects; inspect ui-route-audit.json');
