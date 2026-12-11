@@ -492,6 +492,17 @@ jobs:
         if: always() && !cancelled()
         working-directory: frontend
         run: node scripts/compare-captures.mjs test-results/astryx-pilot/baseline test-results/astryx-pilot/pilot test-results/astryx-pilot/visual-comparison.json
+      - name: Prepare representative before-and-after review sheets
+        if: always() && !cancelled() && steps.visual-base.outputs.run-id != ''
+        working-directory: frontend
+        run: node scripts/prepare-visual-review.mjs ../visual-baseline test-results test-results/visual-comparison.json test-results/visual-review "$PMO_ASTRYX_BASE_SHA" "$PMO_ASTRYX_CANDIDATE_SHA"
+      - name: Upload representative review sheets
+        if: always() && !cancelled() && steps.visual-base.outputs.run-id != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: pmo-visual-review
+          path: frontend/test-results/visual-review/
+          if-no-files-found: error
       - name: Upload unified visual verification captures
         if: always() && !cancelled()
         uses: actions/upload-artifact@v4
