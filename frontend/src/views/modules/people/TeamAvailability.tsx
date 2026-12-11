@@ -1,3 +1,4 @@
+import { InlineNotice, LoadingState, StatusBadge } from '../../../components/Feedback';
 import { EmptyState } from '../../../components/EmptyState';
 import { ModuleTabs } from '../ModuleTabs';
 import { ActionButton } from '../../../components/ActionButton';
@@ -79,11 +80,11 @@ export function TeamAvailability() {
         <p>Approved absences across the organization, available to authorized project and people managers.</p></div>
       </header>
       <ModuleTabs />
-      {error && <p className="error" role="alert">{error}</p>}
-      <section className="metrics calendar-summary" aria-label="Coverage summary">
-        <article><small>Approved leave records</small><strong>{records?.length ?? '\u2014'}</strong></article>
-        <article><small>People away this month</small><strong>{records ? new Set(monthly.map(item => item.employeeId)).size : '\u2014'}</strong></article>
-        <article><small>Team coverage conflicts</small><strong>{records ? countConflicts(monthly,monthDates) : '\u2014'}</strong></article>
+      {error && <InlineNotice tone="danger">{error}</InlineNotice>}
+      <section className="pmo-metrics calendar-summary" aria-label="Coverage summary">
+        <article className="pmo-metric"><small>Approved leave records</small><strong>{records?.length ?? '\u2014'}</strong></article>
+        <article className="pmo-metric"><small>People away this month</small><strong>{records ? new Set(monthly.map(item => item.employeeId)).size : '\u2014'}</strong></article>
+        <article className="pmo-metric"><small>Team coverage conflicts</small><strong>{records ? countConflicts(monthly,monthDates) : '\u2014'}</strong></article>
       </section>
       <section className="card">
         <CalendarMonthView calendar={calendar} ariaLabel="Monthly team leave calendar" scrollClassName="calendar-scroll month-grid" showGrid={Boolean(records)}
@@ -98,7 +99,7 @@ export function TeamAvailability() {
               {events.length > 3 && <small className="pmo-calendar-event-more">+{events.length - 3} more</small>}
             </>;
           }}>
-          {loading && <p role="status">{records ? 'Refreshing approved absences…' : 'Loading approved absences…'}</p>}
+          {loading && <LoadingState label={records ? 'Refreshing approved absences…' : 'Loading approved absences…'}/>}
         </CalendarMonthView>
       </section>
       <section className="card calendar-agenda">
@@ -109,7 +110,7 @@ export function TeamAvailability() {
         {monthly.length > 0 && <div className="absence-list">{monthly.map(item => <article key={item.id}>
           <span className="avatar">{initials(item.employeeName)}</span>
           <div><strong>{item.employeeName}</strong><small>{item.type}{session(item)} {'\u00b7'} {item.startDate} to {item.endDate}</small></div>
-          <span className="approved">Approved</span>
+          <StatusBadge tone="success" icon="task_alt">Approved</StatusBadge>
         </article>)}</div>}
       </section>
     </main>

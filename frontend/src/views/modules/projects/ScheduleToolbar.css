@@ -86,17 +86,13 @@
   max-height: 210px;
   overflow: auto;
   padding: 4px;
-  border: 1px solid var(--pmo-border);
-  border-radius: 8px;
-  background: var(--pmo-panel);
-  box-shadow: var(--pmo-shadow);
 }
 
 .schedule-task-options button {
   width: 100%;
   padding: 7px 8px;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--pmo-radius-control);
   background: transparent;
   color: var(--pmo-text);
   font: inherit;
@@ -105,6 +101,7 @@
   cursor: pointer;
 }
 
+.schedule-task-options button:hover {background:var(--pmo-hover-fill)}
 .chart-panel:fullscreen :is(.schedule-controls-views, .schedule-controls-actions, .schedule-task-picker) {
   display: none;
 }
@@ -135,6 +132,6 @@
   }
 }
 
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width:900px) {
   .schedule-utilities > button, .schedule-utilities > select, .schedule-task-picker > summary, .schedule-task-options button { min-height: var(--pmo-control-size); min-width: var(--pmo-control-size); }
 }

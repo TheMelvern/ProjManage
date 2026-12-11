@@ -252,9 +252,9 @@ export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,ed
       <button type="button" onClick={()=>{const chart=instance.current;if(chart){const now=new Date();if(now<chart.config.start_date! || now>chart.config.end_date!)setMessage('Today is outside the project schedule.');else {chart.showDate(now);setMessage('');}}}}>Today</button>
       <button type="button" aria-expanded={filterOpen} onClick={()=>{setFilterOpen(!filterOpen);if(filterOpen)setQuery('');}}><Icon name="tune"/>Filter</button>
       {!agile && <select aria-label="Timeline scale" value={scale} onChange={e=>setScale(e.target.value)}>{['Auto','Days','Weeks','Months'].map(unit=><option key={unit}>{unit}</option>)}</select>}
-      {edit && tasks.length>0 && <details className="schedule-task-picker">
+      {edit && tasks.length>0 && <details className="schedule-task-picker" onKeyDown={event=>{if(event.key==='Escape'&&event.currentTarget.open){event.preventDefault();event.stopPropagation();event.currentTarget.open=false;event.currentTarget.querySelector('summary')?.focus();}}}>
         <summary aria-label="Edit task"><Icon name="edit"/><span className="schedule-tool-label">Edit task</span></summary>
-        <div className="schedule-task-options">{tasks.map((task,i)=>
+        <div className="schedule-task-options pmo-popover">{tasks.map((task,i)=>
           <button type="button" key={i} onClick={event=>{
             event.currentTarget.closest('details')?.removeAttribute('open');
             edit(i);

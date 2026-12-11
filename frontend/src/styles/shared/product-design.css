@@ -386,8 +386,6 @@
 .settings-proposals li{padding:8px 20px}
 .settings-group li small{display:block;overflow-wrap:anywhere}
 .role-matrix summary{font-size:16px;font-weight:650;cursor:pointer}
-.app-shell .app-content .availability .calendar-summary article{padding:8px 12px;gap:2px}
-.app-shell .app-content .availability .calendar-summary strong{font-size:19px}
 @media(max-width:600px){
   .settings-group li{align-items:flex-start;flex-wrap:wrap}
 }

@@ -783,7 +783,8 @@ try {
   await addStory.getByRole('button',{name:'Submit story for approval'}).click();
   await pilot.getByRole('link',{name:/Confirm pilot enrollment.*Pending approval/}).waitFor();
   await pilot.getByText(/Planned · 0 stories/).waitFor();
-  assert.deepEqual(await pilot.locator('.sprint-estimates span').allTextContents(),['0','0','0']);
+  assert.deepEqual(await pilot.locator('.sprint-estimate-value').allTextContents(),['0','0','0']);
+  for(const label of ['To do','Active / blocked','Done'])await pilot.locator('.sprint-estimates').getByText(label,{exact:true}).waitFor();
   await approve('TASK_CREATE','Confirm pilot enrollment');
   await agilePage.reload();
   await pilot.getByRole('button',{name:'Confirm pilot enrollment'}).waitFor();
@@ -938,8 +939,13 @@ try {
   await page.screenshot({path:'test-results/project-schedule-mobile.png',animations:'disabled'});
   await page.setViewportSize({width:1440,height:900});
   await gantt.getByText('Date range',{exact:true}).waitFor();
-  await scheduleTools.locator('summary[aria-label="Edit task"]').click();
-  await scheduleTools.getByRole('button',{name:'Discovery',exact:true}).click();
+  const taskPicker= scheduleTools.locator('summary[aria-label="Edit task"]');
+  await taskPicker.click();
+  const discovery=scheduleTools.getByRole('button',{name:'Discovery',exact:true});
+  await discovery.focus();await page.keyboard.press('Escape');await discovery.waitFor({state:'hidden'});
+  assert.ok(await taskPicker.evaluate(el=>el===document.activeElement),'Schedule picker Escape restores the trigger');
+  await taskPicker.click();
+  await discovery.click();
   assert.equal(await taskTitle.evaluate(el=>el===document.activeElement),true,'Edit task should open and focus the selected editor');
   const invalidCount=await page.locator('#project-charter-form :invalid').count();
   const invalidDateCount=await taskEditor.locator('.date-trigger[aria-invalid="true"]').count();

@@ -18,3 +18,6 @@ Actual review of run [461](https://github.com/TheMelvern/ProjManage/actions/runs
 
 ## Project workspace and charter data patterns
 Workspace summary, approved-time and team/charter planning tables use shared metrics and data presentation. Charter/team/workflow validation, loading and retry reuse shared feedback/native label targets. Project tabs use canonical geometry and independent selection, replacing the competing compatibility rules. Existing charter draft, approval, timeline, task and work estimate behavior is unchanged. Exact-head browser and visual review required.
+
+## Team calendar, sprint and schedule
+Team availability adopts shared summary figures and approved status treatment, keeping absence calculations and calendar constraints. Sprint estimate totals have visible labels in addition to their accessible names and colors; the same approved numeric totals and work status mapping are retained. Narrow/touch rows use the common target height. Schedule task popup uses the shared surface and Escape restores its trigger; chart editing and selected task remain unchanged. Tests retain actual approval and schedule editing flows; add visible estimate labels and keyboard popup dismissal. Exact-head browser and visual verification pending.

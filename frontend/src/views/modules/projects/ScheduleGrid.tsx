@@ -1,3 +1,4 @@
+import { LoadingState } from '../../../components/Feedback';
 import { lazy, Suspense, type ReactNode } from 'react';
 import type { TeamAllocation, TimelineItem } from './ProjectPlan';
 import { ScheduleToolbar } from './ScheduleToolbar';
@@ -21,7 +22,7 @@ const Chart = lazy(() => import('./DhtmlxSchedule'));
 export function ScheduleGrid(props: ScheduleProps) {
   const toolbar = <ScheduleToolbar views={props.views} actions={props.actions} />;
   return <div className="schedule-workspace">
-    <Suspense fallback={<>{toolbar}<p role="status">Loading schedule…</p></>}>
+    <Suspense fallback={<>{toolbar}<LoadingState label="Loading schedule…"/></>}>
       {props.view === 'List' ? <List {...props} /> : <Chart key={props.view} {...props} />}
     </Suspense>
   </div>;
