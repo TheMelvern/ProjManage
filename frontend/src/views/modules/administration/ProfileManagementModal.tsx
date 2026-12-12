@@ -316,7 +316,7 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
         {!loading&&!recoveryPending && (section === "Profile" ?
           <ActionButton type="submit" form="save-profile-form" variant="primary" disabled={busy || name.trim().length < 2 || name.trim() === profile.name}>Save changes</ActionButton>
           : section === "Appearance" ? <ActionButton variant="primary" disabled={busy || !appearanceDirty} onClick={saveAppearancePreferences}>Save appearance</ActionButton>
-          : <ActionButton type="submit" form="change-password-form" variant="primary" aria-label="Update password" aria-busy={passwordBusy || undefined} aria-describedby={passwordBusy ? "profile-password-progress" : undefined} disabled={busy || !currentPassword || newPassword.length<12 || !confirmPassword}>
+          : <ActionButton type="submit" form="change-password-form" variant="primary" aria-label={passwordBusy ? "Updating password…" : "Update password"} aria-busy={passwordBusy || undefined} aria-describedby={passwordBusy ? "profile-password-progress" : undefined} disabled={busy || !currentPassword || newPassword.length<12 || !confirmPassword}>
               <span className="profile-password-labels" aria-hidden="true">
                 <span data-visible={!passwordBusy}>Update password</span>
                 <span data-visible={passwordBusy}><span className="pmo-loading-spinner" />Updating password…</span>

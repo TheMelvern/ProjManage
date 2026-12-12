@@ -125,12 +125,14 @@ async function securityCapture(state,dialog,section){
 }
 
 async function assertPasswordBusyPresentation(dialog){
-  const action=dialog.getByRole('button',{name:'Update password',exact:true});
+  const action=dialog.locator('button[type="submit"][form="change-password-form"]');
   const label=action.locator('.profile-password-labels > span[data-visible="true"]');
   assert.equal(await action.getAttribute('aria-busy'),'true','The protected password action announces its own active request');
   assert.equal(await action.getAttribute('aria-describedby'),'profile-password-progress');
   assert.equal(await label.isVisible(),true,'The actual busy caption is visible');
   assert.equal((await label.textContent()).trim(),'Updating password…');
+  assert.equal(await dialog.getByRole('button',{name:'Updating password…',exact:true}).count(),1,'The busy accessible name matches its visible wording (WCAG2.5.3)');
+  assert.equal(await action.getAttribute('aria-label'),(await label.textContent()).trim(),'Visible progress wording is part of the action name, not only its description');
   assert.equal(await label.locator('.pmo-loading-spinner').isVisible(),true,'The shared loading spinner is visible during the real POST');
   const announcement=dialog.locator('#profile-password-progress');
   assert.equal(await announcement.getAttribute('role'),'status');
@@ -270,7 +272,7 @@ async function changeProtectedPassword(){
     const current=form.getByLabel('Current password',{exact:true});
     const next=form.getByLabel('New password',{exact:true});
     const confirmation=form.getByLabel('Confirm new password',{exact:true});
-    const submit=dialog.getByRole('button',{name:'Update password',exact:true});
+    const submit=dialog.locator('button[type="submit"][form="change-password-form"]');
     const location=page.url(),originalSession=await page.evaluate(()=>localStorage.getItem('access_token'));
     assert.ok(originalSession,'Protected password form starts with a real session');
     assert.equal(await submit.isDisabled(),true,'Blank protected password form cannot submit');
