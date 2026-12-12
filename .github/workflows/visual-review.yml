@@ -1,0 +1,256 @@
+name: Bounded Visual Review Evidence
+
+# Read the exact verification run without changing its seven release gates.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  PMO_REVIEW_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+  PMO_REVIEW_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+  PMO_REVIEW_EVENT: ${{ github.event_name }}
+  PMO_REVIEW_PR: ${{ github.event.pull_request.number || '' }}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      source-run-id: ${{ steps.source.outputs.run-id }}
+      source-conclusion: ${{ steps.source.outputs.conclusion }}
+      source-attempt: ${{ steps.source.outputs.attempt }}
+      source-artifact-id: ${{ steps.source.outputs.artifact-id }}
+      plan-sha256: ${{ steps.plan.outputs.planSha256 }}
+      chunk-count: ${{ steps.plan.outputs.chunkCount }}
+      image-count: ${{ steps.plan.outputs.imageCount }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.PMO_REVIEW_HEAD }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check exact reader scripts before waiting for evidence
+        run: |
+          test "$(git rev-parse HEAD)" = "$PMO_REVIEW_HEAD"
+          node --check frontend/scripts/specialized-review-contract.mjs
+          node --check frontend/scripts/plan-specialized-review.mjs
+          node --check frontend/scripts/emit-specialized-review-chunk.mjs
+          node --check frontend/scripts/verify-specialized-review-chunks.mjs
+      - name: Locate the completed exact-head verification run and artifact
+        id: source
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const assert = require('node:assert/strict');
+            const head = process.env.PMO_REVIEW_HEAD;
+            const base = process.env.PMO_REVIEW_BASE;
+            const event = process.env.PMO_REVIEW_EVENT;
+            const pull = Number(process.env.PMO_REVIEW_PR || 0);
+            assert.match(head, /^[a-f0-9]{40}$/);
+            assert.match(base, /^[a-f0-9]{40}$/);
+            assert.notEqual(base, '0'.repeat(40), 'A real comparison base is required');
+            assert.ok(['pull_request', 'push'].includes(event));
+            const repo = context.repo;
+            const repositoryId = context.payload.repository.id;
+            // Associated PR objects are live: later pushes update their head/base
+            // SHAs even on historical runs. Bind this source by immutable run
+            // identity and PR number; the artifact manifest/plan binds exact base/head.
+            const matches = run =>
+              run.head_sha === head &&
+              run.event === event &&
+              run.path === '.github/workflows/verify.yml' &&
+              run.repository?.full_name === repo.owner + '/' + repo.repo &&
+              (event !== 'pull_request' || (run.pull_requests || []).some(pr => pr.number === pull));
+            const deadline = Date.now() + 31 * 60 * 1000;
+            let source;
+            while (Date.now() < deadline) {
+              const {data} = await github.rest.actions.listWorkflowRuns({
+                ...repo, workflow_id: 'verify.yml', event, head_sha: head, per_page: 100
+              });
+              const latest = data.workflow_runs.filter(matches)
+                .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || b.id - a.id)[0];
+              if (latest?.status === 'completed') {
+                const {data: exact} = await github.rest.actions.getWorkflowRun({...repo, run_id: latest.id});
+                assert.ok(matches(exact), 'The source run changed identity');
+                if (exact.status === 'completed') { source = exact; break; }
+              }
+              core.info('Waiting for exact-head verify.yml: ' + (latest?.status || 'not registered'));
+              await new Promise(resolve => setTimeout(resolve, 15000));
+            }
+            assert.ok(source, 'No completed exact-head verification run within the bounded wait');
+            assert.ok(typeof source.conclusion === 'string' && source.conclusion.length > 0);
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+              ...repo, run_id: source.id, per_page: 100
+            });
+            const candidates = artifacts.filter(artifact =>
+              artifact.name === 'pmo-specialized-review' && !artifact.expired);
+            assert.equal(candidates.length, 1, 'One unexpired specialized artifact from this exact run is required');
+            const artifact = candidates[0];
+            assert.equal(artifact.workflow_run?.id, source.id, 'Artifact belongs to a different run');
+            assert.equal(artifact.workflow_run?.head_sha, head, 'Artifact belongs to a different source head');
+            assert.equal(artifact.workflow_run?.repository_id, repositoryId, 'Artifact belongs to a different repository');
+            assert.equal(artifact.workflow_run?.head_repository_id, source.head_repository.id, 'Artifact head repository mismatch');
+            assert.ok(artifact.size_in_bytes > 0);
+            core.setOutput('run-id', String(source.id));
+            core.setOutput('conclusion', source.conclusion);
+            core.setOutput('attempt', String(source.run_attempt));
+            core.setOutput('artifact-id', String(artifact.id));
+            core.info('Bound artifact ' + artifact.id + ' to run ' + source.id +
+              ', attempt ' + source.run_attempt + ', head ' + head + ', base ' + base +
+              ', source result ' + source.conclusion + '.');
+      - name: Download only the bound specialized artifact
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.source.outputs.artifact-id }}
+          path: visual-review-source
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.source.outputs.run-id }}
+      - name: Validate manifest and plan bounded log chunks
+        id: plan
+        env:
+          PMO_SOURCE_RUN_ID: ${{ steps.source.outputs.run-id }}
+          PMO_SOURCE_CONCLUSION: ${{ steps.source.outputs.conclusion }}
+        run: node frontend/scripts/plan-specialized-review.mjs visual-review-source visual-review-plan "$PMO_SOURCE_RUN_ID" "$PMO_SOURCE_CONCLUSION" "$PMO_REVIEW_HEAD" "$PMO_REVIEW_BASE"
+      - name: Upload immutable review plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-review-plan
+          path: visual-review-plan/plan.json
+          if-no-files-found: error
+
+  emit:
+    needs: prepare
+    if: always() && !cancelled() && needs.prepare.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix || '{"include":[{"chunkId":"unavailable"}]}') }}
+    name: Review ${{ matrix.chunkId }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.PMO_REVIEW_HEAD }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download the recorded review plan
+        uses: actions/download-artifact@v4
+        with:
+          name: visual-review-plan
+          path: visual-review-plan
+      - name: Download the same exact source artifact
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.source-artifact-id }}
+          path: visual-review-source
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ needs.prepare.outputs.source-run-id }}
+      - name: Emit actual image parts within the three MiB log budget
+        env:
+          PMO_REVIEW_CHUNK_ID: ${{ matrix.chunkId }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$PMO_REVIEW_HEAD"
+          node frontend/scripts/emit-specialized-review-chunk.mjs visual-review-source visual-review-plan "$PMO_REVIEW_CHUNK_ID"
+      - name: Upload this chunk receipt
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-review-receipt-${{ matrix.chunkId }}
+          path: visual-review-plan/receipts/${{ matrix.chunkId }}.json
+          if-no-files-found: error
+
+  verify-receipts:
+    needs: [prepare, emit]
+    if: always() && !cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.PMO_REVIEW_HEAD }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download the review plan
+        if: always() && !cancelled() && needs.prepare.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: visual-review-plan
+          path: visual-review-plan
+      - name: Merge all bounded chunk receipts
+        if: always() && !cancelled() && needs.prepare.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          pattern: visual-review-receipt-*
+          path: visual-review-receipts
+          merge-multiple: true
+      - name: Reconcile every image and require successful source verification
+        if: always() && !cancelled() && needs.prepare.result == 'success'
+        run: |
+          test "$(git rev-parse HEAD)" = "$PMO_REVIEW_HEAD"
+          node frontend/scripts/verify-specialized-review-chunks.mjs visual-review-plan visual-review-receipts
+      - name: Recheck the source run and artifact identity
+        if: always() && !cancelled() && needs.prepare.result == 'success'
+        uses: actions/github-script@v7
+        env:
+          PMO_SOURCE_RUN_ID: ${{ needs.prepare.outputs.source-run-id }}
+          PMO_SOURCE_ATTEMPT: ${{ needs.prepare.outputs.source-attempt }}
+          PMO_SOURCE_ARTIFACT_ID: ${{ needs.prepare.outputs.source-artifact-id }}
+        with:
+          script: |
+            const assert = require('node:assert/strict');
+            const repo = context.repo;
+            const runId = Number(process.env.PMO_SOURCE_RUN_ID);
+            const artifactId = Number(process.env.PMO_SOURCE_ARTIFACT_ID);
+            assert.ok(Number.isSafeInteger(runId) && runId > 0);
+            assert.ok(Number.isSafeInteger(artifactId) && artifactId > 0);
+            const {data: run} = await github.rest.actions.getWorkflowRun({...repo, run_id: runId});
+            assert.equal(run.path, '.github/workflows/verify.yml');
+            assert.equal(run.repository.full_name, repo.owner + '/' + repo.repo);
+            assert.equal(run.head_sha, process.env.PMO_REVIEW_HEAD);
+            assert.equal(run.event, process.env.PMO_REVIEW_EVENT);
+            assert.equal(run.run_attempt, Number(process.env.PMO_SOURCE_ATTEMPT), 'Source run was rerun after review planning');
+            assert.equal(run.status, 'completed');
+            assert.equal(run.conclusion, 'success', 'Diagnostic sheets cannot close a failed verification run');
+            // PR head/base fields remain live; immutable run identity above and
+            // the verified manifest/plan retain the exact comparison provenance.
+            if (run.event === 'pull_request') assert.ok((run.pull_requests || []).some(pr =>
+              pr.number === Number(process.env.PMO_REVIEW_PR)), 'Source run is not associated with the expected pull request');
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
+              ...repo, run_id: runId, attempt_number: run.run_attempt, per_page: 100
+            });
+            const expectedJobs = ['frontend-build', 'backend-smoke', 'dependency-audit',
+              'browser-engine (chromium)', 'browser-engine (firefox)', 'browser-engine (webkit)', 'browser-e2e'];
+            assert.deepEqual(jobs.map(job => job.name).sort(), expectedJobs.sort(),
+              'The source attempt must contain exactly the seven established acceptance jobs');
+            assert.ok(jobs.every(job => job.run_id === runId && job.status === 'completed' && job.conclusion === 'success'),
+              'Every original acceptance job must pass in this same source attempt');
+            const {data: artifact} = await github.rest.actions.getArtifact({...repo, artifact_id: artifactId});
+            assert.equal(artifact.name, 'pmo-specialized-review');
+            assert.equal(artifact.expired, false);
+            assert.equal(artifact.workflow_run?.id, runId);
+            assert.equal(artifact.workflow_run?.head_sha, process.env.PMO_REVIEW_HEAD);
+            assert.equal(artifact.workflow_run?.repository_id, context.payload.repository.id);
+            core.info('All review receipts remain bound to the exact successful verification run.');
+      - name: Require a successful plan and every chunk job
+        if: always() && !cancelled()
+        env:
+          PMO_PLAN_RESULT: ${{ needs.prepare.result }}
+          PMO_CHUNK_RESULT: ${{ needs.emit.result }}
+        run: |
+          test "$PMO_PLAN_RESULT" = success
+          test "$PMO_CHUNK_RESULT" = success

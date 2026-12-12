@@ -1,3 +1,4 @@
+import { InlineNotice, LoadingState } from '../../../../components/Feedback';
 import { EmptyState } from '../../../../components/EmptyState';
 import { Icon } from '../../../../components/Icon';
 import { useEffect, useState } from 'react';
@@ -103,9 +104,9 @@ export function PortfolioOverview({ canCreateProject, link }: { canCreateProject
           </button>
         </div>
       </header>
-      {!liveMode ? <p className="portfolio-message" role="status">Connect your local API and enable VITE_USE_LIVE_API=true to see real portfolio data.</p>
-        : loading ? <p className="portfolio-message" role="status">{report ? 'Refreshing portfolio…' : 'Loading portfolio metrics…'}</p>
-        : error && <p className="portfolio-message error" role="alert">{error} {report && 'Showing the last available portfolio.'}</p>}
+      {!liveMode ? <InlineNotice tone="info">Connect your local API and enable VITE_USE_LIVE_API=true to see real portfolio data.</InlineNotice>
+        : loading ? <LoadingState label={report ? 'Refreshing portfolio…' : 'Loading portfolio metrics…'} />
+        : error && <InlineNotice tone="danger">{error} {report && 'Showing the last available portfolio.'}</InlineNotice>}
       {report && (projects.length === 0 ? <EmptyState icon="folder_open" title="No active projects yet" description="Approved projects appear here with delivery health and progress.">
           {canCreateProject && <a className="pmo-control primary" href={link('/projects/new')}>Create project</a>}
             <a className={canCreateProject ? 'pmo-control quiet' : 'pmo-control primary'} href={link('/projects')}>View projects and requests</a>
@@ -119,11 +120,11 @@ export function PortfolioOverview({ canCreateProject, link }: { canCreateProject
             </a>
           </li>)}</ol>
         </section>}
-        <section className="portfolio-kpis" aria-label="Portfolio metrics">
-          {healthOptions.map(item => <button key={item.label} className="kpi-card portfolio-filter" type="button"
+        <section className="pmo-metrics pmo-metrics-four" aria-label="Portfolio metrics">
+          {healthOptions.map(item => <button key={item.label} className="pmo-metric pmo-metric-filter" type="button"
             aria-pressed={healthFilter === item.health} onClick={() => setHealthFilter(healthFilter === item.health ? '' : item.health)}>
             <span>{item.label}</span>
-            <strong className={item.tone}>{item.health ? projects.filter(project => project.health === item.health).length : report.summary?.activeProjects ?? '—'}</strong>
+            <strong data-tone={item.tone}>{item.health ? projects.filter(project => project.health === item.health).length : report.summary?.activeProjects ?? '—'}</strong>
             <small>{item.health ? 'Of ' + projects.length + ' active projects' : 'All project health statuses'}</small>
           </button>)}
         </section>
@@ -131,20 +132,20 @@ export function PortfolioOverview({ canCreateProject, link }: { canCreateProject
           <div className="panel-heading"><h2>Portfolio health</h2><p>{healthFilter
             ? visibleProjects.length + ' of ' + projects.length + ' projects · ' + healthLabel(healthFilter)
             : 'Open a project to inspect delivery health and outstanding work.'}</p></div>
-          <div className="portfolio-table-wrap" tabIndex={0} role="region" aria-label="Portfolio health table">
-            <table>
-              <thead><tr>{['Project', 'Health', 'Progress', 'Overdue', 'Open risks'].map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
+          <div className="portfolio-table-wrap pmo-table-region" tabIndex={0} role="region" aria-label="Portfolio health table">
+            <table className="pmo-data-table">
+              <thead><tr>{['Project', 'Health', 'Progress', 'Overdue', 'Open risks'].map(column => <th key={column} scope="col" className={['Progress','Overdue','Open risks'].includes(column)?'pmo-data-numeric':undefined}>{column}</th>)}</tr></thead>
               <tbody>{visibleProjects.map(project => <tr key={project.id}>
                 <td><a className="queue-record" href={link(projectLink(project.id))}>{project.name}</a>{project.client && <small>{project.client}</small>}</td>
                 <td><span className="record-state" data-state={project.health}>{healthLabel(project.health)}</span></td>
-                <td><div className="portfolio-progress"><progress value={project.progressPercent} max={100} aria-label={'Progress for ' + project.name} /><span>{project.progressPercent}%</span></div></td>
-                <td>{project.overdueTasks}</td><td>{project.openRisks ?? 0}</td>
+                <td className="pmo-data-numeric"><div className="portfolio-progress"><progress value={project.progressPercent} max={100} aria-label={'Progress for ' + project.name} /><span>{project.progressPercent}%</span></div></td>
+                <td className="pmo-data-numeric">{project.overdueTasks}</td><td className="pmo-data-numeric">{project.openRisks ?? 0}</td>
               </tr>)}
                 {visibleProjects.length === 0 && <tr><td colSpan={5} className="empty-cell">No projects match this status.</td></tr>}
               </tbody>
             </table>
           </div>
-          <a className="panel-link" href={link('/reports')}>View executive reports</a>
+          <a className="panel-link pmo-control quiet" href={link('/reports')}>View executive reports</a>
         </section>
       </>)}
     </main>

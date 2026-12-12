@@ -1,4 +1,6 @@
 import { EmptyState } from '../../../components/EmptyState';
+import { ActionButton } from '../../../components/ActionButton';
+import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import { usePortalProfile } from '../../../App';
 import { ModuleTabs } from '../ModuleTabs';
 import { SearchField } from '../../../components/SearchField';
@@ -187,8 +189,8 @@ export function UserAdmin() {
     <main className="users-screen operational-page user-directory-page">
       <header className="page-head operational-heading"><div><h1>Users</h1></div>{canAdd && <button type="button" className="pmo-control primary" onClick={() => openAction({ kind: 'add' })}><Icon name="add" />Add user</button>}</header>
       <ModuleTabs />
-      {error && !editing && !action && <p className="alert error" role="alert">{error}</p>}
-      {notice && <p className="alert" role="status">{notice}</p>}
+      {error && !editing && !action && <InlineNotice tone="danger">{error}</InlineNotice>}
+      {notice && <InlineNotice tone="success">{notice}</InlineNotice>}
       <section id="users-directory" aria-label="User directory">
         <div className="directory-toolbar">
           <SearchField id="user-search" aria-label="Search members" value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} placeholder="Search name or work email" />
@@ -196,12 +198,12 @@ export function UserAdmin() {
           <SmartSelect ariaLabel="Filter users by status" modelValue={statusFilter}
             options={['All', 'Active', 'Inactive', 'Suspended', 'Unassigned'].map(value => ({ value, label: value === 'All' ? 'All statuses' : value }))}
             onChange={value => { setStatusFilter(String(value)); setPage(0); }} />
-            <button type="button" className="directory-refresh" aria-label="Refresh" title="Refresh directory" onClick={load}><Icon name="refresh" /></button>
+            <ActionButton size="compact" data-icon-only="true" className="directory-refresh" aria-label="Refresh" title="Refresh directory" onClick={load}><Icon name="refresh" /></ActionButton>
           </div>
         </div>
-        {loading ? <p role="status">Loading team members…</p> : error && !people ? <p>Use Refresh to try loading the directory again.</p> :
-          <div className="scroll" tabIndex={0} role="region" aria-label="Users table">
-            <table><thead><tr>{['User', 'Department', 'Status', 'Last login', 'Actions'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+        {loading ? <LoadingState label="Loading team members…"/> : error && !people ? <p>Use Refresh to try loading the directory again.</p> :
+          <div className="scroll pmo-table-region" tabIndex={0} role="region" aria-label="Users table">
+            <table className="pmo-data-table"><thead><tr>{['User', 'Department', 'Status', 'Last login', 'Actions'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
               <tbody>{visible.map(person => <tr key={person.membershipId}>
                 <td><span className="person"><span className="avatar" aria-hidden="true">{initials(person.name)}</span>
                   <span className="member-identity"><strong>{person.name}</strong><small>{person.email}</small></span></span></td>
@@ -209,13 +211,13 @@ export function UserAdmin() {
                 <td><AccessStatus status={person.accessStatus} /></td>
                 <td>{person.lastLoginAt ? <time dateTime={person.lastLoginAt}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(person.lastLoginAt))}</time> : 'No login recorded'}</td>
                 <td><div className="directory-row-actions">
-                  {canAdd && person.canInvite && <button type="button" className="directory-edit" title="Invite user" aria-label={'Invite ' + person.name}
-                    onClick={() => openAction({ kind: 'invite', id: person.membershipId, name: person.name, email: person.email })}><Icon name="mail" /></button>}
-                  {canEdit && <button type="button" className="directory-edit" aria-label={'Edit access for ' + person.name} title="Edit access" onClick={() => edit(person)}><Icon name="edit" /></button>}
-                  {canEdit && <button type="button" className="directory-edit" disabled={person.membershipStatus !== 'ACTIVE' || person.userId === profile.id}
-                    title="Suspend user" aria-label={'Suspend ' + person.name} onClick={() => { edit(person); setMembershipStatus('SUSPENDED'); }}><Icon name="lock" /></button>}
-                  {canEdit && profile.role === 'ADMIN' && <button type="button" className="directory-edit" disabled={person.userId === profile.id} title="Delete user" aria-label={'Delete ' + person.name}
-                    onClick={() => openAction({ kind: 'delete', id: person.membershipId, name: person.name, email: person.email })}><Icon name="delete" /></button>}
+                  {canAdd && person.canInvite && <ActionButton size="compact" data-icon-only="true" className="directory-edit" title="Invite user" aria-label={'Invite ' + person.name}
+                    onClick={() => openAction({ kind: 'invite', id: person.membershipId, name: person.name, email: person.email })}><Icon name="mail" /></ActionButton>}
+                  {canEdit && <ActionButton size="compact" data-icon-only="true" className="directory-edit" aria-label={'Edit access for ' + person.name} title="Edit access" onClick={() => edit(person)}><Icon name="edit" /></ActionButton>}
+                  {canEdit && <ActionButton size="compact" data-icon-only="true" className="directory-edit" disabled={person.membershipStatus !== 'ACTIVE' || person.userId === profile.id}
+                    title="Suspend user" aria-label={'Suspend ' + person.name} onClick={() => { edit(person); setMembershipStatus('SUSPENDED'); }}><Icon name="lock" /></ActionButton>}
+                  {canEdit && profile.role === 'ADMIN' && <ActionButton size="compact" data-icon-only="true" className="directory-edit" disabled={person.userId === profile.id} title="Delete user" aria-label={'Delete ' + person.name}
+                    onClick={() => openAction({ kind: 'delete', id: person.membershipId, name: person.name, email: person.email })}><Icon name="delete" /></ActionButton>}
                 </div></td>
               </tr>)}{visible.length === 0 && <tr><td colSpan={5}><EmptyState icon="groups" title={people?.length ? 'No matching users' : 'No users yet'} description={people?.length ? 'Try another name, work email, or status.' : 'Add a user to invite them to this workspace.'}>
                 {people?.length ? <button type="button" className="pmo-control quiet"
@@ -314,8 +316,8 @@ function WorkflowAccess({ capabilities, permissions, onChange, disabled }: {
   const byKey = new Map(capabilities.map(item => [item.key, item]));
   const hasAccess = (item: Capability) => granted.has(item.key) || Boolean(item.impliedBy && granted.has(item.impliedBy));
 
-  return <div className="user-access-workflow-scroll" role="region" aria-label="Workflow access controls" tabIndex={0}>
-    <table className="user-access-workflows" aria-label="User permissions">
+  return <div className="user-access-workflow-scroll pmo-table-region" role="region" aria-label="Workflow access controls" tabIndex={0}>
+    <table className="user-access-workflows pmo-data-table" aria-label="User permissions">
       <thead><tr><th scope="col">Workflow</th>{actions.map(action => <th key={action} scope="col">{action}</th>)}</tr></thead>
       <tbody>{sidebarWorkflows.map(({ to, label: name, icon }) => <tr key={to}>
         <th scope="row"><span className="user-access-workflow-name">
@@ -344,7 +346,7 @@ function WorkflowAccess({ capabilities, permissions, onChange, disabled }: {
             onChange([...next]);
           }
           return <td key={action}>
-            <label className="user-access-workflow-status">
+            <label className="user-access-workflow-status pmo-native-option">
               <input type="checkbox" role="switch" aria-label={name + ': ' + action} checked={enabled}
                 title={disablesApproval ? 'Turning off viewing also turns off the associated approval access.' : undefined}
                 disabled={disabled || !adjustable.length} onChange={toggle} />

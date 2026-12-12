@@ -1,3 +1,5 @@
+import './styles/shared/layers.css';
+import '@astryxdesign/core/reset.css';
 import api from './api/axiosConfig';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -13,23 +15,25 @@ import './styles/shared/typography.css';
 import './styles/shared/adaptive-premium.css';
 import './styles/shared/product-design.css';
 import './styles/shared/workplace-layout.css';
+import './styles/shared/shell.css';
 import './styles/shared/field-controls.css';
+import './styles/shared/filter-controls.css';
 import './styles/shared/auth-layout.css';
+import './styles/shared/feedback.css';
+import './styles/shared/overlays.css';
+import './styles/shared/data-tables.css';
+import './styles/shared/view-controls.css';
 import { App, usePortalLink, usePortalProfile } from './App';
 import { initializeAppearance } from './utils/appearance';
-import { ModuleWorkspace } from './views/modules/ModuleWorkspace';
+import type { ReviewModule } from './views/modules/administration/ReviewCenter';
 import { Login } from './views/modules/authentication/Login';
 import { Signup } from './views/modules/authentication/Signup';
 import { AccountAccess, type Mode } from './views/modules/authentication/AccountAccess';
-import { DetailWorkspace, type DetailArea } from './views/modules/projects/DetailWorkspace';
-import { ProjectCreate } from './views/modules/projects/ProjectCreate';
-import { ProjectHub } from './views/modules/projects/ProjectHub';
-import { NotificationCenter } from './views/modules/administration/NotificationCenter';
+import type { DetailArea } from './views/modules/projects/DetailWorkspace';
 import { PortfolioOverview } from './views/modules/projects/pmoDashboard/PortfolioOverview';
 import { MyWork } from './views/modules/MyWork';
 import { DemoJourney } from './views/modules/DemoJourney';
 import { WorkplaceHome } from './views/modules/WorkplaceHome';
-import { DesignSystem } from './views/modules/administration/DesignSystem';
 import { SystemErrorBoundary } from './components/SystemErrorBoundary';
 
 function PublicLayout() {
@@ -72,7 +76,7 @@ function AccountRoute({ mode }: { mode: Mode }) {
     link={link} removeToken={() => { void navigate(pathname, { replace: true }); }} />;
 }
 
-function ProjectCreateRoute() {
+function ProjectCreateRoute({ View }: { View: typeof import('./views/modules/projects/ProjectCreate').ProjectCreate }) {
   const { permissions, organizationId, id } = usePortalProfile();
   const link = usePortalLink();
   const { search } = useLocation();
@@ -89,16 +93,16 @@ function ProjectCreateRoute() {
     return <main className="operational-page"><h1>Create project</h1><p>Your assigned role cannot submit project creation requests.</p></main>;
   }
 
-  return <ProjectCreate key={search + (id ?? '') + (organizationId ?? '')} draftIdentity={id && organizationId ? organizationId + ':' + id : undefined} revise={new URLSearchParams(search).get('revise') ?? undefined} link={link} setLeaveGuard={setLeaveGuard} />;
+  return <View key={search + (id ?? '') + (organizationId ?? '')} draftIdentity={id && organizationId ? organizationId + ':' + id : undefined} revise={new URLSearchParams(search).get('revise') ?? undefined} link={link} setLeaveGuard={setLeaveGuard} />;
 }
 
-function ProjectHubRoute() {
+function ProjectHubRoute({ View }: { View: typeof import('./views/modules/projects/ProjectHub').ProjectHub }) {
   const link = usePortalLink();
   const navigate = useNavigate();
   const { id = '' } = useParams();
   const { pathname, search } = useLocation();
   const query = new URLSearchParams(search);
-  return <ProjectHub key={id} projectId={id} viewQuery={query.get('view') ?? undefined} workItemQuery={query.get('workItem') ?? undefined}
+  return <View key={id} projectId={id} viewQuery={query.get('view') ?? undefined} workItemQuery={query.get('workItem') ?? undefined}
     onlyOverdue={query.get('work') === 'overdue'} create={query.get('create') === '1'} link={link}
     patchQuery={updates => {
       for (const [key, value] of Object.entries(updates)) {
@@ -110,9 +114,9 @@ function ProjectHubRoute() {
     }} />;
 }
 
-function DetailRoute({ area }: { area: DetailArea }) {
+function DetailRoute({ area, View }: { area: DetailArea; View: typeof import('./views/modules/projects/DetailWorkspace').DetailWorkspace }) {
   const { search } = useLocation();
-  return <DetailWorkspace key={area} area={area} requestedProject={new URLSearchParams(search).get('projectId') ?? undefined}
+  return <View key={area} area={area} requestedProject={new URLSearchParams(search).get('projectId') ?? undefined}
     link={usePortalLink()} />;
 }
 
@@ -137,8 +141,17 @@ function DemoRoute() {
   return <DemoJourney link={usePortalLink()} />;
 }
 
-function NotificationRoute() {
-  return <NotificationCenter link={usePortalLink()} />;
+function NotificationRoute({ View }: { View: typeof import('./views/modules/administration/NotificationCenter').NotificationCenter }) {
+  return <View link={usePortalLink()} />;
+}
+
+// Resolve route code before the router commits the destination. This avoids a
+// second, component-level loading boundary between navigation and page focus.
+function moduleRoute(path: string, module: ReviewModule) {
+  return { path, lazy: async () => {
+    const { ModuleWorkspace } = await import('./views/modules/ModuleWorkspace');
+    return { Component: () => <ModuleWorkspace key={module} module={module} /> };
+  } };
 }
 
 initializeAppearance();
@@ -160,24 +173,30 @@ const router = createHashRouter([
   ] },
   { element: <App />, errorElement: <SystemErrorBoundary />, children: [
     ...Object.entries(aliases).map(([path, to]) => ({ path, element: <Navigate replace to={to} /> })),
-    { path: '/admin/design-system', element: <DesignSystem /> },
-    { path: '/notifications', element: <NotificationRoute /> },
+    { path: '/admin/design-system', lazy: async () => ({ Component: (await import('./views/modules/administration/DesignSystem')).DesignSystem }) },
+    { path: '/notifications', lazy: async () => { const { NotificationCenter } = await import('./views/modules/administration/NotificationCenter'); return { Component: () => <NotificationRoute View={NotificationCenter} /> }; } },
     { path: '/workplace', element: <WorkplaceRoute /> },
     { path: '/my-work', element: <MyWorkRoute /> },
     { path: '/demo', element: <DemoRoute /> },
     { path: '/portfolio', element: <PortfolioRoute /> },
-    { path: '/projects/new', element: <ProjectCreateRoute /> },
-    { path: '/projects/:id/workspace', element: <ProjectHubRoute /> },
-    { path: '/leave/team', element: <ModuleWorkspace module="leave" /> },
+    { path: '/projects/new', lazy: async () => { const { ProjectCreate } = await import('./views/modules/projects/ProjectCreate'); return { Component: () => <ProjectCreateRoute View={ProjectCreate} /> }; } },
+    { path: '/projects/:id/workspace', lazy: async () => { const { ProjectHub } = await import('./views/modules/projects/ProjectHub'); return { Component: () => <ProjectHubRoute View={ProjectHub} /> }; } },
+    moduleRoute('/leave/team', 'leave'),
     ...([['hr','/people/setup'],['users','/admin/users'],['parameters','/admin/parameters'],['audit','/admin/audit']] as const)
-      .flatMap(([module,path])=>[path,path+'/approvals/:requestId?'].map(route=>({path:route,element:<ModuleWorkspace module={module} />}))),
+      .flatMap(([module,path])=>[path,path+'/approvals/:requestId?'].map(route=>moduleRoute(route,module))),
     { path: '/admin/approvals/:requestId?', element: <LegacyApproval /> },
     ...(['projects', 'raid', 'timesheets', 'reports'] as const).map(area => ({
-      path: '/' + area + '/detail', element: <DetailRoute area={area} />,
+      path: '/' + area + '/detail', lazy: async () => { const { DetailWorkspace } = await import('./views/modules/projects/DetailWorkspace'); return { Component: () => <DetailRoute area={area} View={DetailWorkspace} /> }; },
     })),
     ...modules.flatMap(module => [
-      { path: '/' + module, element: <ModuleWorkspace key={module} module={module} /> },
-      { path: '/' + module + '/approvals/:requestId?', element: <ModuleWorkspace key={module} module={module} /> },
+      module === 'projects' ? {
+        path: '/projects',
+        lazy: async () => {
+          const { ProjectWorkspaceRoute } = await import('./views/modules/projects/ProjectWorkspace');
+          return { Component: ProjectWorkspaceRoute };
+        },
+      } : moduleRoute('/' + module, module),
+      moduleRoute('/' + module + '/approvals/:requestId?', module),
     ]),
     { path: '*', element: <Navigate replace to="/portfolio" /> },
   ] },

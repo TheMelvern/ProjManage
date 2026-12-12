@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { settleAppearance } from './appearance.mjs';
 
 const base=process.env.PMO_TEST_API_URL || 'http://127.0.0.1:3000/api';
 const frontend=process.env.PMO_TEST_FRONTEND_URL || 'http://localhost:5174';
@@ -37,6 +38,82 @@ const context=await browser.newContext({viewport:{width:1440,height:900},acceptD
 const page=await context.newPage();
 const errors=[];
 page.on('pageerror',e=>errors.push(e.message));
+
+async function readyCalendar(on,calendar){
+  await calendar.locator('.astryx-calendar[data-pmo-calendar="astryx"] [role="grid"]').waitFor({state:'visible'});
+  const id=await calendar.getAttribute('id');
+  await on.waitForFunction(id=>document.getElementById(id)?.getAttribute('aria-busy')==='false',id);
+}
+async function chooseDate(label,iso,scope=page){
+  const trigger=scope.getByRole('button',{name:label,exact:true});await trigger.click();
+  const calendar=scope.getByRole('dialog',{name:label,exact:true});await readyCalendar(page,calendar);
+  for(let attempt=0;attempt<36;attempt++){
+    const day=calendar.locator('button[data-date="'+iso+'"]');
+    if(await day.count()){
+      assert.notEqual(await day.getAttribute('aria-disabled'),'true','Fixture date is enabled: '+iso);
+      await day.click();await calendar.waitFor({state:'hidden'});
+      assert.ok(await trigger.evaluate(el=>el===document.activeElement),'Date selection restores its trigger');
+      return;
+    }
+    const current=await calendar.locator('button[data-date]').first().getAttribute('data-date');
+    assert.ok(current,'Real Calendar exposes ISO dates');
+    await calendar.getByRole('button',{name:iso.slice(0,7)>current.slice(0,7)?'Next month':'Previous month',exact:true}).click();
+  }
+  assert.fail('Could not reach calendar date '+iso);
+}
+
+
+async function inspectProjectSubmissionLinks(on,reviewId){
+  const success=on.locator('.success-card[role=status]');
+  const track=success.getByRole('link',{name:'Track approval',exact:true});
+  const back=success.getByRole('link',{name:'Back to projects',exact:true});
+  await success.waitFor({state:'visible'});
+  assert.ok(reviewId,'The real project submission returns its independent-review identifier');
+  assert.equal(new URL(await track.getAttribute('href'),frontend).hash,'#/projects/approvals/'+encodeURIComponent(reviewId),'Track approval retains the actual pending request destination');
+  assert.equal(new URL(await back.getAttribute('href'),frontend).hash,'#/projects','Back to projects retains its existing destination');
+  assert.ok(await success.getByText('Your project charter is pending independent review. Once approved, its Project Workspace will appear among the project cards.',{exact:true}).isVisible(),'Success does not imply independent approval');
+  const priorViewport=on.viewportSize();
+  const prior=await on.locator('html').evaluate(el=>({theme:el.getAttribute('data-theme'),accent:el.getAttribute('data-accent'),colorScheme:el.style.colorScheme,
+    reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,scrollX,scrollY}));
+  const destinations=await success.getByRole('link').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
+  try{
+    await on.emulateMedia({reducedMotion:'reduce'});
+    for(const width of [1440,390,320])for(const theme of ['light','dark']){
+      await on.setViewportSize({width,height:width===1440?900:844});
+      await on.locator('html').evaluate((el,theme)=>{el.dataset.theme=theme;el.dataset.accent='blue';el.style.colorScheme=theme;},theme);
+      await success.scrollIntoViewIfNeeded();await settleAppearance(on);
+      await track.focus();await on.keyboard.press('Shift+Tab');await on.keyboard.press('Tab');
+      assert.equal(await track.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'Track approval is keyboard reachable after real submission');
+      await on.keyboard.press('Tab');
+      assert.equal(await back.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'Back to projects is the next real keyboard destination');
+      const geometry=await success.getByRole('link').evaluateAll(links=>links.map(link=>{
+        const r=link.getBoundingClientRect(),s=getComputedStyle(link);
+        return {label:link.textContent.trim(),width:r.width,height:r.height,left:r.left,right:r.right,top:r.top,bottom:r.bottom,
+          viewportWidth:innerWidth,viewportHeight:innerHeight,pageWidth:document.documentElement.scrollWidth,canonical:link.classList.contains('pmo-control'),
+          radii:[s.borderTopLeftRadius,s.borderTopRightRadius,s.borderBottomRightRadius,s.borderBottomLeftRadius]};
+      }));
+      assert.equal(geometry.length,2,'Both real submission navigation actions remain present');
+      for(const control of geometry){
+        assert.ok(control.canonical&&control.width>=(width<=900?44:36)&&control.height>=(width<=900?44:36),'Submission navigation target: '+JSON.stringify(control));
+        assert.deepEqual(control.radii,['6px','6px','6px','6px'],'Submission navigation uses the shared control radius');
+        assert.ok(control.left>=0&&control.right<=control.viewportWidth+1&&control.top>=0&&control.bottom<=control.viewportHeight+1&&control.pageWidth<=control.viewportWidth+1,'Both submission navigation controls are completely visible without page overflow');
+      }
+      assert.deepEqual(await success.getByRole('link').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),destinations,'Appearance and viewport checks preserve both actual destinations');
+      const filename='test-results/chromium-project-submitted-'+theme+'-'+width+'-focus.png';
+      await on.screenshot({path:filename,animations:'disabled',caret:'hide'});
+      console.log('PMO_PROJECT_SUBMISSION_STATE '+JSON.stringify({browser:'chromium',width,theme,filename,viewState:'submitted-awaiting-independent-review',geometry}));
+    }
+  }finally{
+    if(priorViewport)await on.setViewportSize(priorViewport);
+    await on.locator('html').evaluate((el,prior)=>{
+      for(const name of ['theme','accent'])if(prior[name]===null)el.removeAttribute('data-'+name);else el.setAttribute('data-'+name,prior[name]);
+      el.style.colorScheme=prior.colorScheme;window.scrollTo(prior.scrollX,prior.scrollY);
+    },prior);
+    await back.evaluate(el=>el.blur());await settleAppearance(on);
+    await on.emulateMedia({reducedMotion:prior.reducedMotion?'reduce':'no-preference'});
+  }
+}
+
 try {
   await page.goto(frontend+'/#/login',{waitUntil:'networkidle'});
   // Login uses the same design tokens and layout conventions as signup and dashboard.
@@ -148,9 +225,9 @@ try {
   assert.equal(await topbar.getByRole('button',{name:'Recent notifications'}).count(),1);
 
   const headingSize=await page.getByRole('heading',{name:'Portfolio Overview'}).evaluate(el=>getComputedStyle(el).fontSize);
-  assert.equal(headingSize,'26px','Portfolio should use the shared page heading size');
+  assert.equal(headingSize,'22px','Portfolio should use the shared page heading size');
   const portfolioH2=await page.getByRole('heading',{name:'Portfolio health'}).evaluate(el=>getComputedStyle(el).fontSize);
-  assert.equal(portfolioH2,'18px','Portfolio should use the shared section heading size');
+  assert.equal(portfolioH2,'16px','Portfolio should use the shared section heading size');
   const tableHeader=await page.locator('thead th').first().evaluate(el=>getComputedStyle(el).fontSize);
   assert.equal(tableHeader,'12px','Table headings should share type scale');
 
@@ -167,8 +244,30 @@ try {
   await shortcuts.getByRole('link',{name:'Notifications',exact:true}).waitFor();
   assert.equal(await shortcuts.getByRole('link').count(),5);
   assert.equal(await sidebar.getByRole('link',{name:'Home',exact:true}).getAttribute('aria-current'),'page');
-  await sidebar.getByRole('link',{name:'Home',exact:true}).locator('svg[data-variant="filled"]').waitFor();
-  await sidebar.getByRole('link',{name:'Project Delivery',exact:true}).locator('svg[data-variant="outline"]').waitFor();
+  const homeIcon=sidebar.getByRole('link',{name:'Home',exact:true}).locator('.pmo-icon');
+  const deliveryIcon=sidebar.getByRole('link',{name:'Project Delivery',exact:true}).locator('.pmo-icon');
+  assert.equal(await homeIcon.getAttribute('data-icon'),'home','Home uses the canonical semantic icon');
+  assert.equal(await homeIcon.getAttribute('data-icon-selected'),'true','Current navigation retains explicit selection');
+  assert.equal(await deliveryIcon.getAttribute('data-icon'),'delivery','Project Delivery uses a distinct project management icon');
+  assert.equal(await deliveryIcon.getAttribute('data-icon-selected'),null,'Inactive navigation is not selected');
+  assert.equal(await homeIcon.locator('svg').getAttribute('data-icon-glyph'),'house-fill');
+  assert.equal(await deliveryIcon.locator('svg').getAttribute('data-icon-glyph'),'kanban-fill');
+  assert.equal(await shortcuts.getByRole('link',{name:'Projects',exact:true}).locator('svg').getAttribute('data-icon-glyph'),'kanban-fill');
+  await deliveryIcon.locator('..').hover();
+  assert.equal(await deliveryIcon.locator('svg').getAttribute('data-icon-glyph'),'kanban-fill','Hover retains navigation silhouette without changing selection');
+  const navGeometry=await deliveryIcon.evaluate(el=>({slot:el.getBoundingClientRect().width,glyph:el.querySelector('svg').getBoundingClientRect().width}));
+  assert.deepEqual(navGeometry,{slot:18,glyph:16},'Navigation reserves an aligned slot with balanced artwork');
+  assert.equal(await sidebar.evaluate(el=>Math.round(el.getBoundingClientRect().width)),240,'Expanded desktop sidebar uses the shared shell width');
+  for(const icon of [homeIcon,deliveryIcon]){
+    await icon.locator('svg.astryx-icon[data-icon-renderer="astryx"][data-icon-family="bootstrap"]').waitFor();
+    assert.equal(await icon.getAttribute('aria-hidden'),'true','Navigation icon does not duplicate its link name');
+    assert.equal(await icon.locator('svg').getAttribute('focusable'),'false');
+    const painted=await icon.locator('svg').evaluate(svg=>{
+      const box=svg.getBBox(),rect=svg.getBoundingClientRect();
+      return rect.width>0&&rect.height>0&&(box.width>0||box.height>0)&&svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,use').length>0;
+    });
+    assert.ok(painted,'Navigation icon renders actual artwork before visiting Projects');
+  }
   // All supported appearance palettes must maintain readable normal-text and primary-action contrast.
   const previousAppearance=await page.locator('html').evaluate(el=>({theme:el.dataset.theme,accent:el.dataset.accent}));
   const contrast=(a,b)=>{
@@ -246,7 +345,7 @@ try {
     assert.deepEqual(await focusRing(projectName),dropdownRing,'Text input should use the dropdown focus ring');
     await plannedStart.click();
     const calendar=page.getByRole('dialog',{name:'Planned start date'});
-    await calendar.waitFor();
+    await readyCalendar(page,calendar);
     assert.equal(await plannedStart.getAttribute('aria-expanded'),'true');
     assert.equal(await plannedStart.evaluate(el=>el===document.activeElement),false,'Calendar moves focus to a date');
     assert.equal((await focusRing(plannedStart))[0],'none','Expanded trigger does not retain focus when a date has focus');
@@ -319,25 +418,45 @@ try {
   assert.equal(await plannedStart.getAttribute('aria-required'),null,'A date-picker button cannot use aria-required');
   assert.ok(await plannedStart.evaluate(el=>(el.getAttribute('aria-describedby')||'').split(/\s+/).some(id=>document.getElementById(id)?.textContent?.trim()==='Required')),'Planned start must announce its required state');
   await plannedStart.click();
+  await readyCalendar(page,page.getByRole('dialog',{name:'Planned start date'}));
   await page.getByRole('dialog',{name:'Planned start date'}).getByRole('button',{name:'Today'}).click();
   const nextStep = page.getByRole('button',{name:'Next',exact:true});
   const memberPickerTrigger=page.getByRole('button',{name:'Add or manage project members'});
   const memberTriggerBox=await memberPickerTrigger.boundingBox();
-  assert.ok(memberTriggerBox && memberTriggerBox.width<=30 && memberTriggerBox.height<=30,'Member action should remain a small integrated icon control');
+  assert.ok(memberTriggerBox && memberTriggerBox.width>=32 && memberTriggerBox.height>=32,'Compact desktop member action must provide at least a 32px target');
   const memberIcon=await memberPickerTrigger.locator('svg').boundingBox();
-  assert.ok(memberIcon && memberIcon.width===18 && memberIcon.height===18,'Add Member should use the reference glyph in the compact button');
-  const memberIconPath=await memberPickerTrigger.locator('svg path').getAttribute('d');
-  assert.match(memberIconPath,/M19 14\.8v6\.4m-3\.2-3\.2h6\.4/,'The plus should sit at the lower right of the person glyph');
+  assert.ok(memberIcon && memberIcon.width===16 && memberIcon.height===16,'Add Member uses canonical 16px action artwork');
+  const memberIconSlot=await memberPickerTrigger.locator('.pmo-icon[data-icon-purpose="action"]').boundingBox();
+  assert.ok(memberIconSlot && memberIconSlot.width===16 && memberIconSlot.height===16,'Member action slot is owned by the shared icon role');
+  const memberGlyph=memberPickerTrigger.locator('.pmo-icon[data-icon="person_add"] svg.astryx-icon[data-icon-renderer="astryx"][data-icon-family="bootstrap"]');
+  await memberGlyph.waitFor();
+  assert.equal(await memberGlyph.getAttribute('data-icon-glyph'),'person-plus','Closed member picker uses its official outline glyph');
+  const memberIconSignature=await memberGlyph.evaluate(svg=>{
+    const shapes=[...svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,use')];
+    const box=svg.getBBox();
+    return {geometry:shapes.map(shape=>({tag:shape.tagName,attributes:[...shape.attributes].filter(attribute=>attribute.name!=='class').map(attribute=>[attribute.name,attribute.value])})),
+      painted:shapes.length>0&&(box.width>0||box.height>0)};
+  });
+  assert.ok(memberIconSignature.painted,'Add Member renders the canonical person-plus artwork');
   await memberPickerTrigger.click();
   await page.getByRole('dialog',{name:'Add project members'}).waitFor();
   assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'true');
+  assert.equal(await memberGlyph.getAttribute('data-icon-glyph'),'person-plus-fill','Expanded member picker uses its official filled counterpart');
   await page.getByLabel('Project name').click();
   assert.equal(await page.getByRole('dialog',{name:'Add project members'}).count(),0,'Member picker should close on outside click');
   assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'false');
+  assert.equal(await memberGlyph.getAttribute('data-icon-glyph'),'person-plus','Closing restores the outline without changing its icon family');
   await memberPickerTrigger.click();
   await page.locator('.team-option input:enabled').first().check();
   const projectRole=page.locator('.plan-role input').first();
-  assert.equal(await page.locator('.plan-role-control svg path').getAttribute('d'),memberIconPath,'Project role should reuse the Add Member glyph');
+  const roleGlyph=page.locator('.plan-role-control .pmo-icon[data-icon="person_add"] svg.astryx-icon[data-icon-renderer="astryx"][data-icon-family="bootstrap"]').first();
+  await roleGlyph.waitFor();
+  const roleIconBox=await roleGlyph.boundingBox(),roleIconSlot=await page.locator('.plan-role-control .pmo-icon[data-icon-purpose="utility"]').first().boundingBox();
+  assert.ok(roleIconBox&&roleIconBox.width===16&&roleIconBox.height===16&&roleIconSlot&&roleIconSlot.width===18&&roleIconSlot.height===18,'Member role uses an 18px utility slot with 16px artwork');
+  const roleIconSignature=await roleGlyph.evaluate(svg=>[...svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,use')].map(shape=>({
+    tag:shape.tagName,attributes:[...shape.attributes].filter(attribute=>attribute.name!=='class').map(attribute=>[attribute.name,attribute.value])
+  })));
+  assert.deepEqual(roleIconSignature,memberIconSignature.geometry,'Project role reuses the complete resting Add Member glyph');
   await projectRole.fill('Delivery lead');
   assert.equal(await projectRole.inputValue(),'Delivery lead','Selected member role should remain directly editable');
   const roleInputFocus=await projectRole.evaluate(el=>({outline:getComputedStyle(el).outlineStyle,shadow:getComputedStyle(el).boxShadow}));
@@ -346,6 +465,126 @@ try {
   const roleControlFocus=await page.locator('.plan-role-control').first().evaluate(el=>({outline:getComputedStyle(el).outlineStyle,width:getComputedStyle(el).outlineWidth}));
   assert.equal(roleControlFocus.outline,'solid','Role control should expose one system focus surface');
   assert.equal(roleControlFocus.width,'1px','Role control focus outline should stay subtle');
+  // These are actual Chromium captures of the open, populated member picker.
+  // Reuse the current private form draft and restore appearance/viewport afterwards.
+  const memberPopup=page.getByRole('dialog',{name:'Add project members'});
+  const memberViewport=page.viewportSize();
+  const memberAppearance=await page.locator('html').evaluate(el=>({
+    theme:el.getAttribute('data-theme'),accent:el.getAttribute('data-accent'),colorScheme:el.style.colorScheme,
+    reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
+    scrollX,scrollY,
+  }));
+  const memberPopupFindings=[];
+  const selectedMemberNames=await page.locator('.member-token > span').allTextContents();
+  assert.ok(selectedMemberNames.length>0,'The populated fixture includes a selected member');
+  const testedMemberName=selectedMemberNames[0];
+  const testedRemove=page.getByRole('button',{name:'Remove '+testedMemberName+' from project team',exact:true});
+  try{
+    await page.emulateMedia({reducedMotion:'reduce'});
+    for(const width of [1440,390,320])for(const theme of ['light','dark']){
+      await page.setViewportSize({width,height:width===1440?900:844});
+      await page.locator('html').evaluate((el,theme)=>{
+        el.dataset.theme=theme;el.dataset.accent='blue';el.style.colorScheme=theme;
+      },theme);
+      await projectRole.scrollIntoViewIfNeeded();
+      await projectRole.focus();
+      await settleAppearance(page);
+      const geometry=await memberPopup.evaluate(el=>{
+        const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+        const role=el.querySelector('.plan-role-control'),field=role?.querySelector('input');
+        const rr=role?.getBoundingClientRect(),fr=field?.getBoundingClientRect();
+        const trigger=el.parentElement?.querySelector('.member-picker-trigger'),tr=trigger?.getBoundingClientRect();
+        return {
+          left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height,
+          viewportWidth:innerWidth,viewportHeight:innerHeight,documentWidth:document.documentElement.scrollWidth,
+          scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,
+          position:s.position,overflowY:s.overflowY,topLayer:el.matches(':popover-open'),
+          visibleLeft:visualViewport?.offsetLeft??0,visibleTop:visualViewport?.offsetTop??0,
+          visibleRight:(visualViewport?.offsetLeft??0)+(visualViewport?.width??innerWidth),
+          visibleBottom:(visualViewport?.offsetTop??0)+(visualViewport?.height??innerHeight),
+          triggerWidth:tr?.width,triggerHeight:tr?.height,coarsePointer:matchMedia('(pointer:coarse)').matches,
+          roleInside:!!rr&&!!fr&&rr.left>=r.left&&rr.right<=r.right+1&&fr.left>=rr.left&&fr.right<=rr.right+1,
+          roleFocused:field===document.activeElement,
+          focus:role?getComputedStyle(role).outlineStyle:null,
+          ring:role?getComputedStyle(role).outlineWidth:null,
+        };
+      });
+      const filename='test-results/chromium-project-member-picker-'+theme+'-'+width+'.png';
+      await page.screenshot({path:filename,animations:'disabled',caret:'hide'});
+      console.log('Project member popup '+JSON.stringify({browser:'chromium',theme,width,filename,geometry}));
+      const contextLabel=theme+' '+width+'px';
+      if(geometry.left<geometry.visibleLeft||geometry.right>geometry.visibleRight+1||geometry.top<geometry.visibleTop||geometry.bottom>geometry.visibleBottom+1)
+        memberPopupFindings.push({case:contextLabel,rule:'member-popup-outside-viewport',geometry});
+      if(geometry.position!=='fixed'||!geometry.topLayer)
+        memberPopupFindings.push({case:contextLabel,rule:'member-popup-placement-context',geometry});
+      if(geometry.width<=0||geometry.height<=0||geometry.scrollWidth>geometry.clientWidth+1||geometry.documentWidth>width+1)
+        memberPopupFindings.push({case:contextLabel,rule:'member-popup-overflow',geometry});
+      const memberMinimum=(width<=900||geometry.coarsePointer)?44:32;
+      if(!(geometry.triggerWidth>=memberMinimum)||!(geometry.triggerHeight>=memberMinimum))
+        memberPopupFindings.push({case:contextLabel,rule:'member-trigger-compact-target',expected:memberMinimum,geometry});
+      if(!geometry.roleInside||!geometry.roleFocused||geometry.focus!=='solid'||geometry.ring!=='1px')
+        memberPopupFindings.push({case:contextLabel,rule:'member-role-geometry-or-focus',geometry});
+      assert.equal(await projectRole.inputValue(),'Delivery lead','Visual inspection must preserve the current draft role');
+      assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'true','Member popup stays expanded across appearance and viewport changes');
+      await page.keyboard.press('Escape');
+      await memberPopup.waitFor({state:'hidden'});
+      assert.equal(await memberPickerTrigger.evaluate(el=>el===document.activeElement),true,'Escape returns focus to the member trigger');
+      await page.locator('.member-token-field').scrollIntoViewIfNeeded();
+      const chipGeometry=await testedRemove.evaluate(el=>{
+        const r=el.getBoundingClientRect(),chip=el.closest('.member-token'),cr=chip.getBoundingClientRect();
+        const icon=el.querySelector('.pmo-icon'),slot=icon?.getBoundingClientRect(),glyph=icon?.querySelector('svg')?.getBoundingClientRect();
+        return {width:r.width,height:r.height,left:r.left,right:r.right,chipLeft:cr.left,chipRight:cr.right,
+          documentWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth,
+          iconPurpose:icon?.getAttribute('data-icon-purpose'),iconWidth:slot?.width,iconHeight:slot?.height,glyphWidth:glyph?.width,glyphHeight:glyph?.height};
+      });
+      const chipFilename='test-results/chromium-project-member-chip-'+theme+'-'+width+'.png';
+      await page.screenshot({path:chipFilename,animations:'disabled',caret:'hide'});
+      console.log('Project selected member '+JSON.stringify({browser:'chromium',theme,width,filename:chipFilename,geometry:chipGeometry}));
+      if(chipGeometry.width<memberMinimum||chipGeometry.height<memberMinimum)
+        memberPopupFindings.push({case:contextLabel,rule:'member-removal-compact-target',expected:memberMinimum,geometry:chipGeometry});
+      if(chipGeometry.iconPurpose!=='action'||chipGeometry.iconWidth!==16||chipGeometry.iconHeight!==16||chipGeometry.glyphWidth!==16||chipGeometry.glyphHeight!==16)
+        memberPopupFindings.push({case:contextLabel,rule:'member-removal-icon-geometry',geometry:chipGeometry});
+      if(chipGeometry.left<chipGeometry.chipLeft||chipGeometry.right>chipGeometry.chipRight+1||chipGeometry.documentWidth>width+1)
+        memberPopupFindings.push({case:contextLabel,rule:'member-removal-overflow',geometry:chipGeometry});
+      await memberPickerTrigger.click();
+      await memberPopup.waitFor();
+    }
+    // In the actual 320px draft, removing one person must preserve another.
+    // Add a temporary selection solely to prove isolation, then restore the initial team.
+    const additionalCheckbox=memberPopup.locator('.team-option input:enabled:not(:checked)').first();
+    assert.ok(await additionalCheckbox.count(),'An independent active fixture member is available');
+    const additionalName=await additionalCheckbox.evaluate(el=>el.closest('.plan-member').querySelector('.member-option-copy strong').textContent);
+    await additionalCheckbox.check();
+    const expectedOthers=(await page.locator('.member-token > span').allTextContents()).filter(name=>name!==testedMemberName);
+    await page.keyboard.press('Escape');await memberPopup.waitFor({state:'hidden'});
+    await testedRemove.click();
+    assert.equal(await testedRemove.count(),0,'Removal removes exactly the named selected member');
+    assert.deepEqual((await page.locator('.member-token > span').allTextContents()).sort(),expectedOthers.sort(),'Other selected members survive chip removal');
+    await page.screenshot({path:'test-results/chromium-project-member-removed-dark-320.png',animations:'disabled',caret:'hide'});
+    await memberPickerTrigger.click();await memberPopup.waitFor();
+    const originalMember=memberPopup.locator('.plan-member').filter({has:page.getByText(testedMemberName,{exact:true})});
+    const extraMember=memberPopup.locator('.plan-member').filter({has:page.getByText(additionalName,{exact:true})});
+    assert.equal(await originalMember.getByRole('checkbox').isChecked(),false,'Removed person is unselected in the actual popup');
+    assert.equal(await extraMember.getByRole('checkbox').isChecked(),true,'Independent person remains selected in the actual popup');
+    await page.screenshot({path:'test-results/chromium-project-member-removed-picker-dark-320.png',animations:'disabled',caret:'hide'});
+    await originalMember.getByRole('checkbox').check();
+    await page.getByRole('textbox',{name:'Project role for '+testedMemberName,exact:true}).fill('Delivery lead');
+    await extraMember.getByRole('checkbox').uncheck();
+    assert.deepEqual((await page.locator('.member-token > span').allTextContents()).sort(),[...selectedMemberNames].sort(),'The original draft team is restored after remove and add-back');
+    assert.equal(await page.getByRole('textbox',{name:'Project role for '+testedMemberName,exact:true}).inputValue(),'Delivery lead','The original project role is restored before the existing submission flow');
+  }finally{
+    if(memberViewport)await page.setViewportSize(memberViewport);
+    await page.locator('html').evaluate((el,prior)=>{
+      for(const name of ['theme','accent']){
+        if(prior[name]===null)el.removeAttribute('data-'+name);else el.setAttribute('data-'+name,prior[name]);
+      }
+      el.style.colorScheme=prior.colorScheme;
+      window.scrollTo(prior.scrollX,prior.scrollY);
+    },memberAppearance);
+    await settleAppearance(page);
+    await page.emulateMedia({reducedMotion:memberAppearance.reducedMotion?'reduce':'no-preference'});
+  }
+  assert.deepEqual(memberPopupFindings,[],'Member popup visual geometry/focus findings require remediation; all actual popup and selected-chip captures are retained');
   await memberPickerTrigger.click();
   assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'false');
   const deliveryMethod=page.getByRole('combobox',{name:'Delivery method',exact:true});
@@ -412,8 +651,10 @@ try {
   await futureSprint.getByRole('button',{name:'Edit sprint'}).click();
   await page.getByLabel('Sprint name').fill('Future release');
   await page.getByRole('button',{name:'Sprint start date'}).click();
+  await readyCalendar(page,page.getByRole('dialog',{name:'Sprint start date'}));
   await page.getByRole('dialog',{name:'Sprint start date'}).getByRole('button',{name:'Today'}).click();
   await page.getByRole('button',{name:'Sprint end date'}).click();
+  await readyCalendar(page,page.getByRole('dialog',{name:'Sprint end date'}));
   await page.getByRole('dialog',{name:'Sprint end date'}).getByRole('button',{name:'Today'}).click();
   await page.getByRole('button',{name:'Save sprint'}).click();
   await draftBoard.getByRole('region',{name:'Future release',exact:true}).waitFor();
@@ -540,8 +781,13 @@ try {
   await agileNext.click();
   await agilePage.getByRole('button',{name:'Verify an email address'}).waitFor();
   await agileNext.click();
+  const agileSubmission=agilePage.waitForResponse(response=>response.url().includes('/reviews/operations')&&response.request().method()==='POST');
   await agilePage.getByRole('button',{name:'Submit project for approval'}).click();
+  const agileSubmissionResponse=await agileSubmission;
+  assert.ok(agileSubmissionResponse.ok(),'The existing Agile charter submission succeeds');
+  const agileSubmissionBody=await agileSubmissionResponse.json();
   await agilePage.getByRole('heading',{name:'Project submitted for approval'}).waitFor();
+  await inspectProjectSubmissionLinks(agilePage,agileSubmissionBody.data?.id);
   await approve('PROJECT_CREATE','Browser Agile Charter');
   const makerToken = await agilePage.evaluate(()=>localStorage.getItem('access_token'));
   const capacityMember=(await request('/projects/team-options',makerToken)).find(member=>member.name==='Role Test Member');
@@ -589,7 +835,116 @@ try {
   const configDialog=configuredPage.getByRole('dialog',{name:'Change workflow settings'});
   await configDialog.getByText('Advanced workflow settings',{exact:true}).click();
   await configDialog.getByRole('textbox',{name:'To do status label'}).fill('Prepared');
+  // Retain the actual state even if a strict geometry assertion diagnoses a regression.
   await configuredPage.screenshot({path:'test-results/project-workflow-amendment.png',animations:'disabled'});
+  // Native checkbox labels own their full target and keep their caption beside
+  // the input, including inside the task dialog's ordinary grid-field layout.
+  const workflowOptions=await configDialog.locator('.workflow-toggle.pmo-native-option').evaluateAll(labels=>labels.map(label=>{
+    const input=label.querySelector('input[type="checkbox"]'),control=input.getBoundingClientRect(),target=label.getBoundingClientRect();
+    const textNodes=[...label.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE&&node.textContent.trim());
+    const rects=textNodes.flatMap(node=>{const range=document.createRange();range.selectNodeContents(node);return [...range.getClientRects()];}).filter(rect=>rect.width>0);
+    return {text:label.textContent.trim(),checked:input.checked,disabled:input.disabled,display:getComputedStyle(label).display,
+      width:target.width,height:target.height,inputLeft:control.left,inputRight:control.right,
+      inputCentre:(control.top+control.bottom)/2,
+      captions:rects.map(rect=>({left:rect.left,right:rect.right,centre:(rect.top+rect.bottom)/2})),targetRight:target.right};
+  }));
+  assert.ok(workflowOptions.length>=10,'Actual workflow options must be present for layout acceptance');
+  for(const option of workflowOptions){
+    assert.ok(option.width>=32&&option.height>=32,'Desktop checkbox label supplies its compact target: '+JSON.stringify(option));
+    assert.equal(option.captions.length,1,'Workflow option caption remains on one readable line: '+JSON.stringify(option));
+    assert.ok(option.captions[0].left>=option.inputRight+7&&option.captions[0].right<=option.targetRight+1,
+      'Workflow caption sits beside its checkbox and inside the label: '+JSON.stringify(option));
+    assert.ok(Math.abs(option.captions[0].centre-option.inputCentre)<=4,
+      'Workflow checkbox and caption share a row: '+JSON.stringify(option));
+  }
+  assert.equal(workflowOptions.find(option=>option.text==='Use custom project workflow')?.checked,true);
+  for(const type of ['Task','Milestone']){
+    const option=workflowOptions.find(option=>option.text===type);
+    assert.ok(option?.checked&&option.disabled,'Hybrid required work types retain their checked/disabled state: '+type);
+  }
+
+  // The original viewport retains the upper form. Capture the scroll owner's
+  // remaining content with overlap so no required planning choice is unseen.
+  const workflowBody=configDialog.locator('.premium-compose-body');
+  const workflowFocus=await configuredPage.evaluateHandle(()=>document.activeElement);
+  const workflowDraft=async()=>configDialog.locator('input,[role="combobox"]').evaluateAll(controls=>controls.map(control=>({
+    tag:control.tagName,type:control.getAttribute('type'),name:control.getAttribute('aria-label'),
+    value:'value' in control?control.value:null,checked:'checked' in control?control.checked:null,
+    disabled:'disabled' in control?control.disabled:null,text:control.getAttribute('role')==='combobox'?control.textContent.trim():null
+  })));
+  const workflowDraftBefore=await workflowDraft();
+  const workflowScroll=await workflowBody.evaluate(body=>({top:body.scrollTop,left:body.scrollLeft,
+    height:body.clientHeight,contentHeight:body.scrollHeight}));
+  const workflowMaximum=Math.max(0,workflowScroll.contentHeight-workflowScroll.height);
+  assert.ok(workflowScroll.height>192,'Expanded workflow has a measurable viewport for overlapping body inspection');
+  const workflowPositions=[0];
+  while(workflowPositions.at(-1)<workflowMaximum){
+    workflowPositions.push(Math.min(workflowMaximum,workflowPositions.at(-1)+workflowScroll.height-96));
+    assert.ok(workflowPositions.length<=4,'Workflow capture remains bounded and must not silently omit an extra body band');
+  }
+  const workflowViews=[],workflowSeen=new Set();
+  let workflowTargets=[];
+  try{
+    for(const [index,position] of workflowPositions.entries()){
+      await workflowBody.evaluate((body,top)=>body.scrollTo({top,left:0,behavior:'instant'}),position);
+      await configuredPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const view=await workflowBody.evaluate(body=>{
+        const bounds=body.getBoundingClientRect(),top=bounds.top+body.clientTop,left=bounds.left+body.clientLeft;
+        const bottom=top+body.clientHeight,right=left+body.clientWidth;
+        const targets=[...body.querySelectorAll('summary,.hint,legend,label,[role="combobox"]')]
+          .filter(target=>{const rect=target.getBoundingClientRect();return rect.width>0&&rect.height>0;})
+          .map((target,index)=>{
+            const rect=target.getBoundingClientRect();
+            return {index,text:target.textContent.replace(/\s+/g,' ').trim(),
+              visible:rect.top>=top-1&&rect.bottom<=bottom+1&&rect.left>=left-1&&rect.right<=right+1};
+          });
+        return {top:body.scrollTop,left:body.scrollLeft,height:body.clientHeight,contentHeight:body.scrollHeight,targets};
+      });
+      assert.ok(Math.abs(view.top-position)<=1,'Workflow body reaches each planned capture band');
+      assert.equal(view.height,workflowScroll.height,'Workflow viewport height remains stable while scrolling');
+      assert.equal(view.contentHeight,workflowScroll.contentHeight,'Scrolling does not change the workflow draft layout');
+      assert.equal(view.left,0,'Workflow controls require no horizontal panning');
+      if(index){
+        const previous=workflowViews.at(-1);
+        assert.ok(previous.top+previous.height-view.top>=95,'Adjacent workflow captures retain at least 95px of actual overlap');
+      }
+      const names=view.targets.map(target=>target.text);
+      if(index)assert.deepEqual(names,workflowTargets,'Every capture observes the same actual workflow controls');
+      else workflowTargets=names;
+      for(const target of view.targets)if(target.visible)workflowSeen.add(target.index);
+      const filename=index===0&&Math.abs(workflowScroll.top)<=1?'project-workflow-amendment.png':
+        'project-workflow-amendment-body-view-'+(index+1)+'.png';
+      if(filename!=='project-workflow-amendment.png'){
+        await configuredPage.screenshot({path:'test-results/'+filename,animations:'disabled'});
+      }
+      workflowViews.push({filename,top:view.top,height:view.height,visible:view.targets.filter(target=>target.visible).map(target=>target.text)});
+      if(index===workflowPositions.length-1){
+        for(const name of ['Board','Timeline','Team']){
+          assert.ok(view.targets.some(target=>target.text===name&&target.visible),'Lower workflow view actually displays '+name);
+        }
+      }
+    }
+    assert.equal(workflowSeen.size,workflowTargets.length,'Every actual workflow caption, field, legend and summary appears fully in at least one capture');
+    assert.ok(workflowViews.at(-1).top+workflowViews.at(-1).height>=workflowScroll.contentHeight-1,
+      'The final workflow view includes the bottom of the actual scroll content');
+    for(const name of ['Cancel','Submit workflow for approval']){
+      const target=await configDialog.getByRole('button',{name,exact:true}).evaluate(button=>{
+        const rect=button.getBoundingClientRect();
+        return {width:rect.width,height:rect.height,contained:rect.left>=0&&rect.top>=0&&rect.right<=innerWidth&&rect.bottom<=innerHeight};
+      });
+      assert.ok(target.contained&&target.width>=32&&target.height>=32,'Workflow footer remains visible and operable: '+name);
+    }
+    console.log('PMO_WORKFLOW_AMENDMENT_COVERAGE '+JSON.stringify({engine:'chromium',viewport:configuredPage.viewportSize(),
+      contentHeight:workflowScroll.contentHeight,targets:workflowTargets,views:workflowViews}));
+  }finally{
+    await workflowBody.evaluate((body,prior)=>body.scrollTo({top:prior.top,left:prior.left,behavior:'instant'}),workflowScroll);
+    await workflowFocus.evaluate(element=>{if(element instanceof HTMLElement&&element.isConnected)element.focus({preventScroll:true});});
+  }
+  assert.deepEqual(await workflowDraft(),workflowDraftBefore,'Visual body inspection preserves values, selections and required disabled work types');
+  const workflowRestored=await workflowBody.evaluate(body=>({top:body.scrollTop,left:body.scrollLeft}));
+  assert.deepEqual(workflowRestored,{top:workflowScroll.top,left:workflowScroll.left},'Workflow inspection restores the original scroll position');
+  assert.ok(await workflowFocus.evaluate(element=>element===document.activeElement),'Workflow inspection restores the original focused field');
+  await workflowFocus.dispose();
   await configDialog.getByRole('button',{name:'Submit workflow for approval'}).click();
   const pendingConfig=configuredPage.getByRole('link',{name:'Workflow settings change · Pending approval'});
   await pendingConfig.waitFor();
@@ -615,8 +970,22 @@ try {
   await configuredPage.screenshot({path:'test-results/project-capacity-desktop-dark.png',animations:'disabled'});
   await configuredPage.locator('html').evaluate((el,value)=>el.dataset.theme=value,capacityTheme);
   await configuredPage.setViewportSize({width:390,height:844});
+  const assertCapacityHeading=async()=>{
+    const heading=await capacityPanel.getByRole('columnheader',{name:'Available',exact:true}).evaluate(el=>{
+      const range=document.createRange();range.selectNodeContents(el);
+      const fragments=[...range.getClientRects()].filter(rect=>rect.width>0),cell=el.getBoundingClientRect();
+      const region=el.closest('.pmo-table-region');
+      return {lines:[...new Set(fragments.map(rect=>Math.round(rect.top)))].length,
+        contained:fragments.every(rect=>rect.left>=cell.left-1&&rect.right<=cell.right+1),
+        localScroll:region.scrollWidth>region.clientWidth,tabIndex:region.tabIndex};
+    });
+    assert.deepEqual(heading,{lines:1,contained:true,localScroll:true,tabIndex:0},
+      'Available remains one whole word inside the locally scrollable capacity table');
+  };
+  await assertCapacityHeading();
   await configuredPage.screenshot({path:'test-results/project-capacity-mobile.png',fullPage:true,animations:'disabled'});
   await configuredPage.locator('html').evaluate(el=>el.dataset.theme='dark');
+  await assertCapacityHeading();
   await configuredPage.screenshot({path:'test-results/project-capacity-mobile-dark.png',fullPage:true,animations:'disabled'});
   await configuredPage.locator('html').evaluate((el,value)=>el.dataset.theme=value,capacityTheme);
   assert.ok(await configuredPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Capacity page must not cause horizontal overflow');
@@ -722,7 +1091,8 @@ try {
   await addStory.getByRole('button',{name:'Submit story for approval'}).click();
   await pilot.getByRole('link',{name:/Confirm pilot enrollment.*Pending approval/}).waitFor();
   await pilot.getByText(/Planned · 0 stories/).waitFor();
-  assert.deepEqual(await pilot.locator('.sprint-estimates span').allTextContents(),['0','0','0']);
+  assert.deepEqual(await pilot.locator('.sprint-estimate-value').allTextContents(),['0','0','0']);
+  for(const label of ['To do','Active / blocked','Done'])await pilot.locator('.sprint-estimates').getByText(label,{exact:true}).waitFor();
   await approve('TASK_CREATE','Confirm pilot enrollment');
   await agilePage.reload();
   await pilot.getByRole('button',{name:'Confirm pilot enrollment'}).waitFor();
@@ -742,17 +1112,91 @@ try {
   await measuredAnalytics.getByRole('option',{name:'Onboarding pilot',exact:true}).click();
   await measuredAnalytics.getByRole('img',{name:/Burndown for Onboarding pilot/}).waitFor();
   await measuredAnalytics.getByRole('region',{name:'Sprint velocity'}).getByText('Onboarding pilot',{exact:false}).waitFor();
+  const assertAnalyticsReadability=async label=>{
+    await agilePage.evaluate(async()=>{
+      await document.fonts.ready;
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    });
+    const chart=await measuredAnalytics.getByRole('img',{name:/Burndown for Onboarding pilot/}).evaluate(svg=>{
+      const bounds=svg.getBoundingClientRect();
+      return {viewport:innerWidth,pageWidth:document.documentElement.scrollWidth,
+        bounds:{left:bounds.left,right:bounds.right,top:bounds.top,bottom:bounds.bottom},
+        series:[...svg.querySelectorAll('polyline')].map(line=>line.points.numberOfItems),
+        points:svg.querySelectorAll('circle').length,
+        labels:[...svg.querySelectorAll('text')].map(text=>{
+          const rect=text.getBoundingClientRect(),matrix=text.getScreenCTM(),font=parseFloat(getComputedStyle(text).fontSize);
+          return {text:text.textContent,left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,
+            width:rect.width,height:rect.height,font,
+            renderedX:matrix?font*Math.hypot(matrix.a,matrix.b):0,
+            renderedY:matrix?font*Math.hypot(matrix.c,matrix.d):0};
+        })};
+    });
+    assert.equal(chart.labels.length,7,label+' retains five axis values and both endpoint dates');
+    assert.deepEqual(chart.series,[2,2],label+' retains both recorded measurements in each approved series');
+    assert.equal(chart.points,2,label+' retains each measured remaining-value point');
+    assert.ok(chart.pageWidth<=chart.viewport+1,label+' must not overflow the page');
+    for(const text of chart.labels){
+      // SVG CSS font-size alone misses the viewBox transform that caused the defect.
+      assert.ok(text.renderedX>=11.9&&text.renderedY>=11.9,
+        label+' chart text must render at the 12px caption minimum: '+JSON.stringify(text));
+      assert.ok(text.width>0&&text.height>0&&text.left>=chart.bounds.left-1&&text.right<=chart.bounds.right+1&&
+        text.top>=chart.bounds.top-1&&text.bottom<=chart.bounds.bottom+1,
+        label+' chart text must fit its visible SVG: '+JSON.stringify(text));
+    }
+    for(let i=0;i<chart.labels.length;i++)for(let j=i+1;j<chart.labels.length;j++){
+      const a=chart.labels[i],b=chart.labels[j];
+      assert.ok(Math.min(a.right,b.right)-Math.max(a.left,b.left)<=.5||
+        Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)<=.5,
+        label+' chart labels must not overlap: '+a.text+' / '+b.text);
+    }
+    const scroll=await agilePage.evaluate(()=>({x:scrollX,y:scrollY}));
+    const summary=measuredAnalytics.locator('summary').filter({hasText:'Recorded approval measurements'});
+    await summary.click();
+    const history=measuredAnalytics.getByRole('region',{name:'Recorded approval measurements',exact:true});
+    const words=await history.evaluate(region=>({
+      tabIndex:region.tabIndex,width:region.clientWidth,scrollWidth:region.scrollWidth,
+      cells:[...region.querySelectorAll('tbody td:nth-child(2),tbody td:nth-child(3)')].map(cell=>{
+        const range=document.createRange();range.selectNodeContents(cell);
+        const fragments=[...range.getClientRects()].filter(rect=>rect.width>0),bounds=cell.getBoundingClientRect();
+        return {text:cell.textContent.trim(),lines:new Set(fragments.map(rect=>Math.round(rect.top))).size,
+          contained:fragments.every(rect=>rect.left>=bounds.left-1&&rect.right<=bounds.right+1)};
+      })
+    }));
+    assert.deepEqual(words.cells.map(cell=>cell.text),['START','points','COMPLETE','points'],
+      label+' preserves the recorded event and unit values');
+    for(const cell of words.cells)assert.ok(cell.lines===1&&cell.contained,
+      label+' short event/unit values must remain whole words: '+JSON.stringify(cell));
+    if(chart.viewport<=390)assert.ok(words.tabIndex===0&&words.scrollWidth>words.width,
+      label+' recorded measurements retain their keyboard-accessible local scroll region');
+    await summary.click();
+    await measuredAnalytics.getByRole('combobox',{name:'Analytics sprint'}).evaluate(el=>el.focus({preventScroll:true}));
+    await agilePage.evaluate(value=>scrollTo({left:value.x,top:value.y,behavior:'instant'}),scroll);
+    console.log('PMO_ANALYTICS_READABILITY '+JSON.stringify({label,viewport:chart.viewport,
+      minimumRenderedFont:Math.min(...chart.labels.flatMap(text=>[text.renderedX,text.renderedY])),
+      labels:chart.labels.length,series:chart.series,points:chart.points,history:words}));
+  };
   const analyticsTheme=await agilePage.locator('html').getAttribute('data-theme');
+  await assertAnalyticsReadability('desktop');
   await agilePage.screenshot({path:'test-results/project-analytics-sprint-desktop.png',fullPage:true,animations:'disabled'});
   await agilePage.locator('html').evaluate(el=>el.dataset.theme='dark');
+  await assertAnalyticsReadability('desktop dark');
   await agilePage.screenshot({path:'test-results/project-analytics-sprint-desktop-dark.png',fullPage:true,animations:'disabled'});
   await agilePage.locator('html').evaluate((el,value)=>el.dataset.theme=value,analyticsTheme);
   await agilePage.setViewportSize({width:390,height:844});
+  await assertAnalyticsReadability('390 light');
   await agilePage.screenshot({path:'test-results/project-analytics-sprint-mobile.png',fullPage:true,animations:'disabled'});
   await agilePage.locator('html').evaluate(el=>el.dataset.theme='dark');
+  await assertAnalyticsReadability('390 dark');
   await agilePage.screenshot({path:'test-results/project-analytics-sprint-mobile-dark.png',fullPage:true,animations:'disabled'});
   await agilePage.locator('html').evaluate((el,value)=>el.dataset.theme=value,analyticsTheme);
   assert.ok(await agilePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Analytics must fit a mobile viewport');
+  await agilePage.setViewportSize({width:320,height:844});
+  await assertAnalyticsReadability('320 light');
+  await agilePage.screenshot({path:'test-results/project-analytics-sprint-320.png',fullPage:true,animations:'disabled'});
+  await agilePage.locator('html').evaluate(el=>el.dataset.theme='dark');
+  await assertAnalyticsReadability('320 dark');
+  await agilePage.screenshot({path:'test-results/project-analytics-sprint-320-dark.png',fullPage:true,animations:'disabled'});
+  await agilePage.locator('html').evaluate((el,value)=>el.dataset.theme=value,analyticsTheme);
   await agilePage.setViewportSize({width:1440,height:900});
   await agilePage.getByRole('button',{name:'Project info',exact:true}).click();
   await agilePage.getByRole('button',{name:'Change planning approach',exact:true}).click();
@@ -785,7 +1229,9 @@ try {
   assert.equal(await taskTitle.evaluate(el=>el===document.activeElement),true,'An invalid task should focus its first invalid field');
   await taskTitle.fill('Discovery');
   assert.equal(await taskTitle.getAttribute('aria-invalid'),null);
-  await taskEditor.getByLabel('Start date',{exact:true}).fill('2026-12-01');
+  const taskStart=taskEditor.getByRole('button',{name:'Start date',exact:true});
+  assert.ok(await taskStart.getAttribute('aria-describedby'),'Scheduled start retains its required-field description');
+  await chooseDate('Start date','2026-12-01',taskEditor);
   await taskEditor.getByLabel('Duration (calendar days)',{exact:true}).fill('16');
   await taskEditor.getByLabel('Planned hours',{exact:true}).fill('8.25');
   const taskAssignee=taskEditor.getByRole('combobox',{name:'Assignee for task 1'});
@@ -823,6 +1269,33 @@ try {
   assert.equal(await scheduleViews.getByRole('button',{name:'Sprint timeline',exact:true}).count(),0);
   assert.equal(await scheduleViews.getByRole('button',{name:'Gantt',exact:true}).getAttribute('aria-pressed'),'true');
   const gantt=page.locator('.compact-project-gantt .gantt_container');
+  const treeToggle=gantt.locator('[data-pmo-tree-toggle]').first();
+  const assertTreeIcon=async(expanded)=>{
+    assert.equal(await treeToggle.getAttribute('aria-expanded'),String(expanded),'Gantt expander exposes its actual state');
+    const glyph=treeToggle.locator('.pmo-icon[data-icon="'+(expanded?'expand_more':'chevron_right')+'"] svg.astryx-icon[data-icon-renderer="astryx"][data-icon-family="bootstrap"]');
+    await glyph.waitFor();
+    assert.ok(await glyph.evaluate(svg=>{const box=svg.getBBox(),rect=svg.getBoundingClientRect();return rect.width>0&&rect.height>0&&(box.width>0||box.height>0);}),
+      'Gantt expander renders its canonical directional icon');
+  };
+  await treeToggle.waitFor();await assertTreeIcon(true);
+  await treeToggle.click();
+  await gantt.getByText('Discovery',{exact:true}).waitFor({state:'hidden'});
+  await assertTreeIcon(false);
+  await page.screenshot({path:'test-results/project-gantt-icons-collapsed.png',animations:'disabled'});
+  await treeToggle.click();
+  await gantt.getByText('Discovery',{exact:true}).waitFor();
+  await assertTreeIcon(true);
+  const fullscreenButton=scheduleTools.getByRole('button',{name:'Full screen',exact:true});
+  await fullscreenButton.locator('.pmo-icon[data-icon="fullscreen"] svg.astryx-icon[data-icon-renderer="astryx"][data-icon-family="bootstrap"]').waitFor();
+  await fullscreenButton.click();
+  await page.waitForFunction(()=>document.fullscreenElement?.classList.contains('compact-project-gantt'));
+  const exitFullscreen=page.getByRole('button',{name:'Exit full screen',exact:true});
+  await exitFullscreen.locator('.pmo-icon[data-icon="fullscreen_exit"] svg.astryx-icon[data-icon-renderer="astryx"][data-icon-family="bootstrap"]').waitFor();
+  await page.screenshot({path:'test-results/project-gantt-icons-fullscreen.png',animations:'disabled'});
+  await exitFullscreen.click();
+  await page.waitForFunction(()=>document.fullscreenElement===null);
+  await fullscreenButton.locator('.pmo-icon[data-icon="fullscreen"] svg.astryx-icon[data-icon-renderer="astryx"][data-icon-family="bootstrap"]').waitFor();
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const bounds=await Promise.all([scheduleControls.boundingBox(),gantt.boundingBox()]);
   assert.ok(bounds[0] && bounds[1] && Math.abs(bounds[1].y-bounds[0].y-bounds[0].height)<=12,
     'The Gantt chart should begin immediately below its controls');
@@ -848,18 +1321,24 @@ try {
   await page.screenshot({path:'test-results/project-schedule-mobile.png',animations:'disabled'});
   await page.setViewportSize({width:1440,height:900});
   await gantt.getByText('Date range',{exact:true}).waitFor();
-  await scheduleTools.locator('summary[aria-label="Edit task"]').click();
-  await scheduleTools.getByRole('button',{name:'Discovery',exact:true}).click();
+  const taskPicker= scheduleTools.locator('summary[aria-label="Edit task"]');
+  await taskPicker.click();
+  const discovery=scheduleTools.getByRole('button',{name:'Discovery',exact:true});
+  await discovery.focus();await page.keyboard.press('Escape');await discovery.waitFor({state:'hidden'});
+  assert.ok(await taskPicker.evaluate(el=>el===document.activeElement),'Schedule picker Escape restores the trigger');
+  await taskPicker.click();
+  await discovery.click();
   assert.equal(await taskTitle.evaluate(el=>el===document.activeElement),true,'Edit task should open and focus the selected editor');
   const invalidCount=await page.locator('#project-charter-form :invalid').count();
-  if (invalidCount) {
+  const invalidDateCount=await taskEditor.locator('.date-trigger[aria-invalid="true"]').count();
+  if (invalidCount||invalidDateCount) {
     const labels=['Task name','Planned hours','Duration (calendar days)','Start date'];
     const states=[];
     for (const label of labels) {
       const control=page.getByLabel(label,{exact:true});
-      states.push(label+'='+await control.inputValue()+' valid='+await control.evaluate(el=>el.checkValidity()));
+      states.push(label+'='+await control.evaluate(el=>el instanceof HTMLInputElement?el.value:el.textContent?.trim())+' valid='+await control.evaluate(el=>el instanceof HTMLInputElement?el.checkValidity():el.getAttribute('aria-invalid')!=='true'));
     }
-    throw new Error('Project schedule has '+invalidCount+' invalid native controls before Next: '+states.join('; '));
+    throw new Error('Project schedule has '+invalidCount+' invalid native controls and '+invalidDateCount+' invalid date fields before Next: '+states.join('; '));
   }
   await taskDone.click();
   await page.getByRole('button',{name:'Next',exact:true}).click();
@@ -879,7 +1358,7 @@ try {
     const probe=document.createElement('span');probe.style.backgroundColor='var(--pmo-scrim)';el.append(probe);
     const scrim=getComputedStyle(probe).backgroundColor;probe.remove();
     return [style.backgroundColor===scrim,style.backdropFilter];
-  }),[true,'blur(6px)'],'The submission modal should use the shared scrim and retain its blur');
+  }),[true,'none'],'The submission modal must use the shared scrim without decorative backdrop blur');
   await page.screenshot({path:'test-results/project-error-modal.png'});
   await page.keyboard.press('Escape');
   await failedSubmission.waitFor({state:'hidden'});
@@ -909,7 +1388,15 @@ try {
     await reviewBrowser.waitForURL('**/#/projects/approvals?scope=CHECK');
     await reviewBrowser.getByRole('heading',{name:'Project approvals'}).waitFor();
   } finally { await reviewBrowser.close(); }
-  await page.getByRole('button',{name:'Recent notifications'}).click();
+  const recentNotifications=page.getByRole('button',{name:'Recent notifications'});
+  assert.equal(await recentNotifications.locator('svg').getAttribute('data-icon-glyph'),'bell','Closed notification panel uses outline');
+  await recentNotifications.click();
+  await page.getByRole('dialog',{name:'Recent notifications'}).waitFor();
+  assert.equal(await recentNotifications.locator('svg').getAttribute('data-icon-glyph'),'bell-fill','Open notification panel uses filled glyph');
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog',{name:'Recent notifications'}).waitFor({state:'hidden'});
+  assert.equal(await recentNotifications.locator('svg').getAttribute('data-icon-glyph'),'bell','Closing returns to outline');
+  await recentNotifications.click();
   await page.getByRole('dialog',{name:'Recent notifications'}).waitFor();
   await page.getByRole('link',{name:/View details · Notification Center/}).click();
   await page.getByRole('heading',{name:'Notification Center'}).waitFor();
@@ -917,9 +1404,13 @@ try {
   await page.getByRole('button',{name:'Mark all read'}).click();
   await page.getByText('No notifications yet.').count().then(count => assert.equal(count,0));
   await openModule('Project Delivery');
+  // Wait for the lazy directory route to commit before reloading it.
+  await page.waitForURL('**/#/projects');
+  await page.getByRole('heading',{name:'Project Delivery',exact:true}).waitFor();
   await page.reload();
+  await page.getByLabel('Search projects',{exact:true}).fill('Approved Browser Project');
   await page.getByText('Approved Browser Project').first().waitFor({timeout:15000});
-  await page.locator('.project-record-link').filter({hasText:'Approved Browser Project'}).click();
+  await page.getByRole('table',{name:'Active projects',exact:true}).getByRole('link',{name:'Approved Browser Project',exact:true}).click();
   await page.getByRole('heading',{name:'Approved Browser Project'}).waitFor();
   await page.getByRole('button',{name:'Waterfall'}).click();
   await page.getByRole('button',{name:'+ New work item'}).click();
@@ -959,7 +1450,9 @@ try {
   await page.getByRole('button',{name:'Project info'}).click();
   await page.getByRole('button',{name:'Timesheets'}).click();
   await page.getByRole('main').getByRole('link',{name:'Project Delivery',exact:true}).click();
-  await page.locator('.project-records li').filter({hasText:'Approved Browser Project'}).getByRole('button',{name:'Quick view'}).click();
+  await page.getByLabel('Search projects',{exact:true}).fill('Approved Browser Project');
+  await page.getByRole('button',{name:'Quick view Approved Browser Project',exact:true}).click();
+  await page.getByRole('dialog',{name:'Approved Browser Project',exact:true}).waitFor();
   await page.getByRole('button',{name:'Add delivery task'}).click();
   await page.getByRole('dialog',{name:'New delivery task'}).waitFor();
   await page.getByLabel('New task').fill('Approved Browser Task');
@@ -967,8 +1460,12 @@ try {
   await page.getByText(/Task proposal submitted/).waitFor({timeout:15000});
   await approve('TASK_CREATE','Approved Browser Task');
   await page.reload();
-  await page.locator('.project-records li').filter({hasText:'Approved Browser Project'}).getByRole('button',{name:'Quick view'}).click();
+  await page.getByLabel('Search projects',{exact:true}).fill('Approved Browser Project');
+  await page.getByRole('button',{name:'Quick view Approved Browser Project',exact:true}).click();
+  await page.getByRole('dialog',{name:'Approved Browser Project',exact:true}).waitFor();
   await page.getByText('Approved Browser Task').waitFor({timeout:15000});
+  await page.getByRole('dialog',{name:'Approved Browser Project',exact:true}).getByRole('button',{name:'Close quick view',exact:true}).click();
+  await page.getByRole('dialog',{name:'Approved Browser Project',exact:true}).waitFor({state:'hidden'});
 
   await openModule('RAID Register');
   await page.getByRole('heading',{name:'RAID Register'}).waitFor();
@@ -1038,20 +1535,6 @@ try {
   await page.getByRole('dialog',{name:'New leave request'}).waitFor();
   await page.getByRole('combobox',{name:'Leave type'}).click();
   await page.getByRole('option',{name:'Annual leave'}).click();
-  async function chooseDate(label, dateString) {
-    await page.getByRole('button',{name:label,exact:true}).click();
-    const dialog=page.getByRole('dialog',{name:label,exact:true});
-    const target=new Date(dateString+'T12:00:00');
-    for(let tries=0;tries<24;tries++){
-      const month=await dialog.locator('.calendar-heading strong').textContent();
-      const expected=target.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
-      if(month===expected)break;
-      const current=new Date(Date.parse('1 '+month));
-      const delta=(target.getFullYear()-current.getFullYear())*12+target.getMonth()-current.getMonth();
-      await dialog.getByRole('button',{name:delta>=0?'Next month':'Previous month'}).click();
-    }
-    await dialog.getByRole('button',{name:target.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}).click();
-  }
   await chooseDate('Start date','2026-12-20');
   await chooseDate('End date','2026-12-21');
   await page.getByLabel('Reason and handover (required)').fill('Browser approved leave');
@@ -1180,10 +1663,51 @@ try {
   await mobileTabs.locator('a[aria-current=page]').getByText('Team calendar', {exact:true}).waitFor();
   assert.equal(await calendarTab.getAttribute('aria-current'),'page');
   await mobile.getByRole('button',{name:'Toggle navigation'}).click();
-  await mobileNav.getByRole('link',{name:'Leave Tracker',exact:true}).click();
+  // Register both data waits before navigation: the heading and policy shell mount
+  // before the history/balances finish and are not a full-page capture readiness signal.
+  const [mineResponse,balanceResponse]=await Promise.all([
+    mobile.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/api/leave/mine')&&response.request().method()==='GET'),
+    mobile.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/api/leave/balances')&&response.request().method()==='GET'),
+    mobileNav.getByRole('link',{name:'Leave Tracker',exact:true}).click()
+  ]);
+  for(const response of [mineResponse,balanceResponse]){
+    assert.ok(response.ok()||response.status()===304,'Leave capture data request failed: '+response.url());
+    assert.equal(await response.finished(),null,'Leave capture data response must complete');
+  }
   await mobile.getByRole('heading',{name:'Leave tracker'}).waitFor();
   await mobile.locator('.navigation-drawer .app-sidebar[inert]').waitFor({state:'attached'});
-  await mobile.screenshot({path:'test-results/mobile-leave.png',fullPage:true,animations:'disabled'});
+  const mobileHistory=mobile.getByRole('region',{name:'Leave request history table'});
+  const mobileApproved=mobileHistory.getByRole('row').filter({hasText:'Browser approved leave'});
+  await mobileApproved.locator('[data-label="Status"]').getByText('Approved',{exact:true}).waitFor();
+  await mobileApproved.locator('[data-label="Submitted"]').waitFor({state:'visible'});
+  assert.ok((await mobileApproved.locator('[data-label="Submitted"]').textContent()).trim(),'Loaded request exposes its submitted date');
+  await mobile.getByRole('complementary',{name:'Organization policy'}).waitFor({state:'visible'});
+  await mobile.waitForFunction(()=>!document.querySelector('.refresh-ledger')?.disabled&&
+    ![...document.querySelectorAll('main [role="status"]')].some(el=>/^(?:Loading|Refreshing|Updating leave balances)/.test(el.textContent?.trim()||'')));
+  const captureGeometry=await mobile.evaluate(async()=>{
+    await document.fonts.ready;
+    if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+    window.scrollTo({top:0,left:0,behavior:'instant'});
+    let previous='',stable=0;
+    for(let frame=0;frame<120;frame++){
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      const ledger=document.querySelector('.ledger-panel'),policy=document.querySelector('aside.ledger-policy');
+      if(!ledger||!policy)throw new Error('Loaded Leave capture landmarks are missing');
+      const state={height:document.documentElement.scrollHeight,ledgerBottom:ledger.getBoundingClientRect().bottom+scrollY,policyBottom:policy.getBoundingClientRect().bottom+scrollY};
+      const signature=JSON.stringify(state);
+      stable=signature===previous?stable+1:0;previous=signature;
+      if(stable>=3)return state;
+    }
+    throw new Error('Leave content did not reach a stable full-page height');
+  });
+  const leavePng=await mobile.screenshot({path:'test-results/mobile-leave.png',fullPage:true,animations:'disabled',scale:'css'});
+  const capturedHeight=leavePng.readUInt32BE(20);
+  const afterCapture=await mobile.evaluate(()=>({height:document.documentElement.scrollHeight,
+    ledgerBottom:document.querySelector('.ledger-panel').getBoundingClientRect().bottom+scrollY,
+    policyBottom:document.querySelector('aside.ledger-policy').getBoundingClientRect().bottom+scrollY}));
+  assert.deepEqual(afterCapture,captureGeometry,'Full-page capture must retain the settled Leave layout');
+  assert.ok(capturedHeight>=Math.ceil(Math.max(captureGeometry.height,captureGeometry.ledgerBottom,captureGeometry.policyBottom)),
+    'Leave PNG must include the loaded request history and complete organization policy: '+JSON.stringify({capturedHeight,...captureGeometry}));
   const leaveLayout=await mobile.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('main *')].filter(el=>el.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(el=>({tag:el.tagName,cls:el.className,right:el.getBoundingClientRect().right}))}));
   assert.ok(leaveLayout.scrollWidth<=leaveLayout.width+1,'Leave tracker must not cause horizontal page overflow: '+JSON.stringify(leaveLayout));
   await mobile.getByRole('button',{name:'Request leave'}).click();

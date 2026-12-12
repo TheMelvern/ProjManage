@@ -1,10 +1,9 @@
 .sprint-workspace { min-width:0; color:var(--pmo-text); }
-.sprint-workspace .agile-tabs button { padding:8px 12px; font-size:.875rem; }
 .sprint-backlog { display:grid; min-width:0; gap:16px; font-size:.875rem; }
 .sprint-tools { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding-top:12px; }
 .sprint-tools .search-field-shell { width:min(220px,100%); }
 .sprint-workspace .sprint-tools .search-field-shell { min-height:var(--pmo-field-height); border-radius:var(--pmo-radius-control); }
-.sprint-group { min-width:0; padding:6px 8px; border-radius:8px; background:color-mix(in srgb,var(--pmo-canvas) 65%,var(--pmo-surface)); }
+.sprint-group { min-width:0; padding:6px 8px; border-radius:var(--pmo-radius-card); background:color-mix(in srgb,var(--pmo-canvas) 65%,var(--pmo-surface)); }
 .sprint-heading, .sprint-actions, .sprint-estimates { display:flex; align-items:center; }
 .sprint-heading { min-height:40px; flex-wrap:wrap; gap:4px 8px; padding:2px 4px 6px; }
 .sprint-heading h3 { margin:0; min-width:0; max-width:100%; font:inherit; }
@@ -20,16 +19,16 @@
 .sprint-heading .pmo-icon, .sprint-create .pmo-icon, .sprint-actions .pmo-icon { flex:none; font-size:15px; }
 .sprint-dates, .sprint-count, .sprint-key, .sprint-due { color:var(--pmo-muted); font-size:.78rem; }
 .sprint-actions { margin-inline-start:auto; gap:6px; flex-wrap:wrap; }
-.sprint-estimates { gap:3px; padding-inline-end:3px; }
-.sprint-estimates span, .sprint-status, .sprint-points {
+.sprint-estimates { flex-wrap:wrap;gap:var(--pmo-space-1);padding-inline-end:var(--pmo-space-1); }
+.sprint-estimate, .sprint-points {
   display:inline-block; border-radius:3px; padding:2px 6px;
   line-height:1.2; font-size:.75rem; font-weight:600; white-space:nowrap;
   color:var(--pmo-muted); background:color-mix(in srgb,var(--pmo-muted) 13%,var(--pmo-surface));
 }
-.sprint-estimates span { min-width:20px; text-align:center; font-variant-numeric:tabular-nums; }
-.sprint-group [data-tone=IN_PROGRESS] { color:var(--pmo-info-ink); background:var(--pmo-info-soft); }
-.sprint-group [data-tone=DONE] { color:var(--pmo-success-ink); background:var(--pmo-success-soft); }
-.sprint-group [data-tone=BLOCKED] { color:var(--pmo-danger-ink); background:var(--pmo-danger-soft); }
+.sprint-estimate { display:inline-flex;align-items:center;gap:var(--pmo-space-1);min-width:0;white-space:normal; }
+.sprint-estimate-value { font-variant-numeric:tabular-nums; }
+.sprint-estimate[data-tone=IN_PROGRESS] { color:var(--pmo-info-ink); background:var(--pmo-info-soft); }
+.sprint-estimate[data-tone=DONE] { color:var(--pmo-success-ink); background:var(--pmo-success-soft); }
 .sprint-rows { overflow:hidden; border:1px solid var(--pmo-border); border-radius:5px; background:var(--pmo-surface); }
 .sprint-story {
   display:grid; grid-template-columns:minmax(0,1fr) minmax(0,14%) 6rem 6rem 2rem 24px;
@@ -40,10 +39,10 @@
 .sprint-story-title { min-width:0; padding:5px 0; }
 .sprint-story-title > :last-child { overflow-wrap:anywhere; }
 .sprint-story-title:hover > :last-child { color:var(--pmo-accent-ink); text-decoration:underline; }
-.sprint-story-mark { width:12px; height:15px; flex:none; border-radius:2px 2px 0 0; background:var(--pmo-success); clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%); }
+.sprint-story-mark { inline-size:var(--pmo-space-4); block-size:var(--pmo-space-4); flex:none; font-size:var(--pmo-space-4); color:var(--pmo-success); }
 .sprint-key { flex:none; font-variant-numeric:tabular-nums; }
 .sprint-epic { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:fit-content; max-width:100%; padding:2px 6px; border-radius:3px; font-size:.75rem; color:var(--pmo-accent-ink); background:var(--pmo-accent-soft); }
-.sprint-status { grid-column:3; justify-self:start; }
+.sprint-status { grid-column:3; justify-self:start;max-inline-size:100%; }
 .sprint-points { justify-self:end; }
 .sprint-avatar { display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--pmo-accent-soft); color:var(--pmo-accent-ink); font-size:.65rem; font-weight:600; }
 .sprint-avatar .pmo-icon { font-size:15px; }
@@ -62,3 +61,5 @@
 @container sprint-board (max-width:420px) {
   .sprint-actions { margin-inline-start:0; flex-basis:100%; }
 }
+
+@media(max-width:900px),(pointer:coarse){.sprint-heading h3 button,.sprint-story-title,.sprint-create{min-block-size:var(--pmo-control-size)}}

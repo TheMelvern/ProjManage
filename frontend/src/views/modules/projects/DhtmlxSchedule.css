@@ -63,3 +63,13 @@
   text-overflow:ellipsis;
   overflow:hidden;
 }
+
+/* Gantt retains the disclosure target; shared Astryx icons own its artwork. */
+.compact-project-gantt .gantt_tree_icon[data-pmo-tree-toggle] {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--pmo-muted);
+  font-size:var(--pmo-icon-action);
+}
+.compact-project-gantt .gantt_tree_icon[data-pmo-tree-toggle]::before {content:none;}

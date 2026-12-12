@@ -1,0 +1,21 @@
+/* Switch between equivalent views. Native buttons retain their existing
+   ARIA pressed state, navigation and handlers; no tab-widget semantics added. */
+.pmo-view-controls{display:flex;align-items:center;flex-wrap:wrap;gap:var(--pmo-space-1);min-inline-size:0;max-inline-size:100%}
+#app .pmo-view-controls > button{
+  flex:none;max-inline-size:100%;min-block-size:var(--pmo-action-height);
+  padding:var(--pmo-action-padding);border:1px solid transparent;border-radius:var(--pmo-radius-control);
+  background:transparent;color:var(--pmo-muted);cursor:pointer;font:inherit;
+  font-size:var(--pmo-type-button);font-weight:var(--pmo-weight-semibold);line-height:var(--pmo-line-body);
+  text-align:start;overflow-wrap:anywhere;
+}
+#app .pmo-view-controls[data-treatment=underline]>button{border-block-end:2px solid transparent;border-radius:var(--pmo-radius-control) var(--pmo-radius-control) 0 0}
+#app .pmo-view-controls>button:not(:disabled):hover{background:var(--pmo-hover-fill)}
+#app .pmo-view-controls>button[aria-pressed=true]{color:var(--pmo-accent-ink)}
+#app .pmo-view-controls[data-treatment=underline]>button[aria-pressed=true]{border-block-end-color:var(--pmo-accent)}
+#app .pmo-view-controls[data-treatment=segment]>button[aria-pressed=true]{background:var(--pmo-selection-fill);border-color:var(--pmo-accent)}
+#app .pmo-view-controls[data-treatment=segment]>button[aria-pressed=true]:not(:disabled):hover{background:var(--pmo-selection-strong)}
+#app .pmo-view-controls>button:disabled{opacity:.65;cursor:not-allowed}
+@media(forced-colors:active){
+  #app .pmo-view-controls[data-treatment=underline]>button[aria-pressed=true]{border-block-end-color:Highlight}
+  #app .pmo-view-controls[data-treatment=segment]>button[aria-pressed=true]{border-color:Highlight}
+}

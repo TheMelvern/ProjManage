@@ -1,6 +1,7 @@
 import { Icon } from '../../../components/Icon';
 import { SearchField } from '../../../components/SearchField';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Gantt, type GanttStatic } from 'dhtmlx-gantt';
 import 'dhtmlx-gantt/codebase/dhtmlxgantt.css';
 import './DhtmlxSchedule.css';
@@ -68,6 +69,12 @@ function installTodayIndicator(chart:GanttStatic,host:HTMLElement) {
   return {sync,remove:()=>indicator?.remove()};
 }
 
+type ScheduleTreeIcon = {
+  target: HTMLElement;
+  name: 'expand_more' | 'chevron_right';
+  key: number;
+};
+
 export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,edit,change,views,actions}:ScheduleProps) {
   const container=useRef<HTMLDivElement>(null);
   const instance=useRef<GanttStatic|null>(null);
@@ -77,6 +84,7 @@ export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,ed
   const [scale,setScale]=useState('Auto');
   const [expanded,setExpanded]=useState(false);
   const [message,setMessage]=useState('');
+  const [treeIcons,setTreeIcons]=useState<ScheduleTreeIcon[]>([]);
   const live=useRef({tasks,change,query});
   live.current={tasks,change,query};
   const writable=Boolean(change);
@@ -122,6 +130,15 @@ export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,ed
     chart.config.grid_resize=false;
     chart.config.show_progress=false;
     chart.templates.grid_file=chart.templates.grid_folder=()=>'';
+    // Gantt owns the toggle and its delegated click/keyboard behavior. React
+    // supplies only the glyph, keeping the icon in the shared Astryx adapter.
+    chart.templates.grid_open=item=>{
+      const open=Boolean(item.$open);
+      const label=htmlText(String(chart.locale.labels.aria_toggle_row || 'Toggle row'));
+      return '<div class="gantt_tree_icon gantt_'+(open?'close':'open')+
+        '" role="button" aria-label="'+label+'" aria-expanded="'+open+
+        '" data-pmo-tree-toggle="'+(open?'expanded':'collapsed')+'"></div>';
+    };
     chart.templates.task_class=(_start,_end,task)=>task.type==='milestone'?'plan-milestone':task.id==='plan-root'?'plan-summary':'plan-work';
     chart.config.scale_height=scaleHeight;
     const columns:GanttStatic['config']['columns']=[
@@ -146,6 +163,29 @@ export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,ed
       if(Number(id)>0 && !document.fullscreenElement)editor.current?.(Number(id)-1);
       return true;
     });
+    // Gantt replaces rendered rows during filtering, virtual scrolling and
+    // expansion. Publish new portal hosts only when their identity/state changes;
+    // adding the portal SVG itself must not schedule another React render.
+    let iconsActive=true;
+    let iconSequence=0;
+    let publishedIcons:ScheduleTreeIcon[]=[];
+    const iconKeys=new WeakMap<HTMLElement,number>();
+    const syncTreeIcons=()=>{
+      if(!iconsActive)return;
+      const targets=Array.from(host.querySelectorAll<HTMLElement>('[data-pmo-tree-toggle]'));
+      const nextIcons:ScheduleTreeIcon[]=targets.map(target=>{
+        let key=iconKeys.get(target);
+        if(key===undefined){key=++iconSequence;iconKeys.set(target,key);}
+        return {target,key,name:target.dataset.pmoTreeToggle==='expanded'?'expand_more':'chevron_right'};
+      });
+      if(nextIcons.length===publishedIcons.length && nextIcons.every((icon,index)=>
+        icon.target===publishedIcons[index].target && icon.name===publishedIcons[index].name))return;
+      publishedIcons=nextIcons;
+      setTreeIcons(nextIcons);
+    };
+    const iconObserver=new MutationObserver(syncTreeIcons);
+    iconObserver.observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['data-pmo-tree-toggle']});
+    setTreeIcons([]);
     chart.init(host);
     const today=installTodayIndicator(chart,host);
     today.sync();
@@ -161,7 +201,14 @@ export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,ed
       today.sync();
     });
     observer.observe(host);
-    return ()=>{observer.disconnect();today.remove();instance.current=null;try{chart.destructor();}catch{/* The schedule may already be detached during a wizard state transition. */}};
+    return ()=>{
+      iconsActive=false;
+      iconObserver.disconnect();
+      observer.disconnect();
+      today.remove();
+      instance.current=null;
+      try{chart.destructor();}catch{/* The schedule may already be detached during a wizard state transition. */}
+    };
   },[agile,writable,rowHeight,scaleHeight]);
   useEffect(()=>{instance.current?.refreshData();},[query]);
 
@@ -205,19 +252,20 @@ export default function DhtmlxSchedule({tasks,team,start,end,projectName,view,ed
       <button type="button" onClick={()=>{const chart=instance.current;if(chart){const now=new Date();if(now<chart.config.start_date! || now>chart.config.end_date!)setMessage('Today is outside the project schedule.');else {chart.showDate(now);setMessage('');}}}}>Today</button>
       <button type="button" aria-expanded={filterOpen} onClick={()=>{setFilterOpen(!filterOpen);if(filterOpen)setQuery('');}}><Icon name="tune"/>Filter</button>
       {!agile && <select aria-label="Timeline scale" value={scale} onChange={e=>setScale(e.target.value)}>{['Auto','Days','Weeks','Months'].map(unit=><option key={unit}>{unit}</option>)}</select>}
-      {edit && tasks.length>0 && <details className="schedule-task-picker">
+      {edit && tasks.length>0 && <details className="schedule-task-picker" onKeyDown={event=>{if(event.key==='Escape'&&event.currentTarget.open){event.preventDefault();event.stopPropagation();event.currentTarget.open=false;event.currentTarget.querySelector('summary')?.focus();}}}>
         <summary aria-label="Edit task"><Icon name="edit"/><span className="schedule-tool-label">Edit task</span></summary>
-        <div className="schedule-task-options">{tasks.map((task,i)=>
+        <div className="schedule-task-options pmo-popover">{tasks.map((task,i)=>
           <button type="button" key={i} onClick={event=>{
             event.currentTarget.closest('details')?.removeAttribute('open');
             edit(i);
           }}>{task.title || 'Untitled task'}</button>)}</div>
       </details>}
-      <button type="button" aria-label={expanded?'Exit full screen':'Full screen'} title={expanded?'Exit full screen':'Full screen'} onClick={toggleFullscreen}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+      <button type="button" aria-label={expanded?'Exit full screen':'Full screen'} title={expanded?'Exit full screen':'Full screen'} onClick={toggleFullscreen}><Icon name={expanded?'fullscreen_exit':'fullscreen'}/></button>
     </ScheduleToolbar>
     {filterOpen && <div className="plan-filter"><SearchField autoFocus aria-label="Filter schedule" placeholder="Find task, assignee or milestone" value={query} onChange={e=>setQuery(e.target.value)} /></div>}
     {message && <p className="schedule-message" role="status">{message}</p>}
     <div ref={container} aria-label={agile?'Sprint timeline':'Project Gantt chart'}
       style={{width:'100%',height:expanded?'calc(100dvh - 100px)':chartHeight}}/>
+    {treeIcons.map(icon=>createPortal(<Icon name={icon.name}/>,icon.target,icon.key))}
   </div>;
 }

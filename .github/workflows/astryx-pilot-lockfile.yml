@@ -1,0 +1,115 @@
+name: Astryx Pilot Lockfile Preparation
+
+on:
+  push:
+    branches: [pilot/astryx-project-directory]
+    paths:
+      - frontend/package.json
+      - .github/workflows/astryx-pilot-lockfile.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare-lockfile:
+    if: github.repository == 'TheMelvern/ProjManage' && github.ref == 'refs/heads/pilot/astryx-project-directory'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact pilot dependency pins and registry metadata
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readFile,writeFile} from 'node:fs/promises';
+          import {execFileSync} from 'node:child_process';
+          const manifest=JSON.parse(await readFile('package.json','utf8'));
+          const pins=[
+            {name:'@astryxdesign/core',version:'0.7.19',section:'dependencies'},
+            {name:'@astryxdesign/theme-neutral',version:'0.7.19',section:'dependencies'},
+            {name:'@stylexjs/stylex',version:'0.19.0',section:'dependencies'},
+            {name:'@astryxdesign/cli',version:'0.7.19',section:'devDependencies'}
+          ];
+          const packages=[];
+          for(const pin of pins){
+            assert.equal(manifest[pin.section]?.[pin.name],pin.version,'Pilot dependencies require exact matching pins: '+pin.name);
+            const record=JSON.parse(execFileSync('npm',['view',pin.name+'@'+pin.version,'--json'],{encoding:'utf8',stdio:['ignore','pipe','inherit']}));
+            assert.equal(record.name,pin.name,'Registry package name mismatch');
+            assert.equal(record.version,pin.version,'Registry package version mismatch');
+            assert.ok(record.dist?.integrity,'Registry integrity is required for '+pin.name);
+            assert.ok(record.dist?.tarball?.startsWith('https://registry.npmjs.org/'),'Unexpected registry tarball for '+pin.name);
+            packages.push({...pin,integrity:record.dist.integrity,tarball:record.dist.tarball,engines:record.engines??{},peerDependencies:record.peerDependencies??{}});
+          }
+          await writeFile('astryx-registry-metadata.json',JSON.stringify({registry:'https://registry.npmjs.org/',packages},null,2)+'\n');
+          NODE
+      - name: Resolve the lockfile in disposable CI
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Verify the generated lock through immutable installation
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Write exact-commit lockfile receipt
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readFile,writeFile} from 'node:fs/promises';
+          import {createHash} from 'node:crypto';
+          import {execFileSync} from 'node:child_process';
+          const manifestText=await readFile('package.json','utf8'),lockText=await readFile('package-lock.json','utf8');
+          const manifest=JSON.parse(manifestText),lock=JSON.parse(lockText);
+          const registry=JSON.parse(await readFile('astryx-registry-metadata.json','utf8'));
+          const sourceCommit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+          assert.match(sourceCommit,/^[0-9a-f]{40}$/);
+          assert.equal(sourceCommit,process.env.GITHUB_SHA,'Preparation checkout must match the workflow commit');
+          assert.equal(lock.lockfileVersion,3,'Use the repository lockfile format');
+          for(const section of ['dependencies','devDependencies']){
+            assert.deepEqual(lock.packages[''][section],manifest[section],'Root lock manifest mismatch: '+section);
+          }
+          for(const pin of registry.packages){
+            const resolved=lock.packages['node_modules/'+pin.name];
+            assert.equal(resolved?.version,pin.version,'Locked version mismatch: '+pin.name);
+            assert.equal(resolved?.integrity,pin.integrity,'Locked registry integrity mismatch: '+pin.name);
+            assert.equal(resolved?.resolved,pin.tarball,'Locked registry tarball mismatch: '+pin.name);
+          }
+          const hash=text=>createHash('sha256').update(text).digest('hex');
+          const receipt={
+            schemaVersion:1,
+            complete:true,
+            purpose:'Actions-only Astryx pilot dependency resolution; this is not a release verification result.',
+            sourceCommit,
+            sourceRef:process.env.GITHUB_REF,
+            workflowRunId:process.env.GITHUB_RUN_ID,
+            workflowRunAttempt:process.env.GITHUB_RUN_ATTEMPT,
+            nodeVersion:process.version,
+            npmVersion:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),
+            packageJsonSha256:hash(manifestText),
+            packageLockSha256:hash(lockText),
+            lockfileVersion:lock.lockfileVersion,
+            packageCount:Object.keys(lock.packages).length,
+            packages:registry.packages,
+            resolution:'npm install --package-lock-only --ignore-scripts --no-audit --no-fund',
+            verification:'npm ci --ignore-scripts --no-audit --no-fund',
+            nextStep:'Review and commit this lockfile with the matching manifest, then require all seven normal verification jobs at the final candidate commit.'
+          };
+          await writeFile('astryx-lockfile-receipt.json',JSON.stringify(receipt,null,2)+'\n');
+          console.log(JSON.stringify(receipt,null,2));
+          NODE
+      - name: Upload generated lockfile and provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: astryx-pilot-lockfile-${{ github.sha }}
+          path: |
+            frontend/package.json
+            frontend/package-lock.json
+            frontend/astryx-registry-metadata.json
+            frontend/astryx-lockfile-receipt.json
+          if-no-files-found: error
+          retention-days: 7

@@ -6,15 +6,18 @@
 .design-swatch>span{height:48px;border:1px solid var(--pmo-border);border-radius:var(--pmo-radius-control)}
 .design-swatch small,.design-caption,.design-type small{font-size:var(--pmo-type-caption);color:var(--pmo-muted)}
 .design-feedback,.design-row{display:flex;flex-wrap:wrap;gap:var(--pmo-space-3);align-items:center}
-.design-semantic{display:inline-flex;align-items:center;gap:var(--pmo-space-1);padding:var(--pmo-space-1) var(--pmo-space-2);border:1px solid;border-radius:var(--pmo-radius-status);font-size:var(--pmo-type-caption);font-weight:var(--pmo-weight-semibold)}
 .design-type{display:grid;gap:var(--pmo-space-2)}.design-type>strong{font-size:var(--pmo-type-page)}
 .design-action-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:var(--pmo-space-3)}
 .design-action-grid>div{display:grid;gap:var(--pmo-space-2);min-width:0}
 .design-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--pmo-space-4)}
 .design-field-grid>label,.design-field{display:grid;align-content:start;gap:var(--pmo-space-2);min-width:0}
 .design-field-grid input:not([type=checkbox],[type=radio]),.design-field-grid textarea{width:100%}
-.design-field .design-inline{display:flex;align-items:center;gap:var(--pmo-space-2)}
-.design-table-scroll{overflow-x:auto;max-width:100%}.design-table-scroll table{width:100%;border-collapse:collapse;min-width:390px}
-.design-table-scroll :is(th,td){padding:var(--pmo-space-3);text-align:start;border-bottom:1px solid var(--pmo-border)}
-.design-table-scroll th{background:var(--pmo-surface-alt);color:var(--pmo-muted)}
+.design-table-scroll table{min-width:390px}
 @media(max-width:600px){.design-section{padding:var(--pmo-space-4)}.design-field-grid{grid-template-columns:minmax(0,1fr)}}
+
+.design-icon-samples{display:flex;flex-wrap:wrap;gap:var(--pmo-space-6);align-items:center}
+.design-icon-samples>span{display:inline-flex;align-items:center;gap:var(--pmo-space-2);color:var(--pmo-text)}
+.design-icon-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:var(--pmo-space-3);list-style:none;margin:0;padding:0}
+.design-icon-grid li{display:flex;align-items:center;gap:var(--pmo-space-2);min-width:0;padding:var(--pmo-space-2);border:1px solid var(--pmo-border);border-radius:var(--pmo-radius-control);color:var(--pmo-text);font-size:var(--pmo-type-caption)}
+.design-icon-grid li>span:last-child{min-width:0;overflow-wrap:anywhere}
+.design-icon-grid .pmo-icon{font-size:var(--pmo-icon-navigation);flex:none}

@@ -1,16 +1,27 @@
 /* PMO design tokens: a single source for geometry and typography. */
 :root {
   --pmo-font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --pmo-type-page: 26px;
-  --pmo-type-display: 29px;
+  --pmo-type-page: 22px;
+  --pmo-type-auth-heading: 26px;
+  --pmo-type-display: 24px;
   --pmo-type-metric: 24px;
-  --pmo-type-section: 18px;
+  --pmo-type-section: 16px;
   --pmo-type-subsection: 14px;
   --pmo-type-body: 14px;
   --pmo-type-label: 13px;
   --pmo-type-caption: 12px;
   --pmo-type-kicker: 11px;
   --pmo-type-button: 13px;
+  --pmo-icon-action: 16px;
+  --pmo-icon-navigation: 18px;
+  --pmo-icon-navigation-glyph: 16px;
+  --pmo-icon-shortcut: 28px;
+  --pmo-icon-shortcut-glyph: 22px;
+  --pmo-icon-utility: 18px;
+  --pmo-icon-utility-glyph: 16px;
+  --pmo-icon-disclosure: 12px;
+  --pmo-icon-status: 16px;
+  --pmo-icon-unread: 8px;
   --pmo-weight-normal: 400;
   --pmo-weight-medium: 500;
   --pmo-weight-semibold: 600;
@@ -24,16 +35,29 @@
 :root {
   --pmo-space-1:4px; --pmo-space-2:8px; --pmo-space-3:12px;
   --pmo-space-4:16px; --pmo-space-6:24px; --pmo-space-8:32px; --pmo-space-12:48px;
-  --pmo-radius-status:4px; --pmo-radius-control:8px; --pmo-radius-card:12px; --pmo-radius-dialog:16px;
+  --pmo-radius-status:4px; --pmo-radius-control:6px; --pmo-radius-card:12px; --pmo-radius-dialog:12px;
   --pmo-control-compact:32px; --pmo-control-medium:36px; --pmo-control-size:44px;
+  --pmo-switch-width:var(--pmo-control-medium); --pmo-switch-height:20px; --pmo-switch-thumb:14px; --pmo-switch-inset:2px;
   --pmo-action-radius:var(--pmo-radius-control);
+  --pmo-action-height:var(--pmo-control-size);
   --pmo-field-height:var(--pmo-control-size); --pmo-field-padding:8px 12px;
+  --pmo-action-padding:var(--pmo-space-2) var(--pmo-space-4);
+  --pmo-dialog-padding:var(--pmo-space-6);
+  --pmo-dialog-edge-padding:var(--pmo-space-4) var(--pmo-space-6);
   --pmo-field-ring-width:1px; --pmo-keyboard-ring-width:2px; --pmo-keyboard-ring-offset:2px;
   --pmo-control-motion:140ms ease;
   --pmo-overlay-shadow:0 24px 70px rgb(15 23 42 / 18%);
+  --pmo-tooltip-max-width:240px;
+  --pmo-metric-min-width:150px;
 }
 :root {
-  --product-sidebar: 232px;
+  --product-sidebar: var(--pmo-shell-sidebar);
+  --pmo-shell-sidebar: 240px;
+  --pmo-shell-rail: 64px;
+  --pmo-shell-header: 48px;
+  --pmo-shell-nav-row: 36px;
+  --pmo-shell-radius: 6px;
+  --pmo-shell-search: 36px;
   --product-gutter: clamp(20px, 3vw, 40px);
   --product-radius: var(--pmo-radius-dialog);
   --product-line: 1.5;
@@ -48,5 +72,16 @@
 }
 
 @media (max-width:600px) {
-  :root { --pmo-type-page:22px; --pmo-type-display:25px; --pmo-type-metric:22px; --product-gutter:16px; --product-panel-space:16px; }
+  :root { --pmo-type-page:22px; --pmo-type-auth-heading:22px; --pmo-type-display:22px; --pmo-type-metric:22px; --product-gutter:16px; --product-panel-space:16px; }
+}
+
+/* Dense working controls are scoped to desktop content, never authentication,
+   sidebar or touch devices. The existing 44px token remains the touch target. */
+@media (min-width:901px) and (pointer:fine) {
+  .app-shell:not(.navigation-drawer) .app-content {
+    --pmo-action-height:var(--pmo-control-medium);
+    --pmo-action-padding:var(--pmo-space-1) var(--pmo-space-3);
+    --pmo-field-height:var(--pmo-control-medium);
+    --pmo-field-padding:6px var(--pmo-space-3);
+  }
 }

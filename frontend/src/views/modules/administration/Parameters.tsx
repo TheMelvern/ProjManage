@@ -1,3 +1,4 @@
+import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import { EmptyState } from '../../../components/EmptyState';
 import { ModuleTabs } from '../ModuleTabs';
 import { SearchField } from '../../../components/SearchField';
@@ -133,8 +134,8 @@ export function Parameters({ hr = false }: { hr?: boolean }) {
         <p>{hr ? 'Manage leave entitlements, holidays, and expense claim policy.' : 'Manage organization, reporting, and security settings.'}</p>
       </div></header>
       <ModuleTabs />
-      {error && <p className="message error" role="alert">{error}</p>}
-      {notice && <p className="message" role="status">{notice}</p>}
+      {error && <InlineNotice tone="danger">{error}</InlineNotice>}
+      {notice && <InlineNotice tone="success">{notice}</InlineNotice>}
       <section className="work-panel settings-catalogue" aria-labelledby="catalogue-title">
         <header className="work-toolbar"><div>
           <h2 id="catalogue-title">{hr ? 'HR policy' : 'Organization settings'}</h2>
@@ -146,7 +147,7 @@ export function Parameters({ hr = false }: { hr?: boolean }) {
           </label>
           {query && <button className="pmo-control quiet" type="button" onClick={() => setQuery('')}>Clear search</button>}
         </div>
-        {loading ? <p className="work-panel-empty" role="status">Loading approved settings{'\u2026'}</p>
+        {loading ? <LoadingState label="Loading approved settings…"/>
           : groups.length === 0 && <EmptyState icon="tune" title="No settings match your search" />}
         {groups.map(group => <section key={group.name} className="settings-group">
           <h3>{group.name}</h3>

@@ -1,3 +1,4 @@
+import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import { EmptyState } from '../../../components/EmptyState';
 import { ModuleTabs } from '../ModuleTabs';
 import { usePortalProfile } from '../../../App';
@@ -127,8 +128,8 @@ export function ClaimsWorkspace({ request, clearRequest, link }: Props) {
         <button type="button" className="pmo-control primary" disabled={!policy || !canSubmit} onClick={() => setComposeOpen(true)}>New claim</button>
       </header>
       <ModuleTabs />
-      {message && <p role="status">{message}</p>}
-      {loadError && <p role="alert">{loadError}</p>}
+      {message && <InlineNotice tone="success">{message}</InlineNotice>}
+      {loadError && <InlineNotice tone="danger">{loadError}</InlineNotice>}
       <section className="work-panel claims-ledger">
         <header className="work-toolbar">
           <div><h2>My claims</h2>{policy && <p>{policy.currency}{policy.maxMinor ? ' \u00b7 Limit ' + money(policy.maxMinor, policy.currency) + ' per claim' : ''}</p>}</div>
@@ -140,7 +141,7 @@ export function ClaimsWorkspace({ request, clearRequest, link }: Props) {
         {!loading && !loadError && claims.length > 0 && <FilterSummary
           chips={status ? [{ key: 'status', label: 'Status', value: label(status) }] : []}
           count={visible.length} total={claims.length} noun="claims" onRemove={() => setStatus('')} onClear={() => setStatus('')} />}
-        {loading ? <p className="work-panel-empty" role="status">Loading claims{'\u2026'}</p>
+        {loading ? <LoadingState label="Loading claims…"/>
           : !loadError && visible.length === 0 ? <EmptyState icon="receipt_long" title={status ? 'No matching claims' : 'No claims yet'} description={status ? 'Choose a different status to see more claims.' : 'Submit an expense claim for independent review.'}>
               {status ? <button className="pmo-control quiet" onClick={() => setStatus('')}>Clear filter</button> : canSubmit && policy && <button className="pmo-control primary" onClick={() => setComposeOpen(true)}>New claim</button>}
             </EmptyState>

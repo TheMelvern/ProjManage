@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "integrity_performance",
+  "reviewType": "actual image diagnostic review; source run failed and no release acceptance claimed",
+  "headSha": "7289eb71bfaa1b8e850f54dd0ec62865a7aa8c47",
+  "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "sourceRunId": "48959742815",
+  "sourceConclusion": "failure",
+  "readerRunId": "48959742834",
+  "sourceJobId": "150585946660",
+  "chunkJobId": "150589669681",
+  "chunkId": "chunk-0007",
+  "planSha256": "3500df50c1823ba6dca33878942fd4543b34eea268510384c4e5fa36501bd43e",
+  "requiredNativeZoomCaptures": 14,
+  "availableCaptures": 7,
+  "actuallyInspectedPanels": 7,
+  "findings": [
+    {
+      "id": "native-200-project-footer-obscures-focus",
+      "filename": "release-zoom-chromium-projects-new-light-200-focus-panel-1.jpg",
+      "severity": "blocking",
+      "observed": "The fixed Next footer covers the entire focused Planned start date control; only its caption remains above the footer.",
+      "source": "product-design.css fixes .create-page .charter-actions to the viewport bottom at651–950px; its compensating .create-grid padding does not match the current project-setup-layout.",
+      "measurement": {
+        "viewport": {
+          "width": 720,
+          "height": 456,
+          "dpr": 2
+        },
+        "target": {
+          "left": 41,
+          "top": 399.515625,
+          "right": 353,
+          "bottom": 443.515625
+        },
+        "png": {
+          "width": 1440,
+          "height": 913
+        },
+        "targetPixelColours": 2
+      },
+      "remediation": "Remove obsolete fixed-footer, stale padding and sidebar-offset rules so canonical ProjectCreate footer layout stays in document flow; preserve native zoom and all pixel guards, add DOM occlusion proof after the screenshot."
+    },
+    {
+      "id": "native-200-topbar-outline-edge",
+      "filenames": [
+        "release-zoom-chromium-workplace-dark-200-focus-panel-1.jpg",
+        "release-zoom-chromium-workplace-light-200-focus-panel-1.jpg"
+      ],
+      "observed": "Notification control and most focus outline are visible. The outward outline meets/clips the top viewport edge because control top is1.5CSSpx. This observation is separate from complete footer obstruction and remains for final design-contract assessment.",
+      "severity": "visual",
+      "source": "shell.css centers a44px expanded control in a48px minimum header with a1px bottom border, leaving1.5px above the control; field-controls.css applies the unchanged2px width plus2px offset canonical outline.",
+      "measurement": {
+        "controlTop": 1.5,
+        "controlBottom": 45.5,
+        "headerMinimum": 48,
+        "headerBottomBorder": 1,
+        "outlineWidth": 2,
+        "outlineOffset": 2
+      },
+      "proposedRemediation": "Owner padding-block equals canonical ring width plus offset. This preserves the48px desktop minimum and32px controls, while44px drawer/coarse controls produce53px header space. Existing outline/target tokens stay unchanged. Actual topbar outline bounds are checked after screenshot capture.",
+      "acceptance": "Root independently reviewed both actual Workplace frames and accepted the bounded owner correction for the next candidate. Fresh exact-head Actions and actual image acceptance remain required."
+    }
+  ],
+  "panels": [
+    {
+      "filename": "release-zoom-chromium-login-dark-200-focus-panel-1.jpg",
+      "source": "release-zoom-chromium-login-dark-200-focus.png",
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "7289eb71bfaa1b8e850f54dd0ec62865a7aa8c47",
+      "diagnostic": false,
+      "baselineAvailable": false,
+      "baselineSource": null,
+      "baselineFile": null,
+      "missingBaseline": false,
+      "panel": 1,
+      "panels": 1,
+      "before": null,
+      "after": [
+        1440,
+        913
+      ],
+      "jpegBytes": 43981,
+      "jpegSha256": "9214a5b35d6ac83db34396f1e70602cebfb907bc8dfd6a1c5a9e93f1d3f258f9",
+      "parts": 10,
+      "inline": true,
+      "sourceRunId": "48959742815",
+      "sourceConclusion": "failure",
+      "planSha256": "3500df50c1823ba6dca33878942fd4543b34eea268510384c4e5fa36501bd43e",
+      "chunkId": "chunk-0007",
+      "jobId": "150589669681",
+      "actuallyInspected": true,
+      "inspectionOutcome": "complete physical viewport; no verified visual defect"
+    },
+    {
+      "filename": "release-zoom-chromium-login-light-200-focus-panel-1.jpg",
+      "source": "release-zoom-chromium-login-light-200-focus.png",
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "7289eb71bfaa1b8e850f54dd0ec62865a7aa8c47",
+      "diagnostic": false,
+      "baselineAvailable": false,
+      "baselineSource": null,
+      "baselineFile": null,
+      "missingBaseline": false,
+      "panel": 1,
+      "panels": 1,
+      "before": null,
+      "after": [
+        1440,
+        913
+      ],
+      "jpegBytes": 45823,
+      "jpegSha256": "1c2a98390f0e755431063bd9f93e10afe3a2b993ba218f395fed4cbdac42d7f9",
+      "parts": 11,
+      "inline": true,
+      "sourceRunId": "48959742815",
+      "sourceConclusion": "failure",
+      "planSha256": "3500df50c1823ba6dca33878942fd4543b34eea268510384c4e5fa36501bd43e",
+      "chunkId": "chunk-0007",
+      "jobId": "150589669681",
+      "actuallyInspected": true,
+      "inspectionOutcome": "complete physical viewport; no verified visual defect"
+    },
+    {
+      "filename": "release-zoom-chromium-projects-dark-200-focus-panel-1.jpg",
+      "source": "release-zoom-chromium-projects-dark-200-focus.png",
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "7289eb71bfaa1b8e850f54dd0ec62865a7aa8c47",
+      "diagnostic": false,
+      "baselineAvailable": false,
+      "baselineSource": null,
+      "baselineFile": null,
+      "missingBaseline": false,
+      "panel": 1,
+      "panels": 1,
+      "before": null,
+      "after": [
+        1440,
+        913
+      ],
+      "jpegBytes": 45274,
+      "jpegSha256": "0bc39885cd3bd16460cd87bdd0dca40abd056ea6d659ea4e7123d5608a48309d",
+      "parts": 11,
+      "inline": true,
+      "sourceRunId": "48959742815",
+      "sourceConclusion": "failure",
+      "planSha256": "3500df50c1823ba6dca33878942fd4543b34eea268510384c4e5fa36501bd43e",
+      "chunkId": "chunk-0007",
+      "jobId": "150589669681",
+      "actuallyInspected": true,
+      "inspectionOutcome": "complete physical viewport; no verified visual defect"
+    },
+    {
+      "filename": "release-zoom-chromium-projects-light-200-focus-panel-1.jpg",
+      "source": "release-zoom-chromium-projects-light-200-focus.png",
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "7289eb71bfaa1b8e850f54dd0ec62865a7aa8c47",
+      "diagnostic": false,
+      "baselineAvailable": false,
+      "baselineSource": null,
+      "baselineFile": null,
+      "missingBaseline": false,
+      "panel": 1,
+      "panels": 1,
+      "before": null,
+      "after": [
+        1440,
+        913
+      ],
+      "jpegBytes": 45024,
+      "jpegSha256": "d147c5059c8a1a7a8670fa992046f3e3470a7b24ecd19b5e477387ff8acbc3f1",
+      "parts": 11,
+      "inline": true,
+      "sourceRunId": "48959742815",
+      "sourceConclusion": "failure",
+      "planSha256": "3500df50c1823ba6dca33878942fd4543b34eea268510384c4e5fa36501bd43e",
+      "chunkId": "chunk-0007",
+      "jobId": "150589669681",
+      "actuallyInspected": true,
+      "inspectionOutcome": "complete physical viewport; no verified visual defect"
+    },
+    {
+      "filename": "release-zoom-chromium-projects-new-light-200-focus-panel-1.jpg",
+      "source": "release-zoom-chromium-projects-new-light-200-focus.png",
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "7289eb71bfaa1b8e850f54dd0ec62865a7aa8c47",
+      "diagnostic": false,
+      "baselineAvailable": false,
+      "baselineSource": null,
+      "baselineFile": null,
+      "missingBaseline": false,
+      "panel": 1,
+      "panels": 1,
+      "before": null,
+      "after": [
+        1440,
+        913
+      ],
+      "jpegBytes": 43673,
+      "jpegSha256": "5b9f67ed0539917b8f2c8ff7d3b34cbbab221ff4f10b7698f20523d5135c65be",
+      "parts": 10,
+      "inline": true,
+      "sourceRunId": "48959742815",
+      "sourceConclusion": "failure",
+      "planSha256": "3500df50c1823ba6dca33878942fd4543b34eea268510384c4e5fa36501bd43e",
+      "chunkId": "chunk-0007",
+      "jobId": "150589669681",
+      "actuallyInspected": true,
+      "inspectionOutcome": "blocking focus obstruction"
+    },
+    {
+      "filename": "release-zoom-chromium-workplace-dark-200-focus-panel-1.jpg",
+      "source": "release-zoom-chromium-workplace-dark-200-focus.png",
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "7289eb71bfaa1b8e850f54dd0ec62865a7aa8c47",
+      "diagnostic": false,
+      "baselineAvailable": false,
+      "baselineSource": null,
+      "baselineFile": null,
+      "missingBaseline": false,
+      "panel": 1,
+      "panels": 1,
+      "before": null,
+      "after": [
+        1440,
+        913
+      ],
+      "jpegBytes": 44874,
+      "jpegSha256": "1b96ffa207eeb30d6f9a496f7c446a0c44dc359784421d3c9b455b9b157a0f12",
+      "parts": 10,
+      "inline": true,
+      "sourceRunId": "48959742815",
+      "sourceConclusion": "failure",
+      "planSha256": "3500df50c1823ba6dca33878942fd4543b34eea268510384c4e5fa36501bd43e",
+      "chunkId": "chunk-0007",
+      "jobId": "150589669681",
+      "actuallyInspected": true,
+      "inspectionOutcome": "complete physical viewport; visible focus with top-edge outline observation"
+    },
+    {
+      "filename": "release-zoom-chromium-workplace-light-200-focus-panel-1.jpg",
+      "source": "release-zoom-chromium-workplace-light-200-focus.png",
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "7289eb71bfaa1b8e850f54dd0ec62865a7aa8c47",
+      "diagnostic": false,
+      "baselineAvailable": false,
+      "baselineSource": null,
+      "baselineFile": null,
+      "missingBaseline": false,
+      "panel": 1,
+      "panels": 1,
+      "before": null,
+      "after": [
+        1440,
+        913
+      ],
+      "jpegBytes": 44833,
+      "jpegSha256": "8d24aa51e34dcf8116d1f133105572b6ce538d70c49ad43b64f3eaac392308bf",
+      "parts": 10,
+      "inline": true,
+      "sourceRunId": "48959742815",
+      "sourceConclusion": "failure",
+      "planSha256": "3500df50c1823ba6dca33878942fd4543b34eea268510384c4e5fa36501bd43e",
+      "chunkId": "chunk-0007",
+      "jobId": "150589669681",
+      "actuallyInspected": true,
+      "inspectionOutcome": "complete physical viewport; visible focus with top-edge outline observation"
+    }
+  ],
+  "remaining": "The step aborted after capture7. Both the footer obstruction and topbar outline edge need fresh verification. All14 native-zoom states must pass and be visually inspected on a corrected candidate; this diagnostic record does not replace final acceptance.",
+  "rootCrossReview": {
+    "reviewer": "root",
+    "actuallyInspected": [
+      "release-zoom-chromium-projects-new-light-200-focus-panel-1.jpg",
+      "release-zoom-chromium-workplace-light-200-focus-panel-1.jpg",
+      "release-zoom-chromium-workplace-dark-200-focus-panel-1.jpg"
+    ],
+    "observations": "Independently confirmed the complete Project Create focus obstruction and clipped notification outline in both themes. Accepted the bounded owner corrections for a fresh candidate; no release acceptance from this failed source."
+  }
+}

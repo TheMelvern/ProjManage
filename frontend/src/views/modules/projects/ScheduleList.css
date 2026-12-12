@@ -1,7 +1,7 @@
 .schedule-list-panel,
 .schedule-list-empty {
   border: 1px solid var(--pmo-border);
-  border-radius: 10px;
+  border-radius: var(--pmo-radius-card);
   background: var(--pmo-surface);
 }
 
@@ -12,16 +12,10 @@
 }
 
 .schedule-list :is(th,td) {
-  padding: 10px 14px;
+  padding: var(--pmo-space-3) var(--pmo-space-4);
   vertical-align: top;
   text-align: start;
   overflow-wrap: anywhere;
-}
-
-.schedule-list thead {
-  background: var(--pmo-surface-alt);
-  color: var(--pmo-muted);
-  font-size: var(--pmo-type-caption);
 }
 
 .schedule-list thead th:first-child {width: 34%}
@@ -29,7 +23,6 @@
 .schedule-list thead th:nth-child(3) {width: 30%}
 .schedule-list tbody tr + tr {border-block-start: 1px solid var(--pmo-border)}
 .schedule-list tbody tr:focus-within {background: var(--pmo-surface-alt)}
-.schedule-list :is(td,th):last-child {text-align: end; font-variant-numeric: tabular-nums}
 
 .schedule-list .schedule-work-title {
   min-height: 28px;
@@ -47,13 +40,13 @@
 .schedule-work-title:hover {text-decoration: underline}
 .schedule-list-meta {display: block; color: var(--pmo-muted); font-size: var(--pmo-type-caption)}
 .schedule-mobile-label {display: none}
-.schedule-list-empty {margin: 0; padding: 18px; color: var(--pmo-muted)}
+.schedule-list-empty {margin: 0; padding: var(--pmo-space-4); color: var(--pmo-muted)}
 
 @container (max-width: 550px) {
   .schedule-list :is(tbody) {display: block}
   .schedule-list thead {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
   .schedule-list tbody tr {display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.4fr) auto; gap: 8px 12px; padding: 10px 12px}
   .schedule-list tbody th {grid-column: 1/-1}
-  .schedule-list tbody :is(th,td) {padding: 0}
+  .schedule-list tbody :is(th,td) {padding: 0; border: 0}
   .schedule-mobile-label {display: block; color: var(--pmo-muted); font-size: var(--pmo-type-caption); margin-block-end: 2px}
 }

@@ -1,3 +1,4 @@
+import { InlineNotice, LoadingState, StatusBadge } from '../../../components/Feedback';
 import { SprintBacklog, type Sprint, type PendingReview } from './SprintBacklog';
 import { ActionButton } from '../../../components/ActionButton';
 import { AgileBacklog, StoryEstimate, type AgileItem } from './AgileBacklog';
@@ -368,25 +369,24 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
   const overdueFilter = <ActionButton size="compact" aria-pressed={onlyOverdue} onClick={()=>patchQuery({work:onlyOverdue ? undefined : 'overdue'})}><Icon name="tune"/>Overdue only</ActionButton>;
   return <main className="hub operational-page">
     <header className="hub-header operational-heading">
-      <div><a href={link('/projects')} className="back"><Icon name="arrow_back" /> Project Delivery</a>
+      <div><a href={link('/projects')} className="pmo-control quiet"><Icon name="arrow_back" purpose="action" /> Project Delivery</a>
         <h1>{project?.name || 'Project workspace'}</h1>{project?.description && <p>{project.description}</p>}
       </div>
       {project && <>
         <a className="pmo-control quiet" href={link('/raid' + context)}>Project RAID</a>
-        <span className="project-pill">{pretty(project.status)} · {({ GREEN: 'On track', AMBER: 'At risk', RED: 'Critical' } as Record<string, string>)[project.health] || pretty(project.health)}</span>
+        <StatusBadge tone={project.health==='GREEN'?'success':project.health==='AMBER'?'warning':project.health==='RED'?'danger':'neutral'}>{pretty(project.status)} · {({ GREEN: 'On track', AMBER: 'At risk', RED: 'Critical' } as Record<string, string>)[project.health] || pretty(project.health)}</StatusBadge>
       </>}
     </header>
-    {error && <p className="alert error" role="alert">{error}</p>}
-    {notice && <><p className="alert" role="status">{notice}</p>
-      <div className="work-actions"><a className="pmo-control quiet" href={link('/projects/approvals?scope=MINE')}>Track submitted changes</a></div></>}
-    {loading ? <p role="status">Loading project workspace…</p> : project && <>
-      {!agileBacklog && <section className="insights">
-        <article><small>Delivery method</small><strong>{deliveryMethodLabel(project.deliveryMethod)}</strong></article>
-        <article><small>Work items</small><strong>{tasks.length}</strong></article>
-        <article><small>{agile?'Work completed':'Completed'}</small><strong>{progressItems.length ? progress+'%' : '—'}</strong><progress aria-label={agile?'Work completed':'Tasks completed'} value={progress} max={100}/></article>
-        <article><small>Approved time</small><strong>{hours.toFixed(1)} h</strong></article>
+    {error && <InlineNotice tone="danger">{error}</InlineNotice>}
+    {notice && <InlineNotice tone="success" action={<a className="pmo-control quiet" href={link('/projects/approvals?scope=MINE')}>Track submitted changes</a>}>{notice}</InlineNotice>}
+    {loading ? <LoadingState label="Loading project workspace…"/> : project && <>
+      {!agileBacklog && <section className="hub-summary pmo-metrics pmo-metrics-four" aria-label="Project workspace summary">
+        <article className="pmo-metric"><small>Delivery method</small><strong>{deliveryMethodLabel(project.deliveryMethod)}</strong></article>
+        <article className="pmo-metric"><small>Work items</small><strong>{tasks.length}</strong></article>
+        <article className="pmo-metric"><small>{agile?'Work completed':'Completed'}</small><strong>{progressItems.length ? progress+'%' : '—'}</strong><progress aria-label={agile?'Work completed':'Tasks completed'} value={progress} max={100}/></article>
+        <article className="pmo-metric"><small>Approved time</small><strong>{hours.toFixed(1)} h</strong></article>
       </section>}
-      <nav className="hub-tabs" aria-label="Project workspace views">{workspaceTabs.map(([key, label]) => <button key={key} type="button"
+      <nav className="hub-tabs pmo-view-controls" data-treatment="underline" aria-label="Project workspace views">{workspaceTabs.map(([key, label]) => <button key={key} type="button"
         className={view === key ? 'active' : undefined} aria-pressed={view === key} onClick={() => patchQuery({ view: key })}>{hybrid && key==='waterfall' ? 'Delivery phases' : label}</button>)}</nav>
       {view === 'info' && <section className="panel">
         <div className="section-title"><h2>Project information</h2><span>Approved project charter</span></div>
@@ -412,16 +412,16 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
           <PlanningApproachPicker value={approachDraft} disabled={busy} onChange={setApproachDraft}/>
           <p className="hint">The approved approach stays in effect until independent approval.</p>
         </PremiumComposeDialog>}
-        <a href={link('/projects/detail' + context)} className="secondary-link">Submit project amendments for approval</a>
+        <a href={link('/projects/detail' + context)} className="pmo-control quiet">Submit project amendments for approval</a>
       </section>}
       {view === 'timesheets' && <section className="panel">
-        <div className="section-title"><h2>Project timesheet</h2><a href={link('/timesheets' + context)} className="secondary-link">Submit time entry</a></div>
+        <div className="section-title"><h2>Project timesheet</h2><a href={link('/timesheets' + context)} className="pmo-control quiet">Submit time entry</a></div>
         {Boolean(project.teamPlan?.length) && <><h3>Planned hours</h3><TeamPlan team={project.teamPlan!} hours={!agile || project.teamPlan!.some(member=>member.plannedHours>0)} /></>}
         <h3>Approved time entries</h3>
-        <div className="scroll-table" tabIndex={0} role="region" aria-label="Project timesheet table"><table>
-          <thead><tr>{['Date', 'Team member', 'Hours', 'Work description'].map(column => <th scope="col" key={column}>{column}</th>)}</tr></thead>
+        <div className="pmo-table-region" tabIndex={0} role="region" aria-label="Project timesheet table"><table className="pmo-data-table">
+          <thead><tr>{['Date', 'Team member', 'Hours', 'Work description'].map(column => <th scope="col" key={column} className={column==='Hours'?'pmo-data-numeric':undefined}>{column}</th>)}</tr></thead>
           <tbody>{entries.map(row => <tr key={row.id}><td>{date(row.workDate)}</td><td>{row.userName || 'Team member'}</td>
-            <td>{Number(row.hours).toFixed(2)}</td><td>{row.description || '—'}</td></tr>)}
+            <td className="pmo-data-numeric">{Number(row.hours).toFixed(2)}</td><td>{row.description || '—'}</td></tr>)}
             {entries.length === 0 && <tr><td colSpan={4}>No approved time entries yet.</td></tr>}</tbody>
         </table></div>
       </section>}
@@ -498,7 +498,7 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
           <ActionButton disabled={busy} onClick={closeDetails}>Cancel</ActionButton>
           <ActionButton variant="primary" disabled={busy || !can('tasks.update') || detail.title.trim().length < 2} onClick={saveDetails}>{busy ? 'Submitting…' : 'Submit changes for approval'}</ActionButton>
         </>}>
-        {notice && <p role="status" className="alert">{notice}</p>}
+        {notice && <InlineNotice tone="success">{notice}</InlineNotice>}
         <div className="work-item-fields">
           {selected.durationDays!=null&&<dl><dt>Stored planned duration</dt><dd>{selected.durationDays} calendar days</dd></dl>}
           <WorkFields team={project.teamPlan??[]} config={config} sprints={project.sprints} agile={agile} draft={detail} tasks={tasks} selected={selected.id} update={(key, value) => setDetail(current => changeWorkField(current,key,value,agile))} />

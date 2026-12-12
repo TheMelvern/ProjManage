@@ -16,12 +16,8 @@ input,select,textarea{padding:12px;border:1px solid var(--pmo-border);border-rad
 .form-bottom{flex-direction:row;align-items:center}.form-bottom span{font-size:12px;color:var(--pmo-muted)}
 .section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .section-title h2{font-size:20px;font-weight:750}.section-title span{font-size:13px;color:var(--pmo-muted)}
-.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}
-th{background:var(--pmo-accent-soft);text-align:left;color:var(--pmo-muted);font-size:11px;text-transform:uppercase;padding:14px}
-td{border-bottom:1px solid var(--pmo-border);padding:17px 14px;font-size:14px}
+table{min-width:520px}
 .hours{font-weight:700;color:var(--pmo-accent-ink)}.empty{text-align:center;padding:35px;color:var(--pmo-muted)}
-.notice{padding:15px 19px;border-radius:10px;background:var(--pmo-accent-soft);color:var(--pmo-accent-ink);margin-bottom:20px}
-.notice.error{background:var(--pmo-danger-soft);color:var(--pmo-danger-ink)}.notice.success{background:var(--pmo-success-soft);color:var(--pmo-success-ink)}
 @media(max-width:680px){:scope{padding:16px}.page-heading{flex-direction:column;align-items:start}.panel{padding:18px}.entry-form{grid-template-columns:1fr}.form-bottom{flex-direction:column;align-items:start}}
 @media(max-width:600px){
   .work-panel table{min-width:0;table-layout:fixed}

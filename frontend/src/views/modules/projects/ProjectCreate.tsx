@@ -1,3 +1,4 @@
+import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import { ActionButton } from '../../../components/ActionButton';
 import { CharterBacklogReview, AgileCharter, charterSprints, type AgileItem } from './AgileBacklog';
 import { WorkflowSettings, WorkflowSummary } from './WorkflowSettings';
@@ -100,6 +101,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   const [memberSearch,setMemberSearch] = useState('');
   const [memberPickerOpen,setMemberPickerOpen] = useState(false);
   const memberPickerRef = useRef<HTMLDivElement>(null);
+  const memberPickerBodyRef = useRef<HTMLDivElement>(null);
   const [step,setStep] = useState(0);
   const formId = useId();
   const [showInfoErrors, setShowInfoErrors] = useState(false);
@@ -127,13 +129,71 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
       if (!memberPickerRef.current?.contains(event.target as Node)) setMemberPickerOpen(false);
     }
     function closeOnKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') setMemberPickerOpen(false);
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      setMemberPickerOpen(false);
+      memberPickerRef.current?.querySelector<HTMLButtonElement>('.member-picker-trigger')?.focus();
     }
     document.addEventListener('pointerdown', closeOnPointer);
     document.addEventListener('keydown', closeOnKey);
     return ()=>{
       document.removeEventListener('pointerdown', closeOnPointer);
       document.removeEventListener('keydown', closeOnKey);
+    };
+  },[memberPickerOpen]);
+  useLayoutEffect(()=>{
+    const panel = memberPickerBodyRef.current;
+    const anchor = memberPickerRef.current?.closest<HTMLElement>('.member-token-field');
+    if (!memberPickerOpen || !panel || !anchor) return;
+    // Keep the form's DOM/focus context while escaping clipping ancestors, as calendars do.
+    panel.showPopover();
+    const viewport = window.visualViewport;
+    let frame = 0;
+    const place = ()=>{
+      const styles = getComputedStyle(panel);
+      const gutter = parseFloat(styles.getPropertyValue('--pmo-space-3')) || 12;
+      const gap = parseFloat(styles.getPropertyValue('--pmo-space-2')) || 8;
+      const width = viewport?.width ?? window.innerWidth;
+      const height = viewport?.height ?? window.innerHeight;
+      const leftEdge = (viewport?.offsetLeft ?? 0) + gutter;
+      const topEdge = (viewport?.offsetTop ?? 0) + gutter;
+      const rightEdge = leftEdge + width - gutter * 2;
+      const bottomEdge = topEdge + height - gutter * 2;
+      const narrow = window.matchMedia('(max-width:620px)').matches;
+      const anchorRect = anchor.getBoundingClientRect();
+      panel.style.width = Math.max(0, Math.min(width - gutter * 2, narrow ? width : anchorRect.width)) + 'px';
+      panel.style.maxHeight = Math.max(0, Math.min(height - gutter * 2, narrow ? height * .7 : 420)) + 'px';
+      const panelRect = panel.getBoundingClientRect();
+      const below = anchorRect.bottom + gap;
+      const above = anchorRect.top - gap - panelRect.height;
+      const preferredTop = narrow ? bottomEdge - panelRect.height
+        : below + panelRect.height <= bottomEdge ? below : above;
+      const preferredLeft = narrow ? leftEdge
+        : styles.direction === 'rtl' ? anchorRect.right - panelRect.width : anchorRect.left;
+      panel.style.left = Math.max(leftEdge, Math.min(preferredLeft, rightEdge - panelRect.width)) + 'px';
+      panel.style.top = Math.max(topEdge, Math.min(preferredTop, bottomEdge - panelRect.height)) + 'px';
+    };
+    const schedule = ()=>{
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(place);
+    };
+    place();
+    panel.querySelector<HTMLInputElement>('input[type="search"]')?.focus({preventScroll:true});
+    const observer = new ResizeObserver(schedule);
+    observer.observe(panel);
+    observer.observe(anchor);
+    window.addEventListener('resize', schedule);
+    window.addEventListener('scroll', schedule, true);
+    viewport?.addEventListener('resize', schedule);
+    viewport?.addEventListener('scroll', schedule);
+    return ()=>{
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('scroll', schedule, true);
+      viewport?.removeEventListener('resize', schedule);
+      viewport?.removeEventListener('scroll', schedule);
+      if (panel.isConnected && panel.matches(':popover-open')) panel.hidePopover();
     };
   },[memberPickerOpen]);
   const [busy, setBusy] = useState(false);
@@ -388,8 +448,8 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
       </div>
       <p className="workspace-draft-notice" role="status">{workspaceBusy?'Updating workspace draft…':workspaceNotice}</p>
     </section>}
-    {revisionLoading && <p role="status">Loading the returned charter…</p>}
-    {original && <p className="notice">Revising a returned request. {original.comment && <strong>Checker: {original.comment}</strong>}</p>}
+    {revisionLoading && <LoadingState label="Loading the returned charter…"/>}
+    {original && <InlineNotice tone="warning" announce={false}>Revising a returned request. {original.comment && <strong>Checker: {original.comment}</strong>}</InlineNotice>}
     <div className={success ? undefined : "project-setup-layout"}>
     {!success && <ol className="charter-steps" aria-label="Project creation steps">{steps.map((label,index)=>
       <li key={label} aria-current={index===step?'step':undefined}><button type="button" disabled={index>=step || busy}
@@ -399,7 +459,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
       onDismiss={()=>setError(null)} actions={
         <ActionButton variant="primary" onClick={()=>setError(null)}>Close</ActionButton>
       } />}
-    {success ? <section className="success-card" role="status"><Icon name="task_alt" /><h2>Project submitted for approval</h2><p>Your project charter is pending independent review. Once approved, its Project Workspace will appear among the project cards.</p><div className="actions"><a href={link(submittedId ? "/projects/approvals/" + encodeURIComponent(submittedId) : "/projects/approvals")}>Track approval</a><a href={link("/projects")}>Back to projects</a></div></section>
+    {success ? <section className="success-card" role="status"><Icon name="task_alt" /><h2>Project submitted for approval</h2><p>Your project charter is pending independent review. Once approved, its Project Workspace will appear among the project cards.</p><div className="pmo-action-group"><a className="pmo-control quiet" href={link(submittedId ? "/projects/approvals/" + encodeURIComponent(submittedId) : "/projects/approvals")}>Track approval</a><a className="pmo-control quiet" href={link("/projects")}>Back to projects</a></div></section>
     : <form id="project-charter-form" noValidate onSubmit={event=>{
       event.preventDefault();
       if (step===1 && editing!==null) finishTaskEditor(editing);
@@ -471,31 +531,32 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
                   {team.map(member=><span className="member-token" key={member.userId}>
                     <i className="member-avatar" aria-hidden="true">{member.name.split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</i>
                     <span>{member.name}</span>
-                    <button type="button" aria-label={'Remove '+member.name+' from project team'} onClick={()=>update('team',draft.team.filter(item=>item.userId!==member.userId))}><Icon name="close"/></button>
+                    <button type="button" aria-label={'Remove '+member.name+' from project team'} onClick={()=>update('team',draft.team.filter(item=>item.userId!==member.userId))}><Icon name="close" purpose="action"/></button>
                   </span>)}
                   {!team.length && !infoErrors?.team && <span className="member-token-placeholder">Add at least one project member</span>}
                 </div>
                 <div className="member-picker compact-member-picker" ref={memberPickerRef}>
                   <button {...fieldErrorProps(fieldId('team'), infoErrors?.team)} type="button" className="member-picker-trigger" aria-label="Add or manage project members" aria-expanded={memberPickerOpen}
-                    onClick={()=>setMemberPickerOpen(open=>!open)}><Icon name="person_add" /></button>
-                  {memberPickerOpen && <div className="member-picker-body" role="dialog" aria-label="Add project members">
+                    aria-haspopup="dialog" aria-controls={memberPickerOpen ? formId+'-member-picker' : undefined}
+                    onClick={()=>setMemberPickerOpen(open=>!open)}><Icon name="person_add" purpose="action" selected={memberPickerOpen} /></button>
+                  {memberPickerOpen && <div ref={memberPickerBodyRef} id={formId+'-member-picker'} className="member-picker-body" popover="manual" role="dialog" aria-label="Add project members">
                     <div className="member-picker-head">
                       <div><strong>Add project members</strong><span>Select people and set their project role.</span></div>
                     </div>
                     <div className="member-search"><SearchField aria-label="Find team members" placeholder="Search people or department" value={memberSearch} onChange={e=>setMemberSearch(e.target.value)} /></div>
-                    {teamState === 'loading' && <p role="status">Loading workspace users…</p>}
-                    {teamState === 'failed' && <p role="alert">Could not load workspace users. <ActionButton onClick={()=>setRetry(retry+1)}>Retry</ActionButton></p>}
+                    {teamState === 'loading' && <LoadingState label="Loading workspace users…"/>}
+                    {teamState === 'failed' && <InlineNotice tone="danger" action={<ActionButton onClick={()=>setRetry(retry+1)}>Retry</ActionButton>}>Could not load workspace users.</InlineNotice>}
                     {teamState==='ready' && !matchingMembers.length && <p>No matching members.</p>}
                     {matchingMembers.map(member=>{
                       const selected = draft.team.some(item=>item.userId===member.id);
-                      return <div key={member.id} className={selected ? "plan-member selected" : "plan-member"}><label className="team-option"><input type="checkbox" checked={selected} disabled={!selected && member.status!=='ACTIVE'}
+                      return <div key={member.id} className={selected ? "plan-member selected" : "plan-member"}><label className="team-option pmo-native-option"><input type="checkbox" checked={selected} disabled={!selected && member.status!=='ACTIVE'}
                         onChange={()=>update('team', selected ? draft.team.filter(item=>item.userId!==member.id) : [...draft.team,{userId:member.id,name:member.name,projectRole:"Team member",plannedHours:0}])} />
                         <i className="member-avatar" aria-hidden="true">{member.name.split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</i><span className="member-option-copy"><strong>{member.name}</strong><small>{member.status==='ACTIVE'?(member.department || 'Workspace member'):member.status.toLowerCase()}</small></span></label>
-                        {selected && <label className="plan-role"><span className="plan-role-label">Role</span><span className="plan-role-control" data-field-focus><Icon name="person_add" /><input maxLength={80} aria-label={'Project role for '+member.name} value={draft.team.find(item=>item.userId===member.id)?.projectRole ?? 'Team member'}
+                        {selected && <label className="plan-role"><span className="plan-role-label">Role</span><span className="plan-role-control" data-field-focus><Icon name="person_add" purpose="utility" /><input maxLength={80} aria-label={'Project role for '+member.name} value={draft.team.find(item=>item.userId===member.id)?.projectRole ?? 'Team member'}
                           onChange={event=>update('team', draft.team.map(item=>item.userId===member.id ? {...item,projectRole:event.target.value} : item))} /></span></label>}
                       </div>;
                     })}
-                    {teamState==='ready' && draft.team.filter(item=>!members.some(m=>m.id===item.userId)).map(item=><label key={item.userId} className="team-option">
+                    {teamState==='ready' && draft.team.filter(item=>!members.some(m=>m.id===item.userId)).map(item=><label key={item.userId} className="team-option pmo-native-option">
                       <input type="checkbox" checked onChange={()=>update('team',draft.team.filter(m=>m.userId!==item.userId))}/>{item.name} (unavailable)</label>)}
                   </div>}
                 </div>
@@ -529,7 +590,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
           {agile && !hybrid && includeTimeline && draft.timeline.length>0 && <details className="agile-legacy"><summary>Previously scheduled work ({draft.timeline.length})</summary>
             <ScheduleGrid projectName={name} tasks={draft.timeline} team={team} view="List" edit={openTaskEditor}/></details>}
           {hybrid && <div className="planning-approach-summary"><span>Scheduled work<strong>Milestones and phase commitments</strong></span></div>}
-          {(!agile || hybrid) && <ScheduleGrid views={<nav className="schedule-views" aria-label="Schedule views">
+          {(!agile || hybrid) && <ScheduleGrid views={<nav className="schedule-views pmo-view-controls" data-treatment="segment" aria-label="Schedule views">
             <button type="button" aria-pressed={!showList} onClick={()=>setShowList(false)}>{methodView==='Sprints'?'Sprint timeline':'Gantt'}</button>
             <button type="button" aria-pressed={showList} onClick={()=>setShowList(true)}>List</button>
           </nav>} actions={workActions} projectName={name} tasks={draft.timeline} team={team}
@@ -576,7 +637,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
               onChange={value=>editTask(index,{predecessor:value===''?null:Number(value)})}/></div>
             <div className="schedule-picker">
               <label htmlFor={taskId('taskStart')}>Start date</label>
-              <input {...fieldErrorProps(taskId('taskStart'), issues?.taskStart)} type="date" required disabled={item.predecessor!=null} value={item.start} onChange={e=>editTask(index,{start:e.target.value})}/>
+              <SmartDatePicker {...fieldErrorProps(taskId('taskStart'), issues?.taskStart)} ariaLabel="Start date" required disabled={item.predecessor!=null} modelValue={item.start} onChange={value=>editTask(index,{start:value})}/>
               <FieldError fieldId={taskId('taskStart')} message={issues?.taskStart} />
             </div>
             <label>Finish date<output>{item.end || '—'}</output></label>
@@ -585,7 +646,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
         </section>
         </>}
         {step === 2 && <section className="studio-sheet charter-review"><header className="sheet-head"><Icon name="fact_check"/><h2>Review project</h2></header>
-          <div className="review-identity"><h3>{name}</h3><span>{team.length} team members · {agile ? draft.backlog.filter(item=>item.itemType==='STORY').length+' stories'+(hybrid?' · '+draft.timeline.length+' scheduled items':'') : draft.timeline.length+' tasks · '+totalHours(team)+' h planned'}</span></div>
+          <div className="review-identity"><h3>{name}</h3><span>{team.length} team {team.length === 1 ? 'member' : 'members'} · {agile ? draft.backlog.filter(item=>item.itemType==='STORY').length+' stories'+(hybrid?' · '+draft.timeline.length+' scheduled items':'') : draft.timeline.length+(draft.timeline.length === 1 ? ' task · ' : ' tasks · ')+totalHours(team)+' h planned'}</span></div>
           <dl>{[['Priority',draft.priority],['Status',draft.status.replace('_',' ')],['Client / business unit',client],['Country',draft.country],['Project reference',reference],['Overview and outcome',description],
             ['Delivery method',deliveryMethodLabel(method)],['Planning approach',agile&&draft.planningApproach?planningApproachLabel(draft.planningApproach):''],['Planned start',startDate],['Target completion',endDate]]
             .filter(([,value])=>value).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>

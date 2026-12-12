@@ -28,7 +28,14 @@ axiosInstance.interceptors.request.use(
 axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    // These exact POST responses reject a credential change after AuthGuard
+    // accepted the current session. Preserve that session so the form can recover.
+    // Missing/revoked-token responses still follow the existing logout path.
+    const passwordValidation = error.config?.method === 'post' &&
+      error.config?.url === '/profile/change-password' &&
+      ['Current password is incorrect', 'New password must differ from your current password']
+        .includes(error.response?.data?.message);
+    if (error.response?.status === 401 && !passwordValidation) {
       ['access_token', 'user'].forEach((key) => localStorage.removeItem(key));
       if (window.location.hash !== '#/login') {
         window.location.hash = '#/login';

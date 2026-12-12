@@ -1,5 +1,5 @@
 import { Icon } from '../../../components/Icon';
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
 import './AccountAccess.css';
@@ -30,8 +30,24 @@ export function AccountAccess({ mode, token, link, removeToken }: Props) {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const submitting = useRef(false);
+  const confirmationInput = useRef<HTMLInputElement>(null);
+  const [confirmationInvalid, setConfirmationInvalid] = useState(false);
   const title = titles[mode];
   const intro = descriptions[mode];
+  const previousToken = useRef(token);
+
+  useEffect(() => {
+    const changed = previousToken.current !== token;
+    previousToken.current = token;
+    // Removing a consumed link preserves its confirmation. Following a new
+    // nonempty link starts a fresh form even when React keeps this route mounted.
+    if (!changed || !token) return;
+    setPassword('');
+    setConfirmation('');
+    setError('');
+    setSuccess('');
+    setConfirmationInvalid(false);
+  }, [token]);
 
   async function execute(path: string, payload: object) {
     if (submitting.current) return;
@@ -48,8 +64,10 @@ export function AccountAccess({ mode, token, link, removeToken }: Props) {
       if (verify || reset) removeToken();
     } catch (failure) {
       const message = isAxiosError<{ message?: string | string[] }>(failure) ? failure.response?.data?.message : undefined;
-      setError((Array.isArray(message) ? message.join(', ') : message) ||
-        (failure instanceof Error ? failure.message : 'Unable to complete the request'));
+      const description = (Array.isArray(message) ? message.join(', ') : message) ||
+        (failure instanceof Error ? failure.message : 'Unable to complete the request');
+      setError(mode === 'invite' && description === 'Reset link is invalid or expired'
+        ? 'Invitation link is invalid or expired.' : description);
     } finally {
       submitting.current = false;
       setBusy(false);
@@ -68,8 +86,11 @@ export function AccountAccess({ mode, token, link, removeToken }: Props) {
 
   async function reset(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setConfirmationInvalid(false);
     if (password !== confirmation) {
       setError('Passwords do not match.');
+      setConfirmationInvalid(true);
+      confirmationInput.current?.focus();
       return;
     }
     if (!token || submitting.current) return;
@@ -90,21 +111,21 @@ export function AccountAccess({ mode, token, link, removeToken }: Props) {
     <section className="account-card">
       <p className="eyebrow">ACCOUNT SECURITY</p>
       <h1>{title}</h1><p className="intro">{intro}</p>
-      {error && <p role="alert" className="notice error">{error}</p>}
+      {error && <p id="account-access-error" role="alert" className="notice error">{error}</p>}
       {success && <p role="status" className="notice success">{success}</p>}
-      {(mode==='forgot' || mode==='resend') && <form onSubmit={sendEmail}>
+      {(mode==='forgot' || mode==='resend') && <form onSubmit={sendEmail} aria-busy={busy} aria-describedby={error ? 'account-access-error' : undefined}>
         <label htmlFor="recovery-email">Work email</label>
         <input id="recovery-email" value={email} onChange={event => setEmail(event.target.value)} type="email" autoComplete="email" required placeholder="name@company.com"/>
         <button type="submit" disabled={busy}>{busy?'Submitting…':mode==='forgot'?'Send password reset link':'Send verification link'}</button>
       </form>}
-      {((mode==='reset' || mode==='invite') && token && !success) && <form onSubmit={reset}>
+      {((mode==='reset' || mode==='invite') && token && !success) && <form onSubmit={reset} aria-busy={busy} aria-describedby={error ? 'account-access-error' : undefined}>
         <label htmlFor="new-password">New password</label>
-        <input id="new-password" value={password} onChange={event => setPassword(event.target.value)} type="password" autoComplete="new-password" minLength={12} maxLength={128} required/>
+        <input id="new-password" value={password} onChange={event => { setPassword(event.target.value); if (confirmationInvalid) { setConfirmationInvalid(false); setError(''); } }} type="password" autoComplete="new-password" minLength={12} maxLength={128} required/>
         <label htmlFor="confirm-password">Confirm new password</label>
-        <input id="confirm-password" value={confirmation} onChange={event => setConfirmation(event.target.value)} type="password" autoComplete="new-password" minLength={12} maxLength={128} required/>
+        <input id="confirm-password" ref={confirmationInput} aria-invalid={confirmationInvalid || undefined} aria-describedby={confirmationInvalid ? "account-access-error" : undefined} value={confirmation} onChange={event => { setConfirmation(event.target.value); if (confirmationInvalid) { setConfirmationInvalid(false); setError(''); } }} type="password" autoComplete="new-password" minLength={12} maxLength={128} required/>
         <button type="submit" disabled={busy || !token}>{busy?'Saving…':mode==='invite'?'Activate account':'Reset password'}</button>
       </form>}
-      {(mode==='verify' && token && !success) && <form onSubmit={verify}>
+      {(mode==='verify' && token && !success) && <form onSubmit={verify} aria-busy={busy} aria-describedby={error ? 'account-access-error' : undefined}>
         <button type="submit" disabled={busy || !token}>{busy?'Verifying…':'Verify my email'}</button>
       </form>}
       {mode === 'invite' && !token && !success && <p role="alert">Open the full invitation link from your email.</p>}

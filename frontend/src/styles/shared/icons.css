@@ -1,0 +1,71 @@
+/* Canonical PMO icon presentation. Imported by Icon.tsx; no module import needed.
+ * Slots align labels; artwork can be smaller than the slot for optical balance.
+ * Focus and disabled semantics belong to the owning interactive control.
+ */
+.pmo-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  font-size: 1em;
+  line-height: 1;
+  vertical-align: middle;
+  pointer-events: none;
+}
+.pmo-icon svg {
+  display: block;
+  width: var(--pmo-icon-glyph-size, 1em);
+  height: var(--pmo-icon-glyph-size, 1em);
+  inline-size: var(--pmo-icon-glyph-size, 1em);
+  block-size: var(--pmo-icon-glyph-size, 1em);
+  color: inherit;
+  fill: currentColor;
+  stroke: none;
+  flex: none;
+}
+.pmo-icon[data-icon-purpose="navigation"] {
+  inline-size: var(--pmo-icon-navigation);
+  block-size: var(--pmo-icon-navigation);
+  --pmo-icon-glyph-size: var(--pmo-icon-navigation-glyph);
+  color: var(--pmo-muted);
+}
+.pmo-icon[data-icon-purpose="navigation"][data-icon-selected] { color: inherit; }
+/* Footer guide is outside the main nav link selection rule. */
+.sidebar-footer-link .pmo-icon[data-icon-selected], .topbar-icon .pmo-icon[data-icon-selected] { color: var(--pmo-accent-ink); }
+/* The navigation and shortcut families use a fixed silhouette, not a fill jump. */
+.pmo-icon[data-icon-purpose="shortcut"] {
+  inline-size: var(--pmo-icon-shortcut);
+  block-size: var(--pmo-icon-shortcut);
+  --pmo-icon-glyph-size: var(--pmo-icon-shortcut-glyph);
+  color: var(--pmo-accent-ink);
+}
+.pmo-icon[data-icon-purpose="utility"] {
+  color: var(--pmo-muted);
+  inline-size: var(--pmo-icon-utility);
+  block-size: var(--pmo-icon-utility);
+  --pmo-icon-glyph-size: var(--pmo-icon-utility-glyph);
+}
+.pmo-icon[data-icon-purpose="utility"][data-icon-selected] { color: var(--pmo-accent-ink); }
+.pmo-icon[data-icon-purpose="action"] { font-size: var(--pmo-icon-action); }
+.pmo-icon[data-icon-purpose="status"] { font-size: var(--pmo-icon-status); }
+.pmo-icon[data-icon-purpose="disclosure"] { font-size: var(--pmo-icon-disclosure); }
+.pmo-icon[data-icon-purpose="unread"] { font-size: var(--pmo-icon-unread); }
+.pmo-icon.destination-icon {
+  inline-size: var(--pmo-icon-shortcut);
+  block-size: var(--pmo-icon-shortcut);
+  color: var(--pmo-muted);
+}
+#app :where(.portal-action,.pmo-control) .pmo-icon:where([data-icon-purpose="inherit"],[data-icon-purpose="action"]) { font-size: var(--pmo-icon-action); }
+.smart-select .smart-trigger .smart-chevron, .app-shell .app-content .smart-trigger .smart-chevron {
+  inline-size: 15px;
+  block-size: 15px;
+  flex: none;
+  color: var(--pmo-muted);
+  --pmo-icon-glyph-size: var(--pmo-icon-disclosure);
+}
+.smart-trigger[aria-expanded=true] .smart-chevron { transform: rotate(180deg); }
+.pmo-icon.smart-check svg {
+  width: 100%;
+  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
+}
