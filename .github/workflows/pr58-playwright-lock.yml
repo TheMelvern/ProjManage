@@ -1,0 +1,76 @@
+name: PR58 Playwright lock generation
+
+on:
+  push:
+    branches:
+      - ci/pr58-playwright-lock-1_66_0
+
+permissions:
+  contents: read
+
+jobs:
+  generate-lock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the exact review commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Use the existing Node 22 runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Require the exact checked-out source
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Generate only the pinned Playwright lock update
+        working-directory: frontend
+        run: npm install --package-lock-only --ignore-scripts --save-dev --save-exact playwright@1.66.0
+      - name: Emit complete bounded lockfile evidence
+        working-directory: frontend
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          import {createHash} from 'node:crypto';
+
+          const target='1.66.0',sourceSha=process.env.GITHUB_SHA;
+          assert.equal(process.versions.node.split('.')[0],'22');
+          assert.match(sourceSha||'',/^[0-9a-f]{40}$/);
+          const files=[];
+          for(const name of ['package.json','package-lock.json']){
+            const bytes=await readFile(name);
+            files.push({filename:'frontend/'+name,bytes,json:JSON.parse(bytes.toString('utf8'))});
+          }
+          const manifest=files[0].json,lock=files[1].json;
+          const playwright=lock.packages?.['node_modules/playwright'];
+          const core=lock.packages?.['node_modules/playwright-core'];
+          assert.equal(manifest.devDependencies?.playwright,target);
+          assert.equal(lock.packages?.['']?.devDependencies?.playwright,target);
+          assert.equal(playwright?.version,target);
+          assert.equal(playwright.dependencies?.['playwright-core'],target);
+          assert.equal(core?.version,target);
+
+          const prefix='PMO'+'_LOCK_',partSize=6000,lines=[],metadata=[];
+          for(const file of files){
+            const encoded=file.bytes.toString('base64');
+            const meta={filename:file.filename,sourceSha,baseCandidateSha:'1ddf02f72a156e83a426919b922e3a53375661b1',
+              byteCount:file.bytes.length,sha256:createHash('sha256').update(file.bytes).digest('hex'),
+              parts:Math.ceil(encoded.length/partSize),encoding:'base64'};
+            metadata.push(meta);
+            lines.push(prefix+'META '+JSON.stringify(meta));
+            for(let index=0;index<meta.parts;index++)
+              lines.push(prefix+'PART '+file.filename+' '+index+' '+encoded.slice(index*partSize,(index+1)*partSize));
+          }
+          const versions={sourceSha,node:process.version,manifestVersion:manifest.devDependencies.playwright,
+            lockManifestVersion:lock.packages[''].devDependencies.playwright,
+            playwrightVersion:playwright.version,playwrightCoreVersion:core.version,files:metadata.length};
+          lines.unshift(prefix+'VERSIONS '+JSON.stringify(versions));
+          // Reserve setup/cleanup output plus timestamp and log-prefix overhead.
+          const estimatedJobLogBytes=64*1024+lines.reduce((total,line)=>total+Buffer.byteLength(line+'\n')+192,0);
+          assert.ok(estimatedJobLogBytes<=3*1024*1024,'Generated lock evidence exceeds the bounded log budget');
+          console.log(prefix+'BUDGET '+JSON.stringify({estimatedJobLogBytes,limitBytes:3*1024*1024,fixedJobOverheadBytes:64*1024}));
+          for(const line of lines)console.log(line);
+          NODE
