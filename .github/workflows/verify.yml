@@ -272,6 +272,8 @@ jobs:
         working-directory: frontend
         env:
           PMO_TEST_BROWSER: ${{ matrix.browser }}
+          # Preserve process stderr and exit evidence for the observed Firefox crashes.
+          DEBUG: ${{ matrix.browser == 'firefox' && 'pw:browser' || '' }}
         run: node e2e/route-compliance.mjs
       - name: Seed dedicated authenticator browser fixture
         id: mfa-fixture
@@ -283,6 +285,8 @@ jobs:
         working-directory: frontend
         env:
           PMO_TEST_BROWSER: ${{ matrix.browser }}
+          # Preserve process stderr and exit evidence for the observed Firefox crashes.
+          DEBUG: ${{ matrix.browser == 'firefox' && 'pw:browser' || '' }}
         run: node e2e/mfa-flow.mjs
       - name: Seed independent operational workflow fixture
         id: operational-fixture

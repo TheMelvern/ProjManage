@@ -76,7 +76,7 @@
   border-bottom:1px solid var(--pmo-border);
   display:flex;
   align-items:center;
-  padding:0 28px;
+  padding-inline:28px;
 }
 .topbar-label {
   margin-right:auto;
@@ -112,7 +112,7 @@
   z-index:10;
 }
 .app-topbar {
-  padding:0 15px;
+  padding-inline:15px;
 }
 }
 .profile-badge {
@@ -633,6 +633,8 @@
 .app-shell .app-topbar {
   min-height: var(--pmo-shell-header);
   min-block-size: var(--pmo-shell-header);
+  /* Preserve the full canonical outline around expanded touch/zoom targets. */
+  padding-block: calc(var(--pmo-keyboard-ring-width) + var(--pmo-keyboard-ring-offset));
   background: var(--pmo-surface);
   border-bottom: 1px solid var(--workspace-line);
 }

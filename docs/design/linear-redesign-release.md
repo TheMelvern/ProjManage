@@ -98,6 +98,45 @@ The native browser suites each report 1,044 matrix checks and 291 route captures
 without automated findings. These passing counts do not override the actual
 visual defects above.
 
+## Failed diagnostic checkpoint — 7289eb71
+
+Source run https://github.com/TheMelvern/ProjManage/actions/runs/48959742815
+and reader run https://github.com/TheMelvern/ProjManage/actions/runs/48959742834
+bind head 7289eb71bfaa1b8e850f54dd0ec62865a7aa8c47 to the same base.
+This candidate is not accepted. Build, dependency audit and disposable backend
+integrity passed; browser verification failed, and the reader correctly rejected
+final acceptance despite delivering all 22 diagnostic chunks.
+
+The full regression inventory retained 765 paired captures but reported 806
+missing after the smoke fixture lifecycle stopped; 803 additions do not replace
+those missing states. The core 64-sheet gate therefore did not emit a valid final
+comparison set. The separate pilot retained 108 pairs, zero missing and 51 additions.
+No capture baseline or acceptance threshold is relaxed.
+
+| Verified finding or blocked evidence | Correction and required proof |
+|---|---|
+| Native workflow caption still falls below its checkbox | The active shared PremiumComposeDialog grid-label selector also needs to exclude native-option labels. Keep the strict same-row geometry check and record its actual screenshot before asserting. |
+| User-access capture starts while native horizontal keyboard scrolling is still moving | Wait for actual native scroll stability, return focus without scrolling, and seek each measured tile. Retain the one-pixel position tolerance and overlapping no-gap coverage. |
+| Downstream approved RAID and onboarding fixtures are absent after the smoke abort | Restore the original real independent lifecycle by fixing the upstream layout. Do not inject replacement approvals or skip missing routes. |
+| Firefox route and protected-password pages crash | Preserve the first operation error through route cleanup and record the precise held-request phase. A complete fresh Firefox pass is required; the crash is not waived. |
+| Native 200% Project Create footer covers the focused Planned start field | Remove the obsolete fixed-footer and stale create-grid padding/offset rules. Keep all pixel proof and add actual DOM occlusion checks after writing the diagnostic image. |
+| Native 200% notification focus outline clips the top viewport edge | Add canonical outline clearance in the shared shell owner, retaining the existing focus ring and touch-target tokens. Verify the complete outline is visible. |
+| Held protected-password submit has no visible progress and loses selected Security-tab styling while disabled | Use canonical loading feedback and stable action dimensions; preserve selected styling independently of disabled state. Verify the actual held POST, single submission, real revocation and reauthentication again in every native engine. |
+| Remaining standalone navigation and project-submission links retain local control geometry | Reuse the shared action contract for the actual links, preserving hrefs. Check native target and keyboard geometry, plus six real pending-review success appearances from the existing charter submission. |
+
+Actual targeted diagnosis inspected the seven available native-zoom panels, all
+56 protected-password panels, and 20 composer/Detail panels. Separate per-panel
+ledgers retain exact filenames, hashes and provenance; cross-reviews are not
+additional unique images. These diagnostic views cannot establish final release
+acceptance or complete the missing 14-state native-zoom inventory.
+
+The original runtime comparator passed all 18 paired samples with no errors.
+Entry gzip was 183,393 bytes versus 242,255 on base; the Projects closure was
+428,522, calendar-before-Projects 319,184 and combined closure 441,608 bytes.
+This diagnostic runtime evidence remains separate from the failed overall gate.
+The next candidate requires fresh runtime results, all seven source jobs,
+complete screenshot inventories and actual final image inspection.
+
 ## Phase 5 — data patterns
 
 Shared table/metric, status, local scroll and numeric alignment patterns remain

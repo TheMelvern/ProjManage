@@ -17,7 +17,7 @@ td small {display:block;font-size:12px;color:var(--pmo-muted);margin-top:5px;}
 .empty-cell {text-align:center;color:var(--pmo-muted);padding:50px 12px;}
 .health-label {font-size:11px;font-weight:800;border-radius:8px;padding:6px 9px;background:var(--pmo-accent-soft);color:var(--pmo-muted);}
 .tone-green {color:var(--pmo-success-ink);background:var(--pmo-success-soft);} .tone-amber {color:var(--pmo-warning-ink);background:var(--pmo-warning-soft);} .tone-red {color:var(--pmo-danger-ink);background:var(--pmo-danger-soft);}
-.panel-link {display:inline-block;color:var(--pmo-accent-ink);font-size:13px;font-weight:700;margin-top:24px;}
+.panel-link {margin-top:24px;}
 .priority-list {list-style:none;padding:0;margin:29px 0;display:flex;flex-direction:column;gap:26px;}
 .priority-list li {display:flex;gap:14px;align-items:flex-start;}
 .priority-number {background:var(--pmo-accent-soft);color:var(--pmo-accent-ink);border-radius:10px;padding:11px;font-size:13px;font-weight:750;}

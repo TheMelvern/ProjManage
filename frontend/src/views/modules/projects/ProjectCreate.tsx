@@ -459,7 +459,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
       onDismiss={()=>setError(null)} actions={
         <ActionButton variant="primary" onClick={()=>setError(null)}>Close</ActionButton>
       } />}
-    {success ? <section className="success-card" role="status"><Icon name="task_alt" /><h2>Project submitted for approval</h2><p>Your project charter is pending independent review. Once approved, its Project Workspace will appear among the project cards.</p><div className="actions"><a href={link(submittedId ? "/projects/approvals/" + encodeURIComponent(submittedId) : "/projects/approvals")}>Track approval</a><a href={link("/projects")}>Back to projects</a></div></section>
+    {success ? <section className="success-card" role="status"><Icon name="task_alt" /><h2>Project submitted for approval</h2><p>Your project charter is pending independent review. Once approved, its Project Workspace will appear among the project cards.</p><div className="pmo-action-group"><a className="pmo-control quiet" href={link(submittedId ? "/projects/approvals/" + encodeURIComponent(submittedId) : "/projects/approvals")}>Track approval</a><a className="pmo-control quiet" href={link("/projects")}>Back to projects</a></div></section>
     : <form id="project-charter-form" noValidate onSubmit={event=>{
       event.preventDefault();
       if (step===1 && editing!==null) finishTaskEditor(editing);

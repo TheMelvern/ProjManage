@@ -8,7 +8,7 @@ const axePath=require.resolve('axe-core/axe.min.js');
 const frontend=process.env.PMO_TEST_FRONTEND_URL||'http://localhost:5174';
 const output='test-results/route-compliance';
 await mkdir(output,{recursive:true});
-const findings=[], captures=[], surfaceCoverage=[], userAccessCoverage=[], composerCoverage=[];
+const findings=[], captures=[], surfaceCoverage=[], userAccessCoverage=[], composerCoverage=[], navigationCoverage=[];
 const engines={chromium,firefox,webkit};
 const publicRoutes=['/login','/signup','/forgot-password','/resend-verification','/verify-email','/accept-invitation','/reset-password'];
 const routes=['/workplace','/my-work','/portfolio','/projects','/projects/new','/raid','/timesheets','/reports','/leave','/leave/team','/claims','/people/setup','/admin/parameters','/admin/users','/admin/audit','/admin/design-system','/notifications','/demo','/projects/approvals','/raid/approvals','/timesheets/approvals','/reports/approvals','/leave/approvals','/claims/approvals','/admin/users/approvals','/admin/parameters/approvals','/admin/audit/approvals','/people/setup/approvals'];
@@ -252,18 +252,20 @@ async function assertAuditDates(page){
 async function assertReleaseLayout(page,path,width){
   if(/^\/projects\/[^/]+\/workspace(?:\?|$)/.test(path)){
     await assertDetailActionGeometry(page.locator('.hub a.pmo-control'),width);
+    await assertDetailActionGeometry(page.locator('.hub-header').getByRole('link',{name:'Project Delivery',exact:true}),width);
     const view=new URL(path,frontend).searchParams.get('view');
     if(view==='info')await assertDetailActionGeometry(page.getByRole('link',{name:'Submit project amendments for approval',exact:true}),width);
     if(view==='timesheets')await assertDetailActionGeometry(page.getByRole('link',{name:'Submit time entry',exact:true}),width);
   }
   if(path==='/my-work'){
     const badges=await page.locator('.personal-list a .record-state').evaluateAll(elements=>elements.map(el=>{
-      const row=el.closest('a'),title=row.querySelector('strong'),r=el.getBoundingClientRect(),t=title?.getBoundingClientRect();
+      const row=el.closest('a'),title=row.querySelector('strong'),r=el.getBoundingClientRect(),t=title?.getBoundingClientRect(),target=row.getBoundingClientRect();
       const range=document.createRange();range.selectNodeContents(el);
-      return {text:el.textContent?.trim(),lines:[...range.getClientRects()].filter(r=>r.width>0).length,left:r.left,right:r.right,titleRight:t?.right,viewport:innerWidth};
+      return {text:el.textContent?.trim(),lines:[...range.getClientRects()].filter(r=>r.width>0).length,left:r.left,right:r.right,titleRight:t?.right,viewport:innerWidth,target:{width:target.width,height:target.height}};
     }));
     assert.ok(badges.length,'Populated personal requests are required for badge acceptance');
     for(const badge of badges){
+      assert.ok(badge.target.width>=(width<=900?44:36)&&badge.target.height>=(width<=900?44:36),'Each actual My Work request row retains its full action target: '+JSON.stringify(badge.target));
       if(badge.text==='Approved')assert.equal(badge.lines,1,'Approved must not split mid-word: '+JSON.stringify(badge));
       assert.ok(badge.right<=badge.viewport+1&&badge.left>=(badge.titleRight||0)-1,'Request title and state must not overlap or overflow');
     }
@@ -457,6 +459,63 @@ async function checkDetailActions(page,path,scope,width){
   }
 }
 
+async function checkStandaloneNavigation(page,path,scope,width,browser,theme){
+  const workspace=/^\/projects\/[^/]+\/workspace(?:\?|$)/.test(path)&&new URL(path,frontend).searchParams.get('view')==='info';
+  const kind=path==='/workplace'?'workplace':path==='/my-work'?'my-work':path==='/portfolio'?'portfolio':workspace?'project-back':null;
+  if(!kind)return;
+  const links=kind==='workplace'?page.locator('.workplace-attention > header > a'):
+    kind==='my-work'?page.locator('.personal-list a').first():
+    kind==='portfolio'?page.locator('.portfolio-page a.panel-link'):page.locator('.hub-header').getByRole('link',{name:'Project Delivery',exact:true});
+  const count=await links.count();assert.ok(count,'Actual standalone navigation must be present for '+kind);
+  if(kind!=='my-work')await assertDetailActionGeometry(links,width);
+  const scroll=await page.evaluate(()=>({x:scrollX,y:scrollY})),controls=[];
+  try{
+    for(let index=0;index<count;index++){
+      const link=links.nth(index),href=await link.getAttribute('href'),label=(await link.textContent()).trim();
+      assert.ok(href,'Standalone navigation preserves its real destination');
+      const initiallyVisible=await link.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth;});
+      await link.scrollIntoViewIfNeeded();await link.focus();await page.keyboard.press('Shift+Tab');await page.keyboard.press('Tab');
+      const actual=await link.evaluate(el=>{
+        const r=el.getBoundingClientRect(),style=getComputedStyle(el),range=document.createRange();range.selectNodeContents(el);
+        const text=range.getBoundingClientRect();
+        return {focused:el===document.activeElement,visible:el.matches(':focus-visible'),outline:style.outlineStyle,ring:style.outlineWidth,offset:style.outlineOffset,width:r.width,height:r.height,
+          inside:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1,
+          textInside:text.left>=r.left-1&&text.right<=r.right+1&&text.top>=r.top-1&&text.bottom<=r.bottom+1};
+      });
+      assert.ok(actual.focused&&actual.visible&&actual.inside&&actual.textInside,'Actual navigation remains readable and reachable by keyboard: '+JSON.stringify({label,...actual}));
+      assert.deepEqual([actual.outline,actual.ring,actual.offset],['solid','2px','2px'],'Standalone navigation uses the shared keyboard focus ring');
+      assert.ok(actual.width>=(width<=900?44:36)&&actual.height>=(width<=900?44:36),'Standalone navigation retains its full target');
+      assert.equal(await link.getAttribute('href'),href,'Keyboard inspection preserves the navigation destination');
+      let file=null;
+      if(browser==='chromium'&&(kind==='portfolio'||!initiallyVisible)){
+        const name=scope+' standalone-navigation '+kind+' '+(index+1);
+        await shot(page,name);file=output+'/'+slug(name)+'.png';
+      }
+      controls.push({label,href,initiallyVisible,file,...actual});
+      await link.evaluate(el=>el.blur());
+    }
+    navigationCoverage.push({scope,kind,width,browser,theme,controls,complete:true});
+  }finally{
+    await links.evaluateAll(elements=>elements.forEach(el=>el.blur()));
+    await page.evaluate(({x,y})=>window.scrollTo(x,y),scroll);
+  }
+}
+
+async function waitForNativeScroll(locator,target={}){
+  return locator.evaluate((el,target)=>new Promise((resolve,reject)=>{
+    const start=performance.now();let previousLeft=el.scrollLeft,previousTop=el.scrollTop,stableSince=start;
+    const frame=now=>{
+      const left=el.scrollLeft,top=el.scrollTop;
+      if(left!==previousLeft||top!==previousTop){previousLeft=left;previousTop=top;stableSince=now;}
+      const atTarget=(target.left===undefined||Math.abs(left-target.left)<=1)&&(target.top===undefined||Math.abs(top-target.top)<=1);
+      if(atTarget&&now-stableSince>=120){resolve({left,top});return;}
+      if(now-start>=3000){reject(Error('Native scroll did not settle at its required position: '+JSON.stringify({target,left,top})));return;}
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }),target);
+}
+
 async function inspectUserAccessDialog(page,dialog,scope,width,capture){
   const body=dialog.locator('.premium-compose-body'),matrix=dialog.getByRole('region',{name:'Workflow access controls',exact:true});
   const original=await dialog.evaluate(el=>({top:el.querySelector('.premium-compose-body').scrollTop,left:el.querySelector('.user-access-workflow-scroll').scrollLeft}));
@@ -468,6 +527,7 @@ async function inspectUserAccessDialog(page,dialog,scope,width,capture){
   });
   assert.ok(geometry.inside&&geometry.pageFits,'User access dialog fits the actual viewport: '+JSON.stringify(geometry));
   assert.ok(geometry.bodyScrollWidth<=geometry.bodyWidth+1,'Only the permission region scrolls horizontally');
+  console.log('PMO_USER_ACCESS_LAYOUT '+JSON.stringify({scope,width,geometry}));
   const columns=await matrix.locator('thead th').allTextContents();
   assert.deepEqual(columns.map(text=>text.trim()),['Workflow','View','Create','Edit','Approve','Import','Export']);
   const labels=await matrix.locator('.user-access-workflow-status').evaluateAll(elements=>elements.map(el=>{
@@ -499,15 +559,21 @@ async function inspectUserAccessDialog(page,dialog,scope,width,capture){
   const vertical=positions(geometry.bodyScrollHeight,geometry.bodyHeight,4),horizontal=positions(geometry.matrixScrollWidth,geometry.matrixWidth,6),views=[];
   try{
     if(horizontal.length>1){
-      await matrix.evaluate(el=>{el.scrollLeft=0;});await matrix.focus();await page.keyboard.press('ArrowRight');
+      await matrix.evaluate(el=>el.scrollTo({left:0,behavior:'instant'}));
+      await waitForNativeScroll(matrix,{left:0});
+      await matrix.focus();await page.keyboard.press('ArrowRight');
       await page.waitForFunction(()=>document.querySelector('.user-access-workflow-scroll')?.scrollLeft>0,undefined,{timeout:3000});
+      // Native keyboard scrolling can continue after the first observed movement.
+      // Let that real motion finish before seeking an exact screenshot boundary.
+      await waitForNativeScroll(matrix);
     }
-    await dialog.focus();
+    await dialog.evaluate(el=>el.focus({preventScroll:true}));
     for(const [v,top] of vertical.entries())for(const [h,left] of horizontal.entries()){
       await dialog.evaluate((el,{top,left})=>{
-        el.querySelector('.premium-compose-body').scrollTop=top;
-        el.querySelector('.user-access-workflow-scroll').scrollLeft=left;
+        el.querySelector('.premium-compose-body').scrollTo({top,behavior:'instant'});
+        el.querySelector('.user-access-workflow-scroll').scrollTo({left,behavior:'instant'});
       },{top,left});
+      await Promise.all([waitForNativeScroll(body,{top}),waitForNativeScroll(matrix,{left})]);
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
       const actual=await dialog.evaluate(el=>{
         const body=el.querySelector('.premium-compose-body'),matrix=el.querySelector('.user-access-workflow-scroll'),b=body.getBoundingClientRect(),m=matrix.getBoundingClientRect(),details=el.querySelector('.user-access-details').getBoundingClientRect();
@@ -526,8 +592,8 @@ async function inspectUserAccessDialog(page,dialog,scope,width,capture){
     assert.equal(views.length,vertical.length*horizontal.length,'Every measured body/column band is exercised');
     userAccessCoverage.push({scope,width,capture,geometry,vertical,horizontal,columns,labels:labels.length,views,complete:true});
   }finally{
-    await dialog.evaluate((el,{top,left})=>{el.querySelector('.premium-compose-body').scrollTop=top;el.querySelector('.user-access-workflow-scroll').scrollLeft=left;},original);
-    await dialog.focus();
+    await dialog.evaluate((el,{top,left})=>{el.querySelector('.premium-compose-body').scrollTo({top,behavior:'instant'});el.querySelector('.user-access-workflow-scroll').scrollTo({left,behavior:'instant'});el.focus({preventScroll:true});},original);
+    await Promise.all([waitForNativeScroll(body,{top:original.top}),waitForNativeScroll(matrix,{left:original.left})]);
   }
 }
 
@@ -772,6 +838,7 @@ for(const name of selected){
           }
           for(const theme of ['light','dark']) await check(scope+' '+theme,async()=>{
             await appearance(page,theme,'blue');await assertReleaseLayout(page,path,width);await audit(page,scope+' '+theme);
+            await checkStandaloneNavigation(page,path,scope+' '+theme,width,name,theme);
             if(path==='/raid')await checkRaidCategories(page,scope+' '+theme,width);
             if(/^\/(projects|raid|timesheets|reports)\/detail\?/.test(path))await checkDetailActions(page,path,scope+' '+theme,width);
           },page);
@@ -779,13 +846,14 @@ for(const name of selected){
       }
     }
     // Narrow rechecks exercise the verified visual defects with real populated records.
-    for(const path of ['/my-work','/raid','/timesheets','/admin/users','/admin/audit','/projects/new',...detailRoutes.filter(path=>/^\/(projects|raid)\/detail\?/.test(path))]){
+    for(const path of ['/workplace','/my-work','/portfolio','/raid','/timesheets','/admin/users','/admin/audit','/projects/new',...detailRoutes.filter(path=>/^\/(projects|raid)\/detail\?/.test(path))]){
       await page.setViewportSize({width:320,height:844});
       for(const theme of ['light','dark']){
         const scope=name+' release-narrow '+slug(stablePath(path))+' '+theme;
         await check(scope,async()=>{
           await open(page,path);await appearance(page,theme,'blue');
           await assertReleaseLayout(page,path,320);await audit(page,scope);
+          await checkStandaloneNavigation(page,path,scope,320,name,theme);
           if(path==='/admin/users')await checkUserAdministrationDialogs(page,name,theme,320);
           if(/^\/(projects|raid|timesheets|reports)\/detail\?/.test(path))await checkDetailActions(page,path,scope,320);
         },page);
@@ -1085,7 +1153,12 @@ const expectedComposerScopes=selected.flatMap(name=>[1440,390].flatMap(width=>['
 for(const scope of expectedComposerScopes)if(composerCoverage.filter(row=>row.scope===scope&&row.complete).length!==1)issues(scope,{rule:'composer-coverage-missing',message:'Every actual composer appearance requires complete body/field coverage'});
 const composerFiles=composerCoverage.flatMap(row=>row.views.map(view=>view.file).filter(Boolean));
 for(const file of composerFiles)if(captures.filter(capture=>capture===file).length!==1)issues(file,{rule:'composer-capture-missing',message:'Every planned visible composer band requires its actual screenshot exactly once'});
-await writeFile(output+'/report-'+selected.join('-')+'.json',JSON.stringify({browsers:selected,findings,captures,surfaceCoverage,userAccessCoverage,composerCoverage},null,2));
+const expectedNavigation=selected.flatMap(browser=>['light','dark'].flatMap(theme=>['workplace','my-work','portfolio','project-back'].flatMap(kind=>(kind==='project-back'?[1440,390]:[1440,390,320]).map(width=>({browser,theme,kind,width})))));
+for(const expected of expectedNavigation)if(navigationCoverage.filter(row=>row.complete&&row.browser===expected.browser&&row.theme===expected.theme&&row.kind===expected.kind&&row.width===expected.width).length!==1)issues('standalone navigation '+JSON.stringify(expected),{rule:'navigation-coverage-missing',message:'Every affected native appearance requires actual target and keyboard evidence'});
+const navigationFiles=navigationCoverage.flatMap(row=>row.controls.map(control=>control.file).filter(Boolean));
+for(const file of navigationFiles)if(captures.filter(capture=>capture===file).length!==1)issues(file,{rule:'navigation-capture-missing',message:'Every planned footer/lower navigation image must exist exactly once'});
+await writeFile(output+'/report-'+selected.join('-')+'.json',JSON.stringify({browsers:selected,findings,captures,surfaceCoverage,userAccessCoverage,composerCoverage,navigationCoverage},null,2));
+console.log('PMO_NAVIGATION_COVERAGE '+JSON.stringify({browsers:selected,expectedAppearances:expectedNavigation.length,completedAppearances:navigationCoverage.length,captures:navigationFiles.length,views:navigationCoverage}));
 console.log('PMO_COMPOSER_COVERAGE '+JSON.stringify({browsers:selected,expectedAppearances:expectedComposerScopes.length,completedAppearances:composerCoverage.length,captures:composerFiles.length,views:composerCoverage}));
 console.log('PMO_USER_ACCESS_COVERAGE '+JSON.stringify({browsers:selected,expectedDialogAppearances:expectedUserAccessScopes.length,completedDialogAppearances:userAccessCoverage.length,captures:userAccessFiles.length,views:userAccessCoverage}));
 const surfaceSummary=[...new Set(surfaceCoverage.map(row=>row.selector))].map(selector=>{

@@ -145,7 +145,7 @@ export function PortfolioOverview({ canCreateProject, link }: { canCreateProject
               </tbody>
             </table>
           </div>
-          <a className="panel-link" href={link('/reports')}>View executive reports</a>
+          <a className="panel-link pmo-control quiet" href={link('/reports')}>View executive reports</a>
         </section>
       </>)}
     </main>

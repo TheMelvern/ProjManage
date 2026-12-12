@@ -59,8 +59,22 @@ try{
     const viewport=await geometry();
     const targetRect=await target.evaluate(el=>{
       const owner=el.closest('[data-field-focus],.pmo-astryx-control,.search-field-shell,.input-wrap,.workspace-search')||el;
-      const r=owner.getBoundingClientRect();
-      return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,focused:el===document.activeElement||el.contains(document.activeElement)};
+      const r=owner.getBoundingClientRect(),style=getComputedStyle(owner);
+      const outlineWidth=parseFloat(style.outlineWidth)||0,outlineOffset=parseFloat(style.outlineOffset)||0;
+      const outlineExtent=style.outlineStyle==='none'?0:Math.max(0,outlineWidth+outlineOffset);
+      const focusOutline={inTopbar:Boolean(owner.closest('.app-topbar')),width:outlineWidth,offset:outlineOffset,
+        left:r.left-outlineExtent,top:r.top-outlineExtent,right:r.right+outlineExtent,bottom:r.bottom+outlineExtent};
+      // Viewport bounds alone miss a focused field underneath a fixed footer.
+      // Sample the real painted target without moving focus or scrolling it.
+      const obscured=[];
+      for(const x of [.2,.5,.8])for(const y of [.2,.5,.8]){
+        const point={x:r.left+r.width*x,y:r.top+r.height*y};
+        const hit=document.elementFromPoint(point.x,point.y);
+        if(!hit||!owner.contains(hit))obscured.push({...point,
+          covering:hit?{tag:hit.tagName,role:hit.getAttribute('role'),class:hit.getAttribute('class')}:null});
+      }
+      return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,
+        focused:el===document.activeElement||el.contains(document.activeElement),obscured,focusOutline};
     });
     assert.ok(targetRect.focused,'Native200 capture retains the expected focused control or popup');
     assert.ok(targetRect.left>=-1&&targetRect.top>=-1&&targetRect.right<=viewport.width+1&&targetRect.bottom<=viewport.height+1,
@@ -103,6 +117,12 @@ try{
       'Native200 screenshot spans the physical viewport, not a CSS-sized crop '+JSON.stringify({viewport,pixels:{width:pixels.width,height:pixels.height}}));
     assert.ok(pixels.page.colours>=16&&pixels.page.nonUniformFraction>.005,
       'Native200 screenshot contains rendered page pixels '+JSON.stringify(pixels.page));
+    // Assert after writing the PNG so any new obstruction keeps actual diagnostic evidence.
+    assert.deepEqual(targetRect.obscured,[],
+      'Native200 focused target or popup must not be covered by another element '+JSON.stringify(targetRect));
+    if(targetRect.focusOutline.inTopbar)assert.ok(targetRect.focusOutline.left>=-1&&targetRect.focusOutline.top>=-1&&
+      targetRect.focusOutline.right<=viewport.width+1&&targetRect.focusOutline.bottom<=viewport.height+1,
+      'Native200 topbar keeps the complete canonical focus outline inside the viewport '+JSON.stringify(targetRect.focusOutline));
     assert.ok(pixels.target.colours>=4&&pixels.target.nonUniformFraction>.005,
       'Native200 focused target or popup is painted in the captured viewport '+JSON.stringify(pixels.target));
   }

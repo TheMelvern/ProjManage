@@ -369,7 +369,7 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
   const overdueFilter = <ActionButton size="compact" aria-pressed={onlyOverdue} onClick={()=>patchQuery({work:onlyOverdue ? undefined : 'overdue'})}><Icon name="tune"/>Overdue only</ActionButton>;
   return <main className="hub operational-page">
     <header className="hub-header operational-heading">
-      <div><a href={link('/projects')} className="back"><Icon name="arrow_back" /> Project Delivery</a>
+      <div><a href={link('/projects')} className="pmo-control quiet"><Icon name="arrow_back" purpose="action" /> Project Delivery</a>
         <h1>{project?.name || 'Project workspace'}</h1>{project?.description && <p>{project.description}</p>}
       </div>
       {project && <>

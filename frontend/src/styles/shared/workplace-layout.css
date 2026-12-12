@@ -238,6 +238,7 @@
 }
 .personal-list a {
   display:flex; align-items:center; justify-content:space-between; gap:8px; text-decoration:none; overflow-wrap:anywhere;
+  min-block-size:var(--pmo-action-height);
 }
 .personal-list a > strong {
   flex:1; min-inline-size:0;

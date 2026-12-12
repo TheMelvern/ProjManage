@@ -62,6 +62,58 @@ async function chooseDate(label,iso,scope=page){
   assert.fail('Could not reach calendar date '+iso);
 }
 
+
+async function inspectProjectSubmissionLinks(on,reviewId){
+  const success=on.locator('.success-card[role=status]');
+  const track=success.getByRole('link',{name:'Track approval',exact:true});
+  const back=success.getByRole('link',{name:'Back to projects',exact:true});
+  await success.waitFor({state:'visible'});
+  assert.ok(reviewId,'The real project submission returns its independent-review identifier');
+  assert.equal(new URL(await track.getAttribute('href'),frontend).hash,'#/projects/approvals/'+encodeURIComponent(reviewId),'Track approval retains the actual pending request destination');
+  assert.equal(new URL(await back.getAttribute('href'),frontend).hash,'#/projects','Back to projects retains its existing destination');
+  assert.ok(await success.getByText('Your project charter is pending independent review. Once approved, its Project Workspace will appear among the project cards.',{exact:true}).isVisible(),'Success does not imply independent approval');
+  const priorViewport=on.viewportSize();
+  const prior=await on.locator('html').evaluate(el=>({theme:el.getAttribute('data-theme'),accent:el.getAttribute('data-accent'),colorScheme:el.style.colorScheme,
+    reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,scrollX,scrollY}));
+  const destinations=await success.getByRole('link').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
+  try{
+    await on.emulateMedia({reducedMotion:'reduce'});
+    for(const width of [1440,390,320])for(const theme of ['light','dark']){
+      await on.setViewportSize({width,height:width===1440?900:844});
+      await on.locator('html').evaluate((el,theme)=>{el.dataset.theme=theme;el.dataset.accent='blue';el.style.colorScheme=theme;},theme);
+      await success.scrollIntoViewIfNeeded();await settleAppearance(on);
+      await track.focus();await on.keyboard.press('Shift+Tab');await on.keyboard.press('Tab');
+      assert.equal(await track.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'Track approval is keyboard reachable after real submission');
+      await on.keyboard.press('Tab');
+      assert.equal(await back.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'Back to projects is the next real keyboard destination');
+      const geometry=await success.getByRole('link').evaluateAll(links=>links.map(link=>{
+        const r=link.getBoundingClientRect(),s=getComputedStyle(link);
+        return {label:link.textContent.trim(),width:r.width,height:r.height,left:r.left,right:r.right,top:r.top,bottom:r.bottom,
+          viewportWidth:innerWidth,viewportHeight:innerHeight,pageWidth:document.documentElement.scrollWidth,canonical:link.classList.contains('pmo-control'),
+          radii:[s.borderTopLeftRadius,s.borderTopRightRadius,s.borderBottomRightRadius,s.borderBottomLeftRadius]};
+      }));
+      assert.equal(geometry.length,2,'Both real submission navigation actions remain present');
+      for(const control of geometry){
+        assert.ok(control.canonical&&control.width>=(width<=900?44:36)&&control.height>=(width<=900?44:36),'Submission navigation target: '+JSON.stringify(control));
+        assert.deepEqual(control.radii,['6px','6px','6px','6px'],'Submission navigation uses the shared control radius');
+        assert.ok(control.left>=0&&control.right<=control.viewportWidth+1&&control.top>=0&&control.bottom<=control.viewportHeight+1&&control.pageWidth<=control.viewportWidth+1,'Both submission navigation controls are completely visible without page overflow');
+      }
+      assert.deepEqual(await success.getByRole('link').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),destinations,'Appearance and viewport checks preserve both actual destinations');
+      const filename='test-results/chromium-project-submitted-'+theme+'-'+width+'-focus.png';
+      await on.screenshot({path:filename,animations:'disabled',caret:'hide'});
+      console.log('PMO_PROJECT_SUBMISSION_STATE '+JSON.stringify({browser:'chromium',width,theme,filename,viewState:'submitted-awaiting-independent-review',geometry}));
+    }
+  }finally{
+    if(priorViewport)await on.setViewportSize(priorViewport);
+    await on.locator('html').evaluate((el,prior)=>{
+      for(const name of ['theme','accent'])if(prior[name]===null)el.removeAttribute('data-'+name);else el.setAttribute('data-'+name,prior[name]);
+      el.style.colorScheme=prior.colorScheme;window.scrollTo(prior.scrollX,prior.scrollY);
+    },prior);
+    await back.evaluate(el=>el.blur());await settleAppearance(on);
+    await on.emulateMedia({reducedMotion:prior.reducedMotion?'reduce':'no-preference'});
+  }
+}
+
 try {
   await page.goto(frontend+'/#/login',{waitUntil:'networkidle'});
   // Login uses the same design tokens and layout conventions as signup and dashboard.
@@ -729,8 +781,13 @@ try {
   await agileNext.click();
   await agilePage.getByRole('button',{name:'Verify an email address'}).waitFor();
   await agileNext.click();
+  const agileSubmission=agilePage.waitForResponse(response=>response.url().includes('/reviews/operations')&&response.request().method()==='POST');
   await agilePage.getByRole('button',{name:'Submit project for approval'}).click();
+  const agileSubmissionResponse=await agileSubmission;
+  assert.ok(agileSubmissionResponse.ok(),'The existing Agile charter submission succeeds');
+  const agileSubmissionBody=await agileSubmissionResponse.json();
   await agilePage.getByRole('heading',{name:'Project submitted for approval'}).waitFor();
+  await inspectProjectSubmissionLinks(agilePage,agileSubmissionBody.data?.id);
   await approve('PROJECT_CREATE','Browser Agile Charter');
   const makerToken = await agilePage.evaluate(()=>localStorage.getItem('access_token'));
   const capacityMember=(await request('/projects/team-options',makerToken)).find(member=>member.name==='Role Test Member');
@@ -778,13 +835,15 @@ try {
   const configDialog=configuredPage.getByRole('dialog',{name:'Change workflow settings'});
   await configDialog.getByText('Advanced workflow settings',{exact:true}).click();
   await configDialog.getByRole('textbox',{name:'To do status label'}).fill('Prepared');
+  // Retain the actual state even if a strict geometry assertion diagnoses a regression.
+  await configuredPage.screenshot({path:'test-results/project-workflow-amendment.png',animations:'disabled'});
   // Native checkbox labels own their full target and keep their caption beside
   // the input, including inside the task dialog's ordinary grid-field layout.
   const workflowOptions=await configDialog.locator('.workflow-toggle.pmo-native-option').evaluateAll(labels=>labels.map(label=>{
     const input=label.querySelector('input[type="checkbox"]'),control=input.getBoundingClientRect(),target=label.getBoundingClientRect();
     const textNodes=[...label.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE&&node.textContent.trim());
     const rects=textNodes.flatMap(node=>{const range=document.createRange();range.selectNodeContents(node);return [...range.getClientRects()];}).filter(rect=>rect.width>0);
-    return {text:label.textContent.trim(),checked:input.checked,disabled:input.disabled,
+    return {text:label.textContent.trim(),checked:input.checked,disabled:input.disabled,display:getComputedStyle(label).display,
       width:target.width,height:target.height,inputLeft:control.left,inputRight:control.right,
       inputCentre:(control.top+control.bottom)/2,
       captions:rects.map(rect=>({left:rect.left,right:rect.right,centre:(rect.top+rect.bottom)/2})),targetRight:target.right};
@@ -803,7 +862,6 @@ try {
     const option=workflowOptions.find(option=>option.text===type);
     assert.ok(option?.checked&&option.disabled,'Hybrid required work types retain their checked/disabled state: '+type);
   }
-  await configuredPage.screenshot({path:'test-results/project-workflow-amendment.png',animations:'disabled'});
   await configDialog.getByRole('button',{name:'Submit workflow for approval'}).click();
   const pendingConfig=configuredPage.getByRole('link',{name:'Workflow settings change · Pending approval'});
   await pendingConfig.waitFor();

@@ -50,7 +50,7 @@ export function WorkplaceHome({ role, userId, permissions, link }: Props) {
       </header>
 
       <section className="workplace-attention" aria-labelledby="workplace-attention">
-        <header><h2 id="workplace-attention">Needs attention</h2><a href={link('/my-work')}>My work</a></header>
+        <header><h2 id="workplace-attention">Needs attention</h2><a className="pmo-control quiet" href={link('/my-work')}>My work</a></header>
         {work.loading ? <LoadingState label="Loading your requests…" /> : work.error
           ? <InlineNotice tone="danger" action={<button type="button" className="pmo-control quiet" onClick={work.refresh}>Retry</button>}>Could not load your requests.</InlineNotice>
           : nextItems.length === 0 ? <p>No requests need your attention.</p>
@@ -62,7 +62,7 @@ export function WorkplaceHome({ role, userId, permissions, link }: Props) {
       </section>
 
       {atRisk.length > 0 && <section className="workplace-attention" aria-label="Projects to watch">
-        <header><h2>Projects to watch</h2><a href={link(permissions?.includes('portfolio.view') ? '/portfolio' : '/reports')}>Portfolio</a></header>
+        <header><h2>Projects to watch</h2><a className="pmo-control quiet" href={link(permissions?.includes('portfolio.view') ? '/portfolio' : '/reports')}>Portfolio</a></header>
         <ul>{atRisk.map(project => <li key={project.id}><a href={link(permissions?.includes('projects.view') ? '/projects/' + encodeURIComponent(project.id) + '/workspace' : permissions?.includes('reports.view') ? '/reports/detail?projectId=' + encodeURIComponent(project.id) : '/portfolio')}>
           <strong>{project.name}</strong><span>{project.health === 'RED' ? 'Critical' : 'At risk'}</span>
         </a></li>)}</ul>

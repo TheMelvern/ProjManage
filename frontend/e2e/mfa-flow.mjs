@@ -124,6 +124,53 @@ async function securityCapture(state,dialog,section){
   }
 }
 
+async function assertPasswordBusyPresentation(dialog){
+  const action=dialog.getByRole('button',{name:'Update password',exact:true});
+  const label=action.locator('.profile-password-labels > span[data-visible="true"]');
+  assert.equal(await action.getAttribute('aria-busy'),'true','The protected password action announces its own active request');
+  assert.equal(await action.getAttribute('aria-describedby'),'profile-password-progress');
+  assert.equal(await label.isVisible(),true,'The actual busy caption is visible');
+  assert.equal((await label.textContent()).trim(),'Updating password…');
+  assert.equal(await label.locator('.pmo-loading-spinner').isVisible(),true,'The shared loading spinner is visible during the real POST');
+  const announcement=dialog.locator('#profile-password-progress');
+  assert.equal(await announcement.getAttribute('role'),'status');
+  assert.equal(await announcement.getAttribute('aria-live'),'polite');
+  assert.equal((await announcement.textContent()).trim(),'Updating password…','The actual progress has a live status announcement');
+  const rendered=await dialog.evaluate(el=>{
+    const selected=el.querySelector('.profile-navigation [aria-pressed="true"]');
+    const inactive=el.querySelector('.profile-navigation [aria-pressed="false"]');
+    const spinner=el.querySelector('.profile-password-labels [data-visible="true"] .pmo-loading-spinner');
+    const style=getComputedStyle(selected),ring=getComputedStyle(spinner),box=spinner.getBoundingClientRect();
+    const probe=document.createElement('span');
+    probe.style.cssText='position:absolute;visibility:hidden;background:var(--pmo-selection-fill);color:var(--pmo-accent-ink);border-color:var(--pmo-accent)';
+    selected.appendChild(probe);
+    const expected=getComputedStyle(probe);
+    const result={selected:{text:selected.textContent.trim(),disabled:selected.disabled,pressed:selected.getAttribute('aria-pressed'),background:style.backgroundColor,color:style.color,border:style.borderTopColor,opacity:Number(style.opacity)},
+      inactive:{disabled:inactive.disabled,background:getComputedStyle(inactive).backgroundColor,border:getComputedStyle(inactive).borderTopColor},
+      expected:{background:expected.backgroundColor,color:expected.color,border:expected.borderTopColor},
+      spinner:{width:box.width,height:box.height,borderWidth:parseFloat(ring.borderTopWidth),borderColor:ring.borderTopColor,gapColor:ring.borderInlineStartColor,expectedSize:parseFloat(ring.getPropertyValue('--pmo-icon-action'))}};
+    probe.remove();return result;
+  });
+  assert.equal(rendered.selected.text,'Security');
+  assert.equal(rendered.selected.pressed,'true');
+  assert.equal(rendered.selected.disabled,true);
+  assert.equal(rendered.inactive.disabled,true);
+  for(const key of ['background','color','border'])assert.equal(rendered.selected[key],rendered.expected[key],'Selected Security retains canonical '+key+' independently of disabled');
+  assert.ok(rendered.selected.opacity>0&&rendered.selected.opacity<1,'The selected section independently retains disabled treatment');
+  assert.notEqual(rendered.selected.background,rendered.inactive.background,'Selected and inactive disabled sections remain visually distinct');
+  assert.ok(Math.abs(rendered.spinner.width-rendered.spinner.expectedSize)<=1&&Math.abs(rendered.spinner.height-rendered.spinner.expectedSize)<=1,'The visible ring uses the shared action icon size');
+  assert.equal(rendered.spinner.borderWidth,2);
+  assert.notEqual(rendered.spinner.borderColor,rendered.spinner.gapColor,'The loading ring has a visible segment even with reduced motion');
+  return rendered;
+}
+async function assertPasswordIdlePresentation(dialog){
+  const action=dialog.getByRole('button',{name:'Update password',exact:true});
+  assert.notEqual(await action.getAttribute('aria-busy'),'true');
+  assert.equal((await action.locator('.profile-password-labels > span[data-visible="true"]').textContent()).trim(),'Update password');
+  assert.equal(await action.locator('.pmo-loading-spinner').isVisible(),false,'The password spinner is absent outside its actual request');
+  assert.equal((await dialog.locator('#profile-password-progress').textContent()).trim(),'','No stale password progress is announced');
+}
+
 async function passwordCapture(state,{busy=false}={}){
   if(selected!=='chromium')return;
   assert.ok(passwordStates.includes(state));
@@ -158,7 +205,8 @@ async function passwordCapture(state,{busy=false}={}){
         assert.ok(layout.body.scrollHeight<=layout.body.clientHeight*2+1,'Top/bottom views must cover the complete password dialog body; an unseen middle band needs an additional view');
       }
       const needsBottom=Boolean(layout.body&&layout.body.scrollHeight>layout.body.clientHeight+1);
-      passwordLayouts.push({state,theme,width,needsBottom,...layout});
+      const busyPresentation=busy?await assertPasswordBusyPresentation(dialog):null;
+      passwordLayouts.push({state,theme,width,needsBottom,...layout,busyPresentation});
       if(!busy){
         if(!await page.evaluate(()=>Boolean(window.axe)))await page.addScriptTag({path:axePath});
         const violations=await page.evaluate(async()=>{
@@ -187,7 +235,7 @@ async function passwordCapture(state,{busy=false}={}){
         }
         const file=output+'/'+selected+'-profile-password-redacted-'+state+'-'+theme+'-'+width+'-'+view+'.png';
         await page.screenshot({path:file,animations:'disabled',caret:'hide',fullPage:!modal,mask:locators,maskColor:'#667085'});
-        passwordCaptures.push({path:file,browser:selected,state,theme,width,view,busy,axe:!busy,redacted:masks.length>0,maskColor:'#667085',masks,fields,bodyView,
+        passwordCaptures.push({path:file,browser:selected,state,theme,width,view,busy,busyPresentation,axe:!busy,redacted:masks.length>0,maskColor:'#667085',masks,fields,bodyView,
           excludedPixels:masks.length?'Entire populated password input rectangles, including contents and border.':'None: password controls are empty.'});
       }
     }
@@ -226,6 +274,7 @@ async function changeProtectedPassword(){
     const location=page.url(),originalSession=await page.evaluate(()=>localStorage.getItem('access_token'));
     assert.ok(originalSession,'Protected password form starts with a real session');
     assert.equal(await submit.isDisabled(),true,'Blank protected password form cannot submit');
+    await assertPasswordIdlePresentation(dialog);
     await passwordCapture('blank');
     await current.fill(password);await next.fill(changedPassword);await confirmation.fill('mfa-profile-mismatch-789');
     await submit.click();
@@ -251,6 +300,7 @@ async function changeProtectedPassword(){
     assert.equal(page.url(),location,'Credential validation does not abandon the authenticated form');
     assert.ok(await page.evaluate(expected=>localStorage.getItem('access_token')===expected,originalSession),'Credential validation retains the established session');
     assert.equal(await page.evaluate(async url=>(await fetch(url,{headers:{Authorization:'Bearer '+localStorage.getItem('access_token')}})).status,apiBase+'/profile'),200,'Retained session still passes the real profile guard');
+    await assertPasswordIdlePresentation(dialog);
     await passwordCapture('current-invalid');
 
     await current.fill(password);
@@ -266,6 +316,7 @@ async function changeProtectedPassword(){
     assert.equal(await next.getAttribute('aria-describedby'),'profile-password-error');
     assert.equal(await next.evaluate(el=>el===document.activeElement),true,'Rejected new password returns focus to that field');
     assert.ok(await page.evaluate(expected=>localStorage.getItem('access_token')===expected,originalSession),'New-password validation retains the established session');
+    await assertPasswordIdlePresentation(dialog);
     await passwordCapture('new-invalid');
     await current.fill('different-current-password-123');
     assert.equal(await form.getByRole('alert').count(),0,'Changing either dependent credential clears the same-password error');
@@ -274,10 +325,13 @@ async function changeProtectedPassword(){
     await next.fill(changedPassword);await confirmation.fill(changedPassword);
     assert.equal(await form.getByRole('alert').count(),0);
     assert.equal(await form.locator('[aria-invalid="true"]').count(),0,'Corrected protected fields clear their error state');
+    await assertPasswordIdlePresentation(dialog);
     await passwordCapture('valid');
 
     const before=await submit.boundingBox();
-    let release,markStarted,requests=0,routingError;
+    let release,markStarted,requests=0,routingError,operationError,cleanupError;
+    let protectedStage='prepared';
+    const protectedCrash=()=>console.error('PMO_PROTECTED_PASSWORD_DIAGNOSTIC '+JSON.stringify({browser:selected,stage:protectedStage,event:'page-crash',requests}));
     const held=new Promise(resolve=>{release=resolve;}),firstPost=new Promise(resolve=>{markStarted=resolve;}),continuations=[];
     const url=apiBase+'/profile/change-password';
     const handler=route=>{
@@ -290,25 +344,38 @@ async function changeProtectedPassword(){
     await page.route(url,handler);
     const changed=page.waitForResponse(r=>r.url()===url&&r.request().method()==='POST',{timeout:30000});
     changed.catch(()=>{});
+    page.on('crash',protectedCrash);
     try{
-      await submit.click();await withinRouteTimeout(firstPost,'Protected password POST interception');
+      protectedStage='submit';await submit.click();
+      protectedStage='interception';await withinRouteTimeout(firstPost,'Protected password POST interception');
+      protectedStage='busy-guards';
       await page.waitForFunction(()=>document.getElementById('change-password-form')?.getAttribute('aria-busy')==='true');
       assert.equal(await submit.isDisabled(),true);
       assert.equal(await form.locator('input').evaluateAll(fields=>fields.every(field=>field.disabled)),true,'Busy protected credential fields cannot be edited');
       assert.equal(await dialog.getByRole('button',{name:'Close profile management',exact:true}).isDisabled(),true);
       assert.equal(await dialog.getByRole('button',{name:'Close',exact:true}).isDisabled(),true);
       assert.equal(await dialog.getByRole('group',{name:'Account settings section'}).getByRole('button').evaluateAll(buttons=>buttons.every(button=>button.disabled)),true,'Busy request preserves section-navigation guards');
+      await assertPasswordBusyPresentation(dialog);
       const during=await submit.boundingBox();
       assert.ok(Math.abs(before.width-during.width)<=1&&Math.abs(before.height-during.height)<=1,'Protected password action retains its dimensions while busy');
-      await passwordCapture('busy',{busy:true});
-      await form.evaluate(el=>el.requestSubmit());
-      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
+      protectedStage='busy-capture';await passwordCapture('busy',{busy:true});
+      protectedStage='duplicate-native-submit';await form.evaluate(el=>el.requestSubmit());
+      protectedStage='duplicate-result';await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
       assert.equal(requests,1,'Busy protected form emits one POST despite duplicate native submit');
+    }catch(error){
+      operationError=error;
+      console.error('PMO_PROTECTED_PASSWORD_DIAGNOSTIC '+JSON.stringify({browser:selected,stage:protectedStage,event:'operation-error',requests,error:String(error).split('\n')[0]}));
     }finally{
       release();
       try{await withinRouteTimeout(Promise.all(continuations),'Protected password route continuation');}
-      finally{await page.unroute(url,handler);}
+      catch(error){cleanupError=error;}
+      try{await page.unroute(url,handler);}
+      catch(error){cleanupError ||= error;}
+      page.off('crash',protectedCrash);
+      if(cleanupError)console.error('PMO_PROTECTED_PASSWORD_DIAGNOSTIC '+JSON.stringify({browser:selected,stage:protectedStage,event:'cleanup-error',requests,error:String(cleanupError).split('\n')[0]}));
     }
+    if(operationError)throw operationError;
+    if(cleanupError)throw cleanupError;
     if(routingError)throw routingError;
     response=await changed;
     assert.equal(response.status(),201);

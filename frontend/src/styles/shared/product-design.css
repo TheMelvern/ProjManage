@@ -669,23 +669,10 @@
 .charter-actions .pmo-control {
   min-height:44px
 }
+/* The project wizard footer stays in document flow; ProjectCreate.css owns its layout. */
 @media(min-width:651px) and (max-width:950px) {
-.create-page .create-grid {
-  padding-bottom:70px
-}
-.app-shell .app-content .create-page .charter-actions {
-  position:fixed;z-index:8;inset-block-end:0;inset-inline:0;
-    display:flex;flex-wrap:wrap;justify-content:flex-end;
-    padding:8px var(--product-gutter);
-    background:var(--pmo-panel);border-top:1px solid var(--pmo-border);
-}
 .charter-actions .primary {
   order:0
-}
-}
-@media(min-width:901px) and (max-width:950px) {
-.app-shell .app-content .create-page .charter-actions {
-  inset-inline-start:var(--product-sidebar)
 }
 }
 @media(max-width:1050px) {

@@ -60,6 +60,7 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
   const [name, setName] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [passwordBusy, setPasswordBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
@@ -215,11 +216,16 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
       return;
     }
     void perform(async () => {
-      await api.post('/profile/change-password', { currentPassword, newPassword });
-      setCurrentPassword('');
-      setNewPassword('');
-      setConfirmPassword('');
-      onPasswordChanged();
+      setPasswordBusy(true);
+      try {
+        await api.post('/profile/change-password', { currentPassword, newPassword });
+        setCurrentPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
+        onPasswordChanged();
+      } finally {
+        setPasswordBusy(false);
+      }
     }, failure => {
       const message = describe(failure);
       const field = message === 'Current password is incorrect' ? 'current' :
@@ -310,8 +316,14 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
         {!loading&&!recoveryPending && (section === "Profile" ?
           <ActionButton type="submit" form="save-profile-form" variant="primary" disabled={busy || name.trim().length < 2 || name.trim() === profile.name}>Save changes</ActionButton>
           : section === "Appearance" ? <ActionButton variant="primary" disabled={busy || !appearanceDirty} onClick={saveAppearancePreferences}>Save appearance</ActionButton>
-          : <ActionButton type="submit" form="change-password-form" variant="primary" disabled={busy || !currentPassword || newPassword.length<12 || !confirmPassword}>Update password</ActionButton>
+          : <ActionButton type="submit" form="change-password-form" variant="primary" aria-label="Update password" aria-busy={passwordBusy || undefined} aria-describedby={passwordBusy ? "profile-password-progress" : undefined} disabled={busy || !currentPassword || newPassword.length<12 || !confirmPassword}>
+              <span className="profile-password-labels" aria-hidden="true">
+                <span data-visible={!passwordBusy}>Update password</span>
+                <span data-visible={passwordBusy}><span className="pmo-loading-spinner" />Updating password…</span>
+              </span>
+            </ActionButton>
         )}
+        <span id="profile-password-progress" className="profile-password-announcement" role="status" aria-live="polite" aria-atomic="true">{passwordBusy ? "Updating password…" : ""}</span>
       </footer>
     </section>
   </div>
