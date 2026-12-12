@@ -4,8 +4,6 @@
  * Semantic sizing is centralized; KPI figures remain intentionally larger.
  */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-
-
 /* Inherited typeface applies consistently, even inside third-party form controls. */
 html, body, #app, .app-shell, .app-shell-login,
 .app-content, .app-sidebar,
@@ -14,7 +12,6 @@ button, input, select, textarea, optgroup, option {
 }
 body { font-size: var(--pmo-type-body); line-height: var(--pmo-line-body); }
 button, input, select, textarea { font-family: inherit; }
-
 /* Shared application hierarchy: all operational modules follow one scale. */
 .app-shell .app-content main h1 {
   font-size: var(--pmo-type-page) !important;
@@ -66,14 +63,7 @@ button, input, select, textarea { font-family: inherit; }
 .app-shell .app-content main small {
   line-height: 1.45;
 }
-
-/* Sidebar and top bar share the same family and navigation hierarchy. */
-.app-shell .app-brand { font-size: 18px; font-weight: 750; }
-.app-shell .sidebar-links a { font-size: var(--pmo-type-body); font-weight: 600; }
-.app-shell .nav-category { font-size: var(--pmo-type-kicker); font-weight: 800; }
-.app-shell .topbar-label { font-size: 14px; font-weight: 750; }
-.app-shell .user-label { font-size: var(--pmo-type-body); }
-
+/* Shell-specific hierarchy is owned by shell.css; the common typeface remains here. */
 /* Sign-in, sign-up and account recovery use the same semantic scale as each other. */
 .app-shell-login :is(.auth-form-card, .account-card) h2 {
   font-size: var(--pmo-type-auth-heading) !important;
@@ -108,11 +98,7 @@ button, input, select, textarea { font-family: inherit; }
   letter-spacing: .1em;
 }
 /* Keep interactive text readable without increasing every label and heading. */
-.app-shell .app-sidebar .app-brand { font-size: 16px; }
-.app-shell .app-sidebar :is(.sidebar-links a, .sidebar-signout) { font-size: var(--pmo-type-label); }
-.app-shell .sidebar-links .nav-category { font-size: var(--pmo-type-caption); }
 .app-shell .app-content .module-tabs .module-tabs-track a { font-size: var(--pmo-type-button); }
-.app-shell .app-topbar .pmo-control { font-size: var(--pmo-type-button); }
 .app-shell .app-content main :is(.operational-heading, .portfolio-header, .workplace-intro) p {
   font-size: var(--pmo-type-body);
 }

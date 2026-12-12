@@ -1,4 +1,6 @@
 # Linear-first redesign — initial milestone
+
+Historical implementation checkpoints below describe their original candidate status. The current scope and closure gate are tracked in [Final design acceptance and release closure](linear-redesign-release.md), with exact accepted source and Actions evidence in PR #58.
 Status: implementation candidate; acceptance pending exact-commit CI and rendered visual review.
 
 ## Baseline and audit

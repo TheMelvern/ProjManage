@@ -101,6 +101,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
   const [memberSearch,setMemberSearch] = useState('');
   const [memberPickerOpen,setMemberPickerOpen] = useState(false);
   const memberPickerRef = useRef<HTMLDivElement>(null);
+  const memberPickerBodyRef = useRef<HTMLDivElement>(null);
   const [step,setStep] = useState(0);
   const formId = useId();
   const [showInfoErrors, setShowInfoErrors] = useState(false);
@@ -128,13 +129,71 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
       if (!memberPickerRef.current?.contains(event.target as Node)) setMemberPickerOpen(false);
     }
     function closeOnKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') setMemberPickerOpen(false);
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      setMemberPickerOpen(false);
+      memberPickerRef.current?.querySelector<HTMLButtonElement>('.member-picker-trigger')?.focus();
     }
     document.addEventListener('pointerdown', closeOnPointer);
     document.addEventListener('keydown', closeOnKey);
     return ()=>{
       document.removeEventListener('pointerdown', closeOnPointer);
       document.removeEventListener('keydown', closeOnKey);
+    };
+  },[memberPickerOpen]);
+  useLayoutEffect(()=>{
+    const panel = memberPickerBodyRef.current;
+    const anchor = memberPickerRef.current?.closest<HTMLElement>('.member-token-field');
+    if (!memberPickerOpen || !panel || !anchor) return;
+    // Keep the form's DOM/focus context while escaping clipping ancestors, as calendars do.
+    panel.showPopover();
+    const viewport = window.visualViewport;
+    let frame = 0;
+    const place = ()=>{
+      const styles = getComputedStyle(panel);
+      const gutter = parseFloat(styles.getPropertyValue('--pmo-space-3')) || 12;
+      const gap = parseFloat(styles.getPropertyValue('--pmo-space-2')) || 8;
+      const width = viewport?.width ?? window.innerWidth;
+      const height = viewport?.height ?? window.innerHeight;
+      const leftEdge = (viewport?.offsetLeft ?? 0) + gutter;
+      const topEdge = (viewport?.offsetTop ?? 0) + gutter;
+      const rightEdge = leftEdge + width - gutter * 2;
+      const bottomEdge = topEdge + height - gutter * 2;
+      const narrow = window.matchMedia('(max-width:620px)').matches;
+      const anchorRect = anchor.getBoundingClientRect();
+      panel.style.width = Math.max(0, Math.min(width - gutter * 2, narrow ? width : anchorRect.width)) + 'px';
+      panel.style.maxHeight = Math.max(0, Math.min(height - gutter * 2, narrow ? height * .7 : 420)) + 'px';
+      const panelRect = panel.getBoundingClientRect();
+      const below = anchorRect.bottom + gap;
+      const above = anchorRect.top - gap - panelRect.height;
+      const preferredTop = narrow ? bottomEdge - panelRect.height
+        : below + panelRect.height <= bottomEdge ? below : above;
+      const preferredLeft = narrow ? leftEdge
+        : styles.direction === 'rtl' ? anchorRect.right - panelRect.width : anchorRect.left;
+      panel.style.left = Math.max(leftEdge, Math.min(preferredLeft, rightEdge - panelRect.width)) + 'px';
+      panel.style.top = Math.max(topEdge, Math.min(preferredTop, bottomEdge - panelRect.height)) + 'px';
+    };
+    const schedule = ()=>{
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(place);
+    };
+    place();
+    panel.querySelector<HTMLInputElement>('input[type="search"]')?.focus({preventScroll:true});
+    const observer = new ResizeObserver(schedule);
+    observer.observe(panel);
+    observer.observe(anchor);
+    window.addEventListener('resize', schedule);
+    window.addEventListener('scroll', schedule, true);
+    viewport?.addEventListener('resize', schedule);
+    viewport?.addEventListener('scroll', schedule);
+    return ()=>{
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('scroll', schedule, true);
+      viewport?.removeEventListener('resize', schedule);
+      viewport?.removeEventListener('scroll', schedule);
+      if (panel.isConnected && panel.matches(':popover-open')) panel.hidePopover();
     };
   },[memberPickerOpen]);
   const [busy, setBusy] = useState(false);
@@ -478,8 +537,9 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
                 </div>
                 <div className="member-picker compact-member-picker" ref={memberPickerRef}>
                   <button {...fieldErrorProps(fieldId('team'), infoErrors?.team)} type="button" className="member-picker-trigger" aria-label="Add or manage project members" aria-expanded={memberPickerOpen}
+                    aria-haspopup="dialog" aria-controls={memberPickerOpen ? formId+'-member-picker' : undefined}
                     onClick={()=>setMemberPickerOpen(open=>!open)}><Icon name="person_add" /></button>
-                  {memberPickerOpen && <div className="member-picker-body" role="dialog" aria-label="Add project members">
+                  {memberPickerOpen && <div ref={memberPickerBodyRef} id={formId+'-member-picker'} className="member-picker-body" popover="manual" role="dialog" aria-label="Add project members">
                     <div className="member-picker-head">
                       <div><strong>Add project members</strong><span>Select people and set their project role.</span></div>
                     </div>

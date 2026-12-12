@@ -416,6 +416,10 @@ try {
     scrollX,scrollY,
   }));
   const memberPopupFindings=[];
+  const selectedMemberNames=await page.locator('.member-token > span').allTextContents();
+  assert.ok(selectedMemberNames.length>0,'The populated fixture includes a selected member');
+  const testedMemberName=selectedMemberNames[0];
+  const testedRemove=page.getByRole('button',{name:'Remove '+testedMemberName+' from project team',exact:true});
   try{
     await page.emulateMedia({reducedMotion:'reduce'});
     for(const width of [1440,390,320])for(const theme of ['light','dark']){
@@ -430,11 +434,16 @@ try {
         const r=el.getBoundingClientRect(),s=getComputedStyle(el);
         const role=el.querySelector('.plan-role-control'),field=role?.querySelector('input');
         const rr=role?.getBoundingClientRect(),fr=field?.getBoundingClientRect();
+        const trigger=el.parentElement?.querySelector('.member-picker-trigger'),tr=trigger?.getBoundingClientRect();
         return {
           left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height,
           viewportWidth:innerWidth,viewportHeight:innerHeight,documentWidth:document.documentElement.scrollWidth,
           scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,
-          position:s.position,overflowY:s.overflowY,
+          position:s.position,overflowY:s.overflowY,topLayer:el.matches(':popover-open'),
+          visibleLeft:visualViewport?.offsetLeft??0,visibleTop:visualViewport?.offsetTop??0,
+          visibleRight:(visualViewport?.offsetLeft??0)+(visualViewport?.width??innerWidth),
+          visibleBottom:(visualViewport?.offsetTop??0)+(visualViewport?.height??innerHeight),
+          triggerWidth:tr?.width,triggerHeight:tr?.height,coarsePointer:matchMedia('(pointer:coarse)').matches,
           roleInside:!!rr&&!!fr&&rr.left>=r.left&&rr.right<=r.right+1&&fr.left>=rr.left&&fr.right<=rr.right+1,
           roleFocused:field===document.activeElement,
           focus:role?getComputedStyle(role).outlineStyle:null,
@@ -445,15 +454,60 @@ try {
       await page.screenshot({path:filename,animations:'disabled',caret:'hide'});
       console.log('Project member popup '+JSON.stringify({browser:'chromium',theme,width,filename,geometry}));
       const contextLabel=theme+' '+width+'px';
-      if(geometry.left<0||geometry.right>width+1||geometry.top<0||geometry.bottom>geometry.viewportHeight+1)
+      if(geometry.left<geometry.visibleLeft||geometry.right>geometry.visibleRight+1||geometry.top<geometry.visibleTop||geometry.bottom>geometry.visibleBottom+1)
         memberPopupFindings.push({case:contextLabel,rule:'member-popup-outside-viewport',geometry});
+      if(geometry.position!=='fixed'||!geometry.topLayer)
+        memberPopupFindings.push({case:contextLabel,rule:'member-popup-placement-context',geometry});
       if(geometry.width<=0||geometry.height<=0||geometry.scrollWidth>geometry.clientWidth+1||geometry.documentWidth>width+1)
         memberPopupFindings.push({case:contextLabel,rule:'member-popup-overflow',geometry});
+      if((width<=900||geometry.coarsePointer)&&(!(geometry.triggerWidth>=44)||!(geometry.triggerHeight>=44)))
+        memberPopupFindings.push({case:contextLabel,rule:'member-trigger-touch-target',geometry});
       if(!geometry.roleInside||!geometry.roleFocused||geometry.focus!=='solid'||geometry.ring!=='1px')
         memberPopupFindings.push({case:contextLabel,rule:'member-role-geometry-or-focus',geometry});
       assert.equal(await projectRole.inputValue(),'Delivery lead','Visual inspection must preserve the current draft role');
       assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'true','Member popup stays expanded across appearance and viewport changes');
+      await page.keyboard.press('Escape');
+      await memberPopup.waitFor({state:'hidden'});
+      assert.equal(await memberPickerTrigger.evaluate(el=>el===document.activeElement),true,'Escape returns focus to the member trigger');
+      await page.locator('.member-token-field').scrollIntoViewIfNeeded();
+      const chipGeometry=await testedRemove.evaluate(el=>{
+        const r=el.getBoundingClientRect(),chip=el.closest('.member-token'),cr=chip.getBoundingClientRect();
+        return {width:r.width,height:r.height,left:r.left,right:r.right,chipLeft:cr.left,chipRight:cr.right,
+          documentWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth};
+      });
+      const chipFilename='test-results/chromium-project-member-chip-'+theme+'-'+width+'.png';
+      await page.screenshot({path:chipFilename,animations:'disabled',caret:'hide'});
+      console.log('Project selected member '+JSON.stringify({browser:'chromium',theme,width,filename:chipFilename,geometry:chipGeometry}));
+      if((width<=900||geometry.coarsePointer)&&(chipGeometry.width<44||chipGeometry.height<44))
+        memberPopupFindings.push({case:contextLabel,rule:'member-removal-touch-target',geometry:chipGeometry});
+      if(chipGeometry.left<chipGeometry.chipLeft||chipGeometry.right>chipGeometry.chipRight+1||chipGeometry.documentWidth>width+1)
+        memberPopupFindings.push({case:contextLabel,rule:'member-removal-overflow',geometry:chipGeometry});
+      await memberPickerTrigger.click();
+      await memberPopup.waitFor();
     }
+    // In the actual 320px draft, removing one person must preserve another.
+    // Add a temporary selection solely to prove isolation, then restore the initial team.
+    const additionalCheckbox=memberPopup.locator('.team-option input:enabled:not(:checked)').first();
+    assert.ok(await additionalCheckbox.count(),'An independent active fixture member is available');
+    const additionalName=await additionalCheckbox.evaluate(el=>el.closest('.plan-member').querySelector('.member-option-copy strong').textContent);
+    await additionalCheckbox.check();
+    const expectedOthers=(await page.locator('.member-token > span').allTextContents()).filter(name=>name!==testedMemberName);
+    await page.keyboard.press('Escape');await memberPopup.waitFor({state:'hidden'});
+    await testedRemove.click();
+    assert.equal(await testedRemove.count(),0,'Removal removes exactly the named selected member');
+    assert.deepEqual((await page.locator('.member-token > span').allTextContents()).sort(),expectedOthers.sort(),'Other selected members survive chip removal');
+    await page.screenshot({path:'test-results/chromium-project-member-removed-dark-320.png',animations:'disabled',caret:'hide'});
+    await memberPickerTrigger.click();await memberPopup.waitFor();
+    const originalMember=memberPopup.locator('.plan-member').filter({has:page.getByText(testedMemberName,{exact:true})});
+    const extraMember=memberPopup.locator('.plan-member').filter({has:page.getByText(additionalName,{exact:true})});
+    assert.equal(await originalMember.getByRole('checkbox').isChecked(),false,'Removed person is unselected in the actual popup');
+    assert.equal(await extraMember.getByRole('checkbox').isChecked(),true,'Independent person remains selected in the actual popup');
+    await page.screenshot({path:'test-results/chromium-project-member-removed-picker-dark-320.png',animations:'disabled',caret:'hide'});
+    await originalMember.getByRole('checkbox').check();
+    await page.getByRole('textbox',{name:'Project role for '+testedMemberName,exact:true}).fill('Delivery lead');
+    await extraMember.getByRole('checkbox').uncheck();
+    assert.deepEqual((await page.locator('.member-token > span').allTextContents()).sort(),[...selectedMemberNames].sort(),'The original draft team is restored after remove and add-back');
+    assert.equal(await page.getByRole('textbox',{name:'Project role for '+testedMemberName,exact:true}).inputValue(),'Delivery lead','The original project role is restored before the existing submission flow');
   }finally{
     if(memberViewport)await page.setViewportSize(memberViewport);
     await page.locator('html').evaluate((el,prior)=>{
@@ -466,7 +520,7 @@ try {
     await settleAppearance(page);
     await page.emulateMedia({reducedMotion:memberAppearance.reducedMotion?'reduce':'no-preference'});
   }
-  assert.deepEqual(memberPopupFindings,[],'Member popup visual geometry/focus findings require remediation; all six actual captures are retained');
+  assert.deepEqual(memberPopupFindings,[],'Member popup visual geometry/focus findings require remediation; all actual popup and selected-chip captures are retained');
   await memberPickerTrigger.click();
   assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'false');
   const deliveryMethod=page.getByRole('combobox',{name:'Delivery method',exact:true});

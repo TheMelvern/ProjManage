@@ -9,11 +9,11 @@ for(const sha of [baseSha,headSha])assert.match(sha,/^[a-f0-9]{40}$/);
 assert.ok([baselineArg,candidateArg,reportArg,outputArg].every(Boolean));
 const baseline=resolve(baselineArg),candidate=resolve(candidateArg),output=resolve(outputArg);
 const report=JSON.parse(await readFile(reportArg,'utf8'));
-assert.equal(report.missing.length,0,'Do not substitute review sheets for missing regression captures');
+// Emit available diagnostic views before failing the unchanged completeness gate.
 const files=await inventory(candidate),pairs=new Map(report.pairs.map(row=>[row.name,row]));
 const core=['workplace','my-work','portfolio','projects','projects-new','raid','timesheets','reports','leave','leave-team','claims','admin-users','admin-parameters','admin-audit','notifications','login'];
 function selected(name){
-  if(!name.endsWith('.png')||/failure/.test(name))return false;
+  if(!name.endsWith('.png'))return false;
   if(name.startsWith('astryx-pilot/baseline/'))return false;
   if(name.startsWith('astryx-pilot/pilot/'))return /\/chromium-/.test(name);
   if(name.startsWith('route-compliance/')){
@@ -67,7 +67,7 @@ try{
   for(const sheet of sheets){
    const filename=name.replace(/[^a-z0-9.-]/gi,'-').replace('.png','')+'-panel-'+(sheet.part+1)+'.jpg';
    await writeFile(join(output,filename),Buffer.from(sheet.encoded,'base64'));
-   const meta={filename,source:name,baseSha,headSha,baselineAvailable:!!before,panel:sheet.part+1,panels:sheet.panels,before:sheet.before,after:sheet.after};
+   const meta={filename,source:name,baseSha,headSha,diagnostic:/failure/.test(name),baselineAvailable:!!before,panel:sheet.part+1,panels:sheet.panels,before:sheet.before,after:sheet.after};
    results.push(meta);
    const parts=sheet.encoded.match(/.{1,6000}/g)||[];
    console.log('PMO_SPECIAL_META '+JSON.stringify({...meta,parts:parts.length}));
@@ -76,5 +76,7 @@ try{
  }
 }finally{await browser.close();}
 assert.ok(results.length>50,'Specialized state coverage unexpectedly empty');
-await writeFile(join(output,'manifest.json'),JSON.stringify({baseSha,headSha,requiresVisualReview:true,results},null,2));
+await writeFile(join(output,'manifest.json'),JSON.stringify({baseSha,headSha,requiresVisualReview:true,completeRegressionInventory:report.missing.length===0,missingRegressionCaptures:report.missing.length,results},null,2));
 console.log('Specialized review: '+results.length+' actual image panels for '+new Set(results.map(row=>row.source)).size+' states. Candidate-only states explicitly labeled; no baseline invented. No visual acceptance implied.');
+
+assert.equal(report.missing.length,0,'Do not substitute review sheets for missing regression captures');

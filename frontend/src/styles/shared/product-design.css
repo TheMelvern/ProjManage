@@ -1,7 +1,7 @@
 /* Shared product surfaces and layout. Appearance colors remain user-selectable. */
 /* Navigation chrome shares its edge with the page content. */
 /* Workspace header keeps the controls quiet until hover, focus or activation. */
-/* Selected navigation visual treatment belongs to workplace-layout.css. */
+/* Selected navigation visual treatment belongs to shell.css. */
 .app-shell .app-content .module-tabs {
   display: flex; align-items: center; min-width: 0;
   padding: 5px var(--product-gutter) 0;

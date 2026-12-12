@@ -8,7 +8,7 @@ const axePath=require.resolve('axe-core/axe.min.js');
 const frontend=process.env.PMO_TEST_FRONTEND_URL||'http://localhost:5174';
 const output='test-results/route-compliance';
 await mkdir(output,{recursive:true});
-const findings=[], captures=[];
+const findings=[], captures=[], surfaceCoverage=[];
 const engines={chromium,firefox,webkit};
 const publicRoutes=['/login','/signup','/forgot-password','/resend-verification','/verify-email','/accept-invitation','/reset-password'];
 const routes=['/workplace','/my-work','/portfolio','/projects','/projects/new','/raid','/timesheets','/reports','/leave','/leave/team','/claims','/people/setup','/admin/parameters','/admin/users','/admin/audit','/admin/design-system','/notifications','/demo','/projects/approvals','/raid/approvals','/timesheets/approvals','/reports/approvals','/leave/approvals','/claims/approvals','/admin/users/approvals','/admin/parameters/approvals','/admin/audit/approvals','/people/setup/approvals'];
@@ -99,6 +99,26 @@ async function audit(page,scope,{axe=true,capture=true}={}){
       return violations.map(v=>({rule:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));
     });
     for(const v of violations)issues(scope,v);
+  }
+  // Check the actual repaired card owners wherever each populated surface is
+  // visible. Keep measured coverage in the report instead of inferring it from
+  // an optional selector or a successful screenshot command.
+  const surfaces=await page.evaluate(()=>{
+    const selectors=['.premium-add-bar','.hub .information > div','.hub .work-row',
+      '.app-content .item-form','.agile-flow-column','.sprint-group',
+      '.user-access-dialog .user-access-details','.user-directory-page #users-directory .scroll',
+      '.availability .absence-list article'].map(selector=>[selector,'12px']);
+    selectors.push(['.audit-screen .action','4px']);
+    return selectors.map(([selector,expected])=>{
+      const radii=[...document.querySelectorAll(selector)].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0;}).map(el=>{
+        const s=getComputedStyle(el);return [s.borderTopLeftRadius,s.borderTopRightRadius,s.borderBottomRightRadius,s.borderBottomLeftRadius];
+      });
+      return {selector,expected,count:radii.length,unexpected:radii.filter(corners=>corners.some(value=>value!==expected))};
+    }).filter(row=>row.count>0);
+  });
+  for(const surface of surfaces){
+    surfaceCoverage.push({scope,selector:surface.selector,count:surface.count,expected:surface.expected});
+    if(surface.unexpected.length)issues(scope,{rule:'surface-radius',...surface});
   }
   const tableFindings=await page.evaluate(()=>{
     const findings=[];
@@ -243,6 +263,155 @@ async function assertReleaseLayout(page,path,width){
   }
 }
 
+async function checkRaidCategories(page,scope,width){
+  const group=page.getByRole('group',{name:'RAID category',exact:true});
+  await group.waitFor();
+  const buttons=group.getByRole('button');
+  const labels=['Risks','Issues','Decisions','Actions'];
+  assert.equal(await buttons.count(),labels.length,'The actual register exposes four categories');
+  const counts=await buttons.locator(':scope > span').allTextContents();
+  assert.equal(counts.length,labels.length,'Every category retains its record count');
+  const geometry=await buttons.evaluateAll(elements=>elements.map(el=>{
+    const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+    return {label:el.textContent.trim(),radius:s.borderTopLeftRadius,width:r.width,height:r.height,canonical:el.classList.contains('portal-action')};
+  }));
+  for(const control of geometry){
+    assert.equal(control.canonical,true,'RAID categories use the shared action owner');
+    assert.equal(control.radius,'6px','RAID category radius follows the action contract');
+    assert.ok(control.width>=(width<=900?44:36)&&control.height>=(width<=900?44:36),'RAID category target: '+JSON.stringify(control));
+  }
+  try{
+    for(let i=0;i<labels.length;i++){
+      await buttons.nth(i).click();
+      await page.getByText(labels[i]+' register',{exact:true}).waitFor();
+      assert.equal(await group.locator('button[aria-pressed=true]').count(),1,'Only one RAID category is selected');
+      assert.equal(await buttons.nth(i).getAttribute('aria-pressed'),'true','Selected category matches its register heading');
+      assert.deepEqual(await buttons.locator(':scope > span').allTextContents(),counts,'Category switching must not change record counts');
+    }
+    await buttons.nth(0).click();
+    await page.getByText('Risks register',{exact:true}).waitFor();
+    await group.scrollIntoViewIfNeeded();
+    // One real screenshot contains distinct selected, hovered and keyboard-focused actions.
+    await buttons.nth(0).focus();
+    await page.keyboard.press('Tab');await page.keyboard.press('Tab');
+    assert.equal(await buttons.nth(2).evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'Keyboard navigation reaches the Decisions category with visible focus');
+    await buttons.nth(1).hover();
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const states=await buttons.evaluateAll(elements=>{
+      const token=(el,name)=>{
+        const probe=document.createElement('span');el.appendChild(probe);probe.style.color='var('+name+')';
+        const value=getComputedStyle(probe).color;probe.remove();return value;
+      };
+      return elements.map(el=>({
+        pressed:el.getAttribute('aria-pressed'),hovered:el.matches(':hover'),focused:el===document.activeElement,
+        fill:getComputedStyle(el).backgroundColor,selection:token(el,'--pmo-selection-fill'),hover:token(el,'--pmo-hover-fill'),
+        outline:getComputedStyle(el).outlineStyle,ring:getComputedStyle(el).outlineWidth
+      }));
+    });
+    assert.equal(states[0].pressed,'true');assert.equal(states[0].fill,states[0].selection,'Selected category retains the shared selection surface');
+    assert.equal(states[1].pressed,'false');assert.equal(states[1].hovered,true);
+    assert.equal(states[1].fill,states[1].hover,'Unselected category uses the shared hover surface');
+    assert.equal(states[2].focused,true);assert.deepEqual([states[2].outline,states[2].ring],['solid','2px'],'Keyboard category focus retains the system ring');
+    assert.deepEqual(await buttons.locator(':scope > span').allTextContents(),counts,'Hover and focus must not alter counts');
+    await audit(page,scope+' categories-selected-hover-focus');
+  }finally{
+    await buttons.nth(0).click();
+    await page.getByText('Risks register',{exact:true}).waitFor();
+    assert.equal(await group.locator('button[aria-pressed=true]').count(),1);
+    assert.equal(await buttons.nth(0).getAttribute('aria-pressed'),'true','The read-only interaction check restores Risks');
+    await buttons.nth(0).evaluate(el=>el.blur());
+    await page.mouse.move(0,0);
+    await page.evaluate(()=>window.scrollTo(0,0));
+  }
+}
+
+async function checkNativeMemberPickers(page,name){
+  // Exercise the popup in the selected native engine without submitting a charter.
+  // Restore existing private browser drafts after all six disposable selection cases.
+  const savedDrafts=await page.evaluate(()=>Object.entries(sessionStorage).filter(([key])=>key.startsWith('pmo:project-draft:')));
+  try{
+    for(const width of [1440,390,320])for(const theme of ['light','dark']){
+      const scope=name+' member popup '+theme+' '+width;
+      await check(scope,async()=>{
+        await page.evaluate(()=>{for(const key of Object.keys(sessionStorage))if(key.startsWith('pmo:project-draft:'))sessionStorage.removeItem(key);});
+        await page.setViewportSize({width,height:width===1440?900:844});
+        await open(page,'/projects/new');await appearance(page,theme,'blue');
+        const trigger=page.getByRole('button',{name:'Add or manage project members',exact:true});
+        await trigger.click();
+        const popup=page.getByRole('dialog',{name:'Add project members',exact:true});
+        await popup.waitFor({state:'visible'});
+        const search=popup.getByLabel('Find team members',{exact:true});
+        await search.waitFor({state:'visible'});
+        await page.waitForFunction(()=>document.querySelector('.member-picker-body')?.matches(':popover-open'));
+        assert.equal(await trigger.getAttribute('aria-haspopup'),'dialog');
+        assert.equal(await trigger.getAttribute('aria-controls'),await popup.getAttribute('id'),'Member trigger names its actual popup');
+        assert.equal(await search.evaluate(el=>el===document.activeElement),true,'Opening the member popup focuses its search field');
+        const assertBounds=async()=>{
+          await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+          const geometry=await popup.evaluate(el=>{
+            const r=el.getBoundingClientRect(),v=window.visualViewport;
+            return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,
+              viewportLeft:v?.offsetLeft||0,viewportTop:v?.offsetTop||0,
+              viewportWidth:v?.width||innerWidth,viewportHeight:v?.height||innerHeight,
+              clientWidth:el.clientWidth,scrollWidth:el.scrollWidth,
+              position:getComputedStyle(el).position,open:el.matches(':popover-open')};
+          });
+          assert.equal(geometry.open,true,'Member picker uses the native top layer');
+          assert.equal(geometry.position,'fixed');
+          assert.ok(geometry.left>=geometry.viewportLeft-1&&geometry.top>=geometry.viewportTop-1&&
+            geometry.right<=geometry.viewportLeft+geometry.viewportWidth+1&&
+            geometry.bottom<=geometry.viewportTop+geometry.viewportHeight+1,
+            'Member popup fits the visual viewport: '+JSON.stringify(geometry));
+          assert.ok(geometry.scrollWidth<=geometry.clientWidth+1,'Member popup has no horizontal clipping');
+        };
+        await assertBounds();
+        if(width<=900){
+          const hit=await trigger.boundingBox();
+          assert.ok(hit&&hit.width>=44&&hit.height>=44,'Narrow member trigger supplies a 44px target');
+        }
+        const row=popup.locator('.plan-member').filter({has:page.locator('input[type="checkbox"]:not(:checked):not(:disabled)')}).first();
+        await row.waitFor({state:'visible'});
+        const member=(await row.locator('.member-option-copy strong').textContent()).trim();
+        assert.ok(member,'The native popup has an actual selectable workspace member');
+        await row.getByRole('checkbox').check();
+        const role=popup.getByRole('textbox',{name:'Project role for '+member,exact:true});
+        await role.fill('Native popup fixture');
+        assert.equal(await role.evaluate(el=>el===document.activeElement),true,'Project role field receives focus');
+        const focus=await role.evaluate(el=>{
+          const style=getComputedStyle(el.closest('[data-field-focus]'));
+          return [style.outlineStyle,style.outlineWidth];
+        });
+        assert.deepEqual(focus,['solid','1px'],'Focused member role retains its shared field focus ring');
+        await assertBounds();await audit(page,scope);
+        await page.keyboard.press('Escape');await popup.waitFor({state:'hidden'});
+        assert.equal(await trigger.evaluate(el=>el===document.activeElement),true,'Member popup Escape restores its trigger');
+        const remove=page.getByRole('button',{name:'Remove '+member+' from project team',exact:true});
+        await remove.waitFor({state:'visible'});
+        if(width<=900){
+          const hit=await remove.boundingBox();
+          assert.ok(hit&&hit.width>=44&&hit.height>=44,'Narrow member chip removal supplies a 44px target');
+        }
+        await trigger.click();await popup.waitFor({state:'visible'});
+        assert.equal(await role.inputValue(),'Native popup fixture','Popup dismissal preserves the draft role');
+        await page.keyboard.press('Escape');await popup.waitFor({state:'hidden'});
+        await remove.click();
+        assert.equal(await remove.count(),0,'Removing the chip removes the selected draft member');
+        await trigger.click();await popup.waitFor({state:'visible'});
+        const removedRow=popup.locator('.plan-member').filter({has:page.getByText(member,{exact:true})}).first();
+        assert.equal(await removedRow.getByRole('checkbox').isChecked(),false,'Reopening reflects draft member removal');
+        await page.keyboard.press('Escape');await popup.waitFor({state:'hidden'});
+        assert.equal(await trigger.evaluate(el=>el===document.activeElement),true);
+      },page);
+    }
+  }finally{
+    await page.keyboard.press('Escape').catch(()=>{});
+    await page.evaluate(entries=>{
+      for(const key of Object.keys(sessionStorage))if(key.startsWith('pmo:project-draft:'))sessionStorage.removeItem(key);
+      for(const [key,value] of entries)sessionStorage.setItem(key,value);
+    },savedDrafts);
+  }
+}
+
 async function check(scope,fn,page){
   try{await fn();}catch(error){issues(scope,{rule:'test-error',message:String(error)});await shot(page,scope+'-failure').catch(()=>{});}
 }
@@ -266,6 +435,9 @@ for(const name of selected){
     await page.getByPlaceholder('••••••••').fill('local-test-password-12345');
     await page.getByRole('button',{name:/Sign In/i}).click();
     await page.waitForURL('**/#/portfolio',{timeout:15000});
+    // Provision missing approved personal requests and planning records before
+    // any route scan, even when an earlier lifecycle check could not complete.
+    await ensurePlanningFixtures(page);
     await open(page,'/projects');
     await page.getByLabel('Search projects',{exact:true}).fill('E2E Delivery Project');
     const project=page.getByRole('link',{name:'E2E Delivery Project',exact:true});
@@ -293,6 +465,7 @@ for(const name of selected){
           }
           for(const theme of ['light','dark']) await check(scope+' '+theme,async()=>{
             await appearance(page,theme,'blue');await assertReleaseLayout(page,path,width);await audit(page,scope+' '+theme);
+            if(path==='/raid')await checkRaidCategories(page,scope+' '+theme,width);
           },page);
         },page);
       }
@@ -308,9 +481,8 @@ for(const name of selected){
         },page);
       }
     }
-    // Retain the full smoke-created planning states when available. Independently
-    // provision missing approved fixtures so a smoke failure cannot hide route findings.
-    await ensurePlanningFixtures(page);
+    await checkNativeMemberPickers(page,name);
+    // Reuse the approved planning records retained or provisioned before scanning.
     for(const [projectName,stableName] of [['Browser Agile Charter','approved-sprint'],['Browser hybrid workflow','approved-hybrid']]){
       await page.setViewportSize({width:1440,height:900});
       await open(page,'/projects');
@@ -563,6 +735,6 @@ for(const name of selected){
   }catch(error){issues(name,{rule:'browser-setup-or-lifecycle',message:String(error)});}
   finally{await browser.close();}
 }
-await writeFile(output+'/report-'+selected.join('-')+'.json',JSON.stringify({browsers:selected,findings,captures},null,2));
+await writeFile(output+'/report-'+selected.join('-')+'.json',JSON.stringify({browsers:selected,findings,captures,surfaceCoverage},null,2));
 console.log('Route compliance: '+captures.length+' screenshots, '+findings.length+' findings');
 assert.equal(findings.length,0,'Route compliance findings remain; inspect report.json and screenshots. Do not merge.');

@@ -239,14 +239,21 @@ jobs:
       - name: Require exact candidate identity at the approved preview origin
         working-directory: frontend
         run: node scripts/wait-preview-evidence.mjs http://localhost:5174 "$PMO_ASTRYX_CANDIDATE_SHA" "$(cat /tmp/pmo-vite-pilot.pid)"
-      - name: Shared controls in actual engine and existing business lifecycles
+      - name: Shared controls and text resizing in actual browser engine
         working-directory: frontend
         env:
           PMO_TEST_BROWSER: ${{ matrix.browser }}
-        run: |
-          node e2e/design-system.mjs
-          node e2e/smoke.mjs
-          node e2e/auth-flow.mjs
+        run: node e2e/design-system.mjs
+      - name: Existing business lifecycles and member selection
+        working-directory: frontend
+        env:
+          PMO_TEST_BROWSER: ${{ matrix.browser }}
+        run: node e2e/smoke.mjs
+      - name: Real public account lifecycle and visual states
+        working-directory: frontend
+        env:
+          PMO_TEST_BROWSER: ${{ matrix.browser }}
+        run: node e2e/auth-flow.mjs
       - name: Complete design-contract matrix in actual browser engine
         working-directory: frontend
         env:

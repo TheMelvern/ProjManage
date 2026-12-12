@@ -3,7 +3,7 @@
 .sprint-tools { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding-top:12px; }
 .sprint-tools .search-field-shell { width:min(220px,100%); }
 .sprint-workspace .sprint-tools .search-field-shell { min-height:var(--pmo-field-height); border-radius:var(--pmo-radius-control); }
-.sprint-group { min-width:0; padding:6px 8px; border-radius:8px; background:color-mix(in srgb,var(--pmo-canvas) 65%,var(--pmo-surface)); }
+.sprint-group { min-width:0; padding:6px 8px; border-radius:var(--pmo-radius-card); background:color-mix(in srgb,var(--pmo-canvas) 65%,var(--pmo-surface)); }
 .sprint-heading, .sprint-actions, .sprint-estimates { display:flex; align-items:center; }
 .sprint-heading { min-height:40px; flex-wrap:wrap; gap:4px 8px; padding:2px 4px 6px; }
 .sprint-heading h3 { margin:0; min-width:0; max-width:100%; font:inherit; }

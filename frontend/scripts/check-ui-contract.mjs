@@ -137,6 +137,10 @@ for(const path of ['frontend/src/styles/shared/app.css','frontend/src/styles/sha
 assert.match(read('frontend/src/main.tsx'),/styles\/shared\/shell\.css/);
 assert.match(read('frontend/src/main.tsx'),/styles\/shared\/filter-controls\.css/);
 assert.doesNotMatch(read('frontend/src/styles/shared/product-design.css'),/^\.smart-select\s*\{/m,'Select structure belongs to field-controls.css');
+assert.doesNotMatch(read('frontend/src/styles/shared/shell.css'),/\.search-field-shell\b/,'Reusable composite search structure belongs to field-controls.css');
+postcss.parse(read('frontend/src/styles/shared/typography.css')).walkRules(rule=>{
+  if(rule.selector.trim().startsWith('.app-shell '))assert.ok(!/\.(?:app-brand|sidebar-links|nav-category|sidebar-signout|topbar-label|user-label|app-topbar)(?![\w-])/.test(rule.selector),'Shell-specific typography belongs to shell.css: '+rule.selector);
+});
 let failed=false;
 for(const path of files){
   let prior='';try{prior=git('show',base+':'+path);}catch{}

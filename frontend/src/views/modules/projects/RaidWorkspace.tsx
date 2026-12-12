@@ -2,6 +2,7 @@ import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import { EmptyState } from '../../../components/EmptyState';
 import { ModuleTabs } from '../ModuleTabs';
 import { SearchField } from '../../../components/SearchField';
+import { ActionButton } from '../../../components/ActionButton';
 import { usePortalProfile } from '../../../App';
 import { Icon } from '../../../components/Icon';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -162,19 +163,19 @@ export function RaidWorkspace({ requestedProject, onProjectChange, link }: { req
         <SmartSelect id="raid-project" modelValue={projectId} ariaLabel="Project" disabled={loading || busy}
           options={[{ value: '', label: 'Select a project' }, ...projects.map(project => ({ value: project.id, label: project.name }))]}
           onChange={value => { setFilters(blankFilters); setProjectId(String(value)); onProjectChange(String(value)); }} />
-        <button type="button" disabled={!projectId || loading || registerLoading} onClick={() => refresh(current => current + 1)}>Refresh</button>
+        <ActionButton disabled={!projectId || loading || registerLoading} onClick={() => refresh(current => current + 1)}>Refresh</ActionButton>
       </div>}
       {projectId ? <section className="register">
         <div className="tabs" role="group" aria-label="RAID category">
-          {tabs.map(option => <button key={option.key} type="button" className={tab.key === option.key ? 'active' : undefined}
+          {tabs.map(option => <ActionButton key={option.key}
             aria-pressed={tab.key === option.key} onClick={() => { setTab(option); setFilters(blankFilters); }}>
-            {option.label} <span>{register[option.key].length}</span></button>)}
+            {option.label} <span>{register[option.key].length}</span></ActionButton>)}
         </div>
         <div className="premium-add-bar">
           <div><strong>{tab.label} register</strong><p>Capture a new entry for independent review.</p></div>
-          <button type="button" className="premium-add-trigger" disabled={!can(tab.key + '.create')} onClick={() => setComposeOpen(true)}>
+          <ActionButton variant="primary" className="premium-add-trigger" disabled={!can(tab.key + '.create')} onClick={() => setComposeOpen(true)}>
             <Icon name="add_circle" /> Add {singular}
-          </button>
+          </ActionButton>
         </div>
         <PremiumComposeDialog open={composeOpen && can(tab.key + '.create')} title={'New ' + singular} eyebrow="GOVERNANCE / NEW ENTRY"
           description="Document a clear description before routing this item for approval." error={error} onClose={() => { if (!busy) setComposeOpen(false); }}>
@@ -186,7 +187,7 @@ export function RaidWorkspace({ requestedProject, onProjectChange, link }: { req
               <label htmlFor="raid-severity">Severity</label>
               <SmartSelect id="raid-severity" modelValue={severity} ariaLabel="Severity" disabled={busy} options={severityOptions} onChange={value => setSeverity(String(value))} />
             </>}
-            <button type="submit" disabled={busy || title.trim().length < 2}>Submit item</button>
+            <ActionButton type="submit" variant="primary" disabled={busy || title.trim().length < 2}>Submit item</ActionButton>
           </form>
         </PremiumComposeDialog>
         {records.length > 0 && <>

@@ -13,7 +13,7 @@
   font-size:16px;line-height:24px;
 }
 }
-/* Header utility visuals are owned by the workspace frame and icons.css. */
+/* Header utility visuals are owned by shell.css and icons.css. */
 /* Shared surfaces used by currently active modules. Scoped styles are deliberately overridden at the shell boundary. */
 .app-shell .app-content .module-space,
 .app-shell .app-content main,
@@ -70,7 +70,6 @@
 .app-shell .app-content main :is(.section-number,.type,.priority-number) {
   background:var(--pmo-accent-soft);color:var(--pmo-accent)
 }
-/* Profile management stays accessible in the topbar, never in the sidebar bottom. */
 @media(prefers-reduced-motion:reduce) {
 /* A positive universal duration creates transitions on static descendants.
      Zero both transition times; preserve the keyframe completion policy. */
@@ -94,8 +93,8 @@
 .app-shell .app-content :is(.item-form,.board-column,.phase,.information>div,.timeline-track) {
   background:var(--pmo-surface-alt);
 }
-.app-shell .app-content :is(.item-form,.task-dialog,.board-column,.work-row,.board-card,.information>div) {
-  border-radius:14px;
+.app-shell .app-content :is(.item-form,.board-column,.work-row,.board-card,.information>div) {
+  border-radius:var(--pmo-radius-card);
 }
 .app-shell .app-content :is(.project-pill,.type,.column-head span,.section-number) {
   background:var(--pmo-accent-soft);
@@ -210,7 +209,7 @@
 }
 .app-shell .app-content .premium-add-bar {
   display:flex!important;align-items:center;justify-content:space-between;gap:20px;
- padding:22px 25px;border:1px solid var(--pmo-border);border-radius:18px;
+ padding:22px 25px;border:1px solid var(--pmo-border);border-radius:var(--pmo-radius-card);
  background:var(--pmo-panel)!important;
 }
 .app-shell .app-content .premium-add-bar h2 {

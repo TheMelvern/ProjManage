@@ -32,14 +32,6 @@
 .app-shell .app-content .filter-toolbar label:has(.smart-select) { flex:0 1 160px; min-width:min(100%,135px); }
 .app-shell .app-content .filter-toolbar :is(.smart-select,input) { width:100%; min-width:0; }
 .app-shell .app-content .filter-toolbar input { max-width:248px; }
-.app-shell .app-content .filter-toolbar input {
-  min-height:40px; border:1px solid var(--pmo-border); border-radius:10px; padding-inline:10px;
-  background:var(--pmo-input); color:var(--pmo-text);
-}
-.app-shell .app-content .filter-toolbar button.pmo-control {
-  min-height:40px; color:var(--pmo-accent-ink); border-color:transparent; background:transparent;
-}
-.app-shell .app-content .filter-toolbar button.pmo-control:hover { background:var(--pmo-accent-soft); }
 .app-shell .app-content .filter-switch {
   gap:3px; padding:3px; border:1px solid var(--pmo-border); border-radius:11px; background:var(--pmo-surface-alt);
 }
@@ -59,7 +51,10 @@
 }
 
 /* A standalone caption must not gain a vertical flex basis in a stacked toolbar. */
-.app-shell .app-content .filter-toolbar > label:not(:has(input,button,select,textarea)) { flex:none; align-self:flex-start; }
+.app-shell .app-content .filter-toolbar > label:not(:has(input,button,select,textarea)) { flex:none; }
+@media(max-width:700px) {
+  .app-shell .app-content .filter-toolbar > label:not(:has(input,button,select,textarea)) { align-self:flex-start; }
+}
 @media(max-width:600px) {
   .app-shell .app-content .filter-toolbar label:has(input,button,select,textarea) { flex:1 1 130px; }
   .app-shell .app-content .filter-toolbar :is(.smart-select,input) { width:100%; }

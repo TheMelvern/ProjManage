@@ -1,3 +1,55 @@
+/* Shared composite search structure. Shell placement remains in shell.css. */
+.app-shell :is(.workspace-search, .search-field-shell) {
+  box-sizing: border-box;
+  min-height: var(--pmo-field-height);
+  gap: var(--pmo-space-2);
+  padding-inline: var(--pmo-space-3);
+  border: 1px solid var(--pmo-control-border);
+  border-radius: var(--pmo-radius-control);
+  background: var(--pmo-surface);
+  color: var(--pmo-muted);
+  font-family: var(--pmo-font-body);
+  transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+.app-shell :is(.workspace-search, .search-field-shell) > .pmo-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  color: var(--pmo-muted);
+}
+.app-shell :is(.workspace-search, .search-field-shell) input[type="search"] {
+  width: 100%;
+  min-width: 0;
+  min-height: calc(var(--pmo-field-height) - 2px);
+  padding: 0;
+  border: 0 !important;
+  border-radius: 0;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--pmo-text);
+  font-family: var(--pmo-font-body);
+  font-size: var(--pmo-type-body);
+  font-weight: var(--pmo-weight-normal);
+  line-height: 1.4;
+  appearance: none;
+}
+.app-shell :is(.workspace-search, .search-field-shell) input[type="search"]::placeholder {
+  color: var(--pmo-muted);
+  opacity: .78;
+}
+@media (max-width: 600px) {
+.app-shell :is(.workspace-search, .search-field-shell) {
+  min-height: 44px;
+}
+}
+@media (max-width: 600px) {
+.app-shell :is(.workspace-search, .search-field-shell) input[type="search"] {
+  min-height: 42px;
+  font-size: 16px;
+}
+}
 /* Shared select field and dropdown. Keep hover, keyboard preview, and selection distinct. */
 .smart-select {
   position:relative; inline-size:100%; min-inline-size:0;
@@ -61,7 +113,6 @@
   font-size:16px;
 }
 }
-
 /* One interaction contract. Focus follows the actual control; selection and expansion are independent.
    Field rings are flush; keyboard focus for other controls is offset. Wrapped inputs own one ring only. */
 #app :is(a,button,input,select,textarea,summary,[tabindex="0"]):not(:disabled):not(:where(.pmo-astryx-control > input,.pmo-astryx-control > button[role=combobox])):focus-visible {
@@ -187,7 +238,6 @@
   #app :is([data-field-focus],.workspace-search,.search-field-shell,.input-wrap):has(> :focus),
   #app .planning-approach-option:has(input:focus-visible) {outline-color:Highlight;}
 }
-
 /* Switches preserve the native checkbox's accessible interaction. */
 #app input[role=switch] {
   appearance:none;display:inline-flex;align-items:center;justify-content:flex-start;
@@ -199,7 +249,6 @@
 #app input[role=switch]:checked {justify-content:flex-end;background:var(--pmo-accent);border-color:var(--pmo-accent);color:var(--pmo-on-accent);}
 #app input[role=switch]:disabled {opacity:.65;cursor:not-allowed;}
 @media(forced-colors:active){#app input[role=switch]{appearance:auto}#app input[role=switch]::before{display:none}}
-
 /* Astryx field adapters: the visual box owns exactly one flush field ring. */
 #app .pmo-astryx-control:has(> :is(input,button[role=combobox]):not(:disabled)):not(:where(:has(> :is(input,button[role=combobox]):focus,> [aria-invalid=true],> button[role=combobox][aria-expanded=true]))):hover {border-color:var(--pmo-text);}
 #app .pmo-astryx-control:has(> button[role=combobox][aria-expanded=true]) {
@@ -216,7 +265,6 @@
 @media(forced-colors:active) {
   #app .pmo-astryx-control:has(> :is(input,button[role=combobox]):not(:disabled):focus) {outline-color:Highlight;border-color:Highlight;}
 }
-
 /* Native labels are the full hit targets; preserve native input semantics. */
 .pmo-native-option {display:flex;align-items:center;gap:var(--pmo-space-2);min-block-size:var(--pmo-control-compact);cursor:pointer;}
 .pmo-native-option > input:not([role=switch]) {inline-size:var(--pmo-icon-action);block-size:var(--pmo-icon-action);flex:none;margin:0;}
