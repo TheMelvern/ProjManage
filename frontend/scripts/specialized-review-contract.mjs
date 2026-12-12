@@ -59,6 +59,13 @@ export function metadata(meta,headSha,baseSha){
   else assert.equal(meta.before,null,'Candidate-only image cannot claim baseline dimensions');
   if(meta.baselineFile!=null)relativeImage(meta.baselineFile,'.png');
   if(meta.missingBaseline!==undefined)assert.equal(typeof meta.missingBaseline,'boolean');
+  // Legacy diagnostic manifests may omit these fields. New generators always
+  // provide both; a candidate-only state explicitly has no baseline PNG hash.
+  if(meta.candidatePngSha256!==undefined||meta.baselinePngSha256!==undefined){
+    digest(meta.candidatePngSha256,'Candidate PNG hash');
+    if(meta.baselineAvailable)digest(meta.baselinePngSha256,'Baseline PNG hash');
+    else assert.equal(meta.baselinePngSha256,null,'Candidate-only image cannot claim a baseline PNG hash');
+  }
   if(meta.jpegSha256!==undefined)digest(meta.jpegSha256,'Manifest JPEG hash');
   if(meta.jpegBytes!==undefined)integer(meta.jpegBytes,'Manifest JPEG bytes',1);
 }
@@ -106,7 +113,10 @@ export function validateManifest(manifest,source){
   for(const meta of manifest.results){
     metadata(meta,source.headSha,source.baseSha);expectedJpeg(meta);
     assert.ok(!filenames.has(meta.filename),'Duplicate review filename '+meta.filename);filenames.add(meta.filename);
-    const group=groups.get(meta.source)??{panels:meta.panels,seen:new Set()};
+    const group=groups.get(meta.source)??{panels:meta.panels,seen:new Set(),
+      candidatePngSha256:meta.candidatePngSha256,baselinePngSha256:meta.baselinePngSha256};
+    assert.equal(meta.candidatePngSha256,group.candidatePngSha256,'Source panels claim different candidate PNG hashes');
+    assert.equal(meta.baselinePngSha256,group.baselinePngSha256,'Source panels claim different baseline PNG hashes');
     assert.equal(group.panels,meta.panels,'Inconsistent panel count');
     assert.ok(!group.seen.has(meta.panel),'Duplicate source panel');group.seen.add(meta.panel);groups.set(meta.source,group);
     if(/^astryx-pilot\/pilot\/(?:chromium|firefox|webkit)-(?:directory|edit)-(?:light|dark)-(?:blue|graphite|purple|teal|green|rose)-(?:1440|768|390|320)\.png$/.test(meta.source)&&!meta.baselineAvailable)missingPilot.add(meta.source);

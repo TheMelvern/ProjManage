@@ -85,6 +85,9 @@ try{
   }
   if(missingBaseline)missingPilotBaselines.push(name);
   const after=await readFile(checkedPath(candidate,candidateFile));
+  // Every numbered panel shares the fingerprint of its complete original PNG.
+  const baselinePngSha256=before?createHash('sha256').update(before).digest('hex'):null;
+  const candidatePngSha256=createHash('sha256').update(after).digest('hex');
   const sheets=await page.evaluate(async({before,after,name,baseSha,headSha,missingBaseline})=>{
    const load=src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src='data:image/png;base64,'+src;});
    const a=before?await load(before):null,b=await load(after),maxWidth=900,band=1100;
@@ -110,7 +113,7 @@ try{
    const filename=name.replace(/[^a-z0-9.-]/gi,'-').replace('.png','')+'-panel-'+(sheet.part+1)+'.jpg';
    const jpeg=Buffer.from(sheet.encoded,'base64');
    await writeFile(join(output,filename),jpeg);
-   const meta={filename,source:name,baseSha,headSha,diagnostic:/failure/.test(name)||missingBaseline,baselineAvailable:!!before,baselineSource,baselineFile,missingBaseline,panel:sheet.part+1,panels:sheet.panels,before:sheet.before,after:sheet.after,
+   const meta={filename,source:name,baseSha,headSha,diagnostic:/failure/.test(name)||missingBaseline,baselineAvailable:!!before,baselineSource,baselineFile,baselinePngSha256,candidatePngSha256,missingBaseline,panel:sheet.part+1,panels:sheet.panels,before:sheet.before,after:sheet.after,
      jpegBytes:jpeg.length,jpegSha256:createHash('sha256').update(jpeg).digest('hex')};
    results.push(meta);
    const parts=Math.ceil(sheet.encoded.length/6000);

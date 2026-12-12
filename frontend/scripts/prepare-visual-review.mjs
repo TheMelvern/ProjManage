@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {resolve,relative,join,sep} from 'node:path';
 import {chromium} from 'playwright';
 
@@ -31,6 +32,9 @@ try{
     // complete report still records all missing and added captures.
     if(!pair){results.push({name,available:false});continue;}
     const [a,b]=await Promise.all([readFile(checkedPath(baseline,pair.baselineFile)),readFile(checkedPath(candidate,pair.candidateFile))]);
+    // Bind the original PNG bytes, independently of the SHA labels drawn on the review JPEG.
+    const baselinePngSha256=createHash('sha256').update(a).digest('hex');
+    const candidatePngSha256=createHash('sha256').update(b).digest('hex');
     const encoded=await page.evaluate(async({a,b,name,baseSha,headSha,changed})=>{
       const load=src=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src='data:image/png;base64,'+src;});
       const [before,after]=await Promise.all([load(a),load(b)]);
@@ -49,7 +53,7 @@ try{
     },{a:a.toString('base64'),b:b.toString('base64'),name,baseSha,headSha,changed:pair.changedPixelPercent});
     const filename=name.replace('.png','.jpg');
     await writeFile(join(output,filename),Buffer.from(encoded,'base64'));
-    results.push({name,available:true,filename,changedPixelPercent:pair.changedPixelPercent});
+    results.push({name,available:true,filename,changedPixelPercent:pair.changedPixelPercent,baselinePngSha256,candidatePngSha256});
     // Bounded previews for a GitHub-only review session; the other sheets and
     // original PNGs remain downloadable. CI contains synthetic fixtures only.
     // Every representative route has both themes and both responsive widths.
@@ -57,7 +61,7 @@ try{
     const preview=true;
     if(preview){
       const parts=encoded.match(/.{1,6000}/g)||[];
-      console.log('PMO_REVIEW_META '+JSON.stringify({filename,parts:parts.length,baseSha,headSha}));
+      console.log('PMO_REVIEW_META '+JSON.stringify({filename,parts:parts.length,baseSha,headSha,baselinePngSha256,candidatePngSha256}));
       for(let i=0;i<parts.length;i++)console.log('PMO_REVIEW_PART '+filename+' '+i+' '+parts[i]);
     }
   }
