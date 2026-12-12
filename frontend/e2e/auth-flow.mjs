@@ -18,7 +18,21 @@ const mailbox=createServer((req,res)=>{
     }
   });
 });
-await new Promise(resolve=>mailbox.listen(39222,'127.0.0.1',resolve));
+async function listenForTestMail(server){
+  assert.ok(process.env.MAIL_API_URL,'MAIL_API_URL must configure the local test mailbox');
+  const endpoint=new URL(process.env.MAIL_API_URL);
+  assert.equal(endpoint.protocol,'http:','Test mail delivery must use local HTTP');
+  assert.equal(endpoint.hostname,'127.0.0.1','Test mail delivery must stay on the loopback fixture');
+  const port=Number(endpoint.port);
+  assert.ok(Number.isInteger(port)&&port>0,'MAIL_API_URL must include an explicit listener port');
+  await new Promise((resolve,reject)=>{
+    const onError=error=>reject(new Error('Test mailbox could not listen on 127.0.0.1:'+port,{cause:error}));
+    server.once('error',onError);
+    server.listen(port,'127.0.0.1',()=>{server.off('error',onError);resolve();});
+  });
+  console.log('PMO_TEST_MAILBOX '+JSON.stringify({host:'127.0.0.1',port,path:endpoint.pathname}));
+}
+
 const base=process.env.PMO_TEST_API_URL || 'http://127.0.0.1:3000/api';
 const frontend=process.env.PMO_TEST_FRONTEND_URL || 'http://localhost:5174';
 async function api(path,token,method='GET',body) {
@@ -175,6 +189,7 @@ async function signOut(){
   await page.waitForURL('**/#/login',{timeout:15000});
 }
 try {
+  await listenForTestMail(mailbox);
   const unique=String(Date.now());
   const recipient='browser-auth-'+unique+'@pmo.test';
   const initialPassword='browser-unique-password-123';
@@ -360,7 +375,9 @@ try {
       completed,expectedCaptureCount,expectedStates,captures,note:'Disposable real-API public account states. Nonempty passwords remain masked; the visibility-toggle sample is blank. One-time tokens and MFA secrets are not captured.'
     },null,2));
   }finally{
-    await browser.close();
-    await new Promise(resolve=>mailbox.close(resolve));
+    try { await browser.close(); }
+    finally {
+      if(mailbox.listening)await new Promise((resolve,reject)=>mailbox.close(error=>error?reject(error):resolve()));
+    }
   }
 }

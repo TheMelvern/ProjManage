@@ -118,7 +118,7 @@ jobs:
       MFA_ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
       RESEND_API_KEY: ci-mock-only-key
       MAIL_FROM: pmo@ci.invalid
-      MAIL_API_URL: http://127.0.0.1:39222/emails
+      MAIL_API_URL: http://127.0.0.1:25252/emails
       API_HOST: 127.0.0.1
       API_PORT: 3000
       FRONTEND_ORIGIN: http://localhost:5174
@@ -185,7 +185,7 @@ jobs:
       MFA_ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
       RESEND_API_KEY: ci-mock-only-key
       MAIL_FROM: pmo@ci.invalid
-      MAIL_API_URL: http://127.0.0.1:39222/emails
+      MAIL_API_URL: http://127.0.0.1:25252/emails
       API_HOST: 127.0.0.1
       API_PORT: 3000
       FRONTEND_ORIGIN: http://localhost:5174

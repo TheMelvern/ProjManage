@@ -862,6 +862,89 @@ try {
     const option=workflowOptions.find(option=>option.text===type);
     assert.ok(option?.checked&&option.disabled,'Hybrid required work types retain their checked/disabled state: '+type);
   }
+
+  // The original viewport retains the upper form. Capture the scroll owner's
+  // remaining content with overlap so no required planning choice is unseen.
+  const workflowBody=configDialog.locator('.premium-compose-body');
+  const workflowFocus=await configuredPage.evaluateHandle(()=>document.activeElement);
+  const workflowDraft=async()=>configDialog.locator('input,[role="combobox"]').evaluateAll(controls=>controls.map(control=>({
+    tag:control.tagName,type:control.getAttribute('type'),name:control.getAttribute('aria-label'),
+    value:'value' in control?control.value:null,checked:'checked' in control?control.checked:null,
+    disabled:'disabled' in control?control.disabled:null,text:control.getAttribute('role')==='combobox'?control.textContent.trim():null
+  })));
+  const workflowDraftBefore=await workflowDraft();
+  const workflowScroll=await workflowBody.evaluate(body=>({top:body.scrollTop,left:body.scrollLeft,
+    height:body.clientHeight,contentHeight:body.scrollHeight}));
+  const workflowMaximum=Math.max(0,workflowScroll.contentHeight-workflowScroll.height);
+  assert.ok(workflowScroll.height>192,'Expanded workflow has a measurable viewport for overlapping body inspection');
+  const workflowPositions=[0];
+  while(workflowPositions.at(-1)<workflowMaximum){
+    workflowPositions.push(Math.min(workflowMaximum,workflowPositions.at(-1)+workflowScroll.height-96));
+    assert.ok(workflowPositions.length<=4,'Workflow capture remains bounded and must not silently omit an extra body band');
+  }
+  const workflowViews=[],workflowSeen=new Set();
+  let workflowTargets=[];
+  try{
+    for(const [index,position] of workflowPositions.entries()){
+      await workflowBody.evaluate((body,top)=>body.scrollTo({top,left:0,behavior:'instant'}),position);
+      await configuredPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const view=await workflowBody.evaluate(body=>{
+        const bounds=body.getBoundingClientRect(),top=bounds.top+body.clientTop,left=bounds.left+body.clientLeft;
+        const bottom=top+body.clientHeight,right=left+body.clientWidth;
+        const targets=[...body.querySelectorAll('summary,.hint,legend,label,[role="combobox"]')]
+          .filter(target=>{const rect=target.getBoundingClientRect();return rect.width>0&&rect.height>0;})
+          .map((target,index)=>{
+            const rect=target.getBoundingClientRect();
+            return {index,text:target.textContent.replace(/\s+/g,' ').trim(),
+              visible:rect.top>=top-1&&rect.bottom<=bottom+1&&rect.left>=left-1&&rect.right<=right+1};
+          });
+        return {top:body.scrollTop,left:body.scrollLeft,height:body.clientHeight,contentHeight:body.scrollHeight,targets};
+      });
+      assert.ok(Math.abs(view.top-position)<=1,'Workflow body reaches each planned capture band');
+      assert.equal(view.height,workflowScroll.height,'Workflow viewport height remains stable while scrolling');
+      assert.equal(view.contentHeight,workflowScroll.contentHeight,'Scrolling does not change the workflow draft layout');
+      assert.equal(view.left,0,'Workflow controls require no horizontal panning');
+      if(index){
+        const previous=workflowViews.at(-1);
+        assert.ok(previous.top+previous.height-view.top>=95,'Adjacent workflow captures retain at least 95px of actual overlap');
+      }
+      const names=view.targets.map(target=>target.text);
+      if(index)assert.deepEqual(names,workflowTargets,'Every capture observes the same actual workflow controls');
+      else workflowTargets=names;
+      for(const target of view.targets)if(target.visible)workflowSeen.add(target.index);
+      const filename=index===0&&Math.abs(workflowScroll.top)<=1?'project-workflow-amendment.png':
+        'project-workflow-amendment-body-view-'+(index+1)+'.png';
+      if(filename!=='project-workflow-amendment.png'){
+        await configuredPage.screenshot({path:'test-results/'+filename,animations:'disabled'});
+      }
+      workflowViews.push({filename,top:view.top,height:view.height,visible:view.targets.filter(target=>target.visible).map(target=>target.text)});
+      if(index===workflowPositions.length-1){
+        for(const name of ['Board','Timeline','Team']){
+          assert.ok(view.targets.some(target=>target.text===name&&target.visible),'Lower workflow view actually displays '+name);
+        }
+      }
+    }
+    assert.equal(workflowSeen.size,workflowTargets.length,'Every actual workflow caption, field, legend and summary appears fully in at least one capture');
+    assert.ok(workflowViews.at(-1).top+workflowViews.at(-1).height>=workflowScroll.contentHeight-1,
+      'The final workflow view includes the bottom of the actual scroll content');
+    for(const name of ['Cancel','Submit workflow for approval']){
+      const target=await configDialog.getByRole('button',{name,exact:true}).evaluate(button=>{
+        const rect=button.getBoundingClientRect();
+        return {width:rect.width,height:rect.height,contained:rect.left>=0&&rect.top>=0&&rect.right<=innerWidth&&rect.bottom<=innerHeight};
+      });
+      assert.ok(target.contained&&target.width>=32&&target.height>=32,'Workflow footer remains visible and operable: '+name);
+    }
+    console.log('PMO_WORKFLOW_AMENDMENT_COVERAGE '+JSON.stringify({engine:'chromium',viewport:configuredPage.viewportSize(),
+      contentHeight:workflowScroll.contentHeight,targets:workflowTargets,views:workflowViews}));
+  }finally{
+    await workflowBody.evaluate((body,prior)=>body.scrollTo({top:prior.top,left:prior.left,behavior:'instant'}),workflowScroll);
+    await workflowFocus.evaluate(element=>{if(element instanceof HTMLElement&&element.isConnected)element.focus({preventScroll:true});});
+  }
+  assert.deepEqual(await workflowDraft(),workflowDraftBefore,'Visual body inspection preserves values, selections and required disabled work types');
+  const workflowRestored=await workflowBody.evaluate(body=>({top:body.scrollTop,left:body.scrollLeft}));
+  assert.deepEqual(workflowRestored,{top:workflowScroll.top,left:workflowScroll.left},'Workflow inspection restores the original scroll position');
+  assert.ok(await workflowFocus.evaluate(element=>element===document.activeElement),'Workflow inspection restores the original focused field');
+  await workflowFocus.dispose();
   await configDialog.getByRole('button',{name:'Submit workflow for approval'}).click();
   const pendingConfig=configuredPage.getByRole('link',{name:'Workflow settings change · Pending approval'});
   await pendingConfig.waitFor();

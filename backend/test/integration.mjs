@@ -14,7 +14,21 @@ const mailServer = createServer((req,res)=>{
     catch { res.writeHead(400);res.end(); }
   });
 });
-await new Promise(resolve=>mailServer.listen(39222,'127.0.0.1',resolve));
+async function listenForTestMail(server){
+  assert.ok(process.env.MAIL_API_URL,'MAIL_API_URL must configure the local test mailbox');
+  const endpoint=new URL(process.env.MAIL_API_URL);
+  assert.equal(endpoint.protocol,'http:','Test mail delivery must use local HTTP');
+  assert.equal(endpoint.hostname,'127.0.0.1','Test mail delivery must stay on the loopback fixture');
+  const port=Number(endpoint.port);
+  assert.ok(Number.isInteger(port)&&port>0,'MAIL_API_URL must include an explicit listener port');
+  await new Promise((resolve,reject)=>{
+    const onError=error=>reject(new Error('Test mailbox could not listen on 127.0.0.1:'+port,{cause:error}));
+    server.once('error',onError);
+    server.listen(port,'127.0.0.1',()=>{server.off('error',onError);resolve();});
+  });
+  console.log('PMO_TEST_MAILBOX '+JSON.stringify({host:'127.0.0.1',port,path:endpoint.pathname}));
+}
+
 const tokenFromMail = (email,kind) => {
   const message=delivered.filter(e=>e.to?.includes(email) && e.subject?.includes(kind)).at(-1);
   assert.ok(message,'Missing email for '+email+' '+kind);
@@ -59,6 +73,7 @@ for (let i=0;i<35;i++) {
 }
 assert.ok(ready, 'API did not start');
 try {
+  await listenForTestMail(mailServer);
   await request('GET','/projects',null,undefined,401);
   // Signup must be mounted: invalid payload is 400, never an endpoint 404.
   await request('POST','/auth/register',null,{},400);
@@ -693,4 +708,9 @@ try {
   const managerAdmin=(await request('GET','/reviews?module=admin',refreshedChecker,undefined,200)).data;
   assert.ok(managerAdmin.every(item=>approvalGroups.admin.includes(item.kind)));
   console.log('PASS: claims, tenant isolation, registration, projects/tasks, RAID, timesheets, reports, leave, parameters, users, role approvals, audit, JWT revocation');
-} finally { await db.$disconnect(); await new Promise(resolve=>mailServer.close(resolve)); }
+} finally {
+  try { await db.$disconnect(); }
+  finally {
+    if(mailServer.listening)await new Promise((resolve,reject)=>mailServer.close(error=>error?reject(error):resolve()));
+  }
+}

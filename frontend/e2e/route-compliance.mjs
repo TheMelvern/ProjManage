@@ -516,7 +516,7 @@ async function waitForNativeScroll(locator,target={}){
   }),target);
 }
 
-async function inspectUserAccessDialog(page,dialog,scope,width,capture){
+async function inspectUserAccessDialog(page,dialog,scope,width,capture,fixture=null){
   const body=dialog.locator('.premium-compose-body'),matrix=dialog.getByRole('region',{name:'Workflow access controls',exact:true});
   const original=await dialog.evaluate(el=>({top:el.querySelector('.premium-compose-body').scrollTop,left:el.querySelector('.user-access-workflow-scroll').scrollLeft}));
   const geometry=await dialog.evaluate(el=>{
@@ -530,6 +530,27 @@ async function inspectUserAccessDialog(page,dialog,scope,width,capture){
   console.log('PMO_USER_ACCESS_LAYOUT '+JSON.stringify({scope,width,geometry}));
   const columns=await matrix.locator('thead th').allTextContents();
   assert.deepEqual(columns.map(text=>text.trim()),['Workflow','View','Create','Edit','Approve','Import','Export']);
+  const workflows=await matrix.locator('tbody th[scope="row"]').evaluateAll(cells=>cells.map(cell=>{
+    const name=cell.querySelector('.user-access-workflow-name'),text=name.querySelector('.user-access-workflow-text'),icon=name.querySelector('.pmo-icon');
+    const c=cell.getBoundingClientRect(),n=name.getBoundingClientRect(),t=text.getBoundingClientRect(),i=icon.getBoundingClientRect();
+    const walker=document.createTreeWalker(text,NodeFilter.SHOW_TEXT),words=[];
+    while(walker.nextNode()){
+      const node=walker.currentNode;
+      for(const match of node.textContent.matchAll(/[\p{L}\p{N}]+/gu)){
+        const range=document.createRange();range.setStart(node,match.index);range.setEnd(node,match.index+match[0].length);
+        const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+        words.push({text:match[0],lines:new Set(rects.map(r=>Math.round(r.top))).size});
+      }
+    }
+    return {name:text.textContent.trim(),words,cellWidth:c.width,nameWidth:n.width,textWidth:t.width,
+      contained:n.left>=c.left-1&&n.right<=c.right+1&&t.left>=i.right&&t.right<=c.right+1,
+      unclipped:name.scrollWidth<=name.clientWidth+1&&text.scrollWidth<=text.clientWidth+1};
+  }));
+  assert.ok(workflows.length>0&&workflows.some(row=>row.name==='Portfolio Overview')&&workflows.some(row=>row.name==='Timesheets'),'Actual workflow names are required for the first-column check');
+  for(const row of workflows){
+    assert.ok(row.words.length>0&&row.words.every(word=>word.lines===1),'Workflow names wrap only between complete words: '+JSON.stringify(row));
+    assert.ok(row.contained&&row.unclipped,'Intrinsic workflow labels and icons stay inside their own column without truncation or adjacent-column overlap: '+JSON.stringify(row));
+  }
   const labels=await matrix.locator('.user-access-workflow-status').evaluateAll(elements=>elements.map(el=>{
     const text=el.querySelector('.user-access-workflow-text'),input=el.querySelector('input'),range=document.createRange();
     range.selectNodeContents(text);
@@ -590,7 +611,7 @@ async function inspectUserAccessDialog(page,dialog,scope,width,capture){
       views.push({name:viewName,file:capture?output+'/'+slug(viewName)+'.png':null,verticalBand:v+1,horizontalBand:h+1,...actual});
     }
     assert.equal(views.length,vertical.length*horizontal.length,'Every measured body/column band is exercised');
-    userAccessCoverage.push({scope,width,capture,geometry,vertical,horizontal,columns,labels:labels.length,views,complete:true});
+    userAccessCoverage.push({scope,width,capture,fixture,geometry,vertical,horizontal,columns,workflows,labels:labels.length,views,complete:true});
   }finally{
     await dialog.evaluate((el,{top,left})=>{el.querySelector('.premium-compose-body').scrollTo({top,behavior:'instant'});el.querySelector('.user-access-workflow-scroll').scrollTo({left,behavior:'instant'});el.focus({preventScroll:true});},original);
     await Promise.all([waitForNativeScroll(body,{top:original.top}),waitForNativeScroll(matrix,{left:original.left})]);
@@ -600,15 +621,28 @@ async function inspectUserAccessDialog(page,dialog,scope,width,capture){
 async function checkUserAdministrationDialogs(page,name,theme,width){
   const scope=name+' real dialogs '+theme+' '+width;
   await open(page,'/admin/users');await appearance(page,theme,'rose');
-  const edit=page.getByRole('button',{name:/Edit access for/}).first();
-  await edit.click();
+  const search=page.getByRole('searchbox',{name:'Search members',exact:true});
+  const previousSearch=await search.inputValue();
+  await search.fill('role-member@pmo.test');
+  const member=page.locator('#users-directory tbody tr').filter({has:page.getByText('role-member@pmo.test',{exact:true})});
+  await member.waitFor({state:'visible'});
+  assert.equal(await member.count(),1,'The independently seeded member is selected without relying on public-account creation or row order');
+  assert.equal((await member.locator('.member-identity strong').textContent()).trim(),'Role Test Member');
+  await member.getByRole('button',{name:'Edit access for Role Test Member',exact:true}).click();
   const access=page.getByRole('dialog',{name:'Edit user access'});
   await access.waitFor();
+  assert.equal(await access.getByText('role-member@pmo.test',{exact:true}).count(),1,'The actual access dialog belongs to the seeded member');
+  assert.equal(await access.getByText('Role Test Member',{exact:true}).count(),1);
   assert.ok(await access.getByRole('switch').count()>0,'Permission switches missing');
   await audit(page,scope+' edit access');
-  await inspectUserAccessDialog(page,access,scope+' edit access',width,name==='chromium');
+  await inspectUserAccessDialog(page,access,scope+' edit access',width,name==='chromium',{
+    subject:'Role Test Member',email:'role-member@pmo.test',source:'independent seed-browser member after the existing approved permission lifecycle',
+    comparisonNote:'Expected fixture identity/content difference from the historical first-row Browser fixture. Original before images remain unchanged; no matching baseline content is fabricated.'
+  });
   await access.getByRole('button',{name:'Cancel',exact:true}).click();
   await access.waitFor({state:'hidden'});
+  await search.fill(previousSearch);
+  assert.equal(await search.inputValue(),previousSearch,'Directory search is restored before inspecting Add user');
   await page.getByRole('button',{name:'Add user',exact:true}).click();
   const add=page.getByRole('dialog',{name:'Add user'});
   await add.waitFor();

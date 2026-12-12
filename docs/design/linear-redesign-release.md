@@ -183,6 +183,51 @@ inherit that exact inspection; a missing or changed hash requires actual review.
 Canvas rendering, image inventory, JPEG validation, baseline requirements,
 transport receipts and all acceptance thresholds remain unchanged.
 
+## Final fixture corrections and remaining actual review
+
+Source run https://github.com/TheMelvern/ProjManage/actions/runs/48963556074
+binds head 1ddf79d6a2244767af8df7a1f5645ac3748a3628 to the unchanged base.
+Its Firefox 1586 process passes the former ARIA crash points. The complete
+terminal log contains no SIGSEGV or signal 11, and the actual authenticator,
+protected-password validation, held submission, revocation and reauthentication
+lifecycle passes with all 17 native MFA captures. This does not accept the run:
+the public-account mailbox listener fails with EADDRINUSE on
+127.0.0.1:39222 before any browser launch, and the later route test then selects
+an all-grants user instead of a mixed-permission fixture. The six strict
+mixed-state assertions and their downstream coverage errors remain failures.
+
+The next correction configures the disposable mailbox on port 25252 in both
+Actions jobs, derives both fixture listeners from MAIL_API_URL, makes bind errors
+explicit, and guarantees listener cleanup even if another cleanup operation fails. It selects the existing independently approved Role
+Test Member through the actual directory UI, restores the prior search, and
+retains the required real grants and denials. Coverage metadata labels the expected
+subject/content difference from the historical first-row Browser fixture; its
+original before images remain intact. It does not create substitute
+approvals, alter permissions, retry a failed suite into a pass, or weaken the
+mixed-state assertion. Fresh complete execution is required.
+
+The targeted actual review of failed source 90d0a122 reconciles 75 unique views:
+eight core sheets and 67 specialized panels, with zero duplicate entries.
+These diagnostic reviews do not represent inspection of all 64 core sheets or
+all 966 specialized panels from that source. Per-image ledgers record exact
+filenames, source identity, hashes, observations and excluded masked areas.
+They confirm the corrected native zoom, busy-password, navigation, charter
+success and analytics states while exposing two further issues:
+
+- The access table's full-width permission values leave workflow names with
+  one-character intrinsic widths. The existing first-column owner now keeps
+  individual workflow words intact and retains the local horizontal scroll
+  region. Geometry checks cover each actual word and its icon in every row;
+  all permission columns, status labels, targets and measured tiles remain.
+- The workflow-amendment image shows its upper fields but leaves Board,
+  Timeline and Team unseen. Measured overlapping body views now cover every
+  actual caption, summary, legend and field, preserve the original image,
+  restore draft/focus/scroll state, and retain the real independent submission.
+
+The final exact candidate still requires all seven source jobs, the complete
+regression inventory, actual inspection of all 64 core sheets and every emitted
+specialized panel, followed by expected-head merge and full main verification.
+
 ## Phase 5 — data patterns
 
 Shared table/metric, status, local scroll and numeric alignment patterns remain
