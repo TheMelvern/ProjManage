@@ -60,14 +60,15 @@ jobs:
             assert.ok(['pull_request', 'push'].includes(event));
             const repo = context.repo;
             const repositoryId = context.payload.repository.id;
+            // Associated PR objects are live: later pushes update their head/base
+            // SHAs even on historical runs. Bind this source by immutable run
+            // identity and PR number; the artifact manifest/plan binds exact base/head.
             const matches = run =>
               run.head_sha === head &&
               run.event === event &&
               run.path === '.github/workflows/verify.yml' &&
               run.repository?.full_name === repo.owner + '/' + repo.repo &&
-              (event !== 'pull_request' || (run.pull_requests || []).some(pr =>
-                pr.number === pull && pr.head.sha === head &&
-                pr.base.sha === base && pr.base.repo.id === repositoryId));
+              (event !== 'pull_request' || (run.pull_requests || []).some(pr => pr.number === pull));
             const deadline = Date.now() + 31 * 60 * 1000;
             let source;
             while (Date.now() < deadline) {
@@ -225,9 +226,10 @@ jobs:
             assert.equal(run.run_attempt, Number(process.env.PMO_SOURCE_ATTEMPT), 'Source run was rerun after review planning');
             assert.equal(run.status, 'completed');
             assert.equal(run.conclusion, 'success', 'Diagnostic sheets cannot close a failed verification run');
-            if (run.event === 'pull_request') assert.ok(run.pull_requests.some(pr =>
-              pr.number === Number(process.env.PMO_REVIEW_PR) &&
-              pr.head.sha === process.env.PMO_REVIEW_HEAD && pr.base.sha === process.env.PMO_REVIEW_BASE));
+            // PR head/base fields remain live; immutable run identity above and
+            // the verified manifest/plan retain the exact comparison provenance.
+            if (run.event === 'pull_request') assert.ok((run.pull_requests || []).some(pr =>
+              pr.number === Number(process.env.PMO_REVIEW_PR)), 'Source run is not associated with the expected pull request');
             const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
               ...repo, run_id: runId, attempt_number: run.run_attempt, per_page: 100
             });

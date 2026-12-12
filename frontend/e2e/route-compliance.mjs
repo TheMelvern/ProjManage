@@ -8,7 +8,7 @@ const axePath=require.resolve('axe-core/axe.min.js');
 const frontend=process.env.PMO_TEST_FRONTEND_URL||'http://localhost:5174';
 const output='test-results/route-compliance';
 await mkdir(output,{recursive:true});
-const findings=[], captures=[], surfaceCoverage=[];
+const findings=[], captures=[], surfaceCoverage=[], userAccessCoverage=[], composerCoverage=[];
 const engines={chromium,firefox,webkit};
 const publicRoutes=['/login','/signup','/forgot-password','/resend-verification','/verify-email','/accept-invitation','/reset-password'];
 const routes=['/workplace','/my-work','/portfolio','/projects','/projects/new','/raid','/timesheets','/reports','/leave','/leave/team','/claims','/people/setup','/admin/parameters','/admin/users','/admin/audit','/admin/design-system','/notifications','/demo','/projects/approvals','/raid/approvals','/timesheets/approvals','/reports/approvals','/leave/approvals','/claims/approvals','/admin/users/approvals','/admin/parameters/approvals','/admin/audit/approvals','/people/setup/approvals'];
@@ -107,7 +107,7 @@ async function audit(page,scope,{axe=true,capture=true}={}){
     const selectors=['.premium-add-bar','.hub .information > div','.hub .work-row',
       '.app-content .item-form','.agile-flow-column','.sprint-group',
       '.user-access-dialog .user-access-details','.user-directory-page #users-directory .scroll',
-      '.availability .absence-list article'].map(selector=>[selector,'12px']);
+      '.availability .absence-list article','.detail-screen .metric-grid article'].map(selector=>[selector,'12px']);
     selectors.push(['.audit-screen .action','4px']);
     return selectors.map(([selector,expected])=>{
       const radii=[...document.querySelectorAll(selector)].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0;}).map(el=>{
@@ -129,7 +129,33 @@ async function audit(page,scope,{axe=true,capture=true}={}){
       if(!region||region.tabIndex!==0||region.getAttribute('role')!=='region'||!region.getAttribute('aria-label'))findings.push({rule:'data-table-scroll-region',message:'Shared tables require a named keyboard reachable local scroll region'});
       if(!header||!header.hasAttribute('scope'))findings.push({rule:'data-table-heading',message:'Shared tables require a scoped column heading'});
       if(header&&header.getBoundingClientRect().width>1&&getComputedStyle(header).textTransform==='uppercase')findings.push({rule:'data-table-heading-case',message:'Ordinary column headings must not be transformed to uppercase'});
+      for(const heading of table.querySelectorAll('thead th')){
+        if(heading.getBoundingClientRect().width<=1||heading.closest('thead').getBoundingClientRect().width<=1||getComputedStyle(heading).visibility==='hidden')continue;
+        const walker=document.createTreeWalker(heading,NodeFilter.SHOW_TEXT);let node;
+        while(node=walker.nextNode())for(const match of node.textContent.matchAll(/[\p{L}\p{N}]+/gu)){
+          const range=document.createRange();range.setStart(node,match.index);range.setEnd(node,match.index+match[0].length);
+          const lines=new Set([...range.getClientRects()].filter(rect=>rect.width>0).map(rect=>Math.round(rect.top)));
+          if(lines.size>1)findings.push({rule:'data-table-heading-word-wrap',text:heading.textContent.trim(),word:match[0]});
+        }
+      }
       for(const cell of table.querySelectorAll('.pmo-data-numeric'))if(getComputedStyle(cell).fontVariantNumeric!=='tabular-nums')findings.push({rule:'data-table-numeric',message:'Numeric columns use tabular numerals'});
+    }
+
+    if(innerWidth<=640)for(const filters of document.querySelectorAll('.agile-plan .agile-filters')){
+      const r=filters.getBoundingClientRect();if(!r.width||!r.height)continue;
+      const shell=filters.querySelector('.search-field-shell'),input=shell?.querySelector('input[type=search]');
+      if(!shell||!input){findings.push({rule:'agile-search-missing',message:'The visible work-item filter requires its real SearchField'});continue;}
+      const shellRect=shell.getBoundingClientRect(),style=getComputedStyle(filters),fieldStyle=getComputedStyle(input);
+      const available=filters.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+      const canvas=document.createElement('canvas'),context=canvas.getContext('2d');
+      context.font=fieldStyle.font||[fieldStyle.fontStyle,fieldStyle.fontWeight,fieldStyle.fontSize,fieldStyle.fontFamily].join(' ');
+      const placeholder=input.getAttribute('placeholder')||'',textWidth=context.measureText(placeholder).width;
+      const textAvailable=input.clientWidth-parseFloat(fieldStyle.paddingLeft)-parseFloat(fieldStyle.paddingRight);
+      const targets=[...filters.querySelectorAll('button,input,select')].filter(el=>el.getBoundingClientRect().width>0).map(el=>{
+        const target=el===input?shell:el.matches('input[type=checkbox],input[type=radio]')?(el.closest('label')||el):el,r=target.getBoundingClientRect();return {label:el.getAttribute('aria-label')||el.textContent.trim(),width:r.width,height:r.height};
+      });
+      if(Math.abs(shellRect.width-available)>2||shellRect.height<44||!placeholder||textWidth>textAvailable+1||targets.some(target=>target.width<44||target.height<44))
+        findings.push({rule:'agile-search-layout',message:'Narrow work-item search occupies its complete row, fits its placeholder and preserves full-size filter targets',width:shellRect.width,available,height:shellRect.height,textWidth,textAvailable,targets});
     }
     for(const metric of document.querySelectorAll('.pmo-metric')){
       if(!metric.getBoundingClientRect().width)continue;
@@ -224,6 +250,12 @@ async function assertAuditDates(page){
 
 
 async function assertReleaseLayout(page,path,width){
+  if(/^\/projects\/[^/]+\/workspace(?:\?|$)/.test(path)){
+    await assertDetailActionGeometry(page.locator('.hub a.pmo-control'),width);
+    const view=new URL(path,frontend).searchParams.get('view');
+    if(view==='info')await assertDetailActionGeometry(page.getByRole('link',{name:'Submit project amendments for approval',exact:true}),width);
+    if(view==='timesheets')await assertDetailActionGeometry(page.getByRole('link',{name:'Submit time entry',exact:true}),width);
+  }
   if(path==='/my-work'){
     const badges=await page.locator('.personal-list a .record-state').evaluateAll(elements=>elements.map(el=>{
       const row=el.closest('a'),title=row.querySelector('strong'),r=el.getBoundingClientRect(),t=title?.getBoundingClientRect();
@@ -244,6 +276,22 @@ async function assertReleaseLayout(page,path,width){
     assert.ok(Math.abs(label.x-field.x)<=1,'Stacked caption and project field share their start edge');
     assert.ok(field.height>=44,'Project field retains its mobile target');
   }
+  if(path==='/timesheets'&&width<=390){
+    const field=page.getByRole('combobox',{name:'Timesheet project',exact:true});
+    await field.waitFor({state:'visible'});
+    const geometry=await field.evaluate(el=>{
+      const toolbar=el.closest('.work-filters.filter-toolbar'),value=el.querySelector('.smart-value');
+      if(!toolbar||!value)throw Error('The actual Timesheets project filter is required');
+      const style=getComputedStyle(toolbar),rect=el.getBoundingClientRect();
+      return {width:rect.width,height:rect.height,
+        available:toolbar.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),
+        label:value.textContent.trim(),labelWidth:value.clientWidth,labelScrollWidth:value.scrollWidth};
+    });
+    assert.ok(geometry.label.length>=20,'A populated long project label is required for this regression check');
+    assert.ok(Math.abs(geometry.width-geometry.available)<=2,'Narrow Timesheets project field uses its available toolbar row: '+JSON.stringify(geometry));
+    assert.ok(geometry.labelScrollWidth<=geometry.labelWidth+1,'Selected project identity must be fully visible: '+JSON.stringify(geometry));
+    assert.ok(geometry.height>=44,'Timesheets project field retains its narrow target');
+  }
   if(path==='/admin/users'){
     const controls=await page.locator('#users-directory .directory-row-actions button,#users-directory .directory-refresh').evaluateAll(elements=>elements.filter(el=>!el.disabled).map(el=>{
       const r=el.getBoundingClientRect();return {label:el.getAttribute('aria-label'),width:r.width,height:r.height};
@@ -252,6 +300,26 @@ async function assertReleaseLayout(page,path,width){
     for(const control of controls)assert.ok(control.width>=(width<=900?44:32)&&control.height>=(width<=900?44:32),'Directory action target: '+JSON.stringify(control));
     const value=page.locator('#users-directory .directory-controls .smart-value');
     assert.equal(await value.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,'Default status filter text must be fully visible');
+
+    if(width<=390){
+      const identities=await page.locator('#users-directory .member-identity strong').evaluateAll(elements=>elements.map(el=>{
+        const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),brokenWords=[];let node;
+        while(node=walker.nextNode())for(const match of node.textContent.matchAll(/[\p{L}\p{N}]+/gu)){
+          const range=document.createRange();range.setStart(node,match.index);range.setEnd(node,match.index+match[0].length);
+          const lines=new Set([...range.getClientRects()].filter(r=>r.width>0).map(r=>Math.round(r.top)));
+          if(lines.size>1)brokenWords.push(match[0]);
+        }
+        const r=el.getBoundingClientRect(),row=el.closest('tr'),status=row.children[2].getBoundingClientRect(),actions=row.querySelector('.directory-row-actions').getBoundingClientRect();
+        return {name:el.textContent.trim(),brokenWords,width:r.width,scrollWidth:el.scrollWidth,height:r.height,scrollHeight:el.scrollHeight,left:r.left,right:r.right,
+          actionsOverlapStatus:Math.min(status.right,actions.right)-Math.max(status.left,actions.left)>1&&Math.min(status.bottom,actions.bottom)-Math.max(status.top,actions.top)>1};
+      }));
+      assert.ok(identities.length,'Actual populated user identities are required');
+      for(const identity of identities){
+        assert.deepEqual(identity.brokenWords,[],'User names wrap between words: '+JSON.stringify(identity));
+        assert.ok(identity.scrollWidth<=identity.width+1&&identity.scrollHeight<=identity.height+1&&identity.left>=0&&identity.right<=width+1,'Full identity remains readable inside the viewport: '+JSON.stringify(identity));
+        assert.equal(identity.actionsOverlapStatus,false,'Status and full-size directory actions remain separate');
+      }
+    }
   }
   if(path==='/admin/audit'&&width<=600){
     const toolbar=await page.locator('.controls.filter-toolbar').boundingBox();
@@ -324,6 +392,234 @@ async function checkRaidCategories(page,scope,width){
     await page.mouse.move(0,0);
     await page.evaluate(()=>window.scrollTo(0,0));
   }
+}
+
+async function assertDetailActionGeometry(controls,width){
+  const geometry=await controls.evaluateAll(elements=>elements.map(el=>{
+    const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+    return {label:el.textContent.trim(),width:r.width,height:r.height,
+      radii:[s.borderTopLeftRadius,s.borderTopRightRadius,s.borderBottomRightRadius,s.borderBottomLeftRadius],
+      canonical:el.classList.contains('portal-action')||el.classList.contains('pmo-control')};
+  }));
+  assert.ok(geometry.length,'Actual shared action controls are required');
+  for(const control of geometry){
+    assert.equal(control.canonical,true,'Actions use a shared control owner');
+    assert.deepEqual(control.radii,['6px','6px','6px','6px'],'Shared action radius');
+    assert.ok(control.width>=(width<=900?44:36)&&control.height>=(width<=900?44:36),
+      'Shared action target: '+JSON.stringify(control));
+  }
+}
+async function checkDetailActions(page,path,scope,width){
+  await assertDetailActionGeometry(page.locator('.detail-screen a.pmo-control'),width);
+  if(path.startsWith('/projects/detail?')){
+    const submit=page.getByRole('button',{name:'Submit edits for check',exact:true});
+    await assertDetailActionGeometry(submit,width);
+    assert.equal(await submit.getAttribute('type'),'submit','Project edit retains form submission semantics');
+    assert.equal(await submit.getAttribute('data-variant'),'primary');
+    await submit.scrollIntoViewIfNeeded();
+    await submit.focus();await page.keyboard.press('Shift+Tab');await page.keyboard.press('Tab');
+    assert.equal(await submit.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'Project submit has real keyboard focus');
+    await audit(page,scope+' submit-focus');
+    await submit.evaluate(el=>el.blur());await page.evaluate(()=>window.scrollTo(0,0));
+  }
+  if(path.startsWith('/raid/detail?')){
+    const group=page.getByRole('group',{name:'RAID detail category',exact:true}),buttons=group.getByRole('button');
+    assert.equal(await buttons.count(),4,'Detail register exposes all four categories');
+    await assertDetailActionGeometry(buttons,width);
+    const labels=await buttons.allTextContents();
+    try{
+      for(let index=0;index<4;index++){
+        await buttons.nth(index).click();
+        assert.equal(await group.locator('button[aria-pressed=true]').count(),1,'Exactly one detail category is selected');
+        assert.equal(await buttons.nth(index).getAttribute('aria-pressed'),'true');
+        assert.deepEqual(await buttons.allTextContents(),labels,'Category switching preserves record counts');
+      }
+      await buttons.nth(0).click();await group.scrollIntoViewIfNeeded();
+      await buttons.nth(0).focus();await page.keyboard.press('Tab');await page.keyboard.press('Tab');
+      await buttons.nth(1).hover();
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const states=await buttons.evaluateAll(elements=>{
+        const token=(el,name)=>{const probe=document.createElement('span');el.appendChild(probe);probe.style.color='var('+name+')';const value=getComputedStyle(probe).color;probe.remove();return value;};
+        return elements.map(el=>({pressed:el.getAttribute('aria-pressed'),hovered:el.matches(':hover'),
+          focused:el===document.activeElement&&el.matches(':focus-visible'),fill:getComputedStyle(el).backgroundColor,
+          selected:token(el,'--pmo-selection-fill'),hover:token(el,'--pmo-hover-fill'),
+          outline:getComputedStyle(el).outlineStyle,ring:getComputedStyle(el).outlineWidth}));
+      });
+      assert.equal(states[0].pressed,'true');assert.equal(states[0].fill,states[0].selected);
+      assert.equal(states[1].hovered,true);assert.equal(states[1].fill,states[1].hover);
+      assert.equal(states[2].focused,true);assert.deepEqual([states[2].outline,states[2].ring],['solid','2px']);
+      await audit(page,scope+' categories-selected-hover-focus');
+    }finally{
+      await buttons.nth(0).click();
+      assert.equal(await buttons.nth(0).getAttribute('aria-pressed'),'true','Detail check restores Risks');
+      await buttons.nth(0).evaluate(el=>el.blur());await page.mouse.move(0,0);await page.evaluate(()=>window.scrollTo(0,0));
+    }
+  }
+}
+
+async function inspectUserAccessDialog(page,dialog,scope,width,capture){
+  const body=dialog.locator('.premium-compose-body'),matrix=dialog.getByRole('region',{name:'Workflow access controls',exact:true});
+  const original=await dialog.evaluate(el=>({top:el.querySelector('.premium-compose-body').scrollTop,left:el.querySelector('.user-access-workflow-scroll').scrollLeft}));
+  const geometry=await dialog.evaluate(el=>{
+    const body=el.querySelector('.premium-compose-body'),matrix=el.querySelector('.user-access-workflow-scroll'),r=el.getBoundingClientRect();
+    return {bodyHeight:body.clientHeight,bodyScrollHeight:body.scrollHeight,bodyWidth:body.clientWidth,bodyScrollWidth:body.scrollWidth,
+      matrixWidth:matrix.clientWidth,matrixScrollWidth:matrix.scrollWidth,
+      inside:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1,pageFits:document.documentElement.scrollWidth<=innerWidth+1};
+  });
+  assert.ok(geometry.inside&&geometry.pageFits,'User access dialog fits the actual viewport: '+JSON.stringify(geometry));
+  assert.ok(geometry.bodyScrollWidth<=geometry.bodyWidth+1,'Only the permission region scrolls horizontally');
+  const columns=await matrix.locator('thead th').allTextContents();
+  assert.deepEqual(columns.map(text=>text.trim()),['Workflow','View','Create','Edit','Approve','Import','Export']);
+  const labels=await matrix.locator('.user-access-workflow-status').evaluateAll(elements=>elements.map(el=>{
+    const text=el.querySelector('.user-access-workflow-text'),input=el.querySelector('input'),range=document.createRange();
+    range.selectNodeContents(text);
+    const lineTops=[...new Set([...range.getClientRects()].filter(r=>r.width>0).map(r=>Math.round(r.top)))];
+    const r=el.getBoundingClientRect(),t=text.getBoundingClientRect(),i=input.getBoundingClientRect(),cell=el.closest('td').getBoundingClientRect();
+    return {status:text.textContent.trim(),lines:lineTops.length,width:r.width,height:r.height,track:[i.width,i.height],
+      textWidth:text.clientWidth,textScrollWidth:text.scrollWidth,insideCell:r.left>=cell.left-1&&r.right<=cell.right+1,
+      separated:t.left>=i.right&&t.right<=r.right+1,gap:t.left-i.right};
+  }));
+  assert.ok(labels.length&&labels.some(label=>label.status==='Active')&&labels.some(label=>label.status==='Disabled'),'Actual mixed permission states are required');
+  for(const label of labels){
+    assert.equal(label.lines,1,'Permission state remains a complete word: '+JSON.stringify(label));
+    assert.ok(label.insideCell&&label.separated&&label.textScrollWidth<=label.textWidth+1,'Permission label does not overlap its switch or adjacent column: '+JSON.stringify(label));
+    assert.deepEqual(label.track,[36,20],'All permission switches retain shared track geometry');
+    assert.ok(Math.abs(label.gap-8)<=1,'Permission state text uses the shared switch-label gap');
+    assert.ok(label.width>=(width<=900?44:32)&&label.height>=(width<=900?44:32),'Every permission label retains its full target: '+JSON.stringify(label));
+  }
+  const positions=(total,visible,maxViews)=>{
+    assert.ok(visible>96,'A measurable permission viewport is required');
+    const end=Math.max(0,total-visible),step=visible-96,values=[0];
+    for(let offset=step;offset<end;offset+=step)values.push(offset);
+    if(end>0)values.push(end);
+    assert.ok(values.length<=maxViews,'Unexpected user-access content growth needs a new reviewed capture plan');
+    for(let index=1;index<values.length;index++)assert.ok(values[index]<=values[index-1]+visible-95,'Capture bands must overlap with no unseen content');
+    return values;
+  };
+  const vertical=positions(geometry.bodyScrollHeight,geometry.bodyHeight,4),horizontal=positions(geometry.matrixScrollWidth,geometry.matrixWidth,6),views=[];
+  try{
+    if(horizontal.length>1){
+      await matrix.evaluate(el=>{el.scrollLeft=0;});await matrix.focus();await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(()=>document.querySelector('.user-access-workflow-scroll')?.scrollLeft>0,undefined,{timeout:3000});
+    }
+    await dialog.focus();
+    for(const [v,top] of vertical.entries())for(const [h,left] of horizontal.entries()){
+      await dialog.evaluate((el,{top,left})=>{
+        el.querySelector('.premium-compose-body').scrollTop=top;
+        el.querySelector('.user-access-workflow-scroll').scrollLeft=left;
+      },{top,left});
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+      const actual=await dialog.evaluate(el=>{
+        const body=el.querySelector('.premium-compose-body'),matrix=el.querySelector('.user-access-workflow-scroll'),b=body.getBoundingClientRect(),m=matrix.getBoundingClientRect(),details=el.querySelector('.user-access-details').getBoundingClientRect();
+        const bodyTop=b.top+body.clientTop,bodyBottom=bodyTop+body.clientHeight,matrixLeft=m.left+matrix.clientLeft;
+        const footer=[...el.querySelectorAll('.premium-compose-footer button')].map(button=>{const r=button.getBoundingClientRect();return {label:button.textContent.trim(),width:r.width,height:r.height,inside:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1};});
+        return {top:body.scrollTop,left:matrix.scrollLeft,bodyVisible:{top:bodyTop,bottom:bodyBottom},matrixVisible:{left:matrixLeft,right:matrixLeft+matrix.clientWidth},
+          detailsVisible:details.top>=bodyTop-1&&details.bottom<=bodyBottom+1,footer};
+      });
+      assert.ok(Math.abs(actual.top-top)<=1&&Math.abs(actual.left-left)<=1,'Actual scroll positions match the capture plan: '+JSON.stringify({top,left,actual}));
+      if(v===0&&h===0)assert.ok(actual.detailsVisible,'Top capture must expose all user identity fields');
+      for(const action of actual.footer)assert.ok(action.inside&&action.width>=(width<=900?44:36)&&action.height>=(width<=900?44:36),'Dialog actions remain visible and full size: '+JSON.stringify(action));
+      const viewName=scope+' coverage v'+(v+1)+' h'+(h+1);
+      if(capture)await shot(page,viewName);
+      views.push({name:viewName,file:capture?output+'/'+slug(viewName)+'.png':null,verticalBand:v+1,horizontalBand:h+1,...actual});
+    }
+    assert.equal(views.length,vertical.length*horizontal.length,'Every measured body/column band is exercised');
+    userAccessCoverage.push({scope,width,capture,geometry,vertical,horizontal,columns,labels:labels.length,views,complete:true});
+  }finally{
+    await dialog.evaluate((el,{top,left})=>{el.querySelector('.premium-compose-body').scrollTop=top;el.querySelector('.user-access-workflow-scroll').scrollLeft=left;},original);
+    await dialog.focus();
+  }
+}
+
+async function checkUserAdministrationDialogs(page,name,theme,width){
+  const scope=name+' real dialogs '+theme+' '+width;
+  await open(page,'/admin/users');await appearance(page,theme,'rose');
+  const edit=page.getByRole('button',{name:/Edit access for/}).first();
+  await edit.click();
+  const access=page.getByRole('dialog',{name:'Edit user access'});
+  await access.waitFor();
+  assert.ok(await access.getByRole('switch').count()>0,'Permission switches missing');
+  await audit(page,scope+' edit access');
+  await inspectUserAccessDialog(page,access,scope+' edit access',width,name==='chromium');
+  await access.getByRole('button',{name:'Cancel',exact:true}).click();
+  await access.waitFor({state:'hidden'});
+  await page.getByRole('button',{name:'Add user',exact:true}).click();
+  const add=page.getByRole('dialog',{name:'Add user'});
+  await add.waitFor();
+  await inspectUserAccessDialog(page,add,scope+' add user',width,name==='chromium');
+  const permission=add.locator('input[role="switch"]:not(:disabled)').first();
+  await permission.waitFor({state:'visible'});
+  const before=await permission.isChecked();
+  const sample=()=>permission.evaluate(el=>{
+    const s=getComputedStyle(el),probe=document.createElement('span');
+    el.parentElement.appendChild(probe);
+    probe.style.color='var(--pmo-accent)';const accent=getComputedStyle(probe).color;
+    probe.style.color='var(--pmo-surface-alt)';const neutral=getComputedStyle(probe).color;
+    probe.remove();const r=el.getBoundingClientRect(),label=el.closest('label').getBoundingClientRect();
+    return {fill:s.backgroundColor,accent,neutral,checked:el.checked,width:r.width,height:r.height,target:label.height,focus:s.outlineStyle,ring:s.outlineWidth,offset:s.outlineOffset,focusVisible:el.matches(':focus-visible'),focused:el===document.activeElement};
+  });
+  // Reach the switch through actual keyboard navigation, not focus() after a pointer click.
+  for(let i=0;i<12 && !await permission.evaluate(el=>el===document.activeElement);i++) await page.keyboard.press('Tab');
+  assert.ok(await permission.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),'Permission switch is keyboard reachable with visible focus');
+  await page.keyboard.press('Space');
+  assert.equal(await permission.isChecked(),!before,'Real permission switch changes only draft state via keyboard');
+  const toggled=await sample();
+  assert.deepEqual([toggled.width,toggled.height],[36,20],'Permission switch shares canonical track geometry');
+  assert.equal(toggled.fill,toggled.checked?toggled.accent:toggled.neutral,'Permission switch uses canonical state fill');
+  assert.ok(toggled.focused&&toggled.focusVisible,'Keyboard activation retains visible focus');
+  assert.deepEqual([toggled.focus,toggled.ring,toggled.offset],['solid','2px','2px'],'Permission switch retains canonical keyboard focus ring');
+  assert.ok(toggled.target>=(width<=900?44:32),'Permission label supplies a full hit target');
+  await page.keyboard.press('Space');
+  assert.equal(await permission.isChecked(),before,'Second activation restores draft selection before cancellation');
+  await audit(page,scope+' add user');
+  await add.getByRole('button',{name:'Cancel',exact:true}).click();
+  await add.waitFor({state:'hidden'});
+}
+
+async function inspectWorkItemComposer(page,dialog,scope,width,capture){
+  const body=dialog.locator('.premium-compose-body'),form=dialog.locator('form.item-form');
+  const title=form.getByPlaceholder('Task name',{exact:true}),submit=form.getByRole('button',{name:'Submit work item for approval',exact:true});
+  assert.equal(await title.inputValue(),'','Composer inspection starts with an empty title');
+  assert.equal(await submit.isDisabled(),true,'The empty composer cannot submit');
+  const original=await body.evaluate(el=>({top:el.scrollTop,left:el.scrollLeft}));
+  assert.equal(original.top,0,'The existing initial composer image must show the actual top of its body');
+  const geometry=await dialog.evaluate(el=>{
+    const body=el.querySelector('.premium-compose-body'),b=body.getBoundingClientRect(),d=el.getBoundingClientRect(),bodyTop=b.top+body.clientTop;
+    const controls=[...el.querySelectorAll('form.item-form input:not([type=hidden]),form.item-form textarea,form.item-form button')].filter(field=>field.getBoundingClientRect().width>0).map((field,index)=>{
+      const r=field.getBoundingClientRect();
+      return {index,label:field.getAttribute('aria-label')||field.labels?.[0]?.childNodes[0]?.textContent?.trim()||field.textContent.trim(),
+        top:r.top-bodyTop+body.scrollTop,bottom:r.bottom-bodyTop+body.scrollTop,width:r.width,height:r.height,
+        horizontal:r.left>=b.left+body.clientLeft-1&&r.right<=b.left+body.clientLeft+body.clientWidth+1,submit:field.matches('button[type=submit]')};
+    });
+    return {clientHeight:body.clientHeight,scrollHeight:body.scrollHeight,clientWidth:body.clientWidth,scrollWidth:body.scrollWidth,
+      inside:d.left>=0&&d.right<=innerWidth+1&&d.top>=0&&d.bottom<=innerHeight+1,controls};
+  });
+  assert.ok(geometry.inside&&geometry.scrollWidth<=geometry.clientWidth+1,'Actual composer body stays inside the viewport without horizontal clipping');
+  assert.ok(geometry.clientHeight>96&&geometry.controls.length>0,'A measurable real composer is required');
+  for(const control of geometry.controls)assert.ok(control.horizontal&&control.width>=(width<=900?44:36)&&control.height>=(width<=900?44:36),'Composer field/action retains its shared target: '+JSON.stringify(control));
+  const end=Math.max(0,geometry.scrollHeight-geometry.clientHeight),step=geometry.clientHeight-96,positions=[0],views=[];
+  for(let top=step;top<end;top+=step)positions.push(top);
+  if(end>0)positions.push(end);
+  assert.ok(positions.length<=4,'Composer content growth needs a new reviewed capture plan');
+  for(let index=1;index<positions.length;index++)assert.ok(positions[index]<=positions[index-1]+geometry.clientHeight-95,'Composer body bands overlap with no unseen middle content');
+  try{
+    for(const [index,top] of positions.entries()){
+      await body.evaluate((el,top)=>{el.scrollTop=top;},top);
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+      const actual=await body.evaluate(el=>({top:el.scrollTop,height:el.clientHeight,scrollHeight:el.scrollHeight}));
+      assert.ok(Math.abs(actual.top-top)<=1,'Composer reaches each actual planned scroll position');
+      const visibleControls=geometry.controls.filter(control=>control.top>=actual.top-1&&control.bottom<=actual.top+actual.height+1).map(control=>control.index);
+      if(index===positions.length-1)assert.ok(geometry.controls.filter(control=>control.submit).every(control=>visibleControls.includes(control.index)),'Final composer view must expose the complete submit control');
+      const name=index===0?scope:scope+' body view '+(index+1);
+      if(index>0&&capture)await shot(page,name);
+      views.push({name,file:index===0||capture?output+'/'+slug(name)+'.png':null,...actual,visibleControls});
+    }
+    const seen=new Set(views.flatMap(view=>view.visibleControls));
+    assert.ok(geometry.controls.every(control=>seen.has(control.index)),'Every actual composer field/action must be completely visible in at least one measured view');
+    assert.equal(await title.inputValue(),'','Capture keeps the real composer empty');
+    assert.equal(await submit.isDisabled(),true,'Capture never enables submission');
+    composerCoverage.push({scope,width,capture,geometry,positions,views,complete:true});
+  }finally{await body.evaluate((el,{top,left})=>{el.scrollTop=top;el.scrollLeft=left;},original);}
 }
 
 async function checkNativeMemberPickers(page,name){
@@ -477,21 +773,54 @@ for(const name of selected){
           for(const theme of ['light','dark']) await check(scope+' '+theme,async()=>{
             await appearance(page,theme,'blue');await assertReleaseLayout(page,path,width);await audit(page,scope+' '+theme);
             if(path==='/raid')await checkRaidCategories(page,scope+' '+theme,width);
+            if(/^\/(projects|raid|timesheets|reports)\/detail\?/.test(path))await checkDetailActions(page,path,scope+' '+theme,width);
           },page);
         },page);
       }
     }
     // Narrow rechecks exercise the verified visual defects with real populated records.
-    for(const path of ['/my-work','/raid','/admin/users','/admin/audit','/projects/new']){
+    for(const path of ['/my-work','/raid','/timesheets','/admin/users','/admin/audit','/projects/new',...detailRoutes.filter(path=>/^\/(projects|raid)\/detail\?/.test(path))]){
       await page.setViewportSize({width:320,height:844});
       for(const theme of ['light','dark']){
-        const scope=name+' release-narrow '+slug(path)+' '+theme;
+        const scope=name+' release-narrow '+slug(stablePath(path))+' '+theme;
         await check(scope,async()=>{
           await open(page,path);await appearance(page,theme,'blue');
           await assertReleaseLayout(page,path,320);await audit(page,scope);
+          if(path==='/admin/users')await checkUserAdministrationDialogs(page,name,theme,320);
+          if(/^\/(projects|raid|timesheets|reports)\/detail\?/.test(path))await checkDetailActions(page,path,scope,320);
         },page);
       }
     }
+
+    // Exercise the real approved RAID editor without submitting or changing a record.
+    await check(name+' approved RAID amendment actions',async()=>{
+      const token=await page.evaluate(()=>localStorage.getItem('access_token'));
+      const projects=await request('/projects/options',token);
+      const approved=projects.find(project=>project.name==='Approved Browser Project');
+      assert.ok(approved,'Independent lifecycle must provide the approved RAID project');
+      const register=await request('/projects/'+encodeURIComponent(approved.id)+'/raid',token);
+      assert.ok(register.risks?.length,'Actual approved risk is required for amendment coverage');
+      for(const width of [1440,390,320])for(const theme of ['light','dark']){
+        const scope=name+' raid-detail amendment '+width+' '+theme;
+        await page.setViewportSize({width,height:width===1440?900:844});
+        await open(page,'/raid/detail?projectId='+encodeURIComponent(approved.id));
+        await appearance(page,theme,'blue');
+        await page.getByRole('button',{name:'Review details',exact:true}).first().click();
+        const form=page.locator('.raid-editor');await form.waitFor({state:'visible'});
+        assert.equal(await form.getByLabel('Title',{exact:true}).inputValue(),register.risks[0].title,'Editor retains the approved risk title');
+        const submit=form.getByRole('button',{name:'Submit amendment for check',exact:true});
+        await assertDetailActionGeometry(submit,width);
+        assert.equal(await submit.getAttribute('type'),'submit','RAID amendment retains form submission semantics');
+        assert.equal(await submit.getAttribute('data-variant'),'primary');
+        await submit.scrollIntoViewIfNeeded();await submit.focus();
+        await page.keyboard.press('Shift+Tab');await page.keyboard.press('Tab');
+        assert.equal(await submit.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'Amendment submit has real keyboard focus');
+        await audit(page,scope);
+        await page.getByRole('group',{name:'RAID detail category',exact:true}).getByRole('button',{name:/^Issues \(/}).click();
+        assert.equal(await form.isVisible(),false,'Changing category closes only the unsaved local editor');
+        assert.deepEqual(await request('/projects/'+encodeURIComponent(approved.id)+'/raid',token),register,'Read-only editor inspection must preserve approved register data');
+      }
+    },page);
     await checkNativeMemberPickers(page,name);
     // Inspect the changed ProjectHub form through its real opening control.
     // Closing the empty composer leaves the approved fixture unchanged.
@@ -506,8 +835,10 @@ for(const name of selected){
         await dialog.waitFor({state:'visible'});
         assert.equal(await dialog.locator('form.item-form').count(),1,'The real ProjectHub work-item form must be rendered');
         await audit(page,scope);
+        await inspectWorkItemComposer(page,dialog,scope,width,name==='chromium');
         await dialog.getByRole('button',{name:'Close creation dialog',exact:true}).click();
         await dialog.waitFor({state:'hidden'});
+        assert.ok(await trigger.evaluate(el=>el===document.activeElement),'Closing the inspected composer restores its actual opening control');
       },page);
     }
     // Reuse the approved planning records retained or provisioned before scanning.
@@ -616,45 +947,7 @@ for(const name of selected){
       const scope=name+' real dialogs '+theme+' '+width;
       await check(scope,async()=>{
         await page.setViewportSize({width,height:844});
-        await open(page,'/admin/users');await appearance(page,theme,'rose');
-        const edit=page.getByRole('button',{name:/Edit access for/}).first();
-        await edit.click();
-        const access=page.getByRole('dialog',{name:'Edit user access'});
-        await access.waitFor();
-        assert.ok(await access.getByRole('switch').count()>0,'Permission switches missing');
-        await audit(page,scope+' edit access');
-        await access.getByRole('button',{name:'Cancel',exact:true}).click();
-        await access.waitFor({state:'hidden'});
-        await page.getByRole('button',{name:'Add user',exact:true}).click();
-        const add=page.getByRole('dialog',{name:'Add user'});
-        await add.waitFor();
-        const permission=add.locator('input[role="switch"]:not(:disabled)').first();
-        await permission.waitFor({state:'visible'});
-        const before=await permission.isChecked();
-        const sample=()=>permission.evaluate(el=>{
-          const s=getComputedStyle(el),probe=document.createElement('span');
-          el.parentElement.appendChild(probe);
-          probe.style.color='var(--pmo-accent)';const accent=getComputedStyle(probe).color;
-          probe.style.color='var(--pmo-surface-alt)';const neutral=getComputedStyle(probe).color;
-          probe.remove();const r=el.getBoundingClientRect(),label=el.closest('label').getBoundingClientRect();
-          return {fill:s.backgroundColor,accent,neutral,checked:el.checked,width:r.width,height:r.height,target:label.height,focus:s.outlineStyle,ring:s.outlineWidth,offset:s.outlineOffset,focusVisible:el.matches(':focus-visible'),focused:el===document.activeElement};
-        });
-        // Reach the switch through actual keyboard navigation, not focus() after a pointer click.
-        for(let i=0;i<12 && !await permission.evaluate(el=>el===document.activeElement);i++) await page.keyboard.press('Tab');
-        assert.ok(await permission.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),'Permission switch is keyboard reachable with visible focus');
-        await page.keyboard.press('Space');
-        assert.equal(await permission.isChecked(),!before,'Real permission switch changes only draft state via keyboard');
-        const toggled=await sample();
-        assert.deepEqual([toggled.width,toggled.height],[36,20],'Permission switch shares canonical track geometry');
-        assert.equal(toggled.fill,toggled.checked?toggled.accent:toggled.neutral,'Permission switch uses canonical state fill');
-        assert.ok(toggled.focused&&toggled.focusVisible,'Keyboard activation retains visible focus');
-        assert.deepEqual([toggled.focus,toggled.ring,toggled.offset],['solid','2px','2px'],'Permission switch retains canonical keyboard focus ring');
-        assert.ok(toggled.target>=(width<=900?44:32),'Permission label supplies a full hit target');
-        await page.keyboard.press('Space');
-        assert.equal(await permission.isChecked(),before,'Second activation restores draft selection before cancellation');
-        await audit(page,scope+' add user');
-        await add.getByRole('button',{name:'Cancel',exact:true}).click();
-        await add.waitFor({state:'hidden'});
+        await checkUserAdministrationDialogs(page,name,theme,width);
         await open(page,'/leave');await appearance(page,theme,'teal');
         await page.getByRole('button',{name:'Request leave'}).click();
         const leave=page.getByRole('dialog',{name:'New leave request'});await leave.waitFor();
@@ -784,7 +1077,17 @@ for(const name of selected){
   }catch(error){issues(name,{rule:'browser-setup-or-lifecycle',message:String(error)});}
   finally{await browser.close();}
 }
-await writeFile(output+'/report-'+selected.join('-')+'.json',JSON.stringify({browsers:selected,findings,captures,surfaceCoverage},null,2));
+const expectedUserAccessScopes=selected.flatMap(name=>['light','dark'].flatMap(theme=>[1440,390,320].flatMap(width=>['edit access','add user'].map(state=>name+' real dialogs '+theme+' '+width+' '+state))));
+for(const scope of expectedUserAccessScopes)if(userAccessCoverage.filter(row=>row.scope===scope&&row.complete).length!==1)issues(scope,{rule:'user-access-coverage-missing',message:'Every user dialog appearance requires one complete measured capture plan'});
+const userAccessFiles=userAccessCoverage.flatMap(row=>row.views.map(view=>view.file).filter(Boolean));
+for(const file of userAccessFiles)if(captures.filter(capture=>capture===file).length!==1)issues(file,{rule:'user-access-capture-missing',message:'Every planned visible band requires its actual screenshot exactly once'});
+const expectedComposerScopes=selected.flatMap(name=>[1440,390].flatMap(width=>['light','dark'].map(theme=>name+' work-item composer '+width+' '+theme)));
+for(const scope of expectedComposerScopes)if(composerCoverage.filter(row=>row.scope===scope&&row.complete).length!==1)issues(scope,{rule:'composer-coverage-missing',message:'Every actual composer appearance requires complete body/field coverage'});
+const composerFiles=composerCoverage.flatMap(row=>row.views.map(view=>view.file).filter(Boolean));
+for(const file of composerFiles)if(captures.filter(capture=>capture===file).length!==1)issues(file,{rule:'composer-capture-missing',message:'Every planned visible composer band requires its actual screenshot exactly once'});
+await writeFile(output+'/report-'+selected.join('-')+'.json',JSON.stringify({browsers:selected,findings,captures,surfaceCoverage,userAccessCoverage,composerCoverage},null,2));
+console.log('PMO_COMPOSER_COVERAGE '+JSON.stringify({browsers:selected,expectedAppearances:expectedComposerScopes.length,completedAppearances:composerCoverage.length,captures:composerFiles.length,views:composerCoverage}));
+console.log('PMO_USER_ACCESS_COVERAGE '+JSON.stringify({browsers:selected,expectedDialogAppearances:expectedUserAccessScopes.length,completedDialogAppearances:userAccessCoverage.length,captures:userAccessFiles.length,views:userAccessCoverage}));
 const surfaceSummary=[...new Set(surfaceCoverage.map(row=>row.selector))].map(selector=>{
   const rows=surfaceCoverage.filter(row=>row.selector===selector);
   return {selector,expected:rows[0].expected,count:rows.reduce((total,row)=>total+row.count,0),

@@ -412,10 +412,10 @@ export function ProjectHub({ projectId, viewQuery, workItemQuery, onlyOverdue, c
           <PlanningApproachPicker value={approachDraft} disabled={busy} onChange={setApproachDraft}/>
           <p className="hint">The approved approach stays in effect until independent approval.</p>
         </PremiumComposeDialog>}
-        <a href={link('/projects/detail' + context)} className="secondary-link">Submit project amendments for approval</a>
+        <a href={link('/projects/detail' + context)} className="pmo-control quiet">Submit project amendments for approval</a>
       </section>}
       {view === 'timesheets' && <section className="panel">
-        <div className="section-title"><h2>Project timesheet</h2><a href={link('/timesheets' + context)} className="secondary-link">Submit time entry</a></div>
+        <div className="section-title"><h2>Project timesheet</h2><a href={link('/timesheets' + context)} className="pmo-control quiet">Submit time entry</a></div>
         {Boolean(project.teamPlan?.length) && <><h3>Planned hours</h3><TeamPlan team={project.teamPlan!} hours={!agile || project.teamPlan!.some(member=>member.plannedHours>0)} /></>}
         <h3>Approved time entries</h3>
         <div className="pmo-table-region" tabIndex={0} role="region" aria-label="Project timesheet table"><table className="pmo-data-table">

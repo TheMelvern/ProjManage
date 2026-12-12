@@ -389,7 +389,7 @@
 .app-shell .app-content .review-card.rules h2 {
   color:var(--pmo-text)
 }
-.app-shell .app-content :is(.detail-screen .link,.detail-screen .links a,.raid-workspace .module-shortcuts a,.timesheets .module-shortcuts a,.history-page .links a,.history-page .secondary,.leave-screen .secondary,.notification-page .secondary,.review-page .secondary) {
+.app-shell .app-content :is(.raid-workspace .module-shortcuts a,.timesheets .module-shortcuts a,.history-page .links a,.history-page .secondary,.leave-screen .secondary,.notification-page .secondary,.review-page .secondary) {
   display:inline-flex;
   align-items:center;
   min-block-size:var(--pmo-control-size);
@@ -406,7 +406,7 @@
   color:var(--pmo-accent-ink)
 }
 .app-shell .app-content .portfolio-header .header-actions button,
-.app-shell .app-content :is(.detail-screen .link,.detail-screen .links a,.raid-workspace .module-shortcuts a,.timesheets .module-shortcuts a,.history-page .links a,.history-page .secondary,.leave-screen .secondary,.notification-page .secondary,.review-page .secondary) {
+.app-shell .app-content :is(.raid-workspace .module-shortcuts a,.timesheets .module-shortcuts a,.history-page .links a,.history-page .secondary,.leave-screen .secondary,.notification-page .secondary,.review-page .secondary) {
   background:var(--pmo-action-tint);
   color:var(--pmo-accent-ink);
   border:1px solid var(--pmo-action-border);

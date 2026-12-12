@@ -138,6 +138,10 @@ async function openQuick(on=page){
   }
   await on.getByText('Loading delivery tasks…',{exact:true}).waitFor({state:'hidden'});
   await on.getByText('Pilot delivery task',{exact:true}).waitFor();
+  if(mode==='pilot'){
+    assert.equal(await projectDialog(on).locator('.task-header span').innerText(),'1 task · 0% complete',
+      'The loaded single-task fixture has a readable singular count and its actual completion percentage');
+  }
 }
 async function closeQuick(on=page){
   if(mode==='pilot'){

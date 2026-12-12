@@ -64,8 +64,10 @@ export function AccountAccess({ mode, token, link, removeToken }: Props) {
       if (verify || reset) removeToken();
     } catch (failure) {
       const message = isAxiosError<{ message?: string | string[] }>(failure) ? failure.response?.data?.message : undefined;
-      setError((Array.isArray(message) ? message.join(', ') : message) ||
-        (failure instanceof Error ? failure.message : 'Unable to complete the request'));
+      const description = (Array.isArray(message) ? message.join(', ') : message) ||
+        (failure instanceof Error ? failure.message : 'Unable to complete the request');
+      setError(mode === 'invite' && description === 'Reset link is invalid or expired'
+        ? 'Invitation link is invalid or expired.' : description);
     } finally {
       submitting.current = false;
       setBusy(false);

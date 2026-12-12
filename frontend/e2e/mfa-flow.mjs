@@ -19,6 +19,8 @@ let completed=false;
 const securityStates=['disabled','pending','recovery-unchecked','recovery-checked','enabled'];
 const securityCaptures=[],securityLayouts=[];
 const securityPrimaryCount=selected==='chromium'?20:0;
+const passwordStates=['blank','mismatch','current-invalid','new-invalid','valid','busy','signed-out','old-password-rejected'];
+const passwordPrimaryCount=selected==='chromium'?32:0,passwordCaptures=[],passwordLayouts=[];
 const axePath=createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 await mkdir(output,{recursive:true});
 function totp(secret){
@@ -120,6 +122,232 @@ async function securityCapture(state,dialog,section){
     },appearance);
     await body.evaluate((el,prior)=>{el.scrollTop=prior.top;el.scrollLeft=prior.left;},scroll);
   }
+}
+
+async function passwordCapture(state,{busy=false}={}){
+  if(selected!=='chromium')return;
+  assert.ok(passwordStates.includes(state));
+  const dialog=page.getByRole('dialog',{name:'Profile management',exact:true});
+  const modal=await dialog.count()===1;
+  assert.equal(modal,!['signed-out','old-password-rejected'].includes(state),'Password capture is in its actual expected view');
+  const body=modal?dialog.locator('.profile-content'):null;
+  const viewport=page.viewportSize(),appearance=await page.locator('html').evaluate(el=>({theme:el.getAttribute('data-theme'),accent:el.getAttribute('data-accent'),colorScheme:el.style.colorScheme}));
+  const scroll=body?await body.evaluate(el=>({top:el.scrollTop,left:el.scrollLeft})):null;
+  const selectors=['#profile-current-password','#profile-new-password','#profile-confirm-password','#login-password'];
+  assert.equal(await page.locator('#mfa-setup-key,#mfa-recovery-codes').count(),0,'Protected password evidence must not contain enrollment secrets');
+  try{
+    for(const width of [1440,390])for(const theme of ['light','dark']){
+      await page.setViewportSize({width,height:width===1440?900:844});
+      await page.evaluate(theme=>{
+        document.documentElement.dataset.theme=theme;document.documentElement.dataset.accent='blue';
+        document.documentElement.style.colorScheme=theme;window.scrollTo(0,0);
+      },theme);
+      if(body)await body.evaluate(el=>{el.scrollTop=0;el.scrollLeft=0;});
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      await page.waitForTimeout(260);
+      const layout=await page.evaluate(()=>{
+        const modal=document.querySelector('.profile-modal'),content=modal?.querySelector('.profile-content');
+        const box=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
+        return {viewport:{width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth},
+          dialog:modal?box(modal):null,body:content?{...box(content),clientWidth:content.clientWidth,scrollWidth:content.scrollWidth,clientHeight:content.clientHeight,scrollHeight:content.scrollHeight}:null};
+      });
+      assert.ok(layout.viewport.documentWidth<=layout.viewport.width+1,'Unmasked password state has no page overflow');
+      if(modal){
+        assert.ok(layout.dialog.x>=-1&&layout.dialog.y>=-1&&layout.dialog.right<=layout.viewport.width+1&&layout.dialog.bottom<=layout.viewport.height+1,'Unmasked password dialog stays inside the viewport');
+        assert.ok(layout.body.scrollWidth<=layout.body.clientWidth+1,'Unmasked password dialog body has no horizontal overflow');
+        assert.ok(layout.body.scrollHeight<=layout.body.clientHeight*2+1,'Top/bottom views must cover the complete password dialog body; an unseen middle band needs an additional view');
+      }
+      const needsBottom=Boolean(layout.body&&layout.body.scrollHeight>layout.body.clientHeight+1);
+      passwordLayouts.push({state,theme,width,needsBottom,...layout});
+      if(!busy){
+        if(!await page.evaluate(()=>Boolean(window.axe)))await page.addScriptTag({path:axePath});
+        const violations=await page.evaluate(async()=>{
+          const result=await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});
+          return result.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)}));
+        });
+        assert.deepEqual(violations,[],state+' '+theme+' '+width+' unmasked protected-password accessibility findings');
+      }
+      for(const view of needsBottom?['top','bottom']:['top']){
+        if(body)await body.evaluate((el,view)=>{el.scrollTop=view==='bottom'?el.scrollHeight:0;},view);
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        const bodyView=body?await body.evaluate(el=>({scrollTop:el.scrollTop,clientHeight:el.clientHeight,scrollHeight:el.scrollHeight})):null;
+        if(view==='bottom')assert.ok(bodyView.scrollTop+bodyView.clientHeight>=bodyView.scrollHeight-1,'Password bottom view reaches the actual end of the modal body');
+        assert.equal(await page.locator('input[type="password"]').evaluateAll((fields,selectors)=>fields.every(field=>!field.value||selectors.includes('#'+field.id)),selectors),true,'Every populated password control must have an explicit mask selector');
+        const masks=[],locators=[],fields=[];
+        for(const selector of selectors){
+          const field=page.locator(selector);
+          if(!await field.count())continue;
+          const geometry=await field.evaluate(el=>{
+            const r=el.getBoundingClientRect(),style=getComputedStyle(el);
+            return {x:r.x,y:r.y,width:r.width,height:r.height,type:el.type,populated:Boolean(el.value),disabled:el.disabled,invalid:el.getAttribute('aria-invalid'),describedBy:el.getAttribute('aria-describedby'),focused:el===document.activeElement,radius:style.borderTopLeftRadius,outline:style.outlineStyle,outlineWidth:style.outlineWidth};
+          });
+          assert.equal(geometry.type,'password','Protected password values remain masked in the live DOM');
+          fields.push({selector,...geometry});
+          if(geometry.populated){masks.push({selector,x:geometry.x,y:geometry.y,width:geometry.width,height:geometry.height});locators.push(field);}
+        }
+        const file=output+'/'+selected+'-profile-password-redacted-'+state+'-'+theme+'-'+width+'-'+view+'.png';
+        await page.screenshot({path:file,animations:'disabled',caret:'hide',fullPage:!modal,mask:locators,maskColor:'#667085'});
+        passwordCaptures.push({path:file,browser:selected,state,theme,width,view,busy,axe:!busy,redacted:masks.length>0,maskColor:'#667085',masks,fields,bodyView,
+          excludedPixels:masks.length?'Entire populated password input rectangles, including contents and border.':'None: password controls are empty.'});
+      }
+    }
+  }finally{
+    await page.setViewportSize(viewport);
+    await page.locator('html').evaluate((el,prior)=>{
+      for(const name of ['theme','accent']){if(prior[name]===null)el.removeAttribute('data-'+name);else el.setAttribute('data-'+name,prior[name]);}
+      el.style.colorScheme=prior.colorScheme;
+    },appearance);
+    if(body)await body.evaluate((el,prior)=>{el.scrollTop=prior.top;el.scrollLeft=prior.left;},scroll);
+  }
+}
+
+async function changeProtectedPassword(){
+  const changedPassword='mfa-profile-changed-password-456';
+  const alternate=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+  const second=await alternate.newPage();
+  second.on('pageerror',error=>errors.push(error.message));
+  try{
+    // This second real authenticated context must lose its old session when
+    // the dedicated user's actual password change increments sessionVersion.
+    await second.goto(frontend+'/#/login',{waitUntil:'networkidle'});
+    await second.getByPlaceholder('name@company.com').fill('authenticator-browser@pmo.test');
+    await second.getByPlaceholder('••••••••').fill(password);
+    await second.getByRole('button',{name:'Sign In',exact:true}).click();
+    await second.waitForURL('**/#/portfolio',{timeout:15000});
+    await second.waitForLoadState('networkidle');
+    assert.ok(await second.evaluate(()=>Boolean(localStorage.getItem('access_token'))),'Second context has an actual authenticated session');
+
+    const {dialog}=await security();
+    const form=dialog.locator('#change-password-form');
+    const current=form.getByLabel('Current password',{exact:true});
+    const next=form.getByLabel('New password',{exact:true});
+    const confirmation=form.getByLabel('Confirm new password',{exact:true});
+    const submit=dialog.getByRole('button',{name:'Update password',exact:true});
+    const location=page.url(),originalSession=await page.evaluate(()=>localStorage.getItem('access_token'));
+    assert.ok(originalSession,'Protected password form starts with a real session');
+    assert.equal(await submit.isDisabled(),true,'Blank protected password form cannot submit');
+    await passwordCapture('blank');
+    await current.fill(password);await next.fill(changedPassword);await confirmation.fill('mfa-profile-mismatch-789');
+    await submit.click();
+    await form.getByRole('alert').filter({hasText:'New passwords do not match.'}).waitFor();
+    assert.equal(await confirmation.getAttribute('aria-invalid'),'true');
+    assert.equal(await confirmation.getAttribute('aria-describedby'),'profile-password-error');
+    assert.equal(await confirmation.evaluate(el=>el===document.activeElement),true,'Mismatch focuses the confirmation field');
+    await passwordCapture('mismatch');
+    await confirmation.fill(changedPassword);
+    assert.notEqual(await confirmation.getAttribute('aria-invalid'),'true');
+    assert.equal(await form.getByRole('alert').count(),0,'Correcting confirmation clears its field error');
+
+    await current.fill('incorrect-current-password-123');
+    let [response]=await Promise.all([
+      page.waitForResponse(r=>r.url()===apiBase+'/profile/change-password'&&r.request().method()==='POST',{timeout:30000}),
+      submit.click()
+    ]);
+    assert.equal(response.status(),401,'Incorrect current password is a real protected validation response');
+    await form.getByRole('alert').filter({hasText:'Current password is incorrect'}).waitFor();
+    assert.equal(await current.getAttribute('aria-invalid'),'true');
+    assert.equal(await current.getAttribute('aria-describedby'),'profile-password-error');
+    assert.equal(await current.evaluate(el=>el===document.activeElement),true,'Incorrect current password returns focus to that field');
+    assert.equal(page.url(),location,'Credential validation does not abandon the authenticated form');
+    assert.ok(await page.evaluate(expected=>localStorage.getItem('access_token')===expected,originalSession),'Credential validation retains the established session');
+    assert.equal(await page.evaluate(async url=>(await fetch(url,{headers:{Authorization:'Bearer '+localStorage.getItem('access_token')}})).status,apiBase+'/profile'),200,'Retained session still passes the real profile guard');
+    await passwordCapture('current-invalid');
+
+    await current.fill(password);
+    assert.notEqual(await current.getAttribute('aria-invalid'),'true');
+    await next.fill(password);await confirmation.fill(password);
+    [response]=await Promise.all([
+      page.waitForResponse(r=>r.url()===apiBase+'/profile/change-password'&&r.request().method()==='POST',{timeout:30000}),
+      submit.click()
+    ]);
+    assert.equal(response.status(),401,'Reusing the current password retains the real server response');
+    await form.getByRole('alert').filter({hasText:'New password must differ from your current password'}).waitFor();
+    assert.equal(await next.getAttribute('aria-invalid'),'true');
+    assert.equal(await next.getAttribute('aria-describedby'),'profile-password-error');
+    assert.equal(await next.evaluate(el=>el===document.activeElement),true,'Rejected new password returns focus to that field');
+    assert.ok(await page.evaluate(expected=>localStorage.getItem('access_token')===expected,originalSession),'New-password validation retains the established session');
+    await passwordCapture('new-invalid');
+    await current.fill('different-current-password-123');
+    assert.equal(await form.getByRole('alert').count(),0,'Changing either dependent credential clears the same-password error');
+    assert.notEqual(await next.getAttribute('aria-invalid'),'true');
+    await current.fill(password);
+    await next.fill(changedPassword);await confirmation.fill(changedPassword);
+    assert.equal(await form.getByRole('alert').count(),0);
+    assert.equal(await form.locator('[aria-invalid="true"]').count(),0,'Corrected protected fields clear their error state');
+    await passwordCapture('valid');
+
+    const before=await submit.boundingBox();
+    let release,markStarted,requests=0,routingError;
+    const held=new Promise(resolve=>{release=resolve;}),firstPost=new Promise(resolve=>{markStarted=resolve;}),continuations=[];
+    const url=apiBase+'/profile/change-password';
+    const handler=route=>{
+      const continuation=(async()=>{
+        if(route.request().method()==='POST'){requests++;markStarted();await held;}
+        await route.continue();
+      })().catch(error=>{routingError ||= error;});
+      continuations.push(continuation);return continuation;
+    };
+    await page.route(url,handler);
+    const changed=page.waitForResponse(r=>r.url()===url&&r.request().method()==='POST',{timeout:30000});
+    changed.catch(()=>{});
+    try{
+      await submit.click();await withinRouteTimeout(firstPost,'Protected password POST interception');
+      await page.waitForFunction(()=>document.getElementById('change-password-form')?.getAttribute('aria-busy')==='true');
+      assert.equal(await submit.isDisabled(),true);
+      assert.equal(await form.locator('input').evaluateAll(fields=>fields.every(field=>field.disabled)),true,'Busy protected credential fields cannot be edited');
+      assert.equal(await dialog.getByRole('button',{name:'Close profile management',exact:true}).isDisabled(),true);
+      assert.equal(await dialog.getByRole('button',{name:'Close',exact:true}).isDisabled(),true);
+      assert.equal(await dialog.getByRole('group',{name:'Account settings section'}).getByRole('button').evaluateAll(buttons=>buttons.every(button=>button.disabled)),true,'Busy request preserves section-navigation guards');
+      const during=await submit.boundingBox();
+      assert.ok(Math.abs(before.width-during.width)<=1&&Math.abs(before.height-during.height)<=1,'Protected password action retains its dimensions while busy');
+      await passwordCapture('busy',{busy:true});
+      await form.evaluate(el=>el.requestSubmit());
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
+      assert.equal(requests,1,'Busy protected form emits one POST despite duplicate native submit');
+    }finally{
+      release();
+      try{await withinRouteTimeout(Promise.all(continuations),'Protected password route continuation');}
+      finally{await page.unroute(url,handler);}
+    }
+    if(routingError)throw routingError;
+    response=await changed;
+    assert.equal(response.status(),201);
+    assert.equal((await response.json()).data.sessionsRevoked,true);
+    assert.equal(requests,1,'Protected password change makes exactly one real POST');
+    await page.waitForURL('**/#/login',{timeout:15000});
+    await page.getByRole('heading',{name:'Welcome back',exact:true}).waitFor();
+    assert.ok(await page.evaluate(()=>localStorage.getItem('access_token')===null&&localStorage.getItem('user')===null),'Successful change clears the current local session');
+    assert.equal(await page.getByLabel('Password',{exact:true}).inputValue(),'');
+    await passwordCapture('signed-out');
+
+    const secondSidebar=second.getByRole('complementary',{name:'Primary navigation'});
+    await secondSidebar.getByRole('button',{name:/Account menu for/}).click();
+    const [revoked]=await Promise.all([
+      second.waitForResponse(r=>r.url()===apiBase+'/profile'&&r.request().method()==='GET',{timeout:30000}),
+      secondSidebar.getByRole('button',{name:'Manage profile',exact:true}).click()
+    ]);
+    assert.equal(revoked.status(),401,'The previously authenticated second context is revoked by the real change');
+    assert.equal((await revoked.json()).message,'Invalid or expired token','Genuine guard failure is distinct from credential validation');
+    await second.waitForURL('**/#/login',{timeout:15000});
+    assert.ok(await second.evaluate(()=>localStorage.getItem('access_token')===null&&localStorage.getItem('user')===null),'Genuine revoked-session401 still clears local credentials and redirects');
+
+    await page.getByPlaceholder('name@company.com').fill('authenticator-browser@pmo.test');
+    await page.getByPlaceholder('••••••••').fill(password);
+    [response]=await Promise.all([
+      page.waitForResponse(r=>r.url()===apiBase+'/auth/login'&&r.request().method()==='POST',{timeout:30000}),
+      page.getByRole('button',{name:'Sign In',exact:true}).click()
+    ]);
+    assert.equal(response.status(),401,'The old password no longer authenticates');
+    await page.getByRole('alert').filter({hasText:'Invalid credentials'}).waitFor();
+    assert.ok(await page.evaluate(()=>localStorage.getItem('access_token')===null));
+    await passwordCapture('old-password-rejected');
+    await page.getByPlaceholder('••••••••').fill(changedPassword);
+    await page.getByRole('button',{name:'Sign In',exact:true}).click();
+    await page.waitForURL('**/#/portfolio',{timeout:15000});
+    await page.locator('.app-content').waitFor();
+    assert.ok(await page.evaluate(()=>Boolean(localStorage.getItem('access_token'))),'The new password grants a fresh real session');
+    assert.equal(await page.evaluate(async url=>(await fetch(url,{headers:{Authorization:'Bearer '+localStorage.getItem('access_token')}})).status,apiBase+'/profile'),200,'New session passes the real profile guard');
+  }finally{await alternate.close();}
 }
 
 async function challengeCapture(state,{busy=false,cancelled=false}={}){
@@ -329,6 +557,7 @@ try{
   await page.waitForURL('**/#/login');
   await login();
   await page.locator('.app-content').waitFor();
+  await changeProtectedPassword();
   assert.deepEqual(errors,[]);
   const expected=expectedStates.flatMap(state=>[1440,390].flatMap(width=>['light','dark'].map(theme=>output+'/'+selected+'-mfa-'+state+'-'+theme+'-'+width+'.png')));
   assert.equal(captures.length+1,expectedCaptureCount,'All native MFA images plus the legacy empty challenge are required');
@@ -342,9 +571,20 @@ try{
     assert.equal(securityCaptures.length,securityPrimaryCount+overflow.length,'Security image count follows actual unmasked scroll bounds');
     assert.ok(securityCaptures.length<=40,'Security captures remain bounded to two views per appearance');
   }else assert.equal(securityCaptures.length,0,'Secret-layout images are explicitly Chromium-only');
+  if(selected==='chromium'){
+    const required=passwordStates.flatMap(state=>[1440,390].flatMap(width=>['light','dark'].map(theme=>output+'/'+selected+'-profile-password-redacted-'+state+'-'+theme+'-'+width+'-top.png')));
+    assert.equal(passwordLayouts.length,passwordPrimaryCount,'Every protected-password appearance has measured unmasked bounds');
+    assert.deepEqual(passwordCaptures.filter(row=>row.view==='top').map(row=>row.path).sort(),required.sort(),'All32 protected-password primary images are required');
+    const overflow=passwordLayouts.filter(row=>row.needsBottom).map(row=>output+'/'+selected+'-profile-password-redacted-'+row.state+'-'+row.theme+'-'+row.width+'-bottom.png');
+    assert.deepEqual(passwordCaptures.filter(row=>row.view==='bottom').map(row=>row.path).sort(),overflow.sort(),'Every scrolling protected-password body has its actual bottom view');
+    assert.equal(passwordCaptures.length,passwordPrimaryCount+overflow.length);
+    assert.ok(passwordCaptures.length<=56,'Protected-password evidence is bounded to top/bottom modal views and full public views');
+  }else assert.equal(passwordCaptures.length,0);
   completed=true;
-  console.log('PASS '+selected+' actual authenticator enrollment, challenge, recovery and disable UI lifecycle');
+  console.log('PASS '+selected+' actual authenticator lifecycle and protected password validation, change, sign-out and session revocation');
 }finally{
-  await writeFile(output+'/'+selected+'-mfa-states.json',JSON.stringify({candidateSha:process.env.PMO_ASTRYX_CANDIDATE_SHA||null,browser:selected,completed,expectedCaptureCount,expectedStates,legacyCapture,captures,securityPrimaryCount,securityStates,securityLayouts,securityCaptures,actualTotalCaptureCount:captures.length+1+securityCaptures.length},null,2));
+  const evidence={candidateSha:process.env.PMO_ASTRYX_CANDIDATE_SHA||null,browser:selected,completed,expectedCaptureCount,expectedStates,legacyCapture,captures,securityPrimaryCount,securityStates,securityLayouts,securityCaptures,passwordPrimaryCount,passwordStates,passwordLayouts,passwordCaptures,actualTotalCaptureCount:captures.length+1+securityCaptures.length+passwordCaptures.length};
+  await writeFile(output+'/'+selected+'-mfa-states.json',JSON.stringify(evidence,null,2));
+  console.log('PMO_MFA_STATE_MANIFEST '+JSON.stringify(evidence));
   await browser.close();
 }

@@ -152,13 +152,12 @@
   padding-top: .65rem;
   border-top: 1px solid var(--pmo-border);
 }
-.user-access-dialog .user-access-workflows { min-width: 48rem; text-align: start; table-layout: fixed; }
+.user-access-dialog .user-access-workflows { min-width: 48rem; text-align: start; table-layout: auto; }
 .users-screen .user-access-dialog .user-access-workflows thead th {
   background: var(--pmo-surface-alt);
   text-align: start;
   color: var(--pmo-text); font-weight: 400 !important;
 }
-.user-access-dialog .user-access-workflows thead th:first-child { width: 22%; }
 .user-access-dialog .user-access-workflows tbody th {
   text-align: start;
 }
@@ -168,14 +167,14 @@
   font-weight: 400 !important;
 }
 .user-access-dialog .user-access-workflows :is(th, td) { padding: .52rem .55rem; border-bottom: 0; vertical-align: middle; }
-.users-screen .user-access-dialog .user-access-workflows tbody :is(th, td) { height: 2.85rem; }
 .user-access-workflow-name { display: flex; align-items: center; gap: .5rem; }
 .user-access-workflow-name .pmo-icon { flex: none; width: 1rem; height: 1rem; color: var(--pmo-accent-ink); }
 .users-screen .user-access-dialog .user-access-workflows .user-access-workflow-status {
   display: grid;
-  grid-template-columns: var(--pmo-switch-width) minmax(0,1fr);
+  grid-template-columns: var(--pmo-switch-width) max-content;
+  inline-size: max-content;
   align-items: center;
-  gap: .35rem;
+  gap: var(--pmo-space-2);
   margin: 0;
   line-height: 1.4;
 }
@@ -185,7 +184,11 @@
   font-size: var(--pmo-type-label);
   font-weight: 400 !important;
 }
-/* Switch appearance is owned by field-controls.css. */
+.users-screen .user-access-dialog .user-access-workflow-status .user-access-workflow-text {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+/* Switch appearance and hit targets are owned by field-controls.css. */
 @media (max-width: 540px) {
   .user-access-dialog .premium-compose-header { margin-inline: 1rem; }
   .user-access-dialog .premium-compose-body,
@@ -221,10 +224,40 @@
 }
 
 .directory-row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
-#directory-action label { display: grid; gap: 4px; }
+#directory-action .user-access-details label { display: grid; gap: var(--pmo-space-1); }
 #directory-action input { width: 100%; max-width: none; }
 @media(max-width:900px) {
   .directory-controls { inline-size: 100%; }
   .directory-controls .smart-select { flex: 1; inline-size: auto; min-inline-size: 0; }
 }
 @media(max-width:520px) { .directory-row-actions { flex-wrap: wrap; } }
+
+/* At 320px, identity uses the full first row while actions keep their full size. */
+@media (max-width: 380px) {
+  .user-directory-page #users-directory thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .user-directory-page #users-directory tbody { display: block; }
+  .user-directory-page #users-directory tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--pmo-space-2);
+    padding: var(--pmo-space-3);
+    border-block-end: 1px solid var(--pmo-border);
+  }
+  .user-directory-page #users-directory tbody tr:last-child { border-block-end: 0; }
+  .user-directory-page #users-directory tbody td {
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+  }
+  .user-directory-page #users-directory tbody td:first-child { grid-column: 1 / -1; }
+  .user-directory-page #users-directory :is(.person, .member-identity) { min-inline-size: 0; }
+  .user-directory-page #users-directory .member-identity strong { overflow-wrap: break-word; }
+}

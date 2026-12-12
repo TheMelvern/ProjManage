@@ -778,6 +778,31 @@ try {
   const configDialog=configuredPage.getByRole('dialog',{name:'Change workflow settings'});
   await configDialog.getByText('Advanced workflow settings',{exact:true}).click();
   await configDialog.getByRole('textbox',{name:'To do status label'}).fill('Prepared');
+  // Native checkbox labels own their full target and keep their caption beside
+  // the input, including inside the task dialog's ordinary grid-field layout.
+  const workflowOptions=await configDialog.locator('.workflow-toggle.pmo-native-option').evaluateAll(labels=>labels.map(label=>{
+    const input=label.querySelector('input[type="checkbox"]'),control=input.getBoundingClientRect(),target=label.getBoundingClientRect();
+    const textNodes=[...label.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE&&node.textContent.trim());
+    const rects=textNodes.flatMap(node=>{const range=document.createRange();range.selectNodeContents(node);return [...range.getClientRects()];}).filter(rect=>rect.width>0);
+    return {text:label.textContent.trim(),checked:input.checked,disabled:input.disabled,
+      width:target.width,height:target.height,inputLeft:control.left,inputRight:control.right,
+      inputCentre:(control.top+control.bottom)/2,
+      captions:rects.map(rect=>({left:rect.left,right:rect.right,centre:(rect.top+rect.bottom)/2})),targetRight:target.right};
+  }));
+  assert.ok(workflowOptions.length>=10,'Actual workflow options must be present for layout acceptance');
+  for(const option of workflowOptions){
+    assert.ok(option.width>=32&&option.height>=32,'Desktop checkbox label supplies its compact target: '+JSON.stringify(option));
+    assert.equal(option.captions.length,1,'Workflow option caption remains on one readable line: '+JSON.stringify(option));
+    assert.ok(option.captions[0].left>=option.inputRight+7&&option.captions[0].right<=option.targetRight+1,
+      'Workflow caption sits beside its checkbox and inside the label: '+JSON.stringify(option));
+    assert.ok(Math.abs(option.captions[0].centre-option.inputCentre)<=4,
+      'Workflow checkbox and caption share a row: '+JSON.stringify(option));
+  }
+  assert.equal(workflowOptions.find(option=>option.text==='Use custom project workflow')?.checked,true);
+  for(const type of ['Task','Milestone']){
+    const option=workflowOptions.find(option=>option.text===type);
+    assert.ok(option?.checked&&option.disabled,'Hybrid required work types retain their checked/disabled state: '+type);
+  }
   await configuredPage.screenshot({path:'test-results/project-workflow-amendment.png',animations:'disabled'});
   await configDialog.getByRole('button',{name:'Submit workflow for approval'}).click();
   const pendingConfig=configuredPage.getByRole('link',{name:'Workflow settings change · Pending approval'});
@@ -804,8 +829,22 @@ try {
   await configuredPage.screenshot({path:'test-results/project-capacity-desktop-dark.png',animations:'disabled'});
   await configuredPage.locator('html').evaluate((el,value)=>el.dataset.theme=value,capacityTheme);
   await configuredPage.setViewportSize({width:390,height:844});
+  const assertCapacityHeading=async()=>{
+    const heading=await capacityPanel.getByRole('columnheader',{name:'Available',exact:true}).evaluate(el=>{
+      const range=document.createRange();range.selectNodeContents(el);
+      const fragments=[...range.getClientRects()].filter(rect=>rect.width>0),cell=el.getBoundingClientRect();
+      const region=el.closest('.pmo-table-region');
+      return {lines:[...new Set(fragments.map(rect=>Math.round(rect.top)))].length,
+        contained:fragments.every(rect=>rect.left>=cell.left-1&&rect.right<=cell.right+1),
+        localScroll:region.scrollWidth>region.clientWidth,tabIndex:region.tabIndex};
+    });
+    assert.deepEqual(heading,{lines:1,contained:true,localScroll:true,tabIndex:0},
+      'Available remains one whole word inside the locally scrollable capacity table');
+  };
+  await assertCapacityHeading();
   await configuredPage.screenshot({path:'test-results/project-capacity-mobile.png',fullPage:true,animations:'disabled'});
   await configuredPage.locator('html').evaluate(el=>el.dataset.theme='dark');
+  await assertCapacityHeading();
   await configuredPage.screenshot({path:'test-results/project-capacity-mobile-dark.png',fullPage:true,animations:'disabled'});
   await configuredPage.locator('html').evaluate((el,value)=>el.dataset.theme=value,capacityTheme);
   assert.ok(await configuredPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Capacity page must not cause horizontal overflow');
@@ -932,17 +971,91 @@ try {
   await measuredAnalytics.getByRole('option',{name:'Onboarding pilot',exact:true}).click();
   await measuredAnalytics.getByRole('img',{name:/Burndown for Onboarding pilot/}).waitFor();
   await measuredAnalytics.getByRole('region',{name:'Sprint velocity'}).getByText('Onboarding pilot',{exact:false}).waitFor();
+  const assertAnalyticsReadability=async label=>{
+    await agilePage.evaluate(async()=>{
+      await document.fonts.ready;
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    });
+    const chart=await measuredAnalytics.getByRole('img',{name:/Burndown for Onboarding pilot/}).evaluate(svg=>{
+      const bounds=svg.getBoundingClientRect();
+      return {viewport:innerWidth,pageWidth:document.documentElement.scrollWidth,
+        bounds:{left:bounds.left,right:bounds.right,top:bounds.top,bottom:bounds.bottom},
+        series:[...svg.querySelectorAll('polyline')].map(line=>line.points.numberOfItems),
+        points:svg.querySelectorAll('circle').length,
+        labels:[...svg.querySelectorAll('text')].map(text=>{
+          const rect=text.getBoundingClientRect(),matrix=text.getScreenCTM(),font=parseFloat(getComputedStyle(text).fontSize);
+          return {text:text.textContent,left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,
+            width:rect.width,height:rect.height,font,
+            renderedX:matrix?font*Math.hypot(matrix.a,matrix.b):0,
+            renderedY:matrix?font*Math.hypot(matrix.c,matrix.d):0};
+        })};
+    });
+    assert.equal(chart.labels.length,7,label+' retains five axis values and both endpoint dates');
+    assert.deepEqual(chart.series,[2,2],label+' retains both recorded measurements in each approved series');
+    assert.equal(chart.points,2,label+' retains each measured remaining-value point');
+    assert.ok(chart.pageWidth<=chart.viewport+1,label+' must not overflow the page');
+    for(const text of chart.labels){
+      // SVG CSS font-size alone misses the viewBox transform that caused the defect.
+      assert.ok(text.renderedX>=11.9&&text.renderedY>=11.9,
+        label+' chart text must render at the 12px caption minimum: '+JSON.stringify(text));
+      assert.ok(text.width>0&&text.height>0&&text.left>=chart.bounds.left-1&&text.right<=chart.bounds.right+1&&
+        text.top>=chart.bounds.top-1&&text.bottom<=chart.bounds.bottom+1,
+        label+' chart text must fit its visible SVG: '+JSON.stringify(text));
+    }
+    for(let i=0;i<chart.labels.length;i++)for(let j=i+1;j<chart.labels.length;j++){
+      const a=chart.labels[i],b=chart.labels[j];
+      assert.ok(Math.min(a.right,b.right)-Math.max(a.left,b.left)<=.5||
+        Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)<=.5,
+        label+' chart labels must not overlap: '+a.text+' / '+b.text);
+    }
+    const scroll=await agilePage.evaluate(()=>({x:scrollX,y:scrollY}));
+    const summary=measuredAnalytics.locator('summary').filter({hasText:'Recorded approval measurements'});
+    await summary.click();
+    const history=measuredAnalytics.getByRole('region',{name:'Recorded approval measurements',exact:true});
+    const words=await history.evaluate(region=>({
+      tabIndex:region.tabIndex,width:region.clientWidth,scrollWidth:region.scrollWidth,
+      cells:[...region.querySelectorAll('tbody td:nth-child(2),tbody td:nth-child(3)')].map(cell=>{
+        const range=document.createRange();range.selectNodeContents(cell);
+        const fragments=[...range.getClientRects()].filter(rect=>rect.width>0),bounds=cell.getBoundingClientRect();
+        return {text:cell.textContent.trim(),lines:new Set(fragments.map(rect=>Math.round(rect.top))).size,
+          contained:fragments.every(rect=>rect.left>=bounds.left-1&&rect.right<=bounds.right+1)};
+      })
+    }));
+    assert.deepEqual(words.cells.map(cell=>cell.text),['START','points','COMPLETE','points'],
+      label+' preserves the recorded event and unit values');
+    for(const cell of words.cells)assert.ok(cell.lines===1&&cell.contained,
+      label+' short event/unit values must remain whole words: '+JSON.stringify(cell));
+    if(chart.viewport<=390)assert.ok(words.tabIndex===0&&words.scrollWidth>words.width,
+      label+' recorded measurements retain their keyboard-accessible local scroll region');
+    await summary.click();
+    await measuredAnalytics.getByRole('combobox',{name:'Analytics sprint'}).evaluate(el=>el.focus({preventScroll:true}));
+    await agilePage.evaluate(value=>scrollTo({left:value.x,top:value.y,behavior:'instant'}),scroll);
+    console.log('PMO_ANALYTICS_READABILITY '+JSON.stringify({label,viewport:chart.viewport,
+      minimumRenderedFont:Math.min(...chart.labels.flatMap(text=>[text.renderedX,text.renderedY])),
+      labels:chart.labels.length,series:chart.series,points:chart.points,history:words}));
+  };
   const analyticsTheme=await agilePage.locator('html').getAttribute('data-theme');
+  await assertAnalyticsReadability('desktop');
   await agilePage.screenshot({path:'test-results/project-analytics-sprint-desktop.png',fullPage:true,animations:'disabled'});
   await agilePage.locator('html').evaluate(el=>el.dataset.theme='dark');
+  await assertAnalyticsReadability('desktop dark');
   await agilePage.screenshot({path:'test-results/project-analytics-sprint-desktop-dark.png',fullPage:true,animations:'disabled'});
   await agilePage.locator('html').evaluate((el,value)=>el.dataset.theme=value,analyticsTheme);
   await agilePage.setViewportSize({width:390,height:844});
+  await assertAnalyticsReadability('390 light');
   await agilePage.screenshot({path:'test-results/project-analytics-sprint-mobile.png',fullPage:true,animations:'disabled'});
   await agilePage.locator('html').evaluate(el=>el.dataset.theme='dark');
+  await assertAnalyticsReadability('390 dark');
   await agilePage.screenshot({path:'test-results/project-analytics-sprint-mobile-dark.png',fullPage:true,animations:'disabled'});
   await agilePage.locator('html').evaluate((el,value)=>el.dataset.theme=value,analyticsTheme);
   assert.ok(await agilePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Analytics must fit a mobile viewport');
+  await agilePage.setViewportSize({width:320,height:844});
+  await assertAnalyticsReadability('320 light');
+  await agilePage.screenshot({path:'test-results/project-analytics-sprint-320.png',fullPage:true,animations:'disabled'});
+  await agilePage.locator('html').evaluate(el=>el.dataset.theme='dark');
+  await assertAnalyticsReadability('320 dark');
+  await agilePage.screenshot({path:'test-results/project-analytics-sprint-320-dark.png',fullPage:true,animations:'disabled'});
+  await agilePage.locator('html').evaluate((el,value)=>el.dataset.theme=value,analyticsTheme);
   await agilePage.setViewportSize({width:1440,height:900});
   await agilePage.getByRole('button',{name:'Project info',exact:true}).click();
   await agilePage.getByRole('button',{name:'Change planning approach',exact:true}).click();

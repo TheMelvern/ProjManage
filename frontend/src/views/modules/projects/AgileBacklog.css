@@ -54,9 +54,6 @@
 .agile-legacy summary { cursor: pointer; }
 @media (max-width: 640px) {
   .agile-matrix { --id-width: 72px; --summary-width: 102px; }
-  .agile-filters { flex-wrap: nowrap; }
-  .agile-filters .search-field-shell { min-width: 0; flex: 1; }
-  .agile-filters:has(.agile-paging) { flex-wrap: wrap; }
 }
 .agile-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
 .agile-fields label { display: grid; gap: 6px; align-content: start; }
@@ -67,6 +64,7 @@
 
 @media (max-width: 640px) {
   .agile-plan .agile-filters { flex-wrap: wrap; gap: 8px; }
+  .agile-plan .agile-filters .search-field-shell { flex: 1 1 100%; width: 100%; min-width: 0; }
   .agile-filter-actions { flex-basis: 100%; margin: 0; }
   .agile-register, .agile-register tbody, .agile-register tr, .agile-register :is(td,th) { display: block; }
   .agile-register colgroup { display: none; }

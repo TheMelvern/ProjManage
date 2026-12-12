@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import api from '../../../api/axiosConfig';
 import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import {ActionButton} from '../../../components/ActionButton';
@@ -16,10 +16,26 @@ const day=(value:string)=>new Date(value).toLocaleDateString('en-GB',{day:'2-dig
 
 function Burndown({sprint}:{sprint:Sprint}){
   const data=sprint.history;
+  const chart=useRef<SVGSVGElement>(null);
+  const [chartWidth,setChartWidth]=useState(752);
+  const comparable=data.length>0&&data.every(point=>point.unit===data[data.length-1].unit);
+  useLayoutEffect(()=>{
+    const element=chart.current;
+    if(!element)return;
+    // Keep one SVG unit per CSS pixel on narrow screens. Shrinking the fixed
+    // desktop viewBox also shrinks its axis/date text below the caption size.
+    const resize=()=>{
+      const width=element.getBoundingClientRect().width;
+      if(width>0)setChartWidth(Math.min(752,width));
+    };
+    resize();
+    const observer=new ResizeObserver(resize);
+    observer.observe(element);
+    return()=>observer.disconnect();
+  },[comparable]);
   if(!data.length)return <p className="empty">No measured history yet. A sprint starts recording when its start is approved, or an active sprint receives an approved change.</p>;
   const last=data[data.length-1],unit=last.unit;
-  const comparable=data.every(point=>point.unit===unit);
-  const left=48,top=18,right=728,bottom=170;
+  const left=48,top=18,right=chartWidth-24,bottom=170;
   const times=data.map(point=>Date.parse(point.recordedAt));
   const min=times[0],max=Math.max(min+1,times[times.length-1]);
   const ceiling=Math.max(1,...data.map(point=>point.total));
@@ -28,7 +44,7 @@ function Burndown({sprint}:{sprint:Sprint}){
   const line=(key:'remaining'|'total')=>data.map((point,i)=>x(i)+','+y(point[key])).join(' ');
   return <>
     {comparable?<><div className="delivery-chart-key"><span><i className="remaining-key"/>Remaining</span><span><i className="scope-key"/>Approved scope</span><small>{unitLabel(unit)}</small></div>
-    <svg className="delivery-chart" viewBox="0 0 752 214" role="img" aria-label={'Burndown for '+sprint.name+', '+unitLabel(unit)+', '+number(last.remaining)+' remaining'}>
+    <svg ref={chart} className="delivery-chart" viewBox={'0 0 '+chartWidth+' 214'} role="img" aria-label={'Burndown for '+sprint.name+', '+unitLabel(unit)+', '+number(last.remaining)+' remaining'}>
       {[0,.25,.5,.75,1].map(fraction=><g key={fraction}><line x1={left} x2={right} y1={y(ceiling*fraction)} y2={y(ceiling*fraction)} className="delivery-gridline"/><text x={left-7} y={y(ceiling*fraction)+4} textAnchor="end">{number(ceiling*fraction)}</text></g>)}
       <polyline points={line('total')} className="delivery-scope-line"/><polyline points={line('remaining')} className="delivery-remaining-line"/>
       {data.map((point,i)=><circle key={i} cx={x(i)} cy={y(point.remaining)} r={4} className="delivery-point"><title>{point.kind} · {new Date(point.recordedAt).toISOString()} · {number(point.remaining)} remaining</title></circle>)}
@@ -37,7 +53,7 @@ function Burndown({sprint}:{sprint:Sprint}){
     <div className="delivery-metrics pmo-metrics"><article className="pmo-metric"><small>Last recorded scope</small><strong>{number(last.total)}</strong></article><article className="pmo-metric"><small>Remaining {unitLabel(unit)}</small><strong>{number(last.remaining)}</strong></article><article className="pmo-metric"><small>Completed {unitLabel(unit)}</small><strong>{number(last.completed)}</strong></article><article className="pmo-metric"><small>Unestimated stories</small><strong>{last.unestimated}</strong></article></div>
     {!sprint.hasBaseline&&<p className="hint">Partial history: a verified start baseline was not captured for this sprint.</p>}
     {last.unestimated>0&&<p className="hint">Unestimated stories are counted separately and contribute no numeric estimate. They are not treated as zero estimates.</p>}
-    <details><summary>Recorded approval measurements ({data.length})</summary><div className="delivery-scroll pmo-table-region" tabIndex={0} role="region" aria-label="Recorded approval measurements"><table className="pmo-data-table"><thead><tr>{['Recorded','Event','Unit','Scope','Remaining','Completed','Unestimated'].map(label=><th scope="col" key={label} className={['Scope','Remaining','Completed','Unestimated'].includes(label)?'pmo-data-numeric':undefined}>{label}</th>)}</tr></thead><tbody>{data.map((point,i)=><tr key={i}><td>{new Date(point.recordedAt).toLocaleString()}</td><td>{point.kind}</td><td>{unitLabel(point.unit)}</td><td className="pmo-data-numeric">{number(point.total)}</td><td className="pmo-data-numeric">{number(point.remaining)}</td><td className="pmo-data-numeric">{number(point.completed)}</td><td className="pmo-data-numeric">{point.unestimated}</td></tr>)}</tbody></table></div></details>
+    <details><summary>Recorded approval measurements ({data.length})</summary><div className="delivery-scroll pmo-table-region" tabIndex={0} role="region" aria-label="Recorded approval measurements"><table className="pmo-data-table"><thead><tr>{['Recorded','Event','Unit','Scope','Remaining','Completed','Unestimated'].map(label=><th scope="col" key={label} className={['Scope','Remaining','Completed','Unestimated'].includes(label)?'pmo-data-numeric':undefined}>{label}</th>)}</tr></thead><tbody>{data.map((point,i)=><tr key={i}><td>{new Date(point.recordedAt).toLocaleString()}</td><td className="delivery-event">{point.kind}</td><td className="delivery-unit">{unitLabel(point.unit)}</td><td className="pmo-data-numeric">{number(point.total)}</td><td className="pmo-data-numeric">{number(point.remaining)}</td><td className="pmo-data-numeric">{number(point.completed)}</td><td className="pmo-data-numeric">{point.unestimated}</td></tr>)}</tbody></table></div></details>
   </>;
 }
 

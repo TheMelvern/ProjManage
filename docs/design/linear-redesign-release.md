@@ -32,6 +32,8 @@ The inspection confirmed these concrete defects:
 | Public password mismatch lacked field association and focus | Signup and AccountAccess | Real mismatch, correction and focus/error association |
 | Public asynchronous forms did not expose busy state | Login, Signup and AccountAccess | Actual request hold, aria-busy, disabled submit and duplicate prevention |
 | Cancelling MFA unmounted the focused button without moving focus to the replacement form | Login focus lifecycle | Real keyboard cancellation from a rejected challenge, cleared error/password/busy state, email focus and clean reauthentication |
+| Protected password validation exposed only a global message without field association, focus recovery or edit clearing | ProfileManagementModal password form | Real mismatch, current-password/new-password rejection, corrected field state, pending-input guards and single submission |
+| Protected password credential-validation 401 cleared an otherwise valid session | Exact axios change-password response handling | Both real validation messages retain the authenticated form; successful change revokes a second context, whose genuine profile guard 401 still clears credentials and redirects |
 | Recovery acknowledgement trapped Shift+Tab away from the copyable code textarea | ProfileManagementModal focus trap | Actual native textarea/checkbox/Done traversal; acknowledgement and disabled-close guards retained |
 | Reopening a new invitation/reset token retained the preceding route result | AccountAccess token transition | Actual stale/consumed link, fresh empty credentials and recovered form |
 | Member picker and selected-chip remove controls retained 30px/22px targets | ProjectCreate compact action composition | Canonical 32px desktop and 44px narrow/coarse minimum targets; actual selection/removal/restoration and popup/selected-state captures |
@@ -43,6 +45,58 @@ The Bootstrap icon decision retains the user's requested library, its original
 licensed geometry and existing semantic mappings. Final visual acceptance must
 review its actual shell, reference, status and interactive states. A second icon
 library is not introduced as a prerequisite for this release.
+
+## Intermediate acceptance checkpoint — d2c23b05
+
+The second full review binds head d2c23b05478b1476c6a7928d13c723c5efbd53b0
+to the same base 5b973adc5b707b2e185514d6055944bf6954960e and source run
+https://github.com/TheMelvern/ProjManage/actions/runs/48955649620.
+Its seven verification jobs passed. The separate reader run
+https://github.com/TheMelvern/ProjManage/actions/runs/48955649678 delivered
+770 specialized panels from 696 source states, in addition to the 64 core
+comparison sheets. Reader delivery alone did not establish design acceptance.
+
+The actual per-panel reviews reconcile exactly to 64 core sheets and 770
+specialized panels: 834 unique inspected entries, zero missing and zero duplicate.
+The accompanying d2 review ledgers record each observation and source binding;
+the supplemental analytics cross-review is not counted twice.
+That candidate is not accepted for merge: its green automated results did not
+catch the following visible defects or the rejected native-zoom image evidence.
+The next candidate must pass fresh execution and actual screenshot inspection.
+
+| Actual finding | Bounded correction | Required new evidence |
+|---|---|---|
+| Timesheets project selector compresses its selected name at 390px | Shared narrow filter label takes the complete row | 390px/320px selected-label geometry and light/dark captures |
+| Consumed invitation displays reset-link wording | Invitation-only presentation mapping for the exact shared server message | Real consumed-link response and four appearances |
+| Native 200% browser zoom produces six blank and eight cropped screenshots | Unclipped CDP compositor capture retains actual browser zoom | All 14 physical-viewport images, pixel/content/focused-target proof and actual review |
+| Detail RAID categories and submission actions retain legacy geometry | Existing ActionButton with original pressed/submit/callback semantics | Native 1440px/390px/320px targets, keyboard states and real amendment editor |
+| Detail navigation links, ProjectHub submission links and read-only metric cards retain obsolete control/card skins | Shared pmo-control links; card radius on metric articles; remove superseded owner CSS | Actual navigation target and metric-corner checks, unchanged destinations |
+| User permission words split Disabled/Limited across lines | Intrinsic permission column width and canonical switch-label gap; preserve local horizontal scrolling | Complete measured vertical and horizontal dialog tiles in both themes at 1440px/390px/320px |
+| Users at 320px split ordinary names midword | Full-width identity row, then status and unchanged full-size actions | Real populated names and status/action nonoverlap |
+| Workflow amendment checkbox captions fall under inputs | Keep native-option labels out of the generic grid-label selector | Actual same-row caption geometry and required Hybrid Task/Milestone state |
+| Capacity heading Available splits midword | Shared table headings wrap at word boundaries; body-data wrapping remains | Actual narrow heading geometry and named keyboard-scroll region |
+| Quick-view and project review show singular counts with plural nouns | Conditional task/member presentation only | Actual one-task quick view and existing project review captures |
+| Mobile planning Search clips to Sea | One complete search row in the existing responsive filter owner; remove superseded declarations | Actual placeholder fit, canonical 44px search shell and filter controls |
+| Mobile burndown labels scale to about 6px | Responsive SVG coordinate width with the established caption token | Actual screen-transform text size, containment, overlap and narrow captures |
+| Recorded approval Event/Unit values split COMPLETE/points | Intrinsic unbroken short semantic columns inside the existing local scroll region | Actual unchanged approval event/unit values and complete word geometry |
+
+The mobile work-item composer also requires measured scroll coverage: its original
+resting image shows the top of the body but does not establish acceptance of the
+lower fields and submission action. Additional real scroll views must overlap,
+cover the complete measured body, retain the empty draft and restore close/focus
+behavior without submitting any work item.
+
+The protected password eight-state verification described below is added because
+a resting blank modal did not establish validation, busy, session-revocation or
+reauthentication coverage. The exact credential-validation 401 exception remains
+restricted to the two protected-change-password controller messages; unrelated
+authentication failures continue to sign out.
+
+The d2 checkpoint retains 1,571 paired and zero missing captures, with 717 added
+captures; its separate pilot retains 108 paired, zero missing and 51 added.
+The native browser suites each report 1,044 matrix checks and 291 route captures
+without automated findings. These passing counts do not override the actual
+visual defects above.
 
 ## Phase 5 — data patterns
 
@@ -82,6 +136,31 @@ masked rectangles are excluded from pixel acceptance; unmasked layout/overflow,
 accessibility and native keyboard/copy access are verified separately. Current
 source has no provisioning QR graphic. The exact scroll and redaction geometry
 is retained with the state manifest.
+
+The protected Change password inventory adds exactly eight states: blank,
+mismatch, current-invalid, new-invalid, valid, busy, signed-out and
+old-password-rejected. Each has four required Chromium appearances (32 primary
+images), with an additional actual bottom view for every measured scrolling
+modal body (at most 24 extra images, 56 total). The
+`chromium-profile-password-redacted-` captures are included by the existing
+Chromium specialized-image selection. Bounds are measured before masking; top
+and bottom must cover the complete body, and an unseen middle band fails the
+inventory rather than being accepted. Only populated password input rectangles
+are masked. Their complete contents and borders are excluded from pixel
+acceptance; exact selectors, dimensions, field state and scroll positions are
+recorded. Blank controls and the surrounding actual interface remain visible.
+
+All three native engines exercise the dedicated authenticator fixture after its
+real disable/login lifecycle: client mismatch and correction, both real protected
+credential-validation 401 responses, a held real POST with disabled fields and
+stable action dimensions, and duplicate-submit prevention. Success retains the
+server's 201 response and forces sign-out; the old password is rejected and the
+new password authenticates. A second context authenticated before the change is
+revoked by the actual session-version increment. Its subsequent profile guard
+401 must still clear local credentials and redirect. No responses, tokens or
+protected-account screens are fabricated, and no shared pilot/admin credentials
+are changed. These new checks require the final exact candidate Actions run;
+prepared source does not establish a pass.
 Added states without a historical screenshot are explicitly labelled
 candidate-only, never assigned an invented baseline.
 Tall images are divided into readable panels, not reduced to illegible thumbnails.
@@ -125,6 +204,11 @@ browser zoom through a temporary CI extension, confirming changed CSS viewport
 and DPR. It exercises login, workplace, directory, creation, real dialog/calendar
 and keyboard access. design-system.mjs independently doubles actual text tokens
 in Chromium/Firefox/WebKit, checks clipping/focus and restores original values.
+The d2 native-zoom DOM assertions passed, but all 14 of its actual screenshots
+were rejected as blank or cropped. The repaired capture uses the browser's
+unclipped compositor viewport, checks physical pixel dimensions against actual
+CSS viewport/DPR, and verifies painted page and focused-target pixels. These
+checks supplement actual inspection; they cannot substitute for it.
 Automated axe coverage includes WCAG 2.2 AA tags. These results are automated
 and visual release evidence, not a claim of formal accessibility certification.
 

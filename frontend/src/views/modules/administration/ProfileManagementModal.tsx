@@ -14,6 +14,8 @@ export interface Profile {
   themeMode?: string; accentColor?: string;
 }
 interface Props { onClose: () => void; onUpdated: (profile: Profile) => void; onPasswordChanged: () => void }
+type PasswordField = 'current' | 'new' | 'confirm';
+interface PasswordIssue { field: PasswordField | null; message: string }
 const defaults = { themeMode: 'system', accentColor: 'blue' };
 const sections = ['Profile', 'Appearance', 'Security'] as const;
 const modes = [
@@ -63,10 +65,19 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordIssue, setPasswordIssue] = useState<PasswordIssue | null>(null);
+  const pendingPasswordFocus = useRef<PasswordField | null>(null);
   const [appearance, setAppearance] = useState(defaults);
   const [recoveryPending,setRecoveryPending]=useState(false);
   const appearanceDirty = appearance.themeMode !== savedAppearance.current.themeMode || appearance.accentColor !== savedAppearance.current.accentColor;
   const initials = (name || profile.email || 'PM').split(/[\s@.]+/).slice(0, 2).map(part => part.slice(0, 1).toUpperCase()).join('');
+
+  useLayoutEffect(() => {
+    const field = pendingPasswordFocus.current;
+    if (!field) return;
+    pendingPasswordFocus.current = null;
+    dialog.current?.querySelector<HTMLInputElement>('#profile-' + field + '-password')?.focus();
+  });
 
   useLayoutEffect(() => {
     const previous = document.activeElement;
@@ -114,16 +125,18 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
     }
   }
 
-  async function perform(action: () => Promise<void>) {
+  async function perform(action: () => Promise<void>, onFailure?: (failure: unknown) => void) {
     if (pending.current) return;
     pending.current = true;
     setBusy(true);
     setError('');
+    setPasswordIssue(null);
     setNotice('');
     try {
       await action();
     } catch (failure) {
-      setError(describe(failure));
+      if (onFailure) onFailure(failure);
+      else setError(describe(failure));
     } finally {
       pending.current = false;
       setBusy(false);
@@ -180,11 +193,25 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
     });
   }
 
+  function passwordFailure(field: PasswordField | null, message: string) {
+    setPasswordIssue({ field, message });
+    pendingPasswordFocus.current = field;
+  }
+
+  function clearPasswordIssue(field: PasswordField) {
+    if (passwordIssue && (!passwordIssue.field || passwordIssue.field === field ||
+      (passwordIssue.field === 'confirm' && field === 'new') ||
+      (passwordIssue.field === 'new' && field === 'current' && passwordIssue.message === 'New password must differ from your current password'))) setPasswordIssue(null);
+  }
+
   function changePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending.current) return;
     setNotice('');
+    setError('');
     if (newPassword !== confirmPassword || newPassword.length < 12) {
-      setError(newPassword !== confirmPassword ? 'New passwords do not match.' : 'Password must have at least 12 characters.');
+      passwordFailure(newPassword !== confirmPassword ? 'confirm' : 'new',
+        newPassword !== confirmPassword ? 'New passwords do not match.' : 'Password must have at least 12 characters.');
       return;
     }
     void perform(async () => {
@@ -193,6 +220,12 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
       setNewPassword('');
       setConfirmPassword('');
       onPasswordChanged();
+    }, failure => {
+      const message = describe(failure);
+      const field = message === 'Current password is incorrect' ? 'current' :
+        message === 'New password must differ from your current password' ||
+        message === 'Password must not exceed 72 UTF-8 bytes' ? 'new' : null;
+      passwordFailure(field, message);
     });
   }
 
@@ -259,14 +292,15 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
             </fieldset>
             <p className="profile-hint">Changes preview instantly. Save to keep them on your account.</p>
           </section>
-          <form hidden={section !== "Security"||recoveryPending} id="change-password-form" className="profile-section" onSubmit={changePassword}>
+          <form hidden={section !== "Security"||recoveryPending} id="change-password-form" className="profile-section" aria-busy={busy} aria-describedby={passwordIssue ? "profile-password-error" : undefined} onSubmit={changePassword}>
             <div className="section-heading"><h3>Change password</h3><p>For security, changing your password signs out other sessions and this device.</p></div>
+            {passwordIssue && <div id="profile-password-error"><InlineNotice tone="danger">{passwordIssue.message}</InlineNotice></div>}
             <label htmlFor="profile-current-password">Current password</label>
-            <input id="profile-current-password" value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} type="password" autoComplete="current-password" required />
+            <input id="profile-current-password" value={currentPassword} aria-invalid={passwordIssue?.field === 'current' || undefined} aria-describedby={passwordIssue?.field === 'current' ? "profile-password-error" : undefined} disabled={busy} onChange={event => { setCurrentPassword(event.target.value); clearPasswordIssue('current'); }} type="password" autoComplete="current-password" required />
             <label htmlFor="profile-new-password">New password</label>
-            <input id="profile-new-password" value={newPassword} onChange={event => setNewPassword(event.target.value)} type="password" autoComplete="new-password" minLength={12} maxLength={128} required />
+            <input id="profile-new-password" value={newPassword} aria-invalid={passwordIssue?.field === 'new' || undefined} aria-describedby={passwordIssue?.field === 'new' ? "profile-password-error" : undefined} disabled={busy} onChange={event => { setNewPassword(event.target.value); clearPasswordIssue('new'); }} type="password" autoComplete="new-password" minLength={12} maxLength={128} required />
             <label htmlFor="profile-confirm-password">Confirm new password</label>
-            <input id="profile-confirm-password" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} type="password" autoComplete="new-password" minLength={12} maxLength={128} required />
+            <input id="profile-confirm-password" value={confirmPassword} aria-invalid={passwordIssue?.field === 'confirm' || undefined} aria-describedby={passwordIssue?.field === 'confirm' ? "profile-password-error" : undefined} disabled={busy} onChange={event => { setConfirmPassword(event.target.value); clearPasswordIssue('confirm'); }} type="password" autoComplete="new-password" minLength={12} maxLength={128} required />
           </form>
           {section==="Security"&&<MfaSettings busy={busy} perform={perform} onRecoveryPending={setRecoveryPending} onSecurityChanged={onPasswordChanged}/>}
         </>}

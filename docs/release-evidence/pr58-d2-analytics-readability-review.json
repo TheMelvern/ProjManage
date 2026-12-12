@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "integrity_performance",
+  "supplementalCrossReview": true,
+  "headSha": "d2c23b05478b1476c6a7928d13c723c5efbd53b0",
+  "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "sourceRunId": 48955649620,
+  "readerRunId": 48955649678,
+  "planSha256": "4c0eb5b57dc526954df94a16ebbd190633112af8c597d878dd104e2653eee585",
+  "inspected": [
+    {
+      "filename": "project-analytics-sprint-mobile-dark-panel-2.jpg",
+      "source": "project-analytics-sprint-mobile-dark.png",
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "d2c23b05478b1476c6a7928d13c723c5efbd53b0",
+      "diagnostic": false,
+      "baselineAvailable": true,
+      "baselineSource": "passing-exact-base-artifact",
+      "baselineFile": "project-analytics-sprint-mobile-dark.png",
+      "missingBaseline": false,
+      "panel": 2,
+      "panels": 2,
+      "before": [
+        390,
+        1955
+      ],
+      "after": [
+        390,
+        1879
+      ],
+      "jpegBytes": 88270,
+      "jpegSha256": "4da9ca0de61ea4664c1e326a9ec3a1068499e78cfd8a2d614ab3de23e27ab5cf",
+      "parts": 20,
+      "inline": true,
+      "sourceRunId": "48955649620",
+      "sourceConclusion": "success",
+      "planSha256": "4c0eb5b57dc526954df94a16ebbd190633112af8c597d878dd104e2653eee585",
+      "chunkId": "chunk-0007",
+      "jobId": 150578039890,
+      "actuallyDisplayed": true
+    },
+    {
+      "filename": "project-analytics-sprint-mobile-panel-2.jpg",
+      "source": "project-analytics-sprint-mobile.png",
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "d2c23b05478b1476c6a7928d13c723c5efbd53b0",
+      "diagnostic": false,
+      "baselineAvailable": true,
+      "baselineSource": "passing-exact-base-artifact",
+      "baselineFile": "project-analytics-sprint-mobile.png",
+      "missingBaseline": false,
+      "panel": 2,
+      "panels": 2,
+      "before": [
+        390,
+        1955
+      ],
+      "after": [
+        390,
+        1879
+      ],
+      "jpegBytes": 88409,
+      "jpegSha256": "aba27534fad8c1e4422f376941247b9e770a654f8410a63f0ff2012efbfa8927",
+      "parts": 20,
+      "inline": true,
+      "sourceRunId": "48955649620",
+      "sourceConclusion": "success",
+      "planSha256": "4c0eb5b57dc526954df94a16ebbd190633112af8c597d878dd104e2653eee585",
+      "chunkId": "chunk-0007",
+      "jobId": 150578039890,
+      "actuallyDisplayed": true
+    },
+    {
+      "filename": "route-compliance-chromium-approved-sprint-390-dark-recorded-approval-history-panel-1.jpg",
+      "source": "route-compliance/chromium-approved-sprint-390-dark-recorded-approval-history.png",
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "d2c23b05478b1476c6a7928d13c723c5efbd53b0",
+      "diagnostic": false,
+      "baselineAvailable": false,
+      "baselineSource": null,
+      "baselineFile": null,
+      "missingBaseline": false,
+      "panel": 1,
+      "panels": 1,
+      "before": null,
+      "after": [
+        390,
+        844
+      ],
+      "jpegBytes": 47389,
+      "jpegSha256": "d5b98116545d29af383d6c8338e54faf30956130977988d322e281cbf03e3237",
+      "parts": 11,
+      "inline": true,
+      "sourceRunId": "48955649620",
+      "sourceConclusion": "success",
+      "planSha256": "4c0eb5b57dc526954df94a16ebbd190633112af8c597d878dd104e2653eee585",
+      "chunkId": "chunk-0009",
+      "jobId": 150578039926,
+      "actuallyDisplayed": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "burndown-rendered-caption-size",
+      "status": "source-fix-prepared-awaiting-fresh-ci-and-visual-review",
+      "description": "Both actual mobile comparison panels show tiny SVG axis and endpoint date labels. The752-unit viewBox scales the nominal14px mobile text to roughly6px at the pictured width, below the12px caption contract. This is inherited in the baseline.",
+      "contract": "docs/design/ui-design-ecosystem.md section4: caption/table-heading12px desktop and mobile; section7.6: explicit readable chart dates, units and theme-aware labels.",
+      "measurementQualification": "Approximate6px is a source-and-image geometry deduction, not a claimed prior browser measurement. The new CI probe records actual font-size times getScreenCTM scales."
+    },
+    {
+      "id": "approval-history-short-words",
+      "status": "source-fix-prepared-awaiting-fresh-ci-and-visual-review",
+      "description": "The actual390px recorded-history panel splits COMPLETE and points mid-word. Shared overflow-wrap:anywhere permits these short semantic columns to shrink despite the existing650px-minimum locally scrollable table."
+    }
+  ],
+  "changes": [
+    "Keep the original752-unit desktop viewBox at wide sizes; observe rendered chart width and reduce coordinate width on narrow screens so glyphs do not shrink below the caption token.",
+    "Retain all measurement data, five axis labels, endpoint dates, both series, all measured points, accessible image label, key metrics and recorded-history table.",
+    "Give only Event/Unit body cells semantic classes with intrinsic no-wrap word width; leave timestamp and numeric cells unchanged.",
+    "Extend only the existing analytics block of smoke.mjs on1a24a22d. Preserve the workflow and capacity checks before it."
+  ],
+  "verificationPlan": [
+    "Existing desktop/390px light-dark analytics captures now assert actual transformed text >=12px within rounding tolerance, seven labels, no label overlap/clipping, no page overflow, two recorded points and two points in each series.",
+    "Open the real recorded-history disclosure and assert unchanged START/points/COMPLETE/points values, one-line contained text fragments, and keyboard-accessible local scrolling on narrow screens; close it and restore capture focus/scroll.",
+    "Add320px light-dark chart readability checks and captures because readable endpoint dates must fit that supported width.",
+    "Fresh route-compliance history captures at1440/390 will expose the exact Event/Unit layout change."
+  ],
+  "executionStatus": "Not executed locally. Only the next GitHub Actions candidate run can establish implementation success.",
+  "releaseAccepted": false
+}

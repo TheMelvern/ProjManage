@@ -320,7 +320,7 @@ export function ProjectWorkspace({ link }: { link: (path: string) => string }) {
               disabled={disabled} options={displayOptions(projectHealthOptions)} onChange={setHealth} />
             <PmoAstryxButton type="submit" variant="primary" label="Submit for check" disabled={disabled} loading={busy} />
           </form>}
-          <div className="task-header"><h3>Delivery tasks</h3><span>{tasks.length} tasks · {progress}% complete</span></div>
+          <div className="task-header"><h3>Delivery tasks</h3><span>{tasks.length} {tasks.length === 1 ? 'task' : 'tasks'} · {progress}% complete</span></div>
           <div className="progress-track" aria-label={progress + '% of tasks completed'} role="progressbar"
             aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
             <div className="progress-fill" style={{ width: progress + '%' }} />

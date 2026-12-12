@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
 import { SmartSelect } from '../../../components/SmartSelect';
+import { ActionButton } from '../../../components/ActionButton';
 import './DetailWorkspace.css';
 
 const copy = {
@@ -202,7 +203,7 @@ export function DetailWorkspace({ area, requestedProject, link }: {
         <SmartSelect id="detail-project" modelValue={projectId} ariaLabel="Project" disabled={busy}
           options={[{ value: '', label: 'Select project' }, ...projects.map(item => ({ value: item.id, label: item.name }))]}
           onChange={value => setProjectId(String(value))} />
-        <a className="link" href={link(approvalPath)}>Open approval queue</a>
+        <a className="pmo-control" href={link(approvalPath)}>Open approval queue</a>
       </section>}
       {loading || loadingProjects ? <LoadingState label="Loading project records…" /> : projectId && project ? <>
         {area === 'projects' && <section className="card">
@@ -215,7 +216,7 @@ export function DetailWorkspace({ area, requestedProject, link }: {
               <label>Health<SmartSelect modelValue={projectDraft.health} ariaLabel="Project health" options={health} onChange={value => updateProject('health', String(value))} /></label>
             </div>
             <label>Description<textarea value={projectDraft.description} onChange={event => updateProject('description', event.target.value)} rows={3} maxLength={1500} /></label>
-            <button type="submit" disabled={busy || !can('projects.update')}>Submit edits for check</button>
+            <ActionButton type="submit" variant="primary" disabled={busy || !can('projects.update')}>Submit edits for check</ActionButton>
           </form>
           <h2>Delivery tasks</h2>
           <div className="rows">{tasks.map(task => <div key={task.id} className="record">
@@ -227,10 +228,10 @@ export function DetailWorkspace({ area, requestedProject, link }: {
         </section>}
         {area === 'raid' && <section className="card">
           <h2>RAID item detail &amp; resolution</h2><p>Update risk, issue or action records through an independent checker.</p>
-          <div className="tabs">{tabs.map(tab => <button type="button" key={tab} className={raidTab === tab ? 'active' : undefined}
+          <div className="tabs" role="group" aria-label="RAID detail category">{tabs.map(tab => <ActionButton key={tab}
             aria-pressed={raidTab === tab} onClick={() => { setRaidTab(tab); setSelected(null); }}>
             {tab[0].toUpperCase() + tab.slice(1)} ({register[tab]?.length ?? 0})
-          </button>)}</div>
+          </ActionButton>)}</div>
           {visibleRecords.length > 0 ? <div className="rows">{visibleRecords.map(item => <div key={item.id} className="record">
             <div className="record-copy"><strong>{item.title}</strong><small>{item.severity || item.status || 'Recorded'} · {item.ownerName || 'No owner'}</small></div>
             <button type="button" className="secondary" onClick={() => selectItem(item)}>Review details</button>
@@ -245,7 +246,7 @@ export function DetailWorkspace({ area, requestedProject, link }: {
             <label>Owner<input value={raidDraft.ownerName} onChange={event => updateRaid('ownerName', event.target.value)} placeholder="Responsible person" /></label>
             {raidTab === 'risks' && <label>Mitigation<textarea value={raidDraft.mitigation} onChange={event => updateRaid('mitigation', event.target.value)} rows={3} /></label>}
             {raidTab === 'issues' && <label>Resolution<textarea value={raidDraft.resolution} onChange={event => updateRaid('resolution', event.target.value)} rows={3} /></label>}
-            <button type="submit" disabled={busy || !can(raidTab + '.update')}>Submit amendment for check</button>
+            <ActionButton type="submit" variant="primary" disabled={busy || !can(raidTab + '.update')}>Submit amendment for check</ActionButton>
           </form>}
         </section>}
         {area === 'timesheets' && <section className="card">
@@ -258,7 +259,7 @@ export function DetailWorkspace({ area, requestedProject, link }: {
               </span>{item.userName || 'Team member'}</span></td></tr>)}
               {entries.length === 0 && <tr><td colSpan={4}>No approved entries.</td></tr>}</tbody>
           </table></div>
-          <a className="link" href={link('/timesheets' + context)}>Log additional time</a>
+          <a className="pmo-control" href={link('/timesheets' + context)}>Log additional time</a>
         </section>}
         {area === 'reports' && <section className="card">
           <h2>Project executive detail</h2><p>Consolidated from approved project and task records.</p>
@@ -271,15 +272,15 @@ export function DetailWorkspace({ area, requestedProject, link }: {
           <h3>Overdue deliverables</h3>
           {report?.overdueTasks?.length ? <div className="rows">{report.overdueTasks.map(task => <div className="record" key={task.id}>
             <strong>{task.title}</strong><small>Due {formatDate(task.dueDate)}</small></div>)}</div> : <p>No overdue tasks.</p>}
-          <a className="link" href={link('/reports')}>Approved executive publications</a>
+          <a className="pmo-control" href={link('/reports')}>Approved executive publications</a>
         </section>}
       </> : !error && <EmptyState icon="folder_open" title="No project available" description="Open Projects to find an active project or follow a pending request.">
           <a className="pmo-control primary" href={link('/projects')}>View projects and requests</a>
         </EmptyState>}
       {project && <section className="card"><h2>Related workflows</h2><div className="links">
-        <a href={link('/projects')}>Projects</a><a href={link('/raid' + context)}>RAID</a>
-        <a href={link('/timesheets' + context)}>Timesheets</a><a href={link('/reports')}>Reports</a>
-        <a href={link(approvalPath)}>View approvals</a>
+        <a className="pmo-control" href={link('/projects')}>Projects</a><a className="pmo-control" href={link('/raid' + context)}>RAID</a>
+        <a className="pmo-control" href={link('/timesheets' + context)}>Timesheets</a><a className="pmo-control" href={link('/reports')}>Reports</a>
+        <a className="pmo-control" href={link(approvalPath)}>View approvals</a>
       </div></section>}
     </main>
   );

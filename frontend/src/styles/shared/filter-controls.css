@@ -60,4 +60,8 @@
   .app-shell .app-content .filter-toolbar :is(.smart-select,input) { width:100%; }
   .app-shell .app-content .filter-toolbar label:has(.search-field-shell) { flex-basis:100%; }
   .app-shell .app-content .filter-toolbar label:has(.search-field-shell) .search-field-shell { inline-size:100%; max-inline-size:none; }
+  /* Keep the project identity on its own row before the ledger links. */
+  .app-shell .app-content .timesheets .work-filters.filter-toolbar > label:has(.smart-select) {
+    flex:1 1 100%; inline-size:100%;
+  }
 }

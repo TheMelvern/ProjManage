@@ -341,7 +341,8 @@ try {
   await page.getByLabel('New password',{exact:true}).fill('invitation-test-password-123');
   await page.getByLabel('Confirm new password').fill('invitation-test-password-123');
   await submitWithBusyCapture('/auth/accept-invitation','invitation-used',{status:400});
-  await page.getByRole('alert').filter({hasText:/invalid or expired|already been used|no longer available/}).waitFor();
+  await page.getByRole('alert').filter({hasText:'Invitation link is invalid or expired.'}).waitFor();
+  assert.equal(await page.getByText('Reset link is invalid or expired',{exact:true}).count(),0,'Invitation failures identify the actual invitation link');
   await stateCapture('invitation-used');
   assert.deepEqual(pageErrors,[],'Account lifecycle must not raise runtime errors');
   if(captureEnabled){

@@ -646,7 +646,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
         </section>
         </>}
         {step === 2 && <section className="studio-sheet charter-review"><header className="sheet-head"><Icon name="fact_check"/><h2>Review project</h2></header>
-          <div className="review-identity"><h3>{name}</h3><span>{team.length} team members · {agile ? draft.backlog.filter(item=>item.itemType==='STORY').length+' stories'+(hybrid?' · '+draft.timeline.length+' scheduled items':'') : draft.timeline.length+' tasks · '+totalHours(team)+' h planned'}</span></div>
+          <div className="review-identity"><h3>{name}</h3><span>{team.length} team {team.length === 1 ? 'member' : 'members'} · {agile ? draft.backlog.filter(item=>item.itemType==='STORY').length+' stories'+(hybrid?' · '+draft.timeline.length+' scheduled items':'') : draft.timeline.length+(draft.timeline.length === 1 ? ' task · ' : ' tasks · ')+totalHours(team)+' h planned'}</span></div>
           <dl>{[['Priority',draft.priority],['Status',draft.status.replace('_',' ')],['Client / business unit',client],['Country',draft.country],['Project reference',reference],['Overview and outcome',description],
             ['Delivery method',deliveryMethodLabel(method)],['Planning approach',agile&&draft.planningApproach?planningApproachLabel(draft.planningApproach):''],['Planned start',startDate],['Target completion',endDate]]
             .filter(([,value])=>value).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
