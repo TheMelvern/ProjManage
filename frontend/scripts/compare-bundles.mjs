@@ -33,7 +33,17 @@ function validateCalendarEvidence(report){
   const checks=evidence.sourceChecks;
   assert.equal(checks?.staticImport,false,'Calendar popup has an unreviewed static facade import');
   if(evidence.resolution==='dynamic-entry'){
-    for(const name of ['reactLazyImport','lazyBinding','componentRender','hasDynamicImport','publicCalendarImport','publicCalendarRender']){
+    if(checks.lazyBinding){
+      assert.equal(checks.reactLazyImport,true,'Historical Calendar loader must use React lazy');
+      assert.notEqual(checks.cachedImportBinding,true,'Calendar must not mix deferred loader owners');
+    }else{
+      for(const name of ['cachedImportBinding','openLoadEffect','cachedRenderBinding']){
+        assert.equal(checks[name],true,'Missing cached Calendar source proof: '+name);
+      }
+      assert.equal(checks.reactLazyImport,false,'Cached Calendar must not also import React lazy');
+      assert.equal(checks.loaderInvocationCount,2,'Calendar loader has one declaration and one open-effect invocation');
+    }
+    for(const name of ['componentRender','hasDynamicImport','publicCalendarImport','publicCalendarRender']){
       assert.equal(checks[name],true,'Missing Calendar source proof: '+name);
     }
     assert.equal(checks.lazyImportCount,1,'Calendar popup must have one verified lazy import');
@@ -43,6 +53,7 @@ function validateCalendarEvidence(report){
     assert.equal(checks.legacyInlineGrid,true,'Missing legacy inline Calendar evidence');
     assert.equal(checks.hasDynamicImport,false,'Legacy Calendar has an unreviewed dynamic boundary');
     assert.equal(checks.lazyBinding,false,'Legacy Calendar unexpectedly has a lazy binding');
+    assert.notEqual(checks.cachedImportBinding,true,'Legacy Calendar unexpectedly has a cached import binding');
     assert.equal(checks.lazyImportCount,0,'Legacy Calendar unexpectedly imports a popup');
     assert.equal(checks.componentRender,false,'Legacy Calendar unexpectedly renders a popup');
     assert.equal(evidence.manifestKey,null,'Legacy Calendar must have no popup manifest entry');

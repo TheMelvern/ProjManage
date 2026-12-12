@@ -31,6 +31,8 @@ The inspection confirmed these concrete defects:
 | Team agenda displayed 1 records | TeamAvailability.tsx | Singular/plural presentation; unchanged approved absence data |
 | Public password mismatch lacked field association and focus | Signup and AccountAccess | Real mismatch, correction and focus/error association |
 | Public asynchronous forms did not expose busy state | Login, Signup and AccountAccess | Actual request hold, aria-busy, disabled submit and duplicate prevention |
+| Cancelling MFA unmounted the focused button without moving focus to the replacement form | Login focus lifecycle | Real keyboard cancellation from a rejected challenge, cleared error/password/busy state, email focus and clean reauthentication |
+| Recovery acknowledgement trapped Shift+Tab away from the copyable code textarea | ProfileManagementModal focus trap | Actual native textarea/checkbox/Done traversal; acknowledgement and disabled-close guards retained |
 | Reopening a new invitation/reset token retained the preceding route result | AccountAccess token transition | Actual stale/consumed link, fresh empty credentials and recovered form |
 | Member picker and selected-chip remove controls retained 30px/22px targets | ProjectCreate compact action composition | Canonical 32px desktop and 44px narrow/coarse minimum targets; actual selection/removal/restoration and popup/selected-state captures |
 | Desktop member picker extended below the viewport; entry focus was not explicit | ProjectCreate native popover placement | Actual top-layer flip/clamp, visual viewport bounds, search entry/Escape restoration, three native engines |
@@ -50,6 +52,17 @@ directory/portfolio/report/leave/time/administrative routes, project details,
 planning, capacity, analytics, sorting/filtering/paging and permission states.
 Fixture counts and formulas are not changed to improve screenshots.
 
+The final source inventory covers 39 module/shared portfolio TSX files and 20
+native table declarations in 16 owners. Every declaration uses the shared table
+base; the two declarations in the retained RolePermissions editor are not routed
+(the current user-access interface imports only its status/type helpers).
+The shared table base now supplies tabular numerals for date/time columns as well
+as numeric values; column alignment remains explicit. Recorded approval history
+is opened through its actual keyboard disclosure using the completed sprint from
+the real maker/checker lifecycle, then checked and captured in light/dark at
+1440px and 390px in each native engine. Closed analytics views do not establish
+coverage of that separate history table.
+
 ## Phase 6 — module acceptance
 
 The 64 resting sheets are supplemented by every emitted Chromium specialized
@@ -57,9 +70,29 @@ state selected in prepare-specialized-review.mjs: real dialogs, public account
 lifecycles, profile, shell overlays/drawers, planning wizard, member picker,
 sprint/flow/queue/timeline, capacity, analytics, approval details, calendars and
 feedback. Focused cross-browser suites and the entire matching screenshot
-inventory are retained. Added states without a historical screenshot are
-explicitly labelled candidate-only, never assigned an invented baseline.
+inventory are retained. The public account inventory explicitly requires 35 states x four appearances
+(140 Chromium images), including password visibility and remembered-email
+persistence. Native MFA challenge/cancellation requires four states x four
+appearances in three engines plus the three preserved legacy views (51 images).
+The security setup, pending enrollment, unchecked/checked recovery acknowledgement
+and enabled summary also receive 20 required Chromium appearance views, plus
+actual bottom views for measured internal scrolling. The actual setup-key input
+and recovery textarea are masked without changing their DOM values. Their entire
+masked rectangles are excluded from pixel acceptance; unmasked layout/overflow,
+accessibility and native keyboard/copy access are verified separately. Current
+source has no provisioning QR graphic. The exact scroll and redaction geometry
+is retained with the state manifest.
+Added states without a historical screenshot are explicitly labelled
+candidate-only, never assigned an invented baseline.
 Tall images are divided into readable panels, not reduced to illegible thumbnails.
+The original aggregate emits the 64 core sheets; specialized JPEGs are retained
+as an artifact and transported by a separate read-only Actions workflow in bounded
+log chunks. It binds the exact source run/attempt/artifact/head/base, validates
+image dimensions and SHA-256 hashes, and reconciles one receipt per chunk with
+complete, unique image coverage. Its final gate also requires all seven original
+jobs and a complete regression inventory. Delivery receipts are not visual
+acceptance; each actual panel still requires inspection. Failed-source images can
+be exposed for diagnosis, but cannot make the helper gate pass.
 
 ## Phase 7 — CSS ownership
 
@@ -102,9 +135,26 @@ browser, runner and immutable approved fixture. Three samples of six scenarios
 cover cold Workplace/Projects, first calendar before and after Projects, and
 reopen. The after-Projects case must retain the same document and loaded modules.
 Reports include readiness, interaction paint, FCP/LCP, first-input delay, layout
-shift, long tasks and actual preview resource bytes. Broad engineering smoke
+shift, long tasks and actual preview resource bytes. Calendar interaction timing
+is armed before trusted pointer input and recorded inside the browser at visible
+popup/day readiness, cleared busy state and two stable animation frames. The
+original automation observation is retained separately with signed polling
+overhead; both builds use the same probes and all timestamp arithmetic is checked.
+The pinned Playwright locator backoff can overshoot a render, so its observation
+time must not be relabelled as the browser's paint time. Broad engineering smoke
 ceilings and material regression checks are explicit in compare-runtime.mjs;
 they are not a production SLA or an invented prior product budget.
+
+Run 476 on f9f8f404 was correctly blocked by the unchanged first-open regression
+guard after all three native browser jobs passed. Source review found the pinned
+React Suspense fallback retry throttle in the lazy Calendar loading path. The
+shared facade now uses one cached dynamic import that starts only when an enabled
+field opens, retaining deferred JS/CSS and explicit loading. Closing, disabling or
+unmounting cancels that field's observer; failures still reach the route boundary.
+An isolated held-chunk test checks announced loading, Escape, no late reopening or
+focus theft, one cached request and focus on reopening in all three native engines.
+Source and bundle guards retain the exact deferred boundary and historical base
+recognition. New measurements must pass the original thresholds before acceptance.
 
 Static gzip bundle closures remain separate evidence. At the initial candidate,
 entry gzip was 183,081 bytes versus 242,255 on base; initial+Projects was 428,610,

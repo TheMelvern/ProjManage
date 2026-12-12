@@ -124,6 +124,7 @@ async function audit(page,scope,{axe=true,capture=true}={}){
     const findings=[];
     for(const table of document.querySelectorAll('table.pmo-data-table')){
       if(!table.getBoundingClientRect().width)continue;
+      if(getComputedStyle(table).fontVariantNumeric!=='tabular-nums')findings.push({rule:'data-table-numerals',message:'Shared table dates, times and numeric values require tabular numerals independently of alignment'});
       const region=table.closest('.pmo-table-region'),header=table.querySelector('thead th');
       if(!region||region.tabIndex!==0||region.getAttribute('role')!=='region'||!region.getAttribute('aria-label'))findings.push({rule:'data-table-scroll-region',message:'Shared tables require a named keyboard reachable local scroll region'});
       if(!header||!header.hasAttribute('scope'))findings.push({rule:'data-table-heading',message:'Shared tables require a scoped column heading'});
@@ -533,6 +534,27 @@ for(const name of selected){
           for(const label of labels){
             await tabs.getByRole('button',{name:label,exact:true}).click();
             await audit(page,scope+' '+label);
+          }
+          // Recorded approval history is a separate collapsed data view. Use
+          // the completed sprint produced by the real maker/checker lifecycle.
+          if(stableName==='approved-sprint'){
+            await open(page,fixturePath+'?view=analytics');await appearance(page,theme,'blue');
+            const analytics=page.getByRole('region',{name:'Delivery analytics',exact:true});
+            await analytics.getByRole('combobox',{name:'Analytics sprint',exact:true}).click();
+            await analytics.getByRole('option',{name:'Onboarding pilot',exact:true}).click();
+            const summary=analytics.locator('summary').filter({hasText:/^Recorded approval measurements \(/});
+            await summary.waitFor({state:'visible'});
+            await summary.focus();await page.keyboard.press('Shift+Tab');await page.keyboard.press('Tab');
+            assert.ok(await summary.evaluate(el=>el===document.activeElement),'Approval-history disclosure is keyboard reachable');
+            await page.keyboard.press('Enter');
+            const history=analytics.getByRole('region',{name:'Recorded approval measurements',exact:true});
+            await history.waitFor({state:'visible'});
+            assert.ok(await history.locator('tbody tr').count()>0,'Real approved sprint history must be populated');
+            await history.focus();
+            assert.ok(await history.evaluate(el=>el===document.activeElement),'Recorded approval table scroll region is keyboard reachable');
+            await audit(page,scope+' recorded-approval-history');
+            await summary.focus();await page.keyboard.press('Enter');
+            await history.waitFor({state:'hidden'});
           }
         },page);
       }

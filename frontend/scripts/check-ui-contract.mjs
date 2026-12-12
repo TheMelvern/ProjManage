@@ -87,7 +87,15 @@ for(const path of sourceFiles){
     calendarViolations.push(path+': date fields must use the shared SmartDatePicker');
 }
 const facade=read(dateFacade),picker=read(calendarOwner),month=read(monthOwner);
-assert.match(facade,/\blazy\s*\(\s*\(\s*\)\s*=>\s*import\s*\(\s*['"]\.\/astryx\/PmoCalendarPopover['"]\s*\)/,'Date renderer must retain its lazy boundary');
+// Type-only imports carry props without adding the renderer to the eager graph.
+const facadeRuntime=facade.replace(/\bimport\s+type\b[\s\S]*?\bfrom\s*['"][^'"]+['"];?/g,'');
+assert.match(facadeRuntime,/\bfunction\s+loadCalendar\s*\(\s*\)\s*\{\s*return\s+calendarImport\s*\?\?=\s*import\s*\(\s*['"]\.\/astryx\/PmoCalendarPopover['"]\s*\)\.then\s*\(/,'Calendar must retain one cached on-demand import');
+assert.match(facadeRuntime,/\buseEffect\s*\(\s*\(\s*\)\s*=>\s*\{\s*if\s*\(!open\s*\|\|\s*disabled\s*\|\|\s*calendar\.status\s*!==\s*'loading'\)\s*return;\s*let\s+cancelled\s*=\s*false;\s*loadCalendar\s*\(\s*\)\.then\s*\(/,'Calendar import starts only for an open enabled field');
+assert.match(facadeRuntime,/\bconst\s+PmoCalendarPopover\s*=\s*calendar\.status\s*===\s*'loaded'\s*\?\s*calendar\.Component\s*:\s*null/,'Calendar renders its resolved component through explicit loaded state');
+assert.equal([...facadeRuntime.matchAll(/\bloadCalendar\s*\(/g)].length,2,'Calendar loader has one declaration and one open-effect invocation');
+assert.equal([...facadeRuntime.matchAll(/\bimport\s*\(\s*['"]\.\/astryx\/PmoCalendarPopover['"]\s*\)/g)].length,1,'Calendar has one deferred module boundary');
+assert.doesNotMatch(facadeRuntime,/^\s*import(?:\s+[\w$*,{}\s]+\s+from)?\s*['"]\.\/astryx\/PmoCalendarPopover['"]/m,'Calendar renderer must not have an eager import');
+assert.doesNotMatch(facadeRuntime,/^\s*import\s*\{[^}]*(?:\blazy\b|\bSuspense\b)[^}]*\}\s*from\s*['"]react['"]/m,'Calendar loading must not reintroduce a Suspense retry throttle');
 assert.match(facade,/styles\/shared\/calendar\.css/,'Date facade must use the canonical calendar styles');
 assert.match(picker,/import\s*\{[^}]*\bCalendar\b[^}]*\buseCalendarConstraints\b[^}]*\}\s*from\s*['"]@astryxdesign\/core\/Calendar['"]/,'Interactive dates use the released Calendar and constraints hook');
 assert.match(picker,/<Calendar\b/,'Calendar adapter must render the real Astryx component');

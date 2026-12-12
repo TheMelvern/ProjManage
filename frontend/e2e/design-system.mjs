@@ -484,6 +484,78 @@ async function assertCalendarBehavior(main,date){
   assert.equal((await output('Preview date value').textContent()).trim(),'2026-12-15','Outside dismissal preserves the date');
 }
 
+
+async function assertDeferredCalendarCancellation(){
+  // Isolate this held request so it cannot warm the existing before/after-CSS
+  // checks or convert the timing suite's real first opening into a cached one.
+  const delayedContext=await browser.newContext({
+    storageState:await context.storageState(),viewport:{width:1440,height:900},reducedMotion:'reduce'
+  });
+  const delayedPage=await delayedContext.newPage();
+  const delayedErrors=[];delayedPage.on('pageerror',error=>delayedErrors.push(error.message));
+  const chunk=/\/assets\/PmoCalendarPopover-[^/?]+\.js(?:\?|$)/;
+  let release;
+  const held=new Promise(resolve=>{release=resolve;});
+  const continuations=[];let requests=0;
+  const hold=route=>{
+    requests++;
+    const continuation=held.then(()=>route.continue());
+    continuations.push(continuation);
+    return continuation;
+  };
+  await delayedPage.route(chunk,hold);
+  try{
+    await delayedPage.goto(frontend+'/#/admin/design-system');
+    const main=delayedPage.getByRole('main',{name:'Design system'});await main.waitFor({state:'visible',timeout:30000});
+    const date=main.getByRole('button',{name:'Preview planned date',exact:true});
+    const calendar=main.getByRole('dialog',{name:'Preview planned date',exact:true});
+    assert.equal(requests,0,'The Calendar module is not requested before a field opens');
+    const requested=delayedPage.waitForRequest(request=>chunk.test(request.url()),{timeout:10000});
+    await Promise.all([date.click(),requested]);
+    await calendar.getByRole('status').filter({hasText:'Loading calendar…'}).waitFor({state:'visible'});
+    assert.equal(await calendar.getAttribute('aria-busy'),'true','Deferred loading is announced on the real popup');
+    assert.equal(await calendar.locator('.astryx-calendar').count(),0,'The held module cannot render a partial calendar');
+    assert.ok(await calendar.evaluate(el=>el.matches(':popover-open')),'Loading retains the native top layer');
+    await delayedPage.screenshot({path:'test-results/'+prefix+'calendar-loading.png',animations:'disabled'});
+    await delayedPage.keyboard.press('Escape');await calendar.waitFor({state:'hidden'});
+    assert.ok(await date.evaluate(el=>el===document.activeElement),'Escape restores the loading field trigger');
+    const input=main.getByRole('textbox',{name:'Text input',exact:true});
+    await input.focus();
+    const response=delayedPage.waitForResponse(result=>chunk.test(result.url()),{timeout:10000});
+    release();
+    const [loaded]=await Promise.all([response,Promise.all(continuations)]);
+    assert.ok(loaded.ok(),'The deferred Calendar module must load successfully');
+    await loaded.finished();
+    // The entry response can finish before its imported dependencies evaluate.
+    // This isolated cancellation check waits for the complete loading network;
+    // the separately measured performance contexts never use network idle.
+    await delayedPage.waitForLoadState('networkidle',{timeout:10000});
+    await delayedPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert.equal(await date.getAttribute('aria-expanded'),'false','Late module resolution must not reopen a closed field');
+    assert.equal(await calendar.count(),0,'Cancelled loading leaves no hidden popup mounted');
+    assert.ok(await input.evaluate(el=>el===document.activeElement),'Late module resolution must not steal the new target focus');
+    await date.click();
+    await calendar.locator('.astryx-calendar[data-pmo-calendar="astryx"] [role="grid"]').waitFor({state:'visible'});
+    const popupId=await calendar.getAttribute('id');
+    await delayedPage.waitForFunction(id=>document.getElementById(id)?.getAttribute('aria-busy')==='false',popupId);
+    assert.equal(requests,1,'Reopening reuses the single cached module request');
+    assert.ok(await calendar.evaluate(el=>el.contains(document.activeElement)),'The loaded Calendar establishes focus on reopening');
+    await delayedPage.keyboard.press('Escape');await calendar.waitFor({state:'hidden'});
+    assert.ok(await date.evaluate(el=>el===document.activeElement),'Loaded Calendar Escape restores the same field');
+    assert.deepEqual(delayedErrors,[]);
+    console.log(engine+' Calendar deferred loading: announced busy state, cancelled opening without focus theft, one cached request and reopened focus passed.');
+  }catch(error){
+    await delayedPage.screenshot({path:'test-results/'+prefix+'calendar-loading-failure.png',animations:'disabled'}).catch(()=>{});
+    throw error;
+  }finally{
+    // Await this handler's continuation before removing it: unroute must never
+    // race an outstanding route.continue().
+    release();await Promise.allSettled(continuations);
+    await delayedPage.unroute(chunk,hold);
+    await delayedContext.close();
+  }
+}
+
 try{
   await mkdir('test-results',{recursive:true});
   await page.goto(frontend+'/#/login');
@@ -849,5 +921,6 @@ try{
   await apply(initial.theme,initial.accent,true);
   await assertFieldMotion(main,'Final restored appearance');
   assert.deepEqual(errors,[]);
+  await assertDeferredCalendarCancellation();
   console.log(engine+' UI reference: all canonical Bootstrap icons through Astryx before Projects and throughout twelve accent/theme pairs, purpose-specific slots and artwork sizes, accessible icon-only actions, control geometry and focus, keyboard skip navigation, selection, native keyboard controls, disabled/read-only fields, validity, long content, modal trapping, actual Astryx Calendar constraints/ISO selection/keyboard/dynamic bounds/clear/today, viewport-safe popup, tablet/mobile/narrow reflow and system mode passed.');
 }catch(error){await page.screenshot({path:'test-results/'+prefix+'design-system-failure.png',fullPage:true,animations:'disabled'}).catch(()=>{});throw error;}finally{await browser.close();}

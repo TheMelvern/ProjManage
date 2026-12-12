@@ -1,5 +1,5 @@
 import { Icon } from '../../../components/Icon';
-import { useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
 import { applyStoredAppearance } from '../../../utils/appearance';
@@ -34,8 +34,20 @@ export function Login({ link, afterSignIn }: Props) {
   const [mfaCode, setMfaCode] = useState('');
   const [mfaCodeInvalid, setMfaCodeInvalid] = useState(false);
   const mfaCodeInput = useRef<HTMLInputElement>(null);
+  const loginEmailInput = useRef<HTMLInputElement>(null);
+  const focusAfterMfaCancellation = useRef(false);
   const busy = useRef(false);
   const currentYear = new Date().getFullYear();
+
+  useLayoutEffect(() => {
+    if (mfaChallenge) {
+      mfaCodeInput.current?.focus();
+      return;
+    }
+    if (!focusAfterMfaCancellation.current) return;
+    focusAfterMfaCancellation.current = false;
+    loginEmailInput.current?.focus();
+  }, [mfaChallenge]);
 
   async function signIn(endpoint: string, body: object) {
     if (busy.current) return;
@@ -88,6 +100,7 @@ export function Login({ link, afterSignIn }: Props) {
   }
 
   function cancelMfa() {
+    focusAfterMfaCancellation.current = true;
     setMfaChallenge('');
     setMfaCode('');
     setMfaCodeInvalid(false);
@@ -142,7 +155,7 @@ export function Login({ link, afterSignIn }: Props) {
           <label htmlFor="login-email">Work email address</label>
           <div className="input-wrap">
             <Icon name="mail" />
-            <input id="login-email" value={email} onChange={event => setEmail(event.target.value)} type="email" autoComplete="username"
+            <input id="login-email" ref={loginEmailInput} value={email} onChange={event => setEmail(event.target.value)} type="email" autoComplete="username"
               placeholder="name@company.com" required />
           </div>
 

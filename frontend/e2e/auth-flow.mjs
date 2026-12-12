@@ -46,6 +46,8 @@ const slot=process.env.PMO_TEST_BROWSER||'chromium';
 const captureEnabled=slot==='chromium';
 const output='test-results/route-compliance';
 const captures=[];
+const expectedStates=["signup-disabled","signup-mismatch","signup-valid","signup-busy","signup-success","resend-valid","resend-busy","resend-success","verification-invalid-busy","verification-invalid","verification-valid","verification-busy","verification-success","login-options","login-invalid-busy","login-invalid","login-corrected","login-busy","login-remembered","recovery-valid","recovery-busy","recovery-success","reset-invalid-busy","reset-invalid","reset-mismatch","reset-valid","reset-busy","reset-success","invitation-incomplete","invitation-mismatch","invitation-valid","invitation-busy","invitation-success","invitation-used-busy","invitation-used"];
+const expectedCaptureCount=140;
 const axePath=createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({headless:true});
@@ -74,8 +76,9 @@ async function stateCapture(state,{busy=false}={}){
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       const geometry=await page.evaluate(()=>({
         width:innerWidth,scrollWidth:document.documentElement.scrollWidth,
-        // Password controls must remain masked; token strings never enter visible content.
-        revealed:[...document.querySelectorAll('input[autocomplete="new-password"],input[autocomplete="current-password"]')].some(el=>el.type!=='password'),
+        // Nonempty password controls stay masked. The visibility-toggle capture
+        // permits an empty input only; token strings never enter visible content.
+        revealed:[...document.querySelectorAll('input[autocomplete="new-password"],input[autocomplete="current-password"]')].some(el=>el.type!=='password'&&el.value!==''),
         tokenText:/[a-f0-9]{64}/.test(document.body.innerText)
       }));
       assert.ok(geometry.scrollWidth<=geometry.width+1,state+' overflows the viewport');
@@ -224,6 +227,29 @@ try {
   await stateCapture('verification-success');
 
   await openAccount('/login');
+  const reveal=page.getByRole('button',{name:'Show password',exact:true});
+  const loginPassword=page.getByLabel('Password',{exact:true});
+  const remember=page.getByRole('checkbox',{name:'Remember my email',exact:true});
+  assert.equal(await loginPassword.inputValue(),'','Visibility screenshots start without a password');
+  assert.equal(await reveal.locator('[data-icon-glyph]').getAttribute('data-icon-glyph'),'eye');
+  for(let key=0;key<8&&!await reveal.evaluate(el=>el===document.activeElement);key++)await page.keyboard.press('Tab');
+  assert.equal(await reveal.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'Password visibility is reachable by keyboard with visible focus');
+  await page.keyboard.press('Space');
+  const hide=page.getByRole('button',{name:'Hide password',exact:true});
+  assert.equal(await loginPassword.getAttribute('type'),'text');
+  assert.equal(await loginPassword.inputValue(),'','Never reveal a populated password in evidence');
+  assert.equal(await hide.locator('[data-icon-glyph]').getAttribute('data-icon-glyph'),'eye-slash-fill');
+  assert.equal(await hide.locator('[data-icon-selected]').getAttribute('data-icon-selected'),'true');
+  await page.keyboard.press('Tab');
+  assert.equal(await remember.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'Remember email follows the visibility control in keyboard order');
+  await page.keyboard.press('Space');
+  assert.equal(await remember.isChecked(),true,'Keyboard activation selects Remember my email');
+  await stateCapture('login-options');
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await hide.evaluate(el=>el===document.activeElement),true);
+  await page.keyboard.press('Space');
+  assert.equal(await loginPassword.getAttribute('type'),'password','Password masking is restored before any credentials are entered');
+  assert.equal(await reveal.locator('[data-icon-glyph]').getAttribute('data-icon-glyph'),'eye');
   await page.getByPlaceholder('name@company.com').fill(recipient);
   await page.getByPlaceholder('••••••••').fill('invalid-login-password-123');
   // AuthService rejects a wrong password with 401; it must not grant a session.
@@ -236,7 +262,14 @@ try {
   await stateCapture('login-corrected');
   await submitWithBusyCapture('/auth/login','login');
   await page.waitForURL('**/#/portfolio',{timeout:15000});
+  assert.equal(await page.evaluate(()=>localStorage.getItem('rememberedEmail')),recipient,'A successful real sign-in persists the selected email preference');
   await signOut();
+  await page.getByRole('heading',{name:'Welcome back',exact:true}).waitFor();
+  assert.equal(await page.getByLabel('Work email address',{exact:true}).inputValue(),recipient,'Signing out restores the remembered email in the real form');
+  assert.equal(await page.getByRole('checkbox',{name:'Remember my email',exact:true}).isChecked(),true);
+  assert.equal(await page.getByLabel('Password',{exact:true}).inputValue(),'','Remember email never remembers the password');
+  assert.equal(await page.locator('form').getAttribute('aria-busy'),'false');
+  await stateCapture('login-remembered');
 
   await page.getByRole('link',{name:'Forgot password?'}).click();
   await page.getByLabel('Work email',{exact:true}).fill(recipient);
@@ -268,8 +301,10 @@ try {
   await openAccount('/login');
   await page.getByPlaceholder('name@company.com').fill(recipient);
   await page.getByPlaceholder('••••••••').fill(recoveredPassword);
+  await page.getByRole('checkbox',{name:'Remember my email',exact:true}).uncheck();
   await page.getByRole('button',{name:/Sign In/i}).click();
   await page.waitForURL('**/#/portfolio',{timeout:15000});
+  assert.equal(await page.evaluate(()=>localStorage.getItem('rememberedEmail')),null,'Clearing Remember my email removes the saved preference after real sign-in');
   await signOut();
 
   // A separate synthetic invitation fixture uses the real admin API. No role or
@@ -309,6 +344,11 @@ try {
   await page.getByRole('alert').filter({hasText:/invalid or expired|already been used|no longer available/}).waitFor();
   await stateCapture('invitation-used');
   assert.deepEqual(pageErrors,[],'Account lifecycle must not raise runtime errors');
+  if(captureEnabled){
+    const expected=expectedStates.flatMap(state=>[1440,390].flatMap(width=>['light','dark'].map(theme=>output+'/chromium-auth-'+state+'-'+theme+'-'+width+'.png')));
+    assert.equal(captures.length,expectedCaptureCount,'Every public account state appearance must have an actual image');
+    assert.deepEqual(captures.map(row=>row.path).sort(),expected.sort(),'Public account image inventory must be complete and unique');
+  }
   completed=true;
   console.log('Account E2E PASS: signup, independent approval, verification/resend, recovery/reset and invitation; actual Chromium state evidence');
 } finally {
@@ -316,7 +356,7 @@ try {
     if(invitationMembership&&checker)await api('/admin/users/'+invitationMembership,checker,'DELETE');
     if(captureEnabled)await writeFile(output+'/chromium-auth-states.json',JSON.stringify({
       candidateSha:process.env.PMO_ASTRYX_CANDIDATE_SHA||null,browser:'chromium',
-      completed,captures,note:'Disposable real-API public account states. Password controls remain masked; one-time tokens and MFA secrets are not captured.'
+      completed,expectedCaptureCount,expectedStates,captures,note:'Disposable real-API public account states. Nonempty passwords remain masked; the visibility-toggle sample is blank. One-time tokens and MFA secrets are not captured.'
     },null,2));
   }finally{
     await browser.close();

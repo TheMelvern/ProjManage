@@ -1,9 +1,25 @@
-import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import type CalendarRenderer from './astryx/PmoCalendarPopover';
 import { Icon } from './Icon';
 import { displayCalendarDate, isCalendarDate, type CalendarDateConstraint } from './calendarDate';
 import '../styles/shared/calendar.css';
 
-const PmoCalendarPopover = lazy(() => import('./astryx/PmoCalendarPopover'));
+type CalendarComponent = typeof CalendarRenderer;
+type CalendarLoadState =
+  | { status: 'loading' }
+  | { status: 'loaded'; Component: CalendarComponent }
+  | { status: 'failed'; error: unknown };
+let loadedCalendar: CalendarComponent | undefined;
+let calendarImport: Promise<CalendarComponent> | undefined;
+
+// Keep the JS/CSS boundary deferred until opening. Explicit loaded state avoids
+// React's Suspense retry throttle after a visible loading fallback.
+function loadCalendar() {
+  return calendarImport ??= import('./astryx/PmoCalendarPopover').then(module => {
+    loadedCalendar = module.default;
+    return loadedCalendar;
+  });
+}
 
 export interface SmartDatePickerProps {
   modelValue?: string;
@@ -28,6 +44,9 @@ export function SmartDatePicker({
   const popupId = useId();
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
+  const [calendar, setCalendar] = useState<CalendarLoadState>(() => loadedCalendar
+    ? { status: 'loaded', Component: loadedCalendar }
+    : { status: 'loading' });
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);
@@ -41,6 +60,19 @@ export function SmartDatePicker({
   useEffect(() => {
     if (disabled) setOpen(false);
   }, [disabled]);
+
+  useEffect(() => {
+    if (!open || disabled || calendar.status !== 'loading') return;
+    let cancelled = false;
+    loadCalendar().then(Component => {
+      if (!cancelled) setCalendar({ status: 'loaded', Component });
+    }, error => {
+      // Active load failures still reach the existing route error boundary.
+      if (!cancelled) setCalendar({ status: 'failed', error });
+    });
+    // A closed, disabled or unmounted field must not acquire focus on resolution.
+    return () => { cancelled = true; };
+  }, [open, disabled, calendar.status]);
 
   useEffect(() => {
     if (!open) return;
@@ -104,6 +136,9 @@ export function SmartDatePicker({
     };
   }, [open]);
 
+  if (open && !disabled && calendar.status === 'failed') throw calendar.error;
+  const PmoCalendarPopover = calendar.status === 'loaded' ? calendar.Component : null;
+
   return <div ref={root} className={disabled ? 'date-select disabled' : 'date-select'}
     onBlur={event => {
       if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
@@ -130,11 +165,11 @@ export function SmartDatePicker({
     {open && <div ref={popup} id={popupId} popover="manual" tabIndex={-1}
       className="date-popover pmo-calendar pmo-calendar-scope"
       role="dialog" aria-label={ariaLabel || 'Date picker'} aria-busy={!ready}>
-      <Suspense fallback={<p className="pmo-calendar-loading" role="status">Loading calendar…</p>}>
-        <PmoCalendarPopover modelValue={modelValue} min={min} max={max}
-          required={required} dateConstraints={dateConstraints} onReady={onReady}
-          onChange={value => { onChange(value); close(); }} />
-      </Suspense>
+      {PmoCalendarPopover
+        ? <PmoCalendarPopover modelValue={modelValue} min={min} max={max}
+            required={required} dateConstraints={dateConstraints} onReady={onReady}
+            onChange={value => { onChange(value); close(); }} />
+        : <p className="pmo-calendar-loading" role="status">Loading calendar…</p>}
     </div>}
   </div>;
 }

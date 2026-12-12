@@ -104,7 +104,7 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
       return;
     }
     if (event.key !== 'Tab' || !dialog.current) return;
-    const controls = [...dialog.current.querySelectorAll<HTMLElement>('button,input,a[href]')]
+    const controls = [...dialog.current.querySelectorAll<HTMLElement>('button,input,textarea,a[href]')]
       .filter(node => !node.matches(':disabled') && node.getClientRects().length);
     const first = controls[0];
     const last = controls.at(-1);

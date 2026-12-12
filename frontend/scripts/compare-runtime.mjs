@@ -12,22 +12,46 @@ assert.equal(candidate.browserVersion,baseline.browserVersion);
 assert.equal(candidate.workflowRunId,baseline.workflowRunId,'Compare builds in the same CI run');
 assert.equal(candidate.fixtureFingerprint,baseline.fixtureFingerprint,'Different approved data fixture');
 const scenarios=['cold-workplace','cold-projects','calendar-before-projects','calendar-after-projects','calendar-before-projects-reopen','calendar-after-projects-reopen'];
-const metrics=['readyMs','inputPaintMs','firstContentfulPaintMs','largestContentfulPaintMs','clsMaxSession','longTaskCount','longTaskTotalMs','longestTaskMs','firstInputDelayMs','assetRequests','assetTransferBytes','assetEncodedBytes','assetDecodedBytes'];
+const metrics=['readyMs','inputPaintMs','browserReadyMs','automationObservedPaintMs','automationObservationOverheadMs','firstContentfulPaintMs','largestContentfulPaintMs','clsMaxSession','longTaskCount','longTaskTotalMs','longestTaskMs','firstInputDelayMs','assetRequests','assetTransferBytes','assetEncodedBytes','assetDecodedBytes'];
 const median=values=>values.slice().sort((a,b)=>a-b)[Math.floor(values.length/2)];
+// Browser-stage validation makes a missing or substituted render timestamp fail
+// independently of the regression guard. Automation overhead remains signed.
+function validateCalendarSample(sample){
+  const label=sample.scenario+' sample '+sample.sample,t=sample.readinessTimestamps;
+  assert.ok(t&&typeof t==='object',label+' has no browser readiness timestamps');
+  assert.equal(t.trusted,true,label+' requires trusted pointer input');
+  assert.equal(t.error,undefined,label+' contains an observer error');
+  const ordered=['pointerEventTimeStamp','pointerDownAt','popupVisibleAt','firstDateVisibleAt','calendarReadyAt','firstFrameAfterReadyAt','paintedAt'];
+  for(const key of [...ordered,'automationObservedAt']){
+    assert.ok(typeof t[key]==='number'&&Number.isFinite(t[key])&&t[key]>=0,label+' '+key+' timestamp is incomplete');
+  }
+  for(let i=1;i<ordered.length;i++)assert.ok(t[ordered[i]]>=t[ordered[i-1]],label+' timestamp order: '+ordered[i]);
+  assert.ok(t.automationObservedAt>=t.pointerDownAt,label+' automation clock precedes the input');
+  assert.ok(typeof sample.observationEndMs==='number'&&Number.isFinite(sample.observationEndMs)
+    &&sample.observationEndMs>=Math.max(t.paintedAt,t.automationObservedAt),label+' observation ended before its measured interaction');
+  const expected={inputPaintMs:t.paintedAt-t.pointerDownAt,browserReadyMs:t.calendarReadyAt-t.pointerDownAt,
+    automationObservedPaintMs:t.automationObservedAt-t.pointerDownAt,
+    automationObservationOverheadMs:t.automationObservedAt-t.paintedAt};
+  for(const [key,value] of Object.entries(expected)){
+    assert.ok(typeof sample[key]==='number'&&Number.isFinite(sample[key]),label+' '+key+' is incomplete');
+    assert.ok(Math.abs(sample[key]-value)<=1e-6,label+' '+key+' disagrees with browser timestamps');
+  }
+}
 const rows=[],failures=[];
 for(const scenario of scenarios){
   const groups=[baseline,candidate].map(report=>report.samples.filter(row=>row.scenario===scenario));
   for(const group of groups){
     assert.deepEqual(group.map(row=>row.sample).sort(),[1,2,3],scenario+' sample identity');
+    if(scenario.startsWith('calendar-'))for(const sample of group)validateCalendarSample(sample);
     if(scenario==='calendar-after-projects')assert.ok(group.every(row=>row.sameDocument===true),'Calendar after Projects must reuse the same loaded document');
   }
   const row={scenario,metrics:{}};
   for(const key of metrics){
     const values=groups.map(group=>group.map(sample=>sample[key]));
     if(values.every(group=>group.every(value=>value==null)))continue;
-    for(const group of values)assert.ok(group.every(value=>typeof value==='number'&&Number.isFinite(value)&&value>=0),scenario+' '+key+' metric is incomplete');
+    for(const group of values)assert.ok(group.every(value=>typeof value==='number'&&Number.isFinite(value)&&(key==='automationObservationOverheadMs'||value>=0)),scenario+' '+key+' metric is incomplete');
     const [before,after]=values.map(median);
-    row.metrics[key]={baselineMedian:before,candidateMedian:after,delta:after-before,ratio:before?after/before:null};
+    row.metrics[key]={baselineMedian:before,candidateMedian:after,delta:after-before,ratio:key==='automationObservationOverheadMs'?null:before?after/before:null};
   }
   // Deliberately broad engineering smoke ceilings catch pathological blocking,
   // not an asserted user-experience SLA. Full measurements remain reviewable.
@@ -45,7 +69,7 @@ for(const scenario of scenarios){
 }
 const result={schemaVersion:1,baseSha,headSha,workflowRunId:candidate.workflowRunId,browser:'chromium',browserVersion:candidate.browserVersion,environment:candidate.environment,
   engineeringSmokeCeilings:{routeReadyMs:5000,inputPaintMs:1500,firstInputDelayMs:200,longestTaskMs:1000},
-  interpretation:'Three-sample medians on unthrottled loopback CI. Ceilings detect pathological blocking and are not device or production service guarantees. Relative flags require more than 3x baseline plus a material absolute increase. Bundle bytes and runtime are distinct evidence.',
+  interpretation:'Three-sample medians on unthrottled loopback CI. Ceilings detect pathological blocking and are not device or production service guarantees. Relative flags require more than 3x baseline plus a material absolute increase. Calendar inputPaintMs is the browser readiness plus two-frame observation; browserReadyMs and the original automationObservedPaintMs expose render and locator timing separately. Signed automationObservationOverheadMs is diagnostic only. Bundle bytes and runtime are distinct evidence.',
   rows,failures};
 await mkdir(directory,{recursive:true});
 await writeFile(directory+'/comparison.json',JSON.stringify(result,null,2));

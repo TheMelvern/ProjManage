@@ -82,21 +82,36 @@ const projectWorkspaceAdditionalPaths=new Set([...projectWorkspacePaths].filter(
 const calendarFacadeSource='src/components/SmartDatePicker.tsx';
 const calendarPopupSource='src/components/astryx/PmoCalendarPopover.tsx';
 const calendarFacadeText=await readFile(join(dirname(dist),calendarFacadeSource),'utf8');
+// Erased TypeScript imports prove types, not eager runtime dependencies.
+const calendarFacadeRuntimeText=calendarFacadeText.replace(/\bimport\s+type\b[\s\S]*?\bfrom\s*['"][^'"]+['"];?/g,'');
 const calendarSourceChecks={
-  reactLazyImport:/^\s*import\s*\{[^}]*\blazy\b[^}]*\}\s*from\s*['"]react['"]\s*;?\s*$/m.test(calendarFacadeText),
-  lazyBinding:/^\s*const\s+PmoCalendarPopover\s*=\s*lazy\s*\(\s*\(\s*\)\s*=>\s*import\s*\(\s*['"]\.\/astryx\/PmoCalendarPopover['"]\s*\)\s*\)\s*;?\s*$/m.test(calendarFacadeText),
-  lazyImportCount:[...calendarFacadeText.matchAll(/\bimport\s*\(\s*['"]\.\/astryx\/PmoCalendarPopover['"]\s*\)/g)].length,
-  staticImport:/^\s*import(?:\s+[\w$*,{}\s]+\s+from)?\s*['"]\.\/astryx\/PmoCalendarPopover['"]/m.test(calendarFacadeText),
-  componentRender:/<PmoCalendarPopover\b/.test(calendarFacadeText),
-  legacyInlineGrid:/\bfunction\s+calendarCells\s*\(/.test(calendarFacadeText)&&/\bclassName\s*=\s*['"]calendar-grid['"]/.test(calendarFacadeText),
-  hasDynamicImport:/\bimport\s*\(/.test(calendarFacadeText)
+  reactLazyImport:/^\s*import\s*\{[^}]*\blazy\b[^}]*\}\s*from\s*['"]react['"]\s*;?\s*$/m.test(calendarFacadeRuntimeText),
+  lazyBinding:/^\s*const\s+PmoCalendarPopover\s*=\s*lazy\s*\(\s*\(\s*\)\s*=>\s*import\s*\(\s*['"]\.\/astryx\/PmoCalendarPopover['"]\s*\)\s*\)\s*;?\s*$/m.test(calendarFacadeRuntimeText),
+  cachedImportBinding:/\bfunction\s+loadCalendar\s*\(\s*\)\s*\{\s*return\s+calendarImport\s*\?\?=\s*import\s*\(\s*['"]\.\/astryx\/PmoCalendarPopover['"]\s*\)\.then\s*\(/.test(calendarFacadeRuntimeText),
+  openLoadEffect:/\buseEffect\s*\(\s*\(\s*\)\s*=>\s*\{\s*if\s*\(!open\s*\|\|\s*disabled\s*\|\|\s*calendar\.status\s*!==\s*'loading'\)\s*return;\s*let\s+cancelled\s*=\s*false;\s*loadCalendar\s*\(\s*\)\.then\s*\(/.test(calendarFacadeRuntimeText),
+  cachedRenderBinding:/\bconst\s+PmoCalendarPopover\s*=\s*calendar\.status\s*===\s*'loaded'\s*\?\s*calendar\.Component\s*:\s*null/.test(calendarFacadeRuntimeText),
+  loaderInvocationCount:[...calendarFacadeRuntimeText.matchAll(/\bloadCalendar\s*\(/g)].length,
+  lazyImportCount:[...calendarFacadeRuntimeText.matchAll(/\bimport\s*\(\s*['"]\.\/astryx\/PmoCalendarPopover['"]\s*\)/g)].length,
+  staticImport:/^\s*import(?:\s+[\w$*,{}\s]+\s+from)?\s*['"]\.\/astryx\/PmoCalendarPopover['"]/m.test(calendarFacadeRuntimeText),
+  componentRender:/<PmoCalendarPopover\b/.test(calendarFacadeRuntimeText),
+  legacyInlineGrid:/\bfunction\s+calendarCells\s*\(/.test(calendarFacadeRuntimeText)&&/\bclassName\s*=\s*['"]calendar-grid['"]/.test(calendarFacadeRuntimeText),
+  hasDynamicImport:/\bimport\s*\(/.test(calendarFacadeRuntimeText)
 };
-const calendarPopupIsLazy=calendarSourceChecks.lazyBinding;
+const calendarPopupIsLazy=calendarSourceChecks.lazyBinding||calendarSourceChecks.cachedImportBinding;
 const calendarEntries=Object.entries(manifest).filter(([key,record])=>key===calendarPopupSource||record.src===calendarPopupSource);
 assert.ok(calendarEntries.length<=1,'Ambiguous PmoCalendarPopover manifest entries');
 const calendarSources=[{path:calendarFacadeSource,sha256:hash(calendarFacadeText)}];
 if(calendarPopupIsLazy){
-  assert.equal(calendarSourceChecks.reactLazyImport,true,'The Calendar popup lazy binding must use the React lazy import');
+  assert.notEqual(calendarSourceChecks.lazyBinding,calendarSourceChecks.cachedImportBinding,'Calendar must use one recognized deferred loader');
+  if(calendarSourceChecks.lazyBinding){
+    // Retain exact historical-source recognition for base/main comparisons.
+    assert.equal(calendarSourceChecks.reactLazyImport,true,'The historical Calendar binding must use React lazy');
+  }else{
+    assert.equal(calendarSourceChecks.reactLazyImport,false,'Explicit Calendar loading must not also import React lazy');
+    assert.equal(calendarSourceChecks.openLoadEffect,true,'Cached Calendar import must start only in its open enabled effect');
+    assert.equal(calendarSourceChecks.cachedRenderBinding,true,'Cached Calendar loader must render only its resolved component');
+    assert.equal(calendarSourceChecks.loaderInvocationCount,2,'Calendar loader has one declaration and one open-effect invocation');
+  }
   assert.equal(calendarSourceChecks.lazyImportCount,1,'The Calendar popup must have one exact lazy import');
   assert.equal(calendarSourceChecks.staticImport,false,'The Calendar popup also has a static facade import; review its deferred boundary');
   assert.equal(calendarSourceChecks.componentRender,true,'The Calendar popup lazy import must have source evidence of rendering');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 
 // Reproducible, read-only runtime characterization of the two production builds.
@@ -23,11 +23,15 @@ const session=await request('/auth/login',null,'POST',{email:'astryx-maker@pmo.t
 assert.ok(session.accessToken&&session.user,'Fixture authentication required');
 const fingerprint=async()=>createHash('sha256').update(JSON.stringify((await request('/projects',session.accessToken)).map(p=>({id:p.id,name:p.name,status:p.status,health:p.health})).sort((a,b)=>a.id.localeCompare(b.id)))).digest('hex');
 const fixtureFingerprint=await fingerprint();
+const lockedPlaywrightVersion=JSON.parse(await readFile(new URL('../package-lock.json',import.meta.url),'utf8')).packages['node_modules/playwright'].version;
 const profile=await request('/profile',session.accessToken);
 const report={schemaVersion:1,browser:'chromium',mode,appCommit,workflowRunId:process.env.GITHUB_RUN_ID,fixtureFingerprint,
-  environment:{viewport:{width:1440,height:900},locale:'en-GB',timezoneId:'UTC',reducedMotion:'reduce',colorScheme:'light',cache:'new browser context for each scenario',network:'unthrottled loopback',cpuThrottle:1,samples:3},
+  environment:{playwrightVersion:lockedPlaywrightVersion,viewport:{width:1440,height:900},locale:'en-GB',timezoneId:'UTC',reducedMotion:'reduce',colorScheme:'light',cache:'new browser context for each scenario',network:'unthrottled loopback',cpuThrottle:1,samples:3},
   samples:[],errors:[],limits:['Synthetic CI fixture only; no production data or writes.',
-    'Readiness and interaction timings include automation observation overhead; compare medians in this same run.',
+    'Route readiness and non-calendar interaction timings include automation observation overhead; compare medians in this same run.',
+    'Calendar inputPaintMs is sampled in the browser from trusted pointerdown through visible dialog, visible first button[data-date]:not([disabled]), aria-busy cleared, and two animation frames. Both original Playwright waits and automationObservedPaintMs are retained.',
+    'Audited Playwright 1.65.1 packages/playwright-core/src/server/frames.ts waitForSelector/retryWithProgressAndBackoff uses 20/50/100/100/500ms retries (https://github.com/microsoft/playwright/blob/v1.65.1/packages/playwright-core/src/server/frames.ts). A late readiness change can incur polling overshoot; automationObservationOverheadMs reports this separately. Regression thresholds are unchanged.',
+    'The browser observer checks readiness on DOM mutations, every animation frame, and through two further frames. These are render opportunities, not physical display presentation timestamps; all readiness stages remain recorded.',
     'First-input, LCP, layout shift and long tasks are browser observations over the bounded scenario; not field Web Vitals.',
     'The Vite preview may serve uncompressed files. Resource Timing bytes are actual preview transfers; gzip closure estimates remain separate.']};
 const browser=await chromium.launch({headless:true});
@@ -94,11 +98,93 @@ async function metrics(page,from=0){
       assetEncodedBytes:assets.reduce((sum,e)=>sum+e.encodedBodySize,0),assetDecodedBytes:assets.reduce((sum,e)=>sum+e.decodedBodySize,0)};
   },from);
 }
-async function pointer(page,target,waitReady=async()=>{}){
-  await target.evaluate(el=>el.addEventListener('pointerdown',()=>{window.__pmoPointerStart=performance.now();},{once:true}));
+async function pointer(page,target,waitReady=async()=>{},observeCalendar=false){
+  await target.evaluate((el,observeCalendar)=>{
+    window.__pmoPointerStart=undefined;
+    window.__pmoCalendarObservation=null;
+    el.addEventListener('pointerdown',event=>{
+      if(!event.isTrusted)throw Error('Runtime measurement requires a trusted pointer event');
+      const startedAt=window.__pmoPointerStart=performance.now();
+      if(!observeCalendar)return;
+      const observation=window.__pmoCalendarObservation={trusted:event.isTrusted,pointerDownAt:startedAt,pointerEventTimeStamp:event.timeStamp,
+        popupVisibleAt:null,firstDateVisibleAt:null,calendarReadyAt:null,firstFrameAfterReadyAt:null,paintedAt:null};
+      const root=el.closest('.date-select'),label=el.getAttribute('aria-label');
+      const visible=node=>{
+        if(!node?.isConnected)return false;
+        const style=getComputedStyle(node),rect=node.getBoundingClientRect();
+        return style.visibility!=='hidden'&&style.visibility!=='collapse'&&rect.width>0&&rect.height>0;
+      };
+      const readiness=()=>{
+        const panel=root?.querySelector('.date-popover[role="dialog"]');
+        const popupVisible=panel?.getAttribute('aria-label')===label&&visible(panel);
+        const day=panel?.querySelector('button[data-date]:not([disabled])');
+        const dayVisible=popupVisible&&visible(day);
+        return {popupVisible,dayVisible,ready:dayVisible&&panel.getAttribute('aria-busy')!=='true'};
+      };
+      let phase='waiting',frame=0;
+      const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(check);};
+      const reset=()=>{
+        phase='waiting';observation.calendarReadyAt=null;observation.firstFrameAfterReadyAt=null;schedule();
+      };
+      const check=()=>{
+        if(phase!=='waiting')return;
+        if(performance.now()-startedAt>15000){
+          observation.error='Calendar readiness exceeded the unchanged 15s interaction timeout';
+          phase='complete';observer.disconnect();cancelAnimationFrame(frame);return;
+        }
+        const state=readiness(),now=performance.now();
+        if(state.popupVisible&&observation.popupVisibleAt===null)observation.popupVisibleAt=now;
+        if(state.dayVisible&&observation.firstDateVisibleAt===null)observation.firstDateVisibleAt=now;
+        if(!state.ready){schedule();return;}
+        phase='painting';observation.calendarReadyAt=now;cancelAnimationFrame(frame);
+        frame=requestAnimationFrame(()=>{
+          if(!readiness().ready){reset();return;}
+          observation.firstFrameAfterReadyAt=performance.now();
+          frame=requestAnimationFrame(()=>{
+            if(!readiness().ready){reset();return;}
+            observation.paintedAt=performance.now();phase='complete';observer.disconnect();
+          });
+        });
+      };
+      // Mutation observation records a synchronous commit without waiting for
+      // automation polling; frame sampling also catches style/visibility changes.
+      const observer=new MutationObserver(check);
+      if(!root)throw Error('Calendar trigger has no field owner');
+      observer.observe(root,{subtree:true,childList:true,attributes:true});
+      schedule();
+    },{once:true});
+  },observeCalendar);
+  // Keep the independent Playwright readiness checks and their complete original
+  // observation duration. The in-page timestamp excludes only poll/transport delay.
   await target.click();await waitReady();await paint(page);
-  return page.evaluate(()=>{if(typeof window.__pmoPointerStart!=='number')throw Error('No trusted pointer input observed');return {startedAt:window.__pmoPointerStart,paintMs:performance.now()-window.__pmoPointerStart};});
+  return page.evaluate(async observeCalendar=>{
+    const startedAt=window.__pmoPointerStart,observedAt=performance.now();
+    if(typeof startedAt!=='number')throw Error('No trusted pointer input observed');
+    const automationObservedPaintMs=observedAt-startedAt;
+    if(!observeCalendar)return {startedAt,paintMs:automationObservedPaintMs};
+    const observation=window.__pmoCalendarObservation;
+    if(!observation)throw Error('Browser readiness observation was not armed');
+    // Capture the original automation timestamp above, before collecting a
+    // potentially later second frame. Collection never rewrites either clock.
+    await new Promise((resolve,reject)=>{
+      const collect=()=>{
+        if(observation.error)return reject(Error(observation.error));
+        if(typeof observation.paintedAt==='number')return resolve();
+        if(performance.now()-startedAt>15000)return reject(Error('Browser readiness/paint observation is incomplete'));
+        requestAnimationFrame(collect);
+      };
+      collect();
+    });
+    if(observation.pointerDownAt!==startedAt||observation.calendarReadyAt>observation.firstFrameAfterReadyAt||observation.firstFrameAfterReadyAt>observation.paintedAt)throw Error('Invalid calendar timing order');
+    return {startedAt,paintMs:observation.paintedAt-startedAt,automationObservedPaintMs,
+      browserReadyMs:observation.calendarReadyAt-startedAt,
+      automationObservationOverheadMs:observedAt-observation.paintedAt,
+      readinessTimestamps:{...observation,automationObservedAt:observedAt}};
+  },observeCalendar);
 }
+const calendarTiming=input=>({inputPaintMs:input.paintMs,automationObservedPaintMs:input.automationObservedPaintMs,
+  browserReadyMs:input.browserReadyMs,automationObservationOverheadMs:input.automationObservationOverheadMs,
+  readinessTimestamps:input.readinessTimestamps});
 try{
   for(let sample=1;sample<=3;sample++){
     for(const path of ['/workplace','/projects']){
@@ -128,11 +214,11 @@ try{
         await page.waitForLoadState('networkidle');
         const trigger=page.getByRole('button',{name:'Planned start date',exact:true}),popup=page.getByRole('dialog',{name:'Planned start date',exact:true});
         const waitCalendar=async()=>{await popup.waitFor();await popup.locator('button[data-date]:not([disabled])').first().waitFor();await page.waitForFunction(()=>document.querySelector('.date-popover')?.getAttribute('aria-busy')!=='true');};
-        const first=await pointer(page,trigger,waitCalendar);
-        report.samples.push({scenario:afterProjects?'calendar-after-projects':'calendar-before-projects',sample,readyMs,sameDocument:afterProjects?sameDocument:null,inputPaintMs:first.paintMs,...await metrics(page,first.startedAt)});
+        const first=await pointer(page,trigger,waitCalendar,true);
+        report.samples.push({scenario:afterProjects?'calendar-after-projects':'calendar-before-projects',sample,readyMs,sameDocument:afterProjects?sameDocument:null,...calendarTiming(first),...await metrics(page,first.startedAt)});
         await page.keyboard.press('Escape');await popup.waitFor({state:'hidden'});
-        const warm=await pointer(page,trigger,waitCalendar);
-        report.samples.push({scenario:afterProjects?'calendar-after-projects-reopen':'calendar-before-projects-reopen',sample,inputPaintMs:warm.paintMs,...await metrics(page,warm.startedAt)});
+        const warm=await pointer(page,trigger,waitCalendar,true);
+        report.samples.push({scenario:afterProjects?'calendar-after-projects-reopen':'calendar-before-projects-reopen',sample,...calendarTiming(warm),...await metrics(page,warm.startedAt)});
         await page.keyboard.press('Escape');
       }finally{await c.close();}
     }
