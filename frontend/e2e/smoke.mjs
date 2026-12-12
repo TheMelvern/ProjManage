@@ -371,11 +371,14 @@ try {
   const nextStep = page.getByRole('button',{name:'Next',exact:true});
   const memberPickerTrigger=page.getByRole('button',{name:'Add or manage project members'});
   const memberTriggerBox=await memberPickerTrigger.boundingBox();
-  assert.ok(memberTriggerBox && memberTriggerBox.width<=30 && memberTriggerBox.height<=30,'Member action should remain a small integrated icon control');
+  assert.ok(memberTriggerBox && memberTriggerBox.width>=32 && memberTriggerBox.height>=32,'Compact desktop member action must provide at least a 32px target');
   const memberIcon=await memberPickerTrigger.locator('svg').boundingBox();
-  assert.ok(memberIcon && memberIcon.width===18 && memberIcon.height===18,'Add Member should use the reference glyph in the compact button');
+  assert.ok(memberIcon && memberIcon.width===16 && memberIcon.height===16,'Add Member uses canonical 16px action artwork');
+  const memberIconSlot=await memberPickerTrigger.locator('.pmo-icon[data-icon-purpose="action"]').boundingBox();
+  assert.ok(memberIconSlot && memberIconSlot.width===16 && memberIconSlot.height===16,'Member action slot is owned by the shared icon role');
   const memberGlyph=memberPickerTrigger.locator('.pmo-icon[data-icon="person_add"] svg.astryx-icon[data-icon-renderer="astryx"][data-icon-family="bootstrap"]');
   await memberGlyph.waitFor();
+  assert.equal(await memberGlyph.getAttribute('data-icon-glyph'),'person-plus','Closed member picker uses its official outline glyph');
   const memberIconSignature=await memberGlyph.evaluate(svg=>{
     const shapes=[...svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,use')];
     const box=svg.getBBox();
@@ -386,18 +389,22 @@ try {
   await memberPickerTrigger.click();
   await page.getByRole('dialog',{name:'Add project members'}).waitFor();
   assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'true');
+  assert.equal(await memberGlyph.getAttribute('data-icon-glyph'),'person-plus-fill','Expanded member picker uses its official filled counterpart');
   await page.getByLabel('Project name').click();
   assert.equal(await page.getByRole('dialog',{name:'Add project members'}).count(),0,'Member picker should close on outside click');
   assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'false');
+  assert.equal(await memberGlyph.getAttribute('data-icon-glyph'),'person-plus','Closing restores the outline without changing its icon family');
   await memberPickerTrigger.click();
   await page.locator('.team-option input:enabled').first().check();
   const projectRole=page.locator('.plan-role input').first();
   const roleGlyph=page.locator('.plan-role-control .pmo-icon[data-icon="person_add"] svg.astryx-icon[data-icon-renderer="astryx"][data-icon-family="bootstrap"]').first();
   await roleGlyph.waitFor();
+  const roleIconBox=await roleGlyph.boundingBox(),roleIconSlot=await page.locator('.plan-role-control .pmo-icon[data-icon-purpose="utility"]').first().boundingBox();
+  assert.ok(roleIconBox&&roleIconBox.width===16&&roleIconBox.height===16&&roleIconSlot&&roleIconSlot.width===18&&roleIconSlot.height===18,'Member role uses an 18px utility slot with 16px artwork');
   const roleIconSignature=await roleGlyph.evaluate(svg=>[...svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon,use')].map(shape=>({
     tag:shape.tagName,attributes:[...shape.attributes].filter(attribute=>attribute.name!=='class').map(attribute=>[attribute.name,attribute.value])
   })));
-  assert.deepEqual(roleIconSignature,memberIconSignature.geometry,'Project role reuses the complete Add Member glyph');
+  assert.deepEqual(roleIconSignature,memberIconSignature.geometry,'Project role reuses the complete resting Add Member glyph');
   await projectRole.fill('Delivery lead');
   assert.equal(await projectRole.inputValue(),'Delivery lead','Selected member role should remain directly editable');
   const roleInputFocus=await projectRole.evaluate(el=>({outline:getComputedStyle(el).outlineStyle,shadow:getComputedStyle(el).boxShadow}));
@@ -460,8 +467,9 @@ try {
         memberPopupFindings.push({case:contextLabel,rule:'member-popup-placement-context',geometry});
       if(geometry.width<=0||geometry.height<=0||geometry.scrollWidth>geometry.clientWidth+1||geometry.documentWidth>width+1)
         memberPopupFindings.push({case:contextLabel,rule:'member-popup-overflow',geometry});
-      if((width<=900||geometry.coarsePointer)&&(!(geometry.triggerWidth>=44)||!(geometry.triggerHeight>=44)))
-        memberPopupFindings.push({case:contextLabel,rule:'member-trigger-touch-target',geometry});
+      const memberMinimum=(width<=900||geometry.coarsePointer)?44:32;
+      if(!(geometry.triggerWidth>=memberMinimum)||!(geometry.triggerHeight>=memberMinimum))
+        memberPopupFindings.push({case:contextLabel,rule:'member-trigger-compact-target',expected:memberMinimum,geometry});
       if(!geometry.roleInside||!geometry.roleFocused||geometry.focus!=='solid'||geometry.ring!=='1px')
         memberPopupFindings.push({case:contextLabel,rule:'member-role-geometry-or-focus',geometry});
       assert.equal(await projectRole.inputValue(),'Delivery lead','Visual inspection must preserve the current draft role');
@@ -472,14 +480,18 @@ try {
       await page.locator('.member-token-field').scrollIntoViewIfNeeded();
       const chipGeometry=await testedRemove.evaluate(el=>{
         const r=el.getBoundingClientRect(),chip=el.closest('.member-token'),cr=chip.getBoundingClientRect();
+        const icon=el.querySelector('.pmo-icon'),slot=icon?.getBoundingClientRect(),glyph=icon?.querySelector('svg')?.getBoundingClientRect();
         return {width:r.width,height:r.height,left:r.left,right:r.right,chipLeft:cr.left,chipRight:cr.right,
-          documentWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth};
+          documentWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth,
+          iconPurpose:icon?.getAttribute('data-icon-purpose'),iconWidth:slot?.width,iconHeight:slot?.height,glyphWidth:glyph?.width,glyphHeight:glyph?.height};
       });
       const chipFilename='test-results/chromium-project-member-chip-'+theme+'-'+width+'.png';
       await page.screenshot({path:chipFilename,animations:'disabled',caret:'hide'});
       console.log('Project selected member '+JSON.stringify({browser:'chromium',theme,width,filename:chipFilename,geometry:chipGeometry}));
-      if((width<=900||geometry.coarsePointer)&&(chipGeometry.width<44||chipGeometry.height<44))
-        memberPopupFindings.push({case:contextLabel,rule:'member-removal-touch-target',geometry:chipGeometry});
+      if(chipGeometry.width<memberMinimum||chipGeometry.height<memberMinimum)
+        memberPopupFindings.push({case:contextLabel,rule:'member-removal-compact-target',expected:memberMinimum,geometry:chipGeometry});
+      if(chipGeometry.iconPurpose!=='action'||chipGeometry.iconWidth!==16||chipGeometry.iconHeight!==16||chipGeometry.glyphWidth!==16||chipGeometry.glyphHeight!==16)
+        memberPopupFindings.push({case:contextLabel,rule:'member-removal-icon-geometry',geometry:chipGeometry});
       if(chipGeometry.left<chipGeometry.chipLeft||chipGeometry.right>chipGeometry.chipRight+1||chipGeometry.documentWidth>width+1)
         memberPopupFindings.push({case:contextLabel,rule:'member-removal-overflow',geometry:chipGeometry});
       await memberPickerTrigger.click();

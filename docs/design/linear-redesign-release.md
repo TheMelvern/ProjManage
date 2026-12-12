@@ -32,7 +32,7 @@ The inspection confirmed these concrete defects:
 | Public password mismatch lacked field association and focus | Signup and AccountAccess | Real mismatch, correction and focus/error association |
 | Public asynchronous forms did not expose busy state | Login, Signup and AccountAccess | Actual request hold, aria-busy, disabled submit and duplicate prevention |
 | Reopening a new invitation/reset token retained the preceding route result | AccountAccess token transition | Actual stale/consumed link, fresh empty credentials and recovered form |
-| Narrow member picker and selected-chip remove controls retained 30px/22px targets | ProjectCreate responsive composition | 44px narrow/coarse targets, actual selection/removal/restoration and popup/selected-state captures |
+| Member picker and selected-chip remove controls retained 30px/22px targets | ProjectCreate compact action composition | Canonical 32px desktop and 44px narrow/coarse minimum targets; actual selection/removal/restoration and popup/selected-state captures |
 | Desktop member picker extended below the viewport; entry focus was not explicit | ProjectCreate native popover placement | Actual top-layer flip/clamp, visual viewport bounds, search entry/Escape restoration, three native engines |
 | RAID native actions retained local styles outside the canonical action contract | ActionButton with existing RAID callbacks and selection | Original workflow plus full route control geometry and pressed-state review |
 | Selected active work, sprint, flow, access, team and add-entry panels retained incompatible radii | Their actual shared/module surface owner | Visible four-corner measurements and actual specialized captures; coverage records distinguish absent optional surfaces |
@@ -76,7 +76,7 @@ its effective sizes. Composite search fields move to field-controls.css. The
 follow-up cleanup removes 73 proven shadowed shell declarations and 13 empty
 rules, along with nine superseded shell typography rules. Generic filters retain
 layout only; their field/action skins come from the shared control owners.
-A source guard prevents shell/select/search/type ownership from drifting back.
+Member action/utility artwork uses the canonical icon owner and official expanded-state pair, replacing local 18px/14px/12px SVG sizing. A source guard prevents shell/select/search/type ownership from drifting back.
 The guard is not a claim that every possible CSS redundancy has been eliminated.
 
 ## Phases 8–9 — responsive and accessibility acceptance
@@ -131,6 +131,10 @@ permission restrictions, MFA and resumable private drafts.
 5. Verify merged main using the same complete workflow; check its source tree
    against the accepted candidate and inspect any differing visual evidence.
    The workflow now retains exact-base visual comparisons for main pushes too.
+   Independent suites continue collecting evidence after a different suite fails,
+   only when their own source/fixture/preview prerequisites pass. Failures still
+   fail the engine and the retained aggregate all-engine gate; no continue-on-error
+   is used.
 
 No production deployment, production database access, approval bypass, disabled
 test, rebaselining of missing screenshots, or local checkout is part of closure.

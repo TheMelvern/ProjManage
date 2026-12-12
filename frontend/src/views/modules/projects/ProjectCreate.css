@@ -542,8 +542,6 @@
 .setup-studio .member-token button {
   display:grid;
   place-items:center;
-  width:22px;
-  height:22px;
   padding:0;
   border:0;
   border-radius:var(--pmo-radius-control);
@@ -554,11 +552,6 @@
 .setup-studio .member-token button:hover {
   background:var(--pmo-action-tint);
   color:var(--pmo-text);
-}
-.setup-studio .member-token button .pmo-icon,
-.setup-studio .member-token button svg {
-  width:12px;
-  height:12px;
 }
 .setup-studio .member-token-placeholder {
   padding-left:2px;
@@ -576,9 +569,6 @@
 .setup-studio .compact-member-picker>.member-picker-trigger {
   display:grid;
   place-items:center;
-  width:30px;
-  height:30px;
-  min-height:30px;
   padding:0;
   border:0;
   border-radius:var(--pmo-radius-control);
@@ -588,12 +578,17 @@
   box-shadow:none;
   transition:background-color .15s ease,color .15s ease,transform .15s ease;
 }
-/* Compact desktop artwork keeps a full narrow-screen and coarse-pointer target. */
+/* One compact target contract for member actions, expanded on narrow/touch layouts. */
+.setup-studio .compact-member-picker>.member-picker-trigger,
+.setup-studio .member-token button {
+  width:var(--pmo-control-compact);
+  min-width:var(--pmo-control-compact);
+  min-height:var(--pmo-control-compact);
+}
 @media(max-width:900px),(pointer:coarse) {
   .setup-studio .compact-member-picker>.member-picker-trigger,
   .setup-studio .member-token button {
     width:var(--pmo-control-size);
-    height:var(--pmo-control-size);
     min-width:var(--pmo-control-size);
     min-height:var(--pmo-control-size);
   }
@@ -605,11 +600,6 @@
 .setup-studio .compact-member-picker>.member-picker-trigger[aria-expanded=true] {
   background:var(--pmo-accent-soft);
   color:var(--pmo-accent-ink);
-}
-.setup-studio .compact-member-picker>.member-picker-trigger .pmo-icon,
-.setup-studio .compact-member-picker>.member-picker-trigger svg {
-  width:18px;
-  height:18px;
 }
 .setup-studio .compact-member-picker .member-picker-body {
   position:fixed;
@@ -774,13 +764,6 @@
 }
 .setup-studio .compact-member-picker .plan-role-control:hover {
   border-color:color-mix(in srgb,var(--pmo-text) 18%,var(--pmo-border));
-}
-.setup-studio .compact-member-picker .plan-role-control>.pmo-icon,
-.setup-studio .compact-member-picker .plan-role-control>svg {
-  width:14px;
-  height:14px;
-  flex:none;
-  color:var(--pmo-muted);
 }
 .setup-studio .compact-member-picker .plan-role:focus-within .plan-role-control>.pmo-icon,
 .setup-studio .compact-member-picker .plan-role:focus-within .plan-role-control>svg {

@@ -79,23 +79,41 @@ async function challengeCapture(state,{busy=false}={}){
     },previousTheme);
   }
 }
+async function withinRouteTimeout(promise,label){
+  let timer;
+  try{
+    return await Promise.race([promise,new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(new Error(label+' exceeded the 30s route timeout')),30000);
+    })]);
+  }finally{clearTimeout(timer);}
+}
 async function rejectInvalidChallenge(){
   const input=page.getByLabel('Authenticator or recovery code',{exact:true});
   const submit=page.getByRole('button',{name:'Verify and sign in',exact:true});
   assert.equal(await submit.isDisabled(),true,'Empty challenge cannot submit');
   await challengeCapture('empty');
   await input.fill('INVALID-CODE');
-  let release,requests=0;
+  let release,markStarted,requests=0,routingError;
   const held=new Promise(resolve=>{release=resolve;});
+  const firstPost=new Promise(resolve=>{markStarted=resolve;});
+  const continuations=[];
   const url=apiBase+'/auth/mfa/complete';
-  const handler=async route=>{
-    if(route.request().method()==='POST'){requests++;await held;}
-    await route.continue();
+  const handler=route=>{
+    const continuation=(async()=>{
+      if(route.request().method()==='POST'){requests++;markStarted();await held;}
+      await route.continue();
+    })().catch(error=>{routingError ||= error;});
+    continuations.push(continuation);
+    return continuation;
   };
   await page.route(url,handler);
   const response=page.waitForResponse(r=>r.url()===url&&r.request().method()==='POST',{timeout:30000});
+  // Preserve the first assertion failure if cleanup closes the page before this
+  // response. The normal path still awaits and validates the real API response.
+  response.catch(()=>{});
   try{
     await submit.click();
+    await withinRouteTimeout(firstPost,'MFA POST interception');
     const form=page.locator('form[aria-busy="true"]');
     await form.waitFor();
     assert.equal(await page.getByRole('button',{name:'Verifying…',exact:true}).isDisabled(),true);
@@ -105,8 +123,14 @@ async function rejectInvalidChallenge(){
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
     assert.equal(requests,1,'Busy MFA challenge cannot submit twice');
   }finally{
-    release();await page.unroute(url,handler);
+    release();
+    // A held handler owns its Route until continuation finishes. Removing it
+    // earlier can auto-handle the same Route and hide the actual test outcome.
+    try{await withinRouteTimeout(Promise.all(continuations),'MFA route continuation');}
+    finally{await page.unroute(url,handler);}
   }
+  if(routingError)throw routingError;
+  assert.equal(requests,1,'MFA emits one real POST in total');
   // The DTO accepts the length, while MfaService rejects this format as neither
   // a six-digit TOTP nor a 20-hex recovery code. Its documented response is 401.
   assert.equal((await response).status(),401);
@@ -137,7 +161,8 @@ try{
   await login();
   await page.getByRole('heading',{name:'Secure verification'}).waitFor();
   assert.equal(await page.evaluate(()=>localStorage.getItem('access_token')),null);
-  // Only the empty challenge screen is captured; never capture setup keys or recovery codes.
+  // The legacy capture is empty. Additional rejected-code captures use only the
+  // harmless INVALID-CODE sentinel; never capture setup keys or recovery codes.
   await page.screenshot({path:'test-results/route-compliance/'+selected+'-mfa-challenge.png',animations:'disabled'});
   await rejectInvalidChallenge();
   await page.getByLabel('Authenticator or recovery code').fill(codes[0]);

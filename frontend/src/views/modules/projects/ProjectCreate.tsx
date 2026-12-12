@@ -531,14 +531,14 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
                   {team.map(member=><span className="member-token" key={member.userId}>
                     <i className="member-avatar" aria-hidden="true">{member.name.split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</i>
                     <span>{member.name}</span>
-                    <button type="button" aria-label={'Remove '+member.name+' from project team'} onClick={()=>update('team',draft.team.filter(item=>item.userId!==member.userId))}><Icon name="close"/></button>
+                    <button type="button" aria-label={'Remove '+member.name+' from project team'} onClick={()=>update('team',draft.team.filter(item=>item.userId!==member.userId))}><Icon name="close" purpose="action"/></button>
                   </span>)}
                   {!team.length && !infoErrors?.team && <span className="member-token-placeholder">Add at least one project member</span>}
                 </div>
                 <div className="member-picker compact-member-picker" ref={memberPickerRef}>
                   <button {...fieldErrorProps(fieldId('team'), infoErrors?.team)} type="button" className="member-picker-trigger" aria-label="Add or manage project members" aria-expanded={memberPickerOpen}
                     aria-haspopup="dialog" aria-controls={memberPickerOpen ? formId+'-member-picker' : undefined}
-                    onClick={()=>setMemberPickerOpen(open=>!open)}><Icon name="person_add" /></button>
+                    onClick={()=>setMemberPickerOpen(open=>!open)}><Icon name="person_add" purpose="action" selected={memberPickerOpen} /></button>
                   {memberPickerOpen && <div ref={memberPickerBodyRef} id={formId+'-member-picker'} className="member-picker-body" popover="manual" role="dialog" aria-label="Add project members">
                     <div className="member-picker-head">
                       <div><strong>Add project members</strong><span>Select people and set their project role.</span></div>
@@ -552,7 +552,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
                       return <div key={member.id} className={selected ? "plan-member selected" : "plan-member"}><label className="team-option pmo-native-option"><input type="checkbox" checked={selected} disabled={!selected && member.status!=='ACTIVE'}
                         onChange={()=>update('team', selected ? draft.team.filter(item=>item.userId!==member.id) : [...draft.team,{userId:member.id,name:member.name,projectRole:"Team member",plannedHours:0}])} />
                         <i className="member-avatar" aria-hidden="true">{member.name.split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</i><span className="member-option-copy"><strong>{member.name}</strong><small>{member.status==='ACTIVE'?(member.department || 'Workspace member'):member.status.toLowerCase()}</small></span></label>
-                        {selected && <label className="plan-role"><span className="plan-role-label">Role</span><span className="plan-role-control" data-field-focus><Icon name="person_add" /><input maxLength={80} aria-label={'Project role for '+member.name} value={draft.team.find(item=>item.userId===member.id)?.projectRole ?? 'Team member'}
+                        {selected && <label className="plan-role"><span className="plan-role-label">Role</span><span className="plan-role-control" data-field-focus><Icon name="person_add" purpose="utility" /><input maxLength={80} aria-label={'Project role for '+member.name} value={draft.team.find(item=>item.userId===member.id)?.projectRole ?? 'Team member'}
                           onChange={event=>update('team', draft.team.map(item=>item.userId===member.id ? {...item,projectRole:event.target.value} : item))} /></span></label>}
                       </div>;
                     })}

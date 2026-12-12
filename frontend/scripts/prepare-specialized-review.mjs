@@ -17,12 +17,12 @@ function selected(name){
   if(name.startsWith('astryx-pilot/baseline/'))return false;
   if(name.startsWith('astryx-pilot/pilot/'))return /\/chromium-/.test(name);
   if(name.startsWith('route-compliance/')){
-    if(!name.startsWith('route-compliance/chromium-'))return false;
+    if(!name.startsWith('route-compliance/chromium-')&&!/^route-compliance\/(?:firefox|webkit)-(?:member-popup-|mfa-)/.test(name))return false;
     // The 64 required route sheets already contain these exact resting views.
     if(core.some(route=>new RegExp('^route-compliance/chromium-(desktop|mobile)-'+route+'-(light|dark)\\.png$').test(name)))return false;
     return true;
   }
-  if(/^(firefox|webkit)-/.test(name))return false;
+  if(/^(firefox|webkit)-/.test(name)&&!/^(?:firefox|webkit)-(?:design-system-text-200-|calendar-)/.test(name))return false;
   if(name.startsWith('ui-route-'))return /^ui-route-(signup|forgot-password|resend-verification|verify-email|accept-invitation|reset-password)-(light|dark)-(1440|390)\.png$/.test(name);
   // Palette/reflow full-page reference atlases are redundant with the focused
   // control, feedback, calendar and interaction captures; retain every other

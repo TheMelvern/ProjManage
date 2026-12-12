@@ -337,6 +337,13 @@ async function checkNativeMemberPickers(page,name){
         await page.setViewportSize({width,height:width===1440?900:844});
         await open(page,'/projects/new');await appearance(page,theme,'blue');
         const trigger=page.getByRole('button',{name:'Add or manage project members',exact:true});
+        const memberGlyph=trigger.locator('svg[data-icon-family="bootstrap"][data-icon-glyph]');
+        const iconGeometry=async locator=>locator.evaluate(el=>{
+          const wrapper=el.closest('.pmo-icon'),slot=wrapper.getBoundingClientRect(),glyph=el.getBoundingClientRect();
+          return [wrapper.getAttribute('data-icon-purpose'),slot.width,slot.height,glyph.width,glyph.height];
+        });
+        assert.deepEqual(await iconGeometry(memberGlyph),['action',16,16,16,16],'Member trigger uses shared action slot and artwork geometry');
+        assert.equal(await memberGlyph.getAttribute('data-icon-glyph'),'person-plus','Closed native member picker uses its official outline glyph');
         await trigger.click();
         const popup=page.getByRole('dialog',{name:'Add project members',exact:true});
         await popup.waitFor({state:'visible'});
@@ -344,6 +351,8 @@ async function checkNativeMemberPickers(page,name){
         await search.waitFor({state:'visible'});
         await page.waitForFunction(()=>document.querySelector('.member-picker-body')?.matches(':popover-open'));
         assert.equal(await trigger.getAttribute('aria-haspopup'),'dialog');
+        assert.equal(await memberGlyph.getAttribute('data-icon-glyph'),'person-plus-fill','Expanded native member picker uses its official filled counterpart');
+        assert.deepEqual(await iconGeometry(memberGlyph),['action',16,16,16,16],'Expanded artwork keeps the same action geometry');
         assert.equal(await trigger.getAttribute('aria-controls'),await popup.getAttribute('id'),'Member trigger names its actual popup');
         assert.equal(await search.evaluate(el=>el===document.activeElement),true,'Opening the member popup focuses its search field');
         const assertBounds=async()=>{
@@ -365,16 +374,17 @@ async function checkNativeMemberPickers(page,name){
           assert.ok(geometry.scrollWidth<=geometry.clientWidth+1,'Member popup has no horizontal clipping');
         };
         await assertBounds();
-        if(width<=900){
-          const hit=await trigger.boundingBox();
-          assert.ok(hit&&hit.width>=44&&hit.height>=44,'Narrow member trigger supplies a 44px target');
-        }
+        const minimumTarget=(width<=900||await page.evaluate(()=>matchMedia('(pointer:coarse)').matches))?44:32;
+        const triggerHit=await trigger.boundingBox();
+        assert.ok(triggerHit&&triggerHit.width>=minimumTarget&&triggerHit.height>=minimumTarget,'Member trigger supplies the independent '+minimumTarget+'px target');
         const row=popup.locator('.plan-member').filter({has:page.locator('input[type="checkbox"]:not(:checked):not(:disabled)')}).first();
         await row.waitFor({state:'visible'});
         const member=(await row.locator('.member-option-copy strong').textContent()).trim();
         assert.ok(member,'The native popup has an actual selectable workspace member');
         await row.getByRole('checkbox').check();
         const role=popup.getByRole('textbox',{name:'Project role for '+member,exact:true});
+        const roleIcon=popup.locator('.plan-role-control .pmo-icon[data-icon="person_add"] svg').first();
+        assert.deepEqual(await iconGeometry(roleIcon),['utility',18,18,16,16],'Member role retains its utility slot and canonical artwork');
         await role.fill('Native popup fixture');
         assert.equal(await role.evaluate(el=>el===document.activeElement),true,'Project role field receives focus');
         const focus=await role.evaluate(el=>{
@@ -385,12 +395,12 @@ async function checkNativeMemberPickers(page,name){
         await assertBounds();await audit(page,scope);
         await page.keyboard.press('Escape');await popup.waitFor({state:'hidden'});
         assert.equal(await trigger.evaluate(el=>el===document.activeElement),true,'Member popup Escape restores its trigger');
+        assert.equal(await memberGlyph.getAttribute('data-icon-glyph'),'person-plus','Escape restores the native trigger outline');
         const remove=page.getByRole('button',{name:'Remove '+member+' from project team',exact:true});
         await remove.waitFor({state:'visible'});
-        if(width<=900){
-          const hit=await remove.boundingBox();
-          assert.ok(hit&&hit.width>=44&&hit.height>=44,'Narrow member chip removal supplies a 44px target');
-        }
+        const removeHit=await remove.boundingBox();
+        assert.ok(removeHit&&removeHit.width>=minimumTarget&&removeHit.height>=minimumTarget,'Member chip removal supplies the independent '+minimumTarget+'px target');
+        assert.deepEqual(await iconGeometry(remove.locator('.pmo-icon svg')),['action',16,16,16,16],'Member removal uses shared action slot and artwork geometry');
         await trigger.click();await popup.waitFor({state:'visible'});
         assert.equal(await role.inputValue(),'Native popup fixture','Popup dismissal preserves the draft role');
         await page.keyboard.press('Escape');await popup.waitFor({state:'hidden'});
@@ -482,6 +492,23 @@ for(const name of selected){
       }
     }
     await checkNativeMemberPickers(page,name);
+    // Inspect the changed ProjectHub form through its real opening control.
+    // Closing the empty composer leaves the approved fixture unchanged.
+    for(const width of [1440,390])for(const theme of ['light','dark']){
+      const scope=name+' work-item composer '+width+' '+theme;
+      await check(scope,async()=>{
+        await page.setViewportSize({width,height:844});
+        await open(page,projectPath+'?view=backlog');await appearance(page,theme,'blue');
+        const trigger=page.getByRole('button',{name:/New work item$/}).first();
+        await trigger.waitFor({state:'visible'});await trigger.click();
+        const dialog=page.getByRole('dialog',{name:'Create a work item',exact:true});
+        await dialog.waitFor({state:'visible'});
+        assert.equal(await dialog.locator('form.item-form').count(),1,'The real ProjectHub work-item form must be rendered');
+        await audit(page,scope);
+        await dialog.getByRole('button',{name:'Close creation dialog',exact:true}).click();
+        await dialog.waitFor({state:'hidden'});
+      },page);
+    }
     // Reuse the approved planning records retained or provisioned before scanning.
     for(const [projectName,stableName] of [['Browser Agile Charter','approved-sprint'],['Browser hybrid workflow','approved-hybrid']]){
       await page.setViewportSize({width:1440,height:900});
@@ -736,5 +763,11 @@ for(const name of selected){
   finally{await browser.close();}
 }
 await writeFile(output+'/report-'+selected.join('-')+'.json',JSON.stringify({browsers:selected,findings,captures,surfaceCoverage},null,2));
+const surfaceSummary=[...new Set(surfaceCoverage.map(row=>row.selector))].map(selector=>{
+  const rows=surfaceCoverage.filter(row=>row.selector===selector);
+  return {selector,expected:rows[0].expected,count:rows.reduce((total,row)=>total+row.count,0),
+    distinctScopes:new Set(rows.map(row=>row.scope)).size};
+});
+console.log('PMO_SURFACE_COVERAGE '+JSON.stringify({browsers:selected,surfaces:surfaceSummary}));
 console.log('Route compliance: '+captures.length+' screenshots, '+findings.length+' findings');
 assert.equal(findings.length,0,'Route compliance findings remain; inspect report.json and screenshots. Do not merge.');

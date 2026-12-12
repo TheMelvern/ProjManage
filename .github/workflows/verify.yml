@@ -237,51 +237,67 @@ jobs:
           cat /tmp/pmo-api-browser.log /tmp/pmo-vite-browser.log
           exit 1
       - name: Require exact candidate identity at the approved preview origin
+        id: candidate-ready
         working-directory: frontend
         run: node scripts/wait-preview-evidence.mjs http://localhost:5174 "$PMO_ASTRYX_CANDIDATE_SHA" "$(cat /tmp/pmo-vite-pilot.pid)"
+      # Independent suites collect evidence after another suite fails. No continue-on-error:
+      # any failed assertion still fails this engine and the aggregate release gate.
       - name: Shared controls and text resizing in actual browser engine
+        if: always() && !cancelled() && steps.candidate-ready.outcome == 'success'
         working-directory: frontend
         env:
           PMO_TEST_BROWSER: ${{ matrix.browser }}
         run: node e2e/design-system.mjs
       - name: Existing business lifecycles and member selection
+        id: business-lifecycle
+        if: always() && !cancelled() && steps.candidate-ready.outcome == 'success'
         working-directory: frontend
         env:
           PMO_TEST_BROWSER: ${{ matrix.browser }}
         run: node e2e/smoke.mjs
       - name: Real public account lifecycle and visual states
+        if: always() && !cancelled() && steps.candidate-ready.outcome == 'success'
         working-directory: frontend
         env:
           PMO_TEST_BROWSER: ${{ matrix.browser }}
         run: node e2e/auth-flow.mjs
       - name: Complete design-contract matrix in actual browser engine
+        if: always() && !cancelled() && steps.business-lifecycle.outcome == 'success'
         working-directory: frontend
         env:
           PMO_TEST_BROWSER: ${{ matrix.browser }}
         run: node e2e/ui-routes.mjs
       - name: Route design, shell interaction and accessibility matrix
-        if: always() && !cancelled()
+        if: always() && !cancelled() && steps.candidate-ready.outcome == 'success'
         working-directory: frontend
         env:
           PMO_TEST_BROWSER: ${{ matrix.browser }}
         run: node e2e/route-compliance.mjs
       - name: Seed dedicated authenticator browser fixture
+        id: mfa-fixture
+        if: always() && !cancelled() && steps.candidate-ready.outcome == 'success'
         working-directory: backend
         run: node test/seed-mfa-browser.mjs
       - name: Authenticator lifecycle in actual browser engine
+        if: always() && !cancelled() && steps.mfa-fixture.outcome == 'success'
         working-directory: frontend
         env:
           PMO_TEST_BROWSER: ${{ matrix.browser }}
         run: node e2e/mfa-flow.mjs
       - name: Seed independent operational workflow fixture
+        id: operational-fixture
+        if: always() && !cancelled() && steps.candidate-ready.outcome == 'success'
         working-directory: backend
         run: node test/seed-operational-browser.mjs
       - name: Approval paging and cross-device drafts in actual browser engine
+        if: always() && !cancelled() && steps.operational-fixture.outcome == 'success'
         working-directory: frontend
         env:
           PMO_TEST_BROWSER: ${{ matrix.browser }}
         run: node e2e/operational-flow.mjs
       - name: Build the exact-base frontend for the pilot characterization
+        id: baseline-build
+        if: always() && !cancelled() && steps.candidate-ready.outcome == 'success'
         run: |
           set -euo pipefail
           baseline_dir="$RUNNER_TEMP/pmo-astryx-preview-base"
@@ -292,9 +308,12 @@ jobs:
           npm run build
           node "$GITHUB_WORKSPACE/frontend/scripts/stamp-preview-evidence.mjs" dist "$PMO_ASTRYX_BASE_SHA"
       - name: Seed the independent Astryx pilot organization
+        id: pilot-fixture
+        if: always() && !cancelled() && steps.baseline-build.outcome == 'success'
         working-directory: backend
         run: node test/seed-astryx-pilot.mjs
       - name: Switch the approved origin to the exact-base preview
+        if: always() && !cancelled() && steps.baseline-build.outcome == 'success' && steps.pilot-fixture.outcome == 'success'
         id: astryx-base-preview
         run: |
           set -euo pipefail
@@ -313,6 +332,7 @@ jobs:
           echo "started=true" >>"$GITHUB_OUTPUT"
           node "$GITHUB_WORKSPACE/frontend/scripts/wait-preview-evidence.mjs" http://localhost:5174 "$PMO_ASTRYX_BASE_SHA" "$(cat /tmp/pmo-vite-astryx-base.pid)" || { cat /tmp/pmo-vite-astryx-base.log; exit 1; }
       - name: Capture read-only directory and inline-edit baseline in the actual engine
+        if: always() && !cancelled() && steps.astryx-base-preview.outcome == 'success'
         working-directory: frontend
         env:
           PMO_TEST_BROWSER: ${{ matrix.browser }}
@@ -321,13 +341,14 @@ jobs:
           PMO_ASTRYX_APP_SHA: ${{ env.PMO_ASTRYX_BASE_SHA }}
         run: node e2e/astryx-pilot.mjs
       - name: Measure exact-base runtime in Chromium
-        if: matrix.browser == 'chromium'
+        if: always() && !cancelled() && steps.astryx-base-preview.outcome == 'success' && matrix.browser == 'chromium'
         working-directory: frontend
         env:
           PMO_ASTRYX_MODE: baseline
           PMO_ASTRYX_APP_SHA: ${{ env.PMO_ASTRYX_BASE_SHA }}
         run: node e2e/runtime-performance.mjs
       - name: Restore the exact candidate preview on the approved origin
+        id: candidate-preview-restored
         if: always() && !cancelled() && steps.astryx-base-preview.outputs.started == 'true'
         working-directory: frontend
         run: |
@@ -345,17 +366,18 @@ jobs:
           echo $! >/tmp/pmo-vite-pilot.pid
           node scripts/wait-preview-evidence.mjs http://localhost:5174 "$PMO_ASTRYX_CANDIDATE_SHA" "$(cat /tmp/pmo-vite-pilot.pid)" || { cat /tmp/pmo-vite-browser.log; exit 1; }
       - name: Measure exact-candidate runtime in Chromium
-        if: matrix.browser == 'chromium'
+        if: always() && !cancelled() && steps.candidate-preview-restored.outcome == 'success' && matrix.browser == 'chromium'
         working-directory: frontend
         env:
           PMO_ASTRYX_MODE: pilot
           PMO_ASTRYX_APP_SHA: ${{ env.PMO_ASTRYX_CANDIDATE_SHA }}
         run: node e2e/runtime-performance.mjs
       - name: Verify actual browser zoom and keyboard access in Chromium
-        if: matrix.browser == 'chromium'
+        if: always() && !cancelled() && steps.candidate-preview-restored.outcome == 'success' && matrix.browser == 'chromium'
         working-directory: frontend
         run: node e2e/release-zoom.mjs
       - name: Verify Astryx pilot states and independent approval in the actual engine
+        if: always() && !cancelled() && steps.candidate-preview-restored.outcome == 'success'
         working-directory: frontend
         env:
           PMO_TEST_BROWSER: ${{ matrix.browser }}
@@ -419,6 +441,7 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - name: Download all engine evidence
+        id: engine-evidence
         uses: actions/download-artifact@v4
         with:
           pattern: pmo-browser-captures-*
@@ -459,12 +482,15 @@ jobs:
           }
           NODE
       - name: Require exact baseline and pilot state evidence from all three engines
+        if: always() && !cancelled() && steps.engine-evidence.outcome == 'success'
         working-directory: frontend
         run: node scripts/verify-astryx-evidence.mjs test-results/astryx-pilot "$PMO_ASTRYX_BASE_SHA" "$PMO_ASTRYX_CANDIDATE_SHA"
       - name: Compare exact-base and candidate runtime measurements
+        if: always() && !cancelled() && steps.engine-evidence.outcome == 'success'
         working-directory: frontend
         run: node scripts/compare-runtime.mjs test-results/runtime-performance "$PMO_ASTRYX_BASE_SHA" "$PMO_ASTRYX_CANDIDATE_SHA"
       - name: Verify stable screenshot identity across browser engines
+        if: always() && !cancelled() && steps.engine-evidence.outcome == 'success'
         working-directory: frontend
         run: node --test scripts/capture-inventory.test.mjs
       - name: Install screenshot comparison runtime

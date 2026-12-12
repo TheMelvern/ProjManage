@@ -103,20 +103,38 @@ async function stateCapture(state,{busy=false}={}){
     },previousTheme);
   }
 }
+async function withinRouteTimeout(promise,label){
+  let timer;
+  try{
+    return await Promise.race([promise,new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(new Error(label+' exceeded the 30s route timeout')),30000);
+    })]);
+  }finally{clearTimeout(timer);}
+}
 async function submitWithBusyCapture(endpoint,state,{status=201}={}){
   const button=page.locator('form button[type="submit"]').first();
   const before=await button.boundingBox();
-  let release,requests=0;
+  let release,markStarted,requests=0,routingError;
   const held=new Promise(resolve=>{release=resolve;});
+  const firstPost=new Promise(resolve=>{markStarted=resolve;});
+  const continuations=[];
   const url=base+endpoint;
-  const handler=async route=>{
-    if(route.request().method()==='POST'){requests++;await held;}
-    await route.continue();
+  const handler=route=>{
+    const continuation=(async()=>{
+      if(route.request().method()==='POST'){requests++;markStarted();await held;}
+      await route.continue();
+    })().catch(error=>{routingError ||= error;});
+    continuations.push(continuation);
+    return continuation;
   };
   await page.route(url,handler);
   const response=page.waitForResponse(r=>r.url()===url&&r.request().method()==='POST',{timeout:30000});
+  // Preserve the first assertion failure if cleanup closes the page before this
+  // response. The normal path still awaits and validates the real API response.
+  response.catch(()=>{});
   try{
     await button.click();
+    await withinRouteTimeout(firstPost,state+' POST interception');
     const form=page.locator('form[aria-busy="true"]');
     await form.waitFor();
     assert.equal(await button.isDisabled(),true,state+' disables duplicate submissions');
@@ -129,8 +147,13 @@ async function submitWithBusyCapture(endpoint,state,{status=201}={}){
     assert.equal(requests,1,state+' emits exactly one request while busy');
   }finally{
     release();
-    await page.unroute(url,handler);
+    // A held handler owns its Route until continuation finishes. Removing it
+    // earlier can auto-handle the same Route and hide the actual test outcome.
+    try{await withinRouteTimeout(Promise.all(continuations),state+' route continuation');}
+    finally{await page.unroute(url,handler);}
   }
+  if(routingError)throw routingError;
+  assert.equal(requests,1,state+' emits one real POST in total');
   assert.equal((await response).status(),status,state+' real API response');
   await page.waitForFunction(()=>!document.querySelector('form[aria-busy="true"]'));
 }
