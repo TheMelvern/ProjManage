@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { settleAppearance } from './appearance.mjs';
 
 const base=process.env.PMO_TEST_API_URL || 'http://127.0.0.1:3000/api';
 const frontend=process.env.PMO_TEST_FRONTEND_URL || 'http://localhost:5174';
@@ -405,6 +406,67 @@ try {
   const roleControlFocus=await page.locator('.plan-role-control').first().evaluate(el=>({outline:getComputedStyle(el).outlineStyle,width:getComputedStyle(el).outlineWidth}));
   assert.equal(roleControlFocus.outline,'solid','Role control should expose one system focus surface');
   assert.equal(roleControlFocus.width,'1px','Role control focus outline should stay subtle');
+  // These are actual Chromium captures of the open, populated member picker.
+  // Reuse the current private form draft and restore appearance/viewport afterwards.
+  const memberPopup=page.getByRole('dialog',{name:'Add project members'});
+  const memberViewport=page.viewportSize();
+  const memberAppearance=await page.locator('html').evaluate(el=>({
+    theme:el.getAttribute('data-theme'),accent:el.getAttribute('data-accent'),colorScheme:el.style.colorScheme,
+    reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
+    scrollX,scrollY,
+  }));
+  const memberPopupFindings=[];
+  try{
+    await page.emulateMedia({reducedMotion:'reduce'});
+    for(const width of [1440,390,320])for(const theme of ['light','dark']){
+      await page.setViewportSize({width,height:width===1440?900:844});
+      await page.locator('html').evaluate((el,theme)=>{
+        el.dataset.theme=theme;el.dataset.accent='blue';el.style.colorScheme=theme;
+      },theme);
+      await projectRole.scrollIntoViewIfNeeded();
+      await projectRole.focus();
+      await settleAppearance(page);
+      const geometry=await memberPopup.evaluate(el=>{
+        const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+        const role=el.querySelector('.plan-role-control'),field=role?.querySelector('input');
+        const rr=role?.getBoundingClientRect(),fr=field?.getBoundingClientRect();
+        return {
+          left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height,
+          viewportWidth:innerWidth,viewportHeight:innerHeight,documentWidth:document.documentElement.scrollWidth,
+          scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,
+          position:s.position,overflowY:s.overflowY,
+          roleInside:!!rr&&!!fr&&rr.left>=r.left&&rr.right<=r.right+1&&fr.left>=rr.left&&fr.right<=rr.right+1,
+          roleFocused:field===document.activeElement,
+          focus:role?getComputedStyle(role).outlineStyle:null,
+          ring:role?getComputedStyle(role).outlineWidth:null,
+        };
+      });
+      const filename='test-results/chromium-project-member-picker-'+theme+'-'+width+'.png';
+      await page.screenshot({path:filename,animations:'disabled',caret:'hide'});
+      console.log('Project member popup '+JSON.stringify({browser:'chromium',theme,width,filename,geometry}));
+      const contextLabel=theme+' '+width+'px';
+      if(geometry.left<0||geometry.right>width+1||geometry.top<0||geometry.bottom>geometry.viewportHeight+1)
+        memberPopupFindings.push({case:contextLabel,rule:'member-popup-outside-viewport',geometry});
+      if(geometry.width<=0||geometry.height<=0||geometry.scrollWidth>geometry.clientWidth+1||geometry.documentWidth>width+1)
+        memberPopupFindings.push({case:contextLabel,rule:'member-popup-overflow',geometry});
+      if(!geometry.roleInside||!geometry.roleFocused||geometry.focus!=='solid'||geometry.ring!=='1px')
+        memberPopupFindings.push({case:contextLabel,rule:'member-role-geometry-or-focus',geometry});
+      assert.equal(await projectRole.inputValue(),'Delivery lead','Visual inspection must preserve the current draft role');
+      assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'true','Member popup stays expanded across appearance and viewport changes');
+    }
+  }finally{
+    if(memberViewport)await page.setViewportSize(memberViewport);
+    await page.locator('html').evaluate((el,prior)=>{
+      for(const name of ['theme','accent']){
+        if(prior[name]===null)el.removeAttribute('data-'+name);else el.setAttribute('data-'+name,prior[name]);
+      }
+      el.style.colorScheme=prior.colorScheme;
+      window.scrollTo(prior.scrollX,prior.scrollY);
+    },memberAppearance);
+    await settleAppearance(page);
+    await page.emulateMedia({reducedMotion:memberAppearance.reducedMotion?'reduce':'no-preference'});
+  }
+  assert.deepEqual(memberPopupFindings,[],'Member popup visual geometry/focus findings require remediation; all six actual captures are retained');
   await memberPickerTrigger.click();
   assert.equal(await memberPickerTrigger.getAttribute('aria-expanded'),'false');
   const deliveryMethod=page.getByRole('combobox',{name:'Delivery method',exact:true});

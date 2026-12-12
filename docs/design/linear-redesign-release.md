@@ -1,0 +1,125 @@
+# Final design acceptance and release closure
+
+This record defines the final acceptance work for PR #58. The PR body records the
+exact accepted candidate, Actions run, inspection result and post-merge run.
+A prepared change or a historical green run is not release acceptance.
+
+## Starting evidence
+
+Candidate aa751ba3947d6932c03b6718d114fa3b156dbe21, base
+5b973adc5b707b2e185514d6055944bf6954960e; run
+https://github.com/TheMelvern/ProjManage/actions/runs/48826423371 passed all seven jobs.
+
+All 64 actual before/after sheets emitted by that run were inspected: Workplace,
+My Work, Portfolio, Projects, Create project, RAID, Timesheets, Reports, Leave,
+Team Leave Calendar, Claims, Users, Parameters, Audit, Notifications and Login,
+each in light/dark at 1440px and 390px. Their JPEG metadata matched the source
+SHAs and every log-transport chunk was present. The full original captures and
+pixel reports remain authoritative. The complete inventory had 1,571 paired,
+zero missing and 366 added captures; the separate pilot had 108 paired,
+zero missing and 51 added captures.
+
+The inspection confirmed these concrete defects:
+
+| Finding | Remediation owner | Verification |
+|---|---|---|
+| Approved badge split mid-word beside a long My Work request on mobile | Personal queue composition in workplace-layout.css | Real populated row text geometry, no overlap, 390px/320px, both themes |
+| RAID standalone Project label gained a 130px vertical flex basis | Reusable filter toolbar in filter-controls.css | Actual label-to-field gap/alignment and mobile target |
+| Users default status truncated and local row/refresh actions stayed 32/34px on mobile | ActionButton and directory layout | Actual action dimensions, selected label fit and responsive screenshots |
+| Audit search squeezed beside a date field | Shared narrow filter composition | Actual full-row search width and existing reciprocal date constraints |
+| Create project page card used floating-overlay elevation | ProjectCreate.css | Actual computed panel radius/shadow and wizard screenshots |
+| Team agenda displayed 1 records | TeamAvailability.tsx | Singular/plural presentation; unchanged approved absence data |
+| Public password mismatch lacked field association and focus | Signup and AccountAccess | Real mismatch, correction and focus/error association |
+| Public asynchronous forms did not expose busy state | Login, Signup and AccountAccess | Actual request hold, aria-busy, disabled submit and duplicate prevention |
+
+The Bootstrap icon decision retains the user's requested library, its original
+licensed geometry and existing semantic mappings. Final visual acceptance must
+review its actual shell, reference, status and interactive states. A second icon
+library is not introduced as a prerequisite for this release.
+
+## Phase 5 — data patterns
+
+Shared table/metric, status, local scroll and numeric alignment patterns remain
+the canonical implementation. The final matrix covers populated and empty
+directory/portfolio/report/leave/time/administrative routes, project details,
+planning, capacity, analytics, sorting/filtering/paging and permission states.
+Fixture counts and formulas are not changed to improve screenshots.
+
+## Phase 6 — module acceptance
+
+The 64 resting sheets are supplemented by every emitted Chromium specialized
+state selected in prepare-specialized-review.mjs: real dialogs, public account
+lifecycles, profile, shell overlays/drawers, planning wizard, member picker,
+sprint/flow/queue/timeline, capacity, analytics, approval details, calendars and
+feedback. Focused cross-browser suites and the entire matching screenshot
+inventory are retained. Added states without a historical screenshot are
+explicitly labelled candidate-only, never assigned an invented baseline.
+Tall images are divided into readable panels, not reduced to illegible thumbnails.
+
+## Phase 7 — CSS ownership
+
+shell.css owns application chrome previously distributed across app.css,
+adaptive-premium.css, product-design.css and workplace-layout.css. Rule
+specificity and media branches are preserved while superseded declarations are
+removed. app.css retains only document reset/foundation. Filter toolbar
+composition moves to filter-controls.css; SmartSelect structure moves to
+field-controls.css. Obsolete legacy pmo-control/select skins are removed in
+favor of canonical action/field owners. Project creation removes verified
+superseded declarations and keeps popup elevation only on actual popups.
+A source guard prevents shell/select ownership from drifting back.
+
+## Phases 8–9 — responsive and accessibility acceptance
+
+Retain 58 routes x 18 appearance combinations x 3 native engines, six accents,
+light/dark/system, 1440/768/390/320 CSS viewports, reduced motion and applicable
+forced colors, keyboard focus, popup/drawer containment, error association,
+disabled/read-only/loading and independent selected/hover/expanded states.
+
+The existing 720px equivalent viewport test remains accurately labelled.
+release-zoom.mjs additionally sets and verifies actual native Chromium 200%
+browser zoom through a temporary CI extension, confirming changed CSS viewport
+and DPR. It exercises login, workplace, directory, creation, real dialog/calendar
+and keyboard access. design-system.mjs independently doubles actual text tokens
+in Chromium/Firefox/WebKit, checks clipping/focus and restores original values.
+Automated axe coverage includes WCAG 2.2 AA tags. These results are automated
+and visual release evidence, not a claim of formal accessibility certification.
+
+## Phase 10 — runtime and integrity
+
+The exact baseline and candidate production builds are measured with the same
+browser, runner and immutable approved fixture. Three samples of six scenarios
+cover cold Workplace/Projects, first calendar before and after Projects, and
+reopen. The after-Projects case must retain the same document and loaded modules.
+Reports include readiness, interaction paint, FCP/LCP, first-input delay, layout
+shift, long tasks and actual preview resource bytes. Broad engineering smoke
+ceilings and material regression checks are explicit in compare-runtime.mjs;
+they are not a production SLA or an invented prior product budget.
+
+Static gzip bundle closures remain separate evidence. At the initial candidate,
+entry gzip was 183,081 bytes versus 242,255 on base; initial+Projects was 428,610,
+calendar-before-Projects 318,724 and combined Projects+calendar 441,691. The
+additional lazy dependency cost must be reported alongside the lower entry cost.
+
+Backend routes, Prisma schema/migrations and production data are not changed.
+The retained disposable PostgreSQL gate applies committed migrations, integration,
+36 named integrity cases, five security suites and backup/restore verification
+(24 table digests, 62 constraints, 64 indexes at the starting run). Native browser
+tests retain independent maker/checker decisions, pending versus approved data,
+permission restrictions, MFA and resumable private drafts.
+
+## Phase 11 — release gate
+
+1. Full seven-job verification passes on the exact final PR head and exact base.
+2. All 64 comparison sheets and specialized state panels are actually inspected;
+   every confirmed defect is repaired and recaptured.
+3. Source/CSS, responsive, accessibility, performance, permission, independent
+   approval and disposable database evidence is complete and no required failure
+   is waived.
+4. Record exact source/run/evidence and the assessed bundle/runtime tradeoff in
+   the PR. Mark ready and merge with an expected-head SHA only after acceptance.
+5. Verify merged main using the same complete workflow; check its source tree
+   against the accepted candidate and inspect any differing visual evidence.
+   The workflow now retains exact-base visual comparisons for main pushes too.
+
+No production deployment, production database access, approval bypass, disabled
+test, rebaselining of missing screenshots, or local checkout is part of closure.

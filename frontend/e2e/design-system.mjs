@@ -786,6 +786,46 @@ try{
   await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
   assert.ok(await main.getByRole('button',{name:'Open preview dialog',exact:true}).evaluate(el=>el===document.activeElement),'Dialog restores keyboard focus');
   await page.setViewportSize({width:1440,height:900});
+  // Deliberate 200% text-only resizing of the synthetic reference. This is
+  // distinct from native browser zoom (release-zoom.mjs) and the viewport check.
+  const textTokens=['page','display','metric','section','subsection','body','label','caption','kicker','button'].map(role=>'--pmo-type-'+role);
+  const savedTextTokens=await main.evaluate((root,tokens)=>tokens.map(key=>({key,value:root.style.getPropertyValue(key),priority:root.style.getPropertyPriority(key),computed:getComputedStyle(root).getPropertyValue(key)})),textTokens);
+  const sizingControls=[primary,input,select,date];
+  const normalFonts=await Promise.all(sizingControls.map(control=>control.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))));
+  try{
+    for(const token of savedTextTokens)assert.ok(Number.isFinite(parseFloat(token.computed)),token.key+' has a measurable text size');
+    await main.evaluate((root,tokens)=>{for(const token of tokens)root.style.setProperty(token.key,parseFloat(token.computed)*2+'px');},savedTextTokens);
+    await toggle.evaluate((el,label)=>{el.textContent=label;},longActionLabel);
+    const scaledAction=main.getByRole('button',{name:longActionLabel,exact:true});
+    for(const theme of ['light','dark']){
+      await apply(theme,'blue');
+      for(let i=0;i<sizingControls.length;i++){
+        const actual=await sizingControls[i].evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+        assert.ok(Math.abs(actual-normalFonts[i]*2)<.1,'Reference control text actually doubles, '+i+' '+theme+': '+actual);
+      }
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'200% text-only resize preserves page reflow '+theme);
+      for(const control of [primary,scaledAction,select,date]){
+        assert.ok(await control.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1),'200% text-only resize keeps control labels unclipped '+theme);
+      }
+      assert.ok(await input.evaluate(el=>el.scrollHeight<=el.clientHeight+1),'200% input text retains vertical room; native horizontal text scrolling remains available');
+      for(const control of [scaledAction,input,select,date]){
+        await control.scrollIntoViewIfNeeded();await control.focus();
+        await page.keyboard.press('Shift+Tab');await page.keyboard.press('Tab');
+        const focus=await control.evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return{active:el===document.activeElement,visible:el.matches(':focus-visible'),outline:s.outlineStyle,width:parseFloat(s.outlineWidth),left:r.left,right:r.right,top:r.top,bottom:r.bottom,viewportWidth:innerWidth,viewportHeight:innerHeight};});
+        assert.ok(focus.active&&focus.visible,'200% text control remains reachable by real Tab traversal');
+        assert.ok(focus.outline!=='none'&&focus.width>=1,'200% text control retains a visible keyboard indicator');
+        assert.ok(focus.left>=-1&&focus.top>=-1&&focus.right<=focus.viewportWidth+1&&focus.bottom<=focus.viewportHeight+1,'Focused enlarged control is not clipped by the viewport: '+JSON.stringify(focus));
+      }
+      await main.locator('.design-field-grid').first().screenshot({path:'test-results/'+prefix+'design-system-text-200-'+theme+'-controls.png',animations:'disabled'});
+      await scaledAction.scrollIntoViewIfNeeded();await scaledAction.focus();await page.keyboard.press('Shift+Tab');await page.keyboard.press('Tab');
+      await page.screenshot({path:'test-results/'+prefix+'design-system-text-200-'+theme+'-focus.png',animations:'disabled'});
+    }
+    await scaledAction.evaluate((el,label)=>{el.textContent=label;},originalActionLabel);
+  }finally{
+    await main.evaluate((root,tokens)=>{for(const token of tokens){if(token.value)root.style.setProperty(token.key,token.value,token.priority);else root.style.removeProperty(token.key);}},savedTextTokens);
+  }
+  for(let i=0;i<sizingControls.length;i++)assert.ok(Math.abs(await sizingControls[i].evaluate(el=>parseFloat(getComputedStyle(el).fontSize))-normalFonts[i])<.1,'Original text metrics restored');
+  await apply('light','blue');
   if(engine==='chromium'){
     await page.emulateMedia({forcedColors:'active'});
     assert.ok(await page.evaluate(()=>matchMedia('(forced-colors: active)').matches),'Forced-colors emulation must be active');

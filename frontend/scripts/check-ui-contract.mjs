@@ -126,6 +126,17 @@ assert.doesNotMatch(read('frontend/src/styles/shared/workplace-layout.css'),/^\.
 assert.doesNotMatch(read('frontend/src/views/modules/administration/UserAdmin.css'),/\.permission-checkbox\s+input|\.user-access-workflow-status\s+input/,'Permission switches must use the shared field owner');
 assert.doesNotMatch(read('frontend/src/styles/shared/adaptive-premium.css'),/^\.profile-modal\b/m,'Profile actions and fields must not be overwritten by compatibility selectors');
 assert.doesNotMatch(read('frontend/src/views/modules/administration/ProfileManagementModal.css'),/backdrop-filter\s*:/,'Profile dialog uses the canonical unblurred scrim');
+// Release ownership consolidation: actual shell and reusable field structures
+// must not drift back into the transitional page styles.
+for(const path of ['frontend/src/styles/shared/app.css','frontend/src/styles/shared/adaptive-premium.css','frontend/src/styles/shared/product-design.css','frontend/src/styles/shared/workplace-layout.css']){
+  const css=postcss.parse(read(path),{from:path});
+  css.walkRules(rule=>{
+    assert.ok(!/\.(?:app-sidebar|app-topbar|sidebar-links|workspace-search)(?![\w-])/.test(rule.selector),path+': shell selector belongs to shell.css: '+rule.selector);
+  });
+}
+assert.match(read('frontend/src/main.tsx'),/styles\/shared\/shell\.css/);
+assert.match(read('frontend/src/main.tsx'),/styles\/shared\/filter-controls\.css/);
+assert.doesNotMatch(read('frontend/src/styles/shared/product-design.css'),/^\.smart-select\s*\{/m,'Select structure belongs to field-controls.css');
 let failed=false;
 for(const path of files){
   let prior='';try{prior=git('show',base+':'+path);}catch{}

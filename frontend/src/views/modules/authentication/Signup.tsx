@@ -12,9 +12,15 @@ export function Signup({ link }: { link: (path: string) => string }) {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const submitting = useRef(false);
+  const confirmationInput = useRef<HTMLInputElement>(null);
+  const [confirmationInvalid, setConfirmationInvalid] = useState(false);
 
   function setField(field: keyof typeof emptyForm, value: string) {
     setForm(previous => ({ ...previous, [field]: value }));
+    if ((field === 'password' || field === 'confirm') && confirmationInvalid) {
+      setConfirmationInvalid(false);
+      setError('');
+    }
   }
 
   async function register(event: FormEvent<HTMLFormElement>) {
@@ -22,8 +28,11 @@ export function Signup({ link }: { link: (path: string) => string }) {
     if (submitting.current || !consent) return;
     setError('');
     setSuccess('');
+    setConfirmationInvalid(false);
     if (form.password !== form.confirm) {
       setError('Passwords do not match.');
+      setConfirmationInvalid(true);
+      confirmationInput.current?.focus();
       return;
     }
     if (form.password.length < 12) {
@@ -71,7 +80,7 @@ export function Signup({ link }: { link: (path: string) => string }) {
         <p className="auth-eyebrow">PMO PORTAL / ACCOUNT ACCESS</p>
         <h2>Create your account</h2>
         <p className="auth-intro">Request access to your organization's workspace.</p>
-        <form onSubmit={register}>
+        <form onSubmit={register} aria-busy={busy} aria-describedby={error ? 'signup-error' : undefined}>
           <div className="auth-grid">
             <label>First name <input value={form.firstName} onChange={event => setField("firstName", event.target.value)} autoComplete="given-name" required minLength={1} maxLength={70} /></label>
             <label>Last name <input value={form.lastName} onChange={event => setField("lastName", event.target.value)} autoComplete="family-name" required minLength={1} maxLength={70} /></label>
@@ -80,11 +89,11 @@ export function Signup({ link }: { link: (path: string) => string }) {
           <label>Organization name <input value={form.organization} onChange={event => setField("organization", event.target.value)} autoComplete="organization" placeholder="Organization provided by your administrator" required minLength={2} /></label>
           <div className="auth-grid">
             <label>Password <input value={form.password} onChange={event => setField("password", event.target.value)} type="password" autoComplete="new-password" placeholder="At least 12 characters" minLength={12} required /></label>
-            <label>Confirm password <input value={form.confirm} onChange={event => setField("confirm", event.target.value)} type="password" autoComplete="new-password" minLength={12} required /></label>
+            <label>Confirm password <input ref={confirmationInput} aria-invalid={confirmationInvalid || undefined} aria-describedby={confirmationInvalid ? "signup-error" : undefined} value={form.confirm} onChange={event => setField("confirm", event.target.value)} type="password" autoComplete="new-password" minLength={12} required /></label>
           </div>
           <p className="auth-tip">Use a unique password of at least 12 characters. No access token is issued until approval and email verification.</p>
           <label className="auth-consent"><input checked={consent} onChange={event => setConsent(event.target.checked)} type="checkbox" required /> I agree to the workspace access policy.</label>
-          {error && <p className="auth-alert" role="alert">{error}</p>}
+          {error && <p id="signup-error" className="auth-alert" role="alert">{error}</p>}
           {success && <p className="auth-success" role="status">{success}</p>}
           <button className="auth-primary" type="submit" disabled={busy || !consent}> {busy ? 'Submitting…' : 'Request account'} </button>
         </form>

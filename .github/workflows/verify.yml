@@ -313,6 +313,13 @@ jobs:
           PMO_ASTRYX_MODE: baseline
           PMO_ASTRYX_APP_SHA: ${{ env.PMO_ASTRYX_BASE_SHA }}
         run: node e2e/astryx-pilot.mjs
+      - name: Measure exact-base runtime in Chromium
+        if: matrix.browser == 'chromium'
+        working-directory: frontend
+        env:
+          PMO_ASTRYX_MODE: baseline
+          PMO_ASTRYX_APP_SHA: ${{ env.PMO_ASTRYX_BASE_SHA }}
+        run: node e2e/runtime-performance.mjs
       - name: Restore the exact candidate preview on the approved origin
         if: always() && !cancelled() && steps.astryx-base-preview.outputs.started == 'true'
         working-directory: frontend
@@ -330,6 +337,17 @@ jobs:
           nohup node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 5174 --strictPort >/tmp/pmo-vite-browser.log 2>&1 &
           echo $! >/tmp/pmo-vite-pilot.pid
           node scripts/wait-preview-evidence.mjs http://localhost:5174 "$PMO_ASTRYX_CANDIDATE_SHA" "$(cat /tmp/pmo-vite-pilot.pid)" || { cat /tmp/pmo-vite-browser.log; exit 1; }
+      - name: Measure exact-candidate runtime in Chromium
+        if: matrix.browser == 'chromium'
+        working-directory: frontend
+        env:
+          PMO_ASTRYX_MODE: pilot
+          PMO_ASTRYX_APP_SHA: ${{ env.PMO_ASTRYX_CANDIDATE_SHA }}
+        run: node e2e/runtime-performance.mjs
+      - name: Verify actual browser zoom and keyboard access in Chromium
+        if: matrix.browser == 'chromium'
+        working-directory: frontend
+        run: node e2e/release-zoom.mjs
       - name: Verify Astryx pilot states and independent approval in the actual engine
         working-directory: frontend
         env:
@@ -347,6 +365,10 @@ jobs:
           if [ -d test-results/astryx-pilot ]; then
             mkdir -p /tmp/pmo-browser-captures/astryx-pilot
             cp -a test-results/astryx-pilot/. /tmp/pmo-browser-captures/astryx-pilot/
+          fi
+          if [ -d test-results/runtime-performance ]; then
+            mkdir -p /tmp/pmo-browser-captures/runtime-performance
+            cp -a test-results/runtime-performance/. /tmp/pmo-browser-captures/runtime-performance/
           fi
           if [ -d test-results/route-compliance ]; then
             cp -a test-results/route-compliance/. /tmp/pmo-browser-captures/route-compliance/
@@ -432,6 +454,9 @@ jobs:
       - name: Require exact baseline and pilot state evidence from all three engines
         working-directory: frontend
         run: node scripts/verify-astryx-evidence.mjs test-results/astryx-pilot "$PMO_ASTRYX_BASE_SHA" "$PMO_ASTRYX_CANDIDATE_SHA"
+      - name: Compare exact-base and candidate runtime measurements
+        working-directory: frontend
+        run: node scripts/compare-runtime.mjs test-results/runtime-performance "$PMO_ASTRYX_BASE_SHA" "$PMO_ASTRYX_CANDIDATE_SHA"
       - name: Verify stable screenshot identity across browser engines
         working-directory: frontend
         run: node --test scripts/capture-inventory.test.mjs
@@ -443,11 +468,11 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Locate passing visual baseline for exact PR base
         id: visual-base
-        if: always() && !cancelled() && github.event_name == 'pull_request'
+        if: always() && !cancelled() && (github.event_name == 'pull_request' || github.event_name == 'push')
         uses: actions/github-script@v7
         with:
           script: |
-            const {base}=context.payload.pull_request;
+            const base=context.payload.pull_request?.base || {ref:context.payload.repository.default_branch,sha:process.env.PMO_ASTRYX_BASE_SHA};
             const {data}=await github.rest.actions.listWorkflowRuns({
               owner:context.repo.owner,repo:context.repo.repo,workflow_id:'verify.yml',
               branch:base.ref,event:'push',status:'success',head_sha:base.sha,per_page:100
@@ -497,6 +522,17 @@ jobs:
         if: always() && !cancelled() && steps.visual-base.outputs.run-id != ''
         working-directory: frontend
         run: node scripts/prepare-visual-review.mjs ../visual-baseline test-results test-results/visual-comparison.json test-results/visual-review "$PMO_ASTRYX_BASE_SHA" "$PMO_ASTRYX_CANDIDATE_SHA"
+      - name: Prepare all specialized state review sheets
+        if: always() && !cancelled() && steps.visual-base.outputs.run-id != ''
+        working-directory: frontend
+        run: node scripts/prepare-specialized-review.mjs ../visual-baseline test-results test-results/visual-comparison.json test-results/specialized-review "$PMO_ASTRYX_BASE_SHA" "$PMO_ASTRYX_CANDIDATE_SHA"
+      - name: Upload specialized state review sheets
+        if: always() && !cancelled() && steps.visual-base.outputs.run-id != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: pmo-specialized-review
+          path: frontend/test-results/specialized-review/
+          if-no-files-found: error
       - name: Upload representative review sheets
         if: always() && !cancelled() && steps.visual-base.outputs.run-id != ''
         uses: actions/upload-artifact@v4
@@ -515,6 +551,7 @@ jobs:
             frontend/test-results/route-compliance/
             frontend/test-results/visual-comparison.json
             frontend/test-results/astryx-pilot/
+            frontend/test-results/runtime-performance/
           if-no-files-found: error
       - name: Require all browser jobs to have passed
         if: always() && !cancelled()

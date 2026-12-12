@@ -95,7 +95,7 @@ async function audit(page,scope,{axe=true,capture=true}={}){
   if(axe){
     if(!await page.evaluate(()=>Boolean(window.axe))) await page.addScriptTag({path:axePath});
     const violations=await page.evaluate(async()=>{
-      const {violations}=await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});
+      const {violations}=await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});
       return violations.map(v=>({rule:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));
     });
     for(const v of violations)issues(scope,v);
@@ -201,6 +201,48 @@ async function assertAuditDates(page){
   await calendar.getByRole('button',{name:'Clear',exact:true}).click();await calendar.waitFor({state:'hidden'});
 }
 
+
+async function assertReleaseLayout(page,path,width){
+  if(path==='/my-work'){
+    const badges=await page.locator('.personal-list a .record-state').evaluateAll(elements=>elements.map(el=>{
+      const row=el.closest('a'),title=row.querySelector('strong'),r=el.getBoundingClientRect(),t=title?.getBoundingClientRect();
+      const range=document.createRange();range.selectNodeContents(el);
+      return {text:el.textContent?.trim(),lines:[...range.getClientRects()].filter(r=>r.width>0).length,left:r.left,right:r.right,titleRight:t?.right,viewport:innerWidth};
+    }));
+    assert.ok(badges.length,'Populated personal requests are required for badge acceptance');
+    for(const badge of badges){
+      if(badge.text==='Approved')assert.equal(badge.lines,1,'Approved must not split mid-word: '+JSON.stringify(badge));
+      assert.ok(badge.right<=badge.viewport+1&&badge.left>=(badge.titleRight||0)-1,'Request title and state must not overlap or overflow');
+    }
+  }
+  if(path==='/raid'&&width<=600){
+    const label=await page.locator('.selector.filter-toolbar > label').boundingBox();
+    const field=await page.locator('.selector.filter-toolbar > .smart-select').boundingBox();
+    assert.ok(label&&field,'Actual project filter fixture required');
+    assert.ok(label.height<40&&field.y-label.y-label.height<=16,'Standalone filter caption must not create a blank vertical block: '+JSON.stringify({label,field}));
+    assert.ok(Math.abs(label.x-field.x)<=1,'Stacked caption and project field share their start edge');
+    assert.ok(field.height>=44,'Project field retains its mobile target');
+  }
+  if(path==='/admin/users'){
+    const controls=await page.locator('#users-directory .directory-row-actions button,#users-directory .directory-refresh').evaluateAll(elements=>elements.filter(el=>!el.disabled).map(el=>{
+      const r=el.getBoundingClientRect();return {label:el.getAttribute('aria-label'),width:r.width,height:r.height};
+    }));
+    assert.ok(controls.length,'Populated user directory controls are required');
+    for(const control of controls)assert.ok(control.width>=(width<=900?44:32)&&control.height>=(width<=900?44:32),'Directory action target: '+JSON.stringify(control));
+    const value=page.locator('#users-directory .directory-controls .smart-value');
+    assert.equal(await value.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,'Default status filter text must be fully visible');
+  }
+  if(path==='/admin/audit'&&width<=600){
+    const toolbar=await page.locator('.controls.filter-toolbar').boundingBox();
+    const search=await page.locator('.controls.filter-toolbar .search-field-shell').boundingBox();
+    assert.ok(toolbar&&search&&Math.abs(search.width-toolbar.width)<=1,'Audit search occupies the complete narrow toolbar row');
+  }
+  if(path==='/projects/new'){
+    const card=await page.locator('.project-composer').evaluate(el=>({shadow:getComputedStyle(el).boxShadow,radius:getComputedStyle(el).borderTopLeftRadius}));
+    assert.deepEqual(card,{shadow:'none',radius:'12px'},'In-page project form uses the shared panel, not floating elevation');
+  }
+}
+
 async function check(scope,fn,page){
   try{await fn();}catch(error){issues(scope,{rule:'test-error',message:String(error)});await shot(page,scope+'-failure').catch(()=>{});}
 }
@@ -250,8 +292,19 @@ for(const name of selected){
             await region.evaluate(el=>el.blur());
           }
           for(const theme of ['light','dark']) await check(scope+' '+theme,async()=>{
-            await appearance(page,theme,'blue');await audit(page,scope+' '+theme);
+            await appearance(page,theme,'blue');await assertReleaseLayout(page,path,width);await audit(page,scope+' '+theme);
           },page);
+        },page);
+      }
+    }
+    // Narrow rechecks exercise the verified visual defects with real populated records.
+    for(const path of ['/my-work','/raid','/admin/users','/admin/audit','/projects/new']){
+      await page.setViewportSize({width:320,height:844});
+      for(const theme of ['light','dark']){
+        const scope=name+' release-narrow '+slug(path)+' '+theme;
+        await check(scope,async()=>{
+          await open(page,path);await appearance(page,theme,'blue');
+          await assertReleaseLayout(page,path,320);await audit(page,scope);
         },page);
       }
     }

@@ -26,14 +26,15 @@
 | Typography | frontend/src/styles/shared/typography.css | Role-based text hierarchy |
 | Actions | frontend/src/components/ActionButton.tsx and ActionButton.css | Action variants, sizes and states |
 | View controls | frontend/src/styles/shared/view-controls.css | Shared underline and segmented button navigation, selection/hover/disabled and responsive hit targets |
-| Fields and interaction | frontend/src/styles/shared/field-controls.css | Common field, focus, validation, native option and selection-card treatment, including date triggers |
-| Filters | frontend/src/components/FilterSummary.tsx and frontend/src/styles/shared/filter-controls.css | Removable filters, clear action, result count and responsive targets |
+| Fields and interaction | frontend/src/styles/shared/field-controls.css | Common field, focus, validation, SmartSelect structure, native option and selection-card treatment, including date triggers |
+| Filters | frontend/src/components/FilterSummary.tsx and frontend/src/styles/shared/filter-controls.css | Toolbar composition, field labels, removable filters, clear action, result count and responsive targets |
 | Feedback | frontend/src/components/Feedback.tsx and frontend/src/styles/shared/feedback.css | Status badges, loading/skeleton, inline feedback, unread marker and caller-controlled toast |
 | Floating surfaces | frontend/src/styles/shared/overlays.css and frontend/src/components/Tooltip.tsx | Shared popup appearance and non-interactive native top-layer tooltip; callers retain domain placement and dismissal |
 | Calendars | frontend/src/styles/shared/calendar.css; SmartDatePicker.tsx, astryx/PmoCalendarPopover.tsx and CalendarMonthView.tsx in frontend/src/components/ | Reusable date-popup and read-only month visuals, scoped public Astryx tokens, shared calendar behavior and date-only boundaries |
 | Components | frontend/src/components/ | Select, date picker, search, icons, dialogs, errors and other shared primitives |
 | Native data tables | frontend/src/styles/shared/data-tables.css | Shared opt-in native table surface, cells, column headers, numeric alignment and scroll region; domain columns and adaptive layouts remain with their modules |
-| Shell and composition | frontend/src/styles/shared/workplace-layout.css and product-design.css | Navigation, page composition, legacy tables, panels and responsive layout |
+| Application shell | frontend/src/styles/shared/shell.css | Navigation, sidebar/drawer/rail, header, account and search placement; imports once from main.tsx |
+| Page composition | frontend/src/styles/shared/workplace-layout.css and product-design.css | Content layout, legacy tables, panels and responsive composition |
 | Compatibility | frontend/src/styles/shared/adaptive-premium.css | Transitional legacy mappings only; remove conflicts during remediation |
 | Module | frontend/src/views/modules/ | Content layout and domain-specific composition; no independent visual language |
 

@@ -104,7 +104,7 @@ export function TeamAvailability() {
       </section>
       <section className="card calendar-agenda">
         <div className="calendar-agenda-heading"><h2><span className="agenda-name">Agenda {'\u00b7'} </span>Absences this month</h2>
-          {records && <span>{monthly.length} records</span>}
+          {records && <span>{monthly.length} {monthly.length === 1 ? 'record' : 'records'}</span>}
         </div>
         {records && monthly.length === 0 && !loading && !error && <EmptyState icon="calendar_month" title="No approved leave this month" />}
         {monthly.length > 0 && <div className="absence-list">{monthly.map(item => <article key={item.id}>

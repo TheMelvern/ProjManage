@@ -203,15 +203,7 @@
 .directory-toolbar, .directory-controls { display: flex; align-items: center; gap: 8px; }
 .directory-toolbar { justify-content: space-between; flex-wrap: wrap; margin-bottom: 12px; }
 .directory-count { color: var(--pmo-muted); font-size: var(--pmo-type-label); font-variant-numeric: tabular-nums; }
-.directory-controls .smart-select { width: 9rem; }
-.app-shell .app-content #users-directory .directory-controls .smart-trigger { min-height: 34px; padding: 5px 10px; border-radius: 6px; }
-.user-directory-page #users-directory :is(.directory-edit,.directory-refresh) {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 5px 9px; min-height: 32px; border: 1px solid var(--pmo-border); border-radius: 6px;
-  color: var(--pmo-text); background: var(--pmo-surface); font-size: 13px; font-weight: 500; white-space: nowrap;
-}
-.user-directory-page #users-directory .directory-refresh { width: 34px; height: 34px; padding: 0; }
-.user-directory-page #users-directory :is(.directory-edit,.directory-refresh):hover { background: var(--pmo-surface-alt); }
+.directory-controls .smart-select { inline-size: 12rem; max-inline-size: 100%; }
 .user-directory-page #users-directory .scroll { margin: 0; border: 1px solid var(--workspace-line); border-radius: 8px; overflow: auto; }
 .user-directory-page #users-directory table { min-width: 0; width: 100%; border-spacing: 0; }
 .user-directory-page #users-directory :is(th,td) { padding: 12px 14px; text-align: start; }
@@ -226,11 +218,13 @@
   .user-directory-page #users-directory :is(th,td) { padding: 9px 6px; }
   .user-directory-page #users-directory .directory-edit span:not(.pmo-icon) { display: none; }
   .user-directory-page #users-directory .person { white-space: normal; }
-  .directory-controls .smart-select { width: 8rem; }
 }
 
 .directory-row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
-.user-directory-page #users-directory .directory-row-actions button { width: 32px; height: 32px; padding: 0; }
 #directory-action label { display: grid; gap: 4px; }
 #directory-action input { width: 100%; max-width: none; }
+@media(max-width:900px) {
+  .directory-controls { inline-size: 100%; }
+  .directory-controls .smart-select { flex: 1; inline-size: auto; min-inline-size: 0; }
+}
 @media(max-width:520px) { .directory-row-actions { flex-wrap: wrap; } }

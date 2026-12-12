@@ -1,0 +1,121 @@
+import assert from 'node:assert/strict';
+import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {createRequire} from 'node:module';
+import {chromium} from 'playwright';
+import {settleAppearance} from './appearance.mjs';
+
+// A temporary MV3 extension uses Chromium's real tabs.setZoom/getZoom API.
+// It is loaded only in a fresh disposable CI profile, never in the application.
+// https://github.com/microsoft/playwright/blob/main/docs/src/chrome-extensions-js-python.md
+// https://github.com/chromium/chromium/blob/main/chrome/common/extensions/api/tabs.json
+assert.equal(process.env.GITHUB_ACTIONS,'true');assert.equal(process.env.NODE_ENV,'test');
+const sourceCommit=process.env.PMO_ASTRYX_APP_SHA||process.env.PMO_ASTRYX_CANDIDATE_SHA;
+assert.match(sourceCommit||'',/^[a-f0-9]{40}$/);
+const frontend=process.env.PMO_TEST_FRONTEND_URL||'http://localhost:5174';
+assert.ok(['localhost','127.0.0.1'].includes(new URL(frontend).hostname));
+const identity=await (await fetch(frontend+'/pmo-evidence-commit.json')).json();
+assert.equal(identity.appCommit,sourceCommit);assert.equal(identity.workflowRunId,process.env.GITHUB_RUN_ID);
+const require=createRequire(import.meta.url),axePath=require.resolve('axe-core/axe.min.js');
+const temporary=await mkdtemp(join(tmpdir(),'pmo-ci-native-zoom-'));
+const extension=join(temporary,'extension');await mkdir(extension);
+await writeFile(join(extension,'manifest.json'),JSON.stringify({manifest_version:3,name:'PMO CI zoom fixture',version:'1.0',permissions:['tabs'],background:{service_worker:'worker.js'}}));
+await writeFile(join(extension,'worker.js'),'chrome.runtime.onInstalled.addListener(()=>{});\n');
+const report={schemaVersion:1,sourceCommit,workflowRunId:process.env.GITHUB_RUN_ID,browser:'chromium',method:'Native tabs.setZoom(2), confirmed with tabs.getZoom and CSS viewport/DPR changes',captures:[],checks:[],errors:[]};
+let context;
+try{
+  context=await chromium.launchPersistentContext(join(temporary,'profile'),{channel:'chromium',headless:true,viewport:null,
+    reducedMotion:'reduce',locale:'en-GB',timezoneId:'UTC',colorScheme:'light',
+    args:['--window-size=1440,1000','--disable-extensions-except='+extension,'--load-extension='+extension]});
+  report.browserVersion=context.browser()?.version()||'bundled Chromium';
+  let [worker]=context.serviceWorkers();if(!worker)worker=await context.waitForEvent('serviceworker');
+  const page=await context.newPage();page.setDefaultTimeout(15000);
+  page.on('pageerror',error=>report.errors.push({kind:'pageerror',message:error.message}));
+  page.on('crash',()=>report.errors.push({kind:'crash'}));
+  const geometry=()=>page.evaluate(()=>({width:innerWidth,height:innerHeight,dpr:devicePixelRatio,scroll:document.documentElement.scrollWidth,visualScale:visualViewport?.scale}));
+  const zoom=async factor=>{
+    const actual=await worker.evaluate(async({url,factor})=>{
+      const tabs=await chrome.tabs.query({});const tab=tabs.find(tab=>tab.url===url);
+      if(!tab)throw Error('Preview tab not found');
+      await chrome.tabs.setZoomSettings(tab.id,{mode:'automatic',scope:'per-tab'});
+      await chrome.tabs.setZoom(tab.id,factor);return chrome.tabs.getZoom(tab.id);
+    },{url:page.url(),factor});
+    assert.equal(actual,factor,'Chromium reports the requested real browser zoom');
+  };
+  async function setAppearance(theme){
+    await page.evaluate(theme=>{const root=document.documentElement;root.dataset.theme=theme;root.dataset.accent='blue';root.style.colorScheme=theme;},theme);
+    await settleAppearance(page);
+  }
+  async function capture(name){
+    const path='test-results/release-zoom-chromium-'+name+'.png';
+    await page.screenshot({path,animations:'disabled',caret:'hide'});report.captures.push(path);
+  }
+  async function audit(label){
+    const g=await geometry();assert.ok(g.scroll<=g.width+1,label+' page-wide overflow '+JSON.stringify(g));
+    if(!await page.evaluate(()=>Boolean(window.axe)))await page.addScriptTag({path:axePath});
+    const violations=await page.evaluate(async()=>{const result=await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});return result.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));});
+    assert.deepEqual(violations,[],label+' automated accessibility findings');
+    report.checks.push({label,zoom:await worker.evaluate(async url=>{const tab=(await chrome.tabs.query({})).find(tab=>tab.url===url);return chrome.tabs.getZoom(tab.id);},page.url()),geometry:g});
+  }
+  async function keyboard(target,label){
+    await target.scrollIntoViewIfNeeded();await target.focus();
+    await page.keyboard.press('Shift+Tab');await page.keyboard.press('Tab');
+    const f=await target.evaluate(el=>{const owner=el.closest('[data-field-focus],.pmo-astryx-control,.search-field-shell,.input-wrap,.workspace-search')||el;const r=owner.getBoundingClientRect(),s=getComputedStyle(owner);return{focused:el===document.activeElement,focusVisible:el.matches(':focus-visible'),outline:s.outlineStyle,outlineWidth:parseFloat(s.outlineWidth),left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:innerWidth,height:innerHeight};});
+    assert.ok(f.focused&&f.focusVisible&&f.outline!=='none'&&f.outlineWidth>=1,label+' remains keyboard reachable with visible focus '+JSON.stringify(f));
+    assert.ok(f.left>=-1&&f.top>=-1&&f.right<=f.width+1&&f.bottom<=f.height+1,label+' focused target is in the viewport '+JSON.stringify(f));
+  }
+  async function open(path,heading){
+    await page.goto('about:blank');await page.goto(frontend+'/#'+path,{waitUntil:'networkidle'});
+    await page.getByRole('heading',{name:heading,exact:true}).waitFor();
+    assert.equal(new URL(page.url()).hash,'#'+path);
+    await page.evaluate(()=>document.fonts.ready);
+    await zoom(1);const before=await geometry();assert.ok(before.width>=1200,'Real desktop browser window required');
+    await zoom(2);
+    await page.waitForFunction(before=>Math.abs(innerWidth*2-before.width)<=3&&Math.abs(devicePixelRatio-before.dpr*2)<.05,before);
+    const after=await geometry();
+    report.checks.push({label:path+' native200',before,after});
+  }
+  await mkdir('test-results/route-compliance',{recursive:true});
+  await open('/login','Welcome back');
+  const email=page.getByLabel('Work email address',{exact:true});
+  for(const theme of ['light','dark']){
+    await setAppearance(theme);await audit('login '+theme+' 200%');
+    await keyboard(email,'Zoomed login email');await capture('login-'+theme+'-200-focus');
+  }
+  await email.fill('astryx-maker@pmo.test');await page.getByLabel('Password',{exact:true}).fill('astryx-pilot-browser-password-123');
+  await page.getByRole('button',{name:'Sign In',exact:true}).click();await page.locator('.app-content').waitFor();await page.waitForLoadState('networkidle');
+  for(const [path,heading] of [['/workplace','Workplace'],['/projects','Project Delivery'],['/projects/new','Create a project'],['/admin/design-system','Design system']]){
+    await open(path,heading);
+    assert.equal(await page.locator('.permission-explainer').count(),0);
+    const target=path==='/projects'?page.getByLabel('Search projects',{exact:true}):
+      path==='/projects/new'?page.getByRole('button',{name:'Planned start date',exact:true}):
+      path==='/admin/design-system'?page.getByRole('button',{name:'Open preview dialog',exact:true}):
+      page.getByRole('button',{name:'Recent notifications',exact:true});
+    for(const theme of ['light','dark']){
+      await setAppearance(theme);await audit(path+' '+theme+' 200%');await keyboard(target,'Zoomed '+path+' working control');
+      await capture(path.slice(1).replaceAll('/','-')+'-'+theme+'-200-focus');
+      if(path==='/admin/design-system'){
+        await target.click();const dialog=page.getByRole('dialog',{name:'Preview dialog',exact:true});await dialog.waitFor();
+        for(let i=0;i<8;i++){await page.keyboard.press('Tab');assert.ok(await dialog.evaluate(el=>el.contains(document.activeElement)),'Native200 dialog retains keyboard focus');}
+        await audit('native200 preview dialog '+theme);await capture('dialog-'+theme+'-200');
+        await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+        assert.ok(await target.evaluate(el=>el===document.activeElement),'Native200 dialog returns focus');
+        const trigger=page.getByRole('button',{name:'Preview planned date',exact:true});
+        await trigger.click();const popup=page.getByRole('dialog',{name:'Preview planned date',exact:true});await popup.waitFor();
+        await popup.locator('button[data-date]:not([disabled])').first().waitFor();
+        await page.waitForFunction(()=>document.querySelector('.date-popover')?.getAttribute('aria-busy')==='false');
+        const p=await popup.evaluate(el=>{const r=el.getBoundingClientRect();return{left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:innerWidth,height:innerHeight,focused:el.contains(document.activeElement)};});
+        assert.ok(p.focused&&p.left>=-1&&p.top>=-1&&p.right<=p.width+1&&p.bottom<=p.height+1,'Native200 popup fits the actual zoomed viewport '+JSON.stringify(p));
+        await audit('native200 calendar '+theme);await capture('calendar-'+theme+'-200');
+        await page.keyboard.press('Escape');await popup.waitFor({state:'hidden'});assert.ok(await trigger.evaluate(el=>el===document.activeElement),'Native200 calendar restores focus');
+      }
+    }
+  }
+  assert.equal(report.captures.length,14);assert.deepEqual(report.errors,[]);
+}finally{
+  await context?.close();await rm(temporary,{recursive:true,force:true});
+  await mkdir('test-results/route-compliance',{recursive:true});
+  await writeFile('test-results/route-compliance/zoom-report-chromium.json',JSON.stringify(report,null,2));
+  console.log('PMO_NATIVE_ZOOM '+JSON.stringify(report));
+}

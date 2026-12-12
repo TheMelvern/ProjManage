@@ -1,4 +1,5 @@
 import { EmptyState } from '../../../components/EmptyState';
+import { ActionButton } from '../../../components/ActionButton';
 import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import { usePortalProfile } from '../../../App';
 import { ModuleTabs } from '../ModuleTabs';
@@ -197,7 +198,7 @@ export function UserAdmin() {
           <SmartSelect ariaLabel="Filter users by status" modelValue={statusFilter}
             options={['All', 'Active', 'Inactive', 'Suspended', 'Unassigned'].map(value => ({ value, label: value === 'All' ? 'All statuses' : value }))}
             onChange={value => { setStatusFilter(String(value)); setPage(0); }} />
-            <button type="button" className="directory-refresh" aria-label="Refresh" title="Refresh directory" onClick={load}><Icon name="refresh" /></button>
+            <ActionButton size="compact" data-icon-only="true" className="directory-refresh" aria-label="Refresh" title="Refresh directory" onClick={load}><Icon name="refresh" /></ActionButton>
           </div>
         </div>
         {loading ? <LoadingState label="Loading team members…"/> : error && !people ? <p>Use Refresh to try loading the directory again.</p> :
@@ -210,13 +211,13 @@ export function UserAdmin() {
                 <td><AccessStatus status={person.accessStatus} /></td>
                 <td>{person.lastLoginAt ? <time dateTime={person.lastLoginAt}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(person.lastLoginAt))}</time> : 'No login recorded'}</td>
                 <td><div className="directory-row-actions">
-                  {canAdd && person.canInvite && <button type="button" className="directory-edit" title="Invite user" aria-label={'Invite ' + person.name}
-                    onClick={() => openAction({ kind: 'invite', id: person.membershipId, name: person.name, email: person.email })}><Icon name="mail" /></button>}
-                  {canEdit && <button type="button" className="directory-edit" aria-label={'Edit access for ' + person.name} title="Edit access" onClick={() => edit(person)}><Icon name="edit" /></button>}
-                  {canEdit && <button type="button" className="directory-edit" disabled={person.membershipStatus !== 'ACTIVE' || person.userId === profile.id}
-                    title="Suspend user" aria-label={'Suspend ' + person.name} onClick={() => { edit(person); setMembershipStatus('SUSPENDED'); }}><Icon name="lock" /></button>}
-                  {canEdit && profile.role === 'ADMIN' && <button type="button" className="directory-edit" disabled={person.userId === profile.id} title="Delete user" aria-label={'Delete ' + person.name}
-                    onClick={() => openAction({ kind: 'delete', id: person.membershipId, name: person.name, email: person.email })}><Icon name="delete" /></button>}
+                  {canAdd && person.canInvite && <ActionButton size="compact" data-icon-only="true" className="directory-edit" title="Invite user" aria-label={'Invite ' + person.name}
+                    onClick={() => openAction({ kind: 'invite', id: person.membershipId, name: person.name, email: person.email })}><Icon name="mail" /></ActionButton>}
+                  {canEdit && <ActionButton size="compact" data-icon-only="true" className="directory-edit" aria-label={'Edit access for ' + person.name} title="Edit access" onClick={() => edit(person)}><Icon name="edit" /></ActionButton>}
+                  {canEdit && <ActionButton size="compact" data-icon-only="true" className="directory-edit" disabled={person.membershipStatus !== 'ACTIVE' || person.userId === profile.id}
+                    title="Suspend user" aria-label={'Suspend ' + person.name} onClick={() => { edit(person); setMembershipStatus('SUSPENDED'); }}><Icon name="lock" /></ActionButton>}
+                  {canEdit && profile.role === 'ADMIN' && <ActionButton size="compact" data-icon-only="true" className="directory-edit" disabled={person.userId === profile.id} title="Delete user" aria-label={'Delete ' + person.name}
+                    onClick={() => openAction({ kind: 'delete', id: person.membershipId, name: person.name, email: person.email })}><Icon name="delete" /></ActionButton>}
                 </div></td>
               </tr>)}{visible.length === 0 && <tr><td colSpan={5}><EmptyState icon="groups" title={people?.length ? 'No matching users' : 'No users yet'} description={people?.length ? 'Try another name, work email, or status.' : 'Add a user to invite them to this workspace.'}>
                 {people?.length ? <button type="button" className="pmo-control quiet"

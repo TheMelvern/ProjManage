@@ -32,6 +32,8 @@ export function Login({ link, afterSignIn }: Props) {
   const [error, setError] = useState('');
   const [mfaChallenge, setMfaChallenge] = useState('');
   const [mfaCode, setMfaCode] = useState('');
+  const [mfaCodeInvalid, setMfaCodeInvalid] = useState(false);
+  const mfaCodeInput = useRef<HTMLInputElement>(null);
   const busy = useRef(false);
   const currentYear = new Date().getFullYear();
 
@@ -40,6 +42,7 @@ export function Login({ link, afterSignIn }: Props) {
     busy.current = true;
     setIsLoading(true);
     setError('');
+    setMfaCodeInvalid(false);
     try {
       const response = await api.post<{ data: Session }>(endpoint, body);
       const payload = response.data?.data;
@@ -58,7 +61,12 @@ export function Login({ link, afterSignIn }: Props) {
       else localStorage.removeItem('rememberedEmail');
       afterSignIn();
     } catch (failure) {
-      setError(describe(failure));
+      const message = describe(failure);
+      setError(message);
+      if (endpoint === '/auth/mfa/complete' && message === 'Authenticator or recovery code incorrect') {
+        setMfaCodeInvalid(true);
+        mfaCodeInput.current?.focus();
+      }
     } finally {
       busy.current = false;
       setIsLoading(false);
@@ -82,6 +90,7 @@ export function Login({ link, afterSignIn }: Props) {
   function cancelMfa() {
     setMfaChallenge('');
     setMfaCode('');
+    setMfaCodeInvalid(false);
     setPassword('');
     setError('');
   }
@@ -127,9 +136,9 @@ export function Login({ link, afterSignIn }: Props) {
           <p className="auth-intro">{mfaChallenge ? 'Complete your second security step to access the workspace.' : 'Sign in to continue to your connected workspace.'}</p>
         </div>
 
-        {error && <p className="auth-alert" role="alert">{error}</p>}
+        {error && <p id="login-error" className="auth-alert" role="alert">{error}</p>}
 
-        {!mfaChallenge ? <form className="auth-form" onSubmit={handleLogin}>
+        {!mfaChallenge ? <form className="auth-form" onSubmit={handleLogin} aria-busy={isLoading} aria-describedby={error ? 'login-error' : undefined}>
           <label htmlFor="login-email">Work email address</label>
           <div className="input-wrap">
             <Icon name="mail" />
@@ -157,11 +166,11 @@ export function Login({ link, afterSignIn }: Props) {
             <span>{isLoading ? 'Signing in…' : 'Sign In'}</span>
             <Icon name={isLoading ? 'hourglass_empty' : 'arrow_forward'} />
           </button>
-        </form> : <form className="auth-form" onSubmit={completeMfa}>
+        </form> : <form className="auth-form" onSubmit={completeMfa} aria-busy={isLoading} aria-describedby={error ? 'login-error' : undefined}>
           <label htmlFor="mfa-login-code">Authenticator or recovery code</label>
           <div className="input-wrap">
             <Icon name="shield_lock" />
-            <input id="mfa-login-code" value={mfaCode} onChange={event => setMfaCode(event.target.value)} autoComplete="one-time-code"
+            <input id="mfa-login-code" ref={mfaCodeInput} aria-invalid={mfaCodeInvalid || undefined} aria-describedby={mfaCodeInvalid ? "login-error" : undefined} value={mfaCode} onChange={event => { setMfaCode(event.target.value); if (mfaCodeInvalid) { setMfaCodeInvalid(false); setError(''); } }} autoComplete="one-time-code"
               placeholder="6-digit code or recovery code" required maxLength={32} />
           </div>
           <p className="auth-tip">Use your authenticator app or an unused recovery code.</p>

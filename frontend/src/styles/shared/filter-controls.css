@@ -17,3 +17,52 @@
 @media(max-width:900px),(pointer:coarse) {
   .app-shell .app-content .filter-summary :is(.filter-chip,.filter-clear) {min-block-size:var(--pmo-control-size);min-inline-size:var(--pmo-control-size);}
 }
+
+/* Give the filter labels and values a single, consistent field layout. */
+.app-shell .app-content .filter-toolbar {
+  display:flex; flex-wrap:wrap; align-items:end; justify-content:flex-start; gap:var(--pmo-space-2) var(--pmo-space-3);
+  margin:12px 0 16px; padding:10px 0 12px; border:0; border-block-end:1px solid var(--pmo-border);
+  border-radius:0; background:transparent;
+}
+.app-shell .app-content :is(.ledger-panel,.settings-catalogue,.claims-ledger) .filter-toolbar { margin-inline:16px; }
+.app-shell .app-content .filter-toolbar label {
+  display:grid; align-content:start; gap:5px; min-width:0; margin:0; color:var(--pmo-muted);
+  font-size:var(--pmo-type-label); font-weight:var(--pmo-weight-semibold); line-height:var(--pmo-line-body);
+}
+.app-shell .app-content .filter-toolbar label:has(.smart-select) { flex:0 1 160px; min-width:min(100%,135px); }
+.app-shell .app-content .filter-toolbar :is(.smart-select,input) { width:100%; min-width:0; }
+.app-shell .app-content .filter-toolbar input { max-width:248px; }
+.app-shell .app-content .filter-toolbar input {
+  min-height:40px; border:1px solid var(--pmo-border); border-radius:10px; padding-inline:10px;
+  background:var(--pmo-input); color:var(--pmo-text);
+}
+.app-shell .app-content .filter-toolbar button.pmo-control {
+  min-height:40px; color:var(--pmo-accent-ink); border-color:transparent; background:transparent;
+}
+.app-shell .app-content .filter-toolbar button.pmo-control:hover { background:var(--pmo-accent-soft); }
+.app-shell .app-content .filter-switch {
+  gap:3px; padding:3px; border:1px solid var(--pmo-border); border-radius:11px; background:var(--pmo-surface-alt);
+}
+.app-shell .app-content .filter-switch .pmo-control { border:1px solid transparent; border-radius:8px; min-height:36px; }
+.app-shell .app-content .filter-switch .pmo-control[aria-pressed=true] {
+  background:var(--pmo-panel); color:var(--pmo-accent-ink); border-color:var(--pmo-border);
+}
+
+.app-shell .app-content .filter-toolbar .smart-select-filter {
+  inline-size:auto;
+  max-inline-size:100%;
+}
+.smart-filter-label {
+  flex:none;
+  color:var(--pmo-muted);
+  font-weight:500;
+}
+
+/* A standalone caption must not gain a vertical flex basis in a stacked toolbar. */
+.app-shell .app-content .filter-toolbar > label:not(:has(input,button,select,textarea)) { flex:none; align-self:flex-start; }
+@media(max-width:600px) {
+  .app-shell .app-content .filter-toolbar label:has(input,button,select,textarea) { flex:1 1 130px; }
+  .app-shell .app-content .filter-toolbar :is(.smart-select,input) { width:100%; }
+  .app-shell .app-content .filter-toolbar label:has(.search-field-shell) { flex-basis:100%; }
+  .app-shell .app-content .filter-toolbar label:has(.search-field-shell) .search-field-shell { inline-size:100%; max-inline-size:none; }
+}

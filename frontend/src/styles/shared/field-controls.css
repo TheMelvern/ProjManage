@@ -1,3 +1,67 @@
+/* Shared select field and dropdown. Keep hover, keyboard preview, and selection distinct. */
+.smart-select {
+  position:relative; inline-size:100%; min-inline-size:0;
+}
+.smart-select:has(.smart-menu) {
+  z-index:5;
+}
+.smart-select .smart-trigger,
+.app-shell .app-content .smart-select .smart-trigger {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  inline-size:100%; min-block-size:var(--pmo-field-height); padding:var(--pmo-field-padding);
+  border:1px solid var(--pmo-border); border-radius:var(--pmo-radius-control);
+  background:var(--pmo-input); color:var(--pmo-text);
+  font-size:var(--pmo-type-body); font-weight:400; text-align:start; cursor:pointer;
+}
+.smart-value {
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.smart-value.placeholder,
+.smart-empty {
+  color:var(--pmo-muted);
+}
+.smart-select .smart-trigger:disabled {
+  opacity:.55; cursor:not-allowed;
+}
+.smart-select .smart-menu,
+.app-shell .app-content .smart-select .smart-menu {
+  position:absolute; inset-block-start:calc(100% + 5px); inset-inline:0; min-inline-size:min(100%,140px);
+  overflow:auto; overscroll-behavior:contain; scroll-padding:5px; padding:5px;
+  border:1px solid var(--pmo-border); border-radius:var(--pmo-radius-control);
+  background:var(--pmo-panel); color:var(--pmo-text); box-shadow:var(--pmo-overlay-shadow);
+}
+.smart-select .smart-menu.opens-up,
+.app-shell .app-content .smart-select .smart-menu.opens-up {
+  inset-block-start:auto; inset-block-end:calc(100% + 5px);
+}
+.smart-menu [role=option],
+.smart-empty {
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+  min-block-size:var(--pmo-field-height); padding:var(--pmo-field-padding); border-radius:var(--pmo-radius-status);
+  font-size:var(--pmo-type-body); line-height:1.4; overflow-wrap:anywhere;
+}
+.smart-menu [role=option] {
+  cursor:pointer; color:var(--pmo-text); font-family:var(--pmo-font-body);
+  font-weight:400; text-align:start;
+}
+@media (pointer:coarse) {
+.smart-menu [role=option] {
+  min-block-size:var(--pmo-control-size);
+}
+}
+.smart-menu [role=option]:hover {
+  background:var(--pmo-surface-alt);
+}
+.smart-menu [role=option].active {
+  background:var(--pmo-surface-alt);
+}
+@media (max-width:600px) {
+.smart-select .smart-trigger,
+.app-shell .app-content .smart-select .smart-trigger {
+  font-size:16px;
+}
+}
+
 /* One interaction contract. Focus follows the actual control; selection and expansion are independent.
    Field rings are flush; keyboard focus for other controls is offset. Wrapped inputs own one ring only. */
 #app :is(a,button,input,select,textarea,summary,[tabindex="0"]):not(:disabled):not(:where(.pmo-astryx-control > input,.pmo-astryx-control > button[role=combobox])):focus-visible {
