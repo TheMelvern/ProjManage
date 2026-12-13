@@ -1033,6 +1033,17 @@ async function checkNativeWizardSteps(page,browser,theme,width,member){
     };
     const inspect=async(index,focusedIndex,state)=>{
       await current(index);
+      const compactOwner=index===1?'.planning-identity .planning-status':'.charter-review .review-identity';
+      const compactSurfaces=await page.locator(compactOwner).evaluateAll(elements=>elements.map(el=>{
+        const box=el.getBoundingClientRect(),style=getComputedStyle(el);
+        return {text:el.textContent.trim(),width:box.width,height:box.height,
+          radii:[style.borderTopLeftRadius,style.borderTopRightRadius,style.borderBottomRightRadius,style.borderBottomLeftRadius]};
+      }));
+      assert.equal(compactSurfaces.length,index===1?2:1,'Every actual planning status or review identity inset must be present');
+      for(const surface of compactSurfaces){
+        assert.ok(surface.width>0&&surface.height>0,'The actual compact status/inset must be rendered');
+        assert.deepEqual(surface.radii,['4px','4px','4px','4px'],'Status and compact inset owners use the independent canonical 4px radius');
+      }
       if(index===1){
         // This is a ready Workflow view, not the lazy-loading fallback. The
         // timeline scale remains rendered at desktop and narrow widths; no
@@ -1079,7 +1090,7 @@ async function checkNativeWizardSteps(page,browser,theme,width,member){
       const captureName=browser+' wizard steps '+state+' '+theme+' '+width;
       await audit(page,captureName);
       const bodyCoverage=await inspectStageBody(captureName,focusedIndex);
-      views.push({state,file:output+'/'+slug(captureName)+'.png',geometry,bodyCoverage});
+      views.push({state,file:output+'/'+slug(captureName)+'.png',geometry,bodyCoverage,compactOwner,compactSurfaces});
     };
     const assertInfo=async()=>{
       await current(0);

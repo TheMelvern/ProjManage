@@ -394,6 +394,29 @@ authorized GET, response mapping and retained assertions. The correction still
 requires a fresh complete exact-source Actions run; source review is not runtime
 or visual acceptance.
 
+
+## Remaining compact-surface ownership — bb5231d6
+
+Review of the now-visible Workflow/Review content identified two additional
+active source owners outside the documented geometry scale: the planning-status
+chips used 5px radius and the Review identity/count inset used 8px. The normative
+ecosystem maps both passive status and compact inset roles to 4px. The identity
+inset sits inside the full Review panel; the surrounding panel retains 12px.
+Root and an independent reviewer checked the actual TSX roles, module rules,
+all shared CSS imports and the applicable documents and found no override or
+documented exception. This is a verified source-contract gap, not a claim that
+old screenshots independently measured the exact corner radius.
+
+The bounded correction replaces only those two literals with the existing
+`--pmo-radius-status` token at their original owners. The native stage inspection
+requires both actual planning-status spans or the single Review identity inset,
+nonzero rendered dimensions and all four computed corners at the independent
+canonical 4px value. The measurements remain in the stage evidence. All primary
+and required body captures, draft/date/member preservation, keyboard/scroll
+restoration and no-domain-write checks remain unchanged. Exact new-source
+execution and actual Workflow/Review image inspection are required; bb5231d6
+is not accepted for merge with these source-contract findings open.
+
 ## Phase 5 — data patterns
 
 Shared table/metric, status, local scroll and numeric alignment patterns remain
