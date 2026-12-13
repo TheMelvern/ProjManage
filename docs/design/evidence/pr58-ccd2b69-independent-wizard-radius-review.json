@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "reviewType": "independent-source-review",
+  "reviewer": "/root/visual_auth_final",
+  "repository": "TheMelvern/ProjManage",
+  "pullRequest": 58,
+  "candidateCommit": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+  "candidateTree": "e227015cd77177fd8e8843fc012af7dc1340bfce",
+  "reviewedPatchCommit": "4301887e0c1334116637c45e6bfd4615294c5224",
+  "priorCandidate": "bb5231d68e391444201628649e4068b58c737b75",
+  "result": "No source blocker found for the two exact wizard radius owners and their native assertions.",
+  "sourceIdentity": [
+    {
+      "path": "frontend/e2e/route-compliance.mjs",
+      "blobSha": "da7769b27026ba7f574cef45b43018c4d98c121e",
+      "identicalToReviewedPatch": true
+    },
+    {
+      "path": "frontend/src/views/modules/projects/ProjectCreate.css",
+      "blobSha": "3436167a9ac3672a5ad52b7f4ba81d50e2029a88",
+      "identicalToReviewedPatch": true
+    }
+  ],
+  "contract": {
+    "path": "docs/design/ui-design-ecosystem.md",
+    "section": "5. Geometry and layout",
+    "statusAndCompactInsetRadius": "4px",
+    "controlRadius": "6px",
+    "panelAndCardRadius": "12px",
+    "token": "--pmo-radius-status"
+  },
+  "owners": [
+    {
+      "selector": ".planning-status",
+      "priorSourceRadius": "5px",
+      "role": "Two passive chips: draft status and delivery method.",
+      "targetRadius": "4px"
+    },
+    {
+      "selector": ".setup-studio .review-identity",
+      "priorSourceRadius": "8px",
+      "role": "Two-line passive identity/count inset within the Review section; not its outer panel boundary.",
+      "targetRadius": "4px"
+    }
+  ],
+  "reviewChecks": [
+    "Current ProjectCreate TSX establishes these roles and exact owner counts.",
+    "Current module rules, all 17 shared CSS imports from main, and normative/remediation/release/milestone documents revealed no applicable override or documented exception for either owner.",
+    "Patch changes only these two radius declarations to the existing token and adds scoped native verification.",
+    "Native assertions require exactly two planning spans or one review inset, nonzero rendered dimensions and independent 4px expectations on all four computed corners; evidence retains owner selector and measurements.",
+    "Existing Gantt readiness, keyboard navigation, primary/companion captures, state inventory and no-domain-write assertions remain unchanged."
+  ],
+  "acceptance": {
+    "sourceScopeAccepted": true,
+    "actionsRunAccepted": false,
+    "computedStyleAccepted": false,
+    "visualAccepted": false,
+    "humanGitHubPullRequestApproval": false,
+    "wholeCandidateReleaseAccepted": false
+  },
+  "limitations": [
+    "The prior 5px/8px values are source facts, not independently measured pixel values.",
+    "Fresh exact-candidate native assertions and actual Workflow/Review image inspection remain required.",
+    "No backend/API change or API 500 cause/fix is claimed."
+  ],
+  "refsChanged": false
+}
