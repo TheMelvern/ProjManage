@@ -228,6 +228,45 @@ The final exact candidate still requires all seven source jobs, the complete
 regression inventory, actual inspection of all 64 core sheets and every emitted
 specialized panel, followed by expected-head merge and full main verification.
 
+## Resumed final acceptance corrections
+
+The resumed inspection remains bound to candidate 2ff330d3a6a7f1575a3d476770a5582e01ca9fe3,
+source run https://github.com/TheMelvern/ProjManage/actions/runs/48965146654 and
+reader run https://github.com/TheMelvern/ProjManage/actions/runs/48965146643.
+All seven source jobs and the reader passed. The image inventory contains 64 core
+sheets and 967 specialized panels from 889 source states. The core inspection
+completed, while specialized inspection and reconciliation continue. These
+counts and green execution are not final release acceptance.
+
+Actual review found the one-item analytics caption still saying "executable
+items", enabled project-wizard navigation retaining a 9px control radius, and
+the 320px member search placeholder clipping its final word. The corrections
+use singular/plural presentation for the analytics count, the existing shared
+action-height and control-radius tokens for the wizard, and a concise "Search
+members" hint with the unchanged accessible name and filtering logic. The
+obsolete competing wizard radius declaration is removed at its owner. Data,
+formulas, stage guards and approval behavior are unchanged. The old 40px CSS
+minimum was a source concern; no unmeasured narrow rendered height is claimed.
+
+The existing native member lifecycle retains its original selection, role,
+removal, popup-boundary and Escape checks. Its extension navigates actual
+Project info, Workflow and Review stages using a disposable private draft,
+measures all three controls, verifies disabled/current versus enabled stages,
+uses Tab/Enter on earlier steps, and verifies project/date/member-role
+preservation and zero domain writes. Two actual focused wizard captures across
+three widths, two themes and three engines require 36 new images; the source
+inventory explicitly requires every appearance and both states. The member
+hint also receives an actual text-width check. Prepared checks require fresh
+Actions execution and actual image inspection before acceptance.
+
+Review checkpoints are persisted on the separate
+[evidence branch](https://github.com/TheMelvern/ProjManage/tree/evidence/pr58-final-design-acceptance).
+This keeps the final tested application head unchanged when completing the
+acceptance ledger. Inspection may carry between candidates only where both
+original baseline and candidate PNG hashes are identical; every changed,
+missing or new source image requires actual inspection. Historical defects
+remain recorded with the exact source that exposed them.
+
 ## Phase 5 — data patterns
 
 Shared table/metric, status, local scroll and numeric alignment patterns remain

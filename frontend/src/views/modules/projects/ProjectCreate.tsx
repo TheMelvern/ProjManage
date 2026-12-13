@@ -543,7 +543,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
                     <div className="member-picker-head">
                       <div><strong>Add project members</strong><span>Select people and set their project role.</span></div>
                     </div>
-                    <div className="member-search"><SearchField aria-label="Find team members" placeholder="Search people or department" value={memberSearch} onChange={e=>setMemberSearch(e.target.value)} /></div>
+                    <div className="member-search"><SearchField aria-label="Find team members" placeholder="Search members" value={memberSearch} onChange={e=>setMemberSearch(e.target.value)} /></div>
                     {teamState === 'loading' && <LoadingState label="Loading workspace users…"/>}
                     {teamState === 'failed' && <InlineNotice tone="danger" action={<ActionButton onClick={()=>setRetry(retry+1)}>Retry</ActionButton>}>Could not load workspace users.</InlineNotice>}
                     {teamState==='ready' && !matchingMembers.length && <p>No matching members.</p>}

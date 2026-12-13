@@ -8,7 +8,7 @@ const axePath=require.resolve('axe-core/axe.min.js');
 const frontend=process.env.PMO_TEST_FRONTEND_URL||'http://localhost:5174';
 const output='test-results/route-compliance';
 await mkdir(output,{recursive:true});
-const findings=[], captures=[], surfaceCoverage=[], userAccessCoverage=[], composerCoverage=[], navigationCoverage=[];
+const findings=[], captures=[], surfaceCoverage=[], userAccessCoverage=[], composerCoverage=[], navigationCoverage=[], wizardStepCoverage=[];
 const engines={chromium,firefox,webkit};
 const publicRoutes=['/login','/signup','/forgot-password','/resend-verification','/verify-email','/accept-invitation','/reset-password'];
 const routes=['/workplace','/my-work','/portfolio','/projects','/projects/new','/raid','/timesheets','/reports','/leave','/leave/team','/claims','/people/setup','/admin/parameters','/admin/users','/admin/audit','/admin/design-system','/notifications','/demo','/projects/approvals','/raid/approvals','/timesheets/approvals','/reports/approvals','/leave/approvals','/claims/approvals','/admin/users/approvals','/admin/parameters/approvals','/admin/audit/approvals','/people/setup/approvals'];
@@ -722,6 +722,120 @@ async function inspectWorkItemComposer(page,dialog,scope,width,capture){
   }finally{await body.evaluate((el,{top,left})=>{el.scrollTop=top;el.scrollLeft=left;},original);}
 }
 
+
+async function checkNativeWizardSteps(page,browser,theme,width,member){
+  // This continues the real native member fixture, after its original removal
+  // assertions. Only a disposable session draft changes; no charter is submitted.
+  const scope=browser+' wizard steps '+theme+' '+width,writes=[],views=[];
+  const observe=request=>{
+    const url=new URL(request.url());
+    if(url.pathname.startsWith('/api/')&&!['GET','HEAD','OPTIONS'].includes(request.method()))writes.push({method:request.method(),path:url.pathname});
+  };
+  page.on('request',observe);
+  const projectName='Native wizard navigation '+browser,client='Wizard navigation fixture',country='Malaysia',roleValue='Wizard navigation role';
+  try{
+    await page.getByRole('textbox',{name:'Project name',exact:true}).fill(projectName);
+    await page.getByRole('textbox',{name:'Client / business unit',exact:true}).fill(client);
+    await page.getByRole('textbox',{name:'Country',exact:true}).fill(country);
+    await page.getByRole('combobox',{name:'Delivery method',exact:true}).click();
+    await page.getByRole('option',{name:'Waterfall',exact:true}).click();
+    const start=page.getByRole('button',{name:'Planned start date',exact:true});
+    const calendar=await openCalendar(page,page,'Planned start date');
+    await calendar.getByRole('button',{name:'Today',exact:true}).click();
+    await calendar.waitFor({state:'hidden'});
+    const startLabel=(await start.textContent()).trim();
+    assert.ok(startLabel&&startLabel!=='Select date','Native wizard fixture has an actual selected date');
+    const trigger=page.getByRole('button',{name:'Add or manage project members',exact:true});
+    await trigger.click();
+    const popup=page.getByRole('dialog',{name:'Add project members',exact:true});
+    await popup.waitFor({state:'visible'});
+    const row=popup.locator('.plan-member').filter({has:page.getByText(member,{exact:true})});
+    assert.equal(await row.count(),1,'Wizard uses the exact member from the existing native selection fixture');
+    await row.getByRole('checkbox').check();
+    await popup.getByRole('textbox',{name:'Project role for '+member,exact:true}).fill(roleValue);
+    await page.keyboard.press('Escape');await popup.waitFor({state:'hidden'});
+
+    const steps=page.getByRole('list',{name:'Project creation steps',exact:true});
+    const labels=['Project info','Workflow & schedule','Review'];
+    const stepButton=index=>steps.locator('li').nth(index).getByRole('button');
+    const current=async index=>{
+      assert.equal(await steps.locator('li[aria-current="step"]').count(),1,'Exactly one wizard stage is current');
+      assert.equal(await steps.locator('li').nth(index).getAttribute('aria-current'),'step','The expected wizard stage is current');
+      assert.deepEqual(await steps.getByRole('button').evaluateAll(nodes=>nodes.map(node=>node.disabled)),labels.map((_,i)=>i>=index),'Current/future steps remain disabled while completed steps are enabled');
+    };
+    const inspect=async(index,focusedIndex,state)=>{
+      await current(index);
+      await page.evaluate(()=>window.scrollTo({top:0,left:0,behavior:'instant'}));
+      const back=page.getByRole('link',{name:'Back to projects',exact:true});
+      await back.focus();
+      // The starting anchor is before the step list; actual Tab traversal must
+      // reach every enabled earlier step and skip the disabled current/future ones.
+      for(let i=0;i<=focusedIndex;i++)await page.keyboard.press('Tab');
+      assert.equal(await stepButton(focusedIndex).evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'Earlier wizard step is genuinely keyboard reachable');
+      await page.mouse.move(0,0);
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const geometry=await steps.evaluate(el=>({
+        viewport:{width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth,coarse:matchMedia('(pointer:coarse)').matches},
+        controls:[...el.querySelectorAll('button')].map((button,index)=>{
+          const box=button.getBoundingClientRect(),style=getComputedStyle(button),hit=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
+          return {index,text:button.textContent.trim(),width:box.width,height:box.height,left:box.left,right:box.right,top:box.top,bottom:box.bottom,
+            disabled:button.disabled,current:button.parentElement.getAttribute('aria-current'),focused:button===document.activeElement,focusVisible:button.matches(':focus-visible'),
+            outline:style.outlineStyle,ring:style.outlineWidth,offset:style.outlineOffset,radii:[style.borderTopLeftRadius,style.borderTopRightRadius,style.borderBottomRightRadius,style.borderBottomLeftRadius],
+            unobscured:hit===button||button.contains(hit)};
+        })
+      }));
+      const minimum=width<=900||geometry.viewport.coarse?44:36;
+      assert.equal(geometry.controls.length,3,'Every actual wizard control is measured');
+      assert.ok(geometry.viewport.documentWidth<=geometry.viewport.width+1,'Wizard steps never cause page-wide overflow');
+      for(const control of geometry.controls){
+        assert.ok(control.width>=minimum&&control.height>=minimum,'Independent '+minimum+'px wizard target: '+JSON.stringify(control));
+        assert.deepEqual(control.radii,['6px','6px','6px','6px'],'Wizard uses the canonical control radius');
+        assert.ok(control.left>=0&&control.top>=0&&control.right<=geometry.viewport.width+1&&control.bottom<=geometry.viewport.height+1&&control.unobscured,'Actual step remains inside the viewport and unobscured');
+      }
+      const focused=geometry.controls[focusedIndex];
+      assert.ok(focused.focused&&focused.focusVisible);
+      assert.deepEqual([focused.outline,focused.ring,focused.offset],['solid','2px','2px'],'Enabled wizard navigation retains the shared keyboard ring');
+      const captureName=browser+' wizard steps '+state+' '+theme+' '+width;
+      await audit(page,captureName);
+      views.push({state,file:output+'/'+slug(captureName)+'.png',geometry});
+    };
+    const assertInfo=async()=>{
+      await current(0);
+      assert.equal(await page.getByRole('textbox',{name:'Project name',exact:true}).inputValue(),projectName);
+      assert.equal(await page.getByRole('textbox',{name:'Client / business unit',exact:true}).inputValue(),client);
+      assert.equal(await page.getByRole('textbox',{name:'Country',exact:true}).inputValue(),country);
+      assert.equal((await start.textContent()).trim(),startLabel,'Step navigation preserves the selected date');
+      assert.match((await page.getByRole('combobox',{name:'Delivery method',exact:true}).textContent()).trim(),/^Waterfall/);
+      assert.equal(await page.getByRole('button',{name:'Remove '+member+' from project team',exact:true}).count(),1,'Step navigation preserves the selected member');
+      await trigger.click();await popup.waitFor({state:'visible'});
+      assert.equal(await popup.getByRole('textbox',{name:'Project role for '+member,exact:true}).inputValue(),roleValue,'Step navigation preserves the member role');
+      await page.keyboard.press('Escape');await popup.waitFor({state:'hidden'});
+    };
+    const next=page.getByRole('button',{name:'Next',exact:true});
+    await next.click();
+    await inspect(1,0,'workflow-focus');
+    await page.keyboard.press('Enter');await assertInfo();
+    await next.click();await current(1);
+    await next.click();await current(2);
+    assert.equal((await page.locator('.review-identity h3').textContent()).trim(),projectName,'Review retains the real draft identity');
+    assert.equal(await page.getByRole('button',{name:'Submit project for approval',exact:true}).isEnabled(),true,'Review exposes the existing submit without activating it');
+    await inspect(2,1,'review-focus');
+    await page.keyboard.press('Enter');await current(1);
+    // Return to Project info once more through the first completed step, then
+    // discard this disposable draft through its real control before the next case.
+    await page.getByRole('link',{name:'Back to projects',exact:true}).focus();
+    await page.keyboard.press('Tab');
+    assert.equal(await stepButton(0).evaluate(el=>el===document.activeElement),true);
+    await page.keyboard.press('Enter');await assertInfo();
+    await page.getByRole('button',{name:'Discard draft',exact:true}).click();
+    await current(0);
+    assert.equal(await page.getByRole('textbox',{name:'Project name',exact:true}).inputValue(),'');
+    assert.equal(await page.locator('.member-token').count(),0,'Disposable wizard team is cleared before the next native case');
+    assert.deepEqual(writes,[],'Native wizard navigation performs no domain writes or approval submission');
+    wizardStepCoverage.push({scope,browser,theme,width,views,complete:true});
+  }finally{page.off('request',observe);}
+}
+
 async function checkNativeMemberPickers(page,name){
   // Exercise the popup in the selected native engine without submitting a charter.
   // Restore existing private browser drafts after all six disposable selection cases.
@@ -769,6 +883,14 @@ async function checkNativeMemberPickers(page,name){
             geometry.bottom<=geometry.viewportTop+geometry.viewportHeight+1,
             'Member popup fits the visual viewport: '+JSON.stringify(geometry));
           assert.ok(geometry.scrollWidth<=geometry.clientWidth+1,'Member popup has no horizontal clipping');
+          const hint=await search.evaluate(el=>{
+            const style=getComputedStyle(el),canvas=document.createElement('canvas'),context=canvas.getContext('2d');
+            context.font=style.font||[style.fontStyle,style.fontWeight,style.fontSize,style.fontFamily].join(' ');
+            const text=el.getAttribute('placeholder')||'',spacing=parseFloat(style.letterSpacing)||0;
+            return {text,textWidth:context.measureText(text).width+Math.max(0,text.length-1)*spacing,
+              available:el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)};
+          });
+          assert.ok(hint.text&&hint.textWidth<=hint.available+1,'Member search hint is fully visible at the actual native viewport: '+JSON.stringify(hint));
         };
         await assertBounds();
         const minimumTarget=(width<=900||await page.evaluate(()=>matchMedia('(pointer:coarse)').matches))?44:32;
@@ -808,6 +930,7 @@ async function checkNativeMemberPickers(page,name){
         assert.equal(await removedRow.getByRole('checkbox').isChecked(),false,'Reopening reflects draft member removal');
         await page.keyboard.press('Escape');await popup.waitFor({state:'hidden'});
         assert.equal(await trigger.evaluate(el=>el===document.activeElement),true);
+        await checkNativeWizardSteps(page,name,theme,width,member);
       },page);
     }
   }finally{
@@ -1179,6 +1302,11 @@ for(const name of selected){
   }catch(error){issues(name,{rule:'browser-setup-or-lifecycle',message:String(error)});}
   finally{await browser.close();}
 }
+const expectedWizardSteps=selected.flatMap(browser=>['light','dark'].flatMap(theme=>[1440,390,320].map(width=>({browser,theme,width}))));
+for(const expected of expectedWizardSteps)if(wizardStepCoverage.filter(row=>row.complete&&row.browser===expected.browser&&row.theme===expected.theme&&row.width===expected.width).length!==1)issues('wizard steps '+JSON.stringify(expected),{rule:'wizard-step-coverage-missing',message:'Every native appearance requires measured enabled-stage geometry and actual keyboard navigation'});
+const wizardStepFiles=wizardStepCoverage.flatMap(row=>row.views.map(view=>view.file));
+for(const row of wizardStepCoverage)if(JSON.stringify(row.views.map(view=>view.state))!==JSON.stringify(['workflow-focus','review-focus']))issues(row.scope,{rule:'wizard-step-state-missing',message:'Both Workflow and Review enabled navigation states require actual captures'});
+for(const file of wizardStepFiles)if(captures.filter(capture=>capture===file).length!==1)issues(file,{rule:'wizard-step-capture-missing',message:'Every native enabled-step state must be captured exactly once'});
 const expectedUserAccessScopes=selected.flatMap(name=>['light','dark'].flatMap(theme=>[1440,390,320].flatMap(width=>['edit access','add user'].map(state=>name+' real dialogs '+theme+' '+width+' '+state))));
 for(const scope of expectedUserAccessScopes)if(userAccessCoverage.filter(row=>row.scope===scope&&row.complete).length!==1)issues(scope,{rule:'user-access-coverage-missing',message:'Every user dialog appearance requires one complete measured capture plan'});
 const userAccessFiles=userAccessCoverage.flatMap(row=>row.views.map(view=>view.file).filter(Boolean));
@@ -1191,7 +1319,8 @@ const expectedNavigation=selected.flatMap(browser=>['light','dark'].flatMap(them
 for(const expected of expectedNavigation)if(navigationCoverage.filter(row=>row.complete&&row.browser===expected.browser&&row.theme===expected.theme&&row.kind===expected.kind&&row.width===expected.width).length!==1)issues('standalone navigation '+JSON.stringify(expected),{rule:'navigation-coverage-missing',message:'Every affected native appearance requires actual target and keyboard evidence'});
 const navigationFiles=navigationCoverage.flatMap(row=>row.controls.map(control=>control.file).filter(Boolean));
 for(const file of navigationFiles)if(captures.filter(capture=>capture===file).length!==1)issues(file,{rule:'navigation-capture-missing',message:'Every planned footer/lower navigation image must exist exactly once'});
-await writeFile(output+'/report-'+selected.join('-')+'.json',JSON.stringify({browsers:selected,findings,captures,surfaceCoverage,userAccessCoverage,composerCoverage,navigationCoverage},null,2));
+await writeFile(output+'/report-'+selected.join('-')+'.json',JSON.stringify({browsers:selected,findings,captures,surfaceCoverage,userAccessCoverage,composerCoverage,navigationCoverage,wizardStepCoverage},null,2));
+console.log('PMO_WIZARD_STEP_COVERAGE '+JSON.stringify({browsers:selected,expectedAppearances:expectedWizardSteps.length,completedAppearances:wizardStepCoverage.length,captures:wizardStepFiles.length,views:wizardStepCoverage}));
 console.log('PMO_NAVIGATION_COVERAGE '+JSON.stringify({browsers:selected,expectedAppearances:expectedNavigation.length,completedAppearances:navigationCoverage.length,captures:navigationFiles.length,views:navigationCoverage}));
 console.log('PMO_COMPOSER_COVERAGE '+JSON.stringify({browsers:selected,expectedAppearances:expectedComposerScopes.length,completedAppearances:composerCoverage.length,captures:composerFiles.length,views:composerCoverage}));
 console.log('PMO_USER_ACCESS_COVERAGE '+JSON.stringify({browsers:selected,expectedDialogAppearances:expectedUserAccessScopes.length,completedDialogAppearances:userAccessCoverage.length,captures:userAccessFiles.length,views:userAccessCoverage}));

@@ -11,7 +11,7 @@
 .setup-studio .project-setup-layout {display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;margin-top:18px}
 .setup-studio .setup-content {min-width:0}
 .setup-studio .charter-steps {list-style:none;margin:0;padding:0 0 10px;display:flex;flex-wrap:wrap;gap:8px;position:static;border-bottom:1px solid var(--pmo-border)}
-.setup-studio .charter-steps button {width:100%;display:flex;align-items:center;gap:9px;border:0;background:transparent;color:var(--pmo-muted);text-align:left;padding:8px;font:inherit;font-size:13px;border-radius:7px}
+.setup-studio .charter-steps button {width:100%;display:flex;align-items:center;gap:9px;border:0;background:transparent;color:var(--pmo-muted);text-align:left;padding:8px;font:inherit;font-size:13px}
 .setup-studio .charter-steps button:disabled {opacity:1}
 .charter-steps button span {display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--pmo-border);border-radius:50%}
 .setup-studio .charter-steps [aria-current] button {background:var(--pmo-accent-soft);color:var(--pmo-accent-ink)}
@@ -346,9 +346,9 @@
   background:var(--pmo-border);
 }
 .setup-studio .charter-steps button {
-  min-height:40px;
+  min-block-size:var(--pmo-action-height);
   padding:7px 10px;
-  border-radius:9px;
+  border-radius:var(--pmo-radius-control);
   font-weight:600;
 }
 .setup-studio .charter-steps [aria-current] button {

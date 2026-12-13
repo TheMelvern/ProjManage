@@ -41,7 +41,7 @@ function selected(name){
   if(name.startsWith('astryx-pilot/baseline/'))return false;
   if(name.startsWith('astryx-pilot/pilot/'))return /\/chromium-/.test(name);
   if(name.startsWith('route-compliance/')){
-    if(!name.startsWith('route-compliance/chromium-')&&!/^route-compliance\/(?:firefox|webkit)-(?:member-popup-|mfa-)/.test(name))return false;
+    if(!name.startsWith('route-compliance/chromium-')&&!/^route-compliance\/(?:firefox|webkit)-(?:member-popup-|mfa-|wizard-steps-)/.test(name))return false;
     // The 64 required route sheets already contain these exact resting views.
     if(core.some(route=>new RegExp('^route-compliance/chromium-(desktop|mobile)-'+route+'-(light|dark)\\.png$').test(name)))return false;
     return true;
