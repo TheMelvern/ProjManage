@@ -75,8 +75,125 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Dark1440 new-password server rejection bottom: full rejection text, three field labels and lower authenticator form/disabled setup action are visible, with stable Close/Update footer. Password rectangles including their borders are excluded; top companion supplies the scrolled-away section title and tabs.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-new-invalid-dark-1440-bottom.png",
+        "browser": "chromium",
+        "state": "new-invalid",
+        "theme": "dark",
+        "width": 1440,
+        "view": "bottom",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#profile-current-password",
+            "x": 375,
+            "y": 247.609375,
+            "width": 690,
+            "height": 44
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 375,
+            "y": 327.109375,
+            "width": 690,
+            "height": 44
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 375,
+            "y": 406.609375,
+            "width": 690,
+            "height": 44
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#profile-current-password",
+            "x": 375,
+            "y": 247.609375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 375,
+            "y": 327.109375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": "true",
+            "describedBy": "profile-password-error",
+            "focused": true,
+            "radius": "6px",
+            "outline": "solid",
+            "outlineWidth": "1px"
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 375,
+            "y": 406.609375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          }
+        ],
+        "bodyView": {
+          "scrollTop": 129,
+          "clientHeight": 636,
+          "scrollHeight": 765
+        },
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#profile-current-password",
+          "x": 375,
+          "y": 247.609375,
+          "width": 690,
+          "height": 44
+        },
+        {
+          "selector": "#profile-new-password",
+          "x": 375,
+          "y": 327.109375,
+          "width": 690,
+          "height": 44
+        },
+        {
+          "selector": "#profile-confirm-password",
+          "x": 375,
+          "y": 406.609375,
+          "width": 690,
+          "height": 44
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-new-invalid-dark-1440-top-panel-1.jpg",
@@ -109,8 +226,125 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Dark1440 new-password server rejection top: selected Security tab, complete change-password guidance and error, all three field labels and upper authenticator section fit. Masks exclude controls/borders; lower companion covers the remaining setup form. Background Portfolio helper is the separately known denominator-wording defect.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-new-invalid-dark-1440-top.png",
+        "browser": "chromium",
+        "state": "new-invalid",
+        "theme": "dark",
+        "width": 1440,
+        "view": "top",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#profile-current-password",
+            "x": 375,
+            "y": 376.609375,
+            "width": 690,
+            "height": 44
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 375,
+            "y": 456.109375,
+            "width": 690,
+            "height": 44
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 375,
+            "y": 535.609375,
+            "width": 690,
+            "height": 44
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#profile-current-password",
+            "x": 375,
+            "y": 376.609375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 375,
+            "y": 456.109375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": "true",
+            "describedBy": "profile-password-error",
+            "focused": true,
+            "radius": "6px",
+            "outline": "solid",
+            "outlineWidth": "1px"
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 375,
+            "y": 535.609375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          }
+        ],
+        "bodyView": {
+          "scrollTop": 0,
+          "clientHeight": 636,
+          "scrollHeight": 765
+        },
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#profile-current-password",
+          "x": 375,
+          "y": 376.609375,
+          "width": 690,
+          "height": 44
+        },
+        {
+          "selector": "#profile-new-password",
+          "x": 375,
+          "y": 456.109375,
+          "width": 690,
+          "height": 44
+        },
+        {
+          "selector": "#profile-confirm-password",
+          "x": 375,
+          "y": 535.609375,
+          "width": 690,
+          "height": 44
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-new-invalid-dark-390-bottom-panel-1.jpg",
@@ -143,8 +377,125 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Dark390 new-password rejection bottom: stable profile header/footer, all field labels, complete authenticator explanation, empty settings-password field and setup button are visible; top companion supplies the error and tabs. Masked password rectangles are excluded.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-new-invalid-dark-390-bottom.png",
+        "browser": "chromium",
+        "state": "new-invalid",
+        "theme": "dark",
+        "width": 390,
+        "view": "bottom",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#profile-current-password",
+            "x": 21,
+            "y": 188.40625,
+            "width": 348,
+            "height": 44
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 21,
+            "y": 267.90625,
+            "width": 348,
+            "height": 44
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 21,
+            "y": 347.40625,
+            "width": 348,
+            "height": 44
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#profile-current-password",
+            "x": 21,
+            "y": 188.40625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 21,
+            "y": 267.90625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": "true",
+            "describedBy": "profile-password-error",
+            "focused": true,
+            "radius": "6px",
+            "outline": "solid",
+            "outlineWidth": "1px"
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 21,
+            "y": 347.40625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          }
+        ],
+        "bodyView": {
+          "scrollTop": 231,
+          "clientHeight": 584,
+          "scrollHeight": 815
+        },
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#profile-current-password",
+          "x": 21,
+          "y": 188.40625,
+          "width": 348,
+          "height": 44
+        },
+        {
+          "selector": "#profile-new-password",
+          "x": 21,
+          "y": 267.90625,
+          "width": 348,
+          "height": 44
+        },
+        {
+          "selector": "#profile-confirm-password",
+          "x": 21,
+          "y": 347.40625,
+          "width": 348,
+          "height": 44
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-new-invalid-dark-390-top-panel-1.jpg",
@@ -177,8 +528,125 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Dark390 new-password rejection top: complete two-line error and change-password guidance, readable labels and selected Security state fit without horizontal overflow. Lower authenticator content continues behind the fixed footer and is supplied by the bottom capture; masked controls/borders are excluded.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-new-invalid-dark-390-top.png",
+        "browser": "chromium",
+        "state": "new-invalid",
+        "theme": "dark",
+        "width": 390,
+        "view": "top",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#profile-current-password",
+            "x": 21,
+            "y": 419.40625,
+            "width": 348,
+            "height": 44
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 21,
+            "y": 498.90625,
+            "width": 348,
+            "height": 44
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 21,
+            "y": 578.40625,
+            "width": 348,
+            "height": 44
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#profile-current-password",
+            "x": 21,
+            "y": 419.40625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 21,
+            "y": 498.90625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": "true",
+            "describedBy": "profile-password-error",
+            "focused": true,
+            "radius": "6px",
+            "outline": "solid",
+            "outlineWidth": "1px"
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 21,
+            "y": 578.40625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          }
+        ],
+        "bodyView": {
+          "scrollTop": 0,
+          "clientHeight": 584,
+          "scrollHeight": 815
+        },
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#profile-current-password",
+          "x": 21,
+          "y": 419.40625,
+          "width": 348,
+          "height": 44
+        },
+        {
+          "selector": "#profile-new-password",
+          "x": 21,
+          "y": 498.90625,
+          "width": 348,
+          "height": 44
+        },
+        {
+          "selector": "#profile-confirm-password",
+          "x": 21,
+          "y": 578.40625,
+          "width": 348,
+          "height": 44
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-new-invalid-light-1440-bottom-panel-1.jpg",
@@ -211,8 +679,125 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Light1440 new-password rejection bottom: complete error, labels and lower authenticator setup are readable, with fixed Close/Update actions. Masks exclude all populated password controls including borders; top companion supplies the header/tabs above the scroll.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-new-invalid-light-1440-bottom.png",
+        "browser": "chromium",
+        "state": "new-invalid",
+        "theme": "light",
+        "width": 1440,
+        "view": "bottom",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#profile-current-password",
+            "x": 375,
+            "y": 247.609375,
+            "width": 690,
+            "height": 44
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 375,
+            "y": 327.109375,
+            "width": 690,
+            "height": 44
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 375,
+            "y": 406.609375,
+            "width": 690,
+            "height": 44
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#profile-current-password",
+            "x": 375,
+            "y": 247.609375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 375,
+            "y": 327.109375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": "true",
+            "describedBy": "profile-password-error",
+            "focused": true,
+            "radius": "6px",
+            "outline": "solid",
+            "outlineWidth": "1px"
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 375,
+            "y": 406.609375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          }
+        ],
+        "bodyView": {
+          "scrollTop": 129,
+          "clientHeight": 636,
+          "scrollHeight": 765
+        },
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#profile-current-password",
+          "x": 375,
+          "y": 247.609375,
+          "width": 690,
+          "height": 44
+        },
+        {
+          "selector": "#profile-new-password",
+          "x": 375,
+          "y": 327.109375,
+          "width": 690,
+          "height": 44
+        },
+        {
+          "selector": "#profile-confirm-password",
+          "x": 375,
+          "y": 406.609375,
+          "width": 690,
+          "height": 44
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-new-invalid-light-1440-top-panel-1.jpg",
@@ -245,8 +830,125 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Light1440 new-password rejection top: Security selected state, guidance, complete server rejection and all password labels align cleanly. Authenticator region continues into the bottom companion. Only the surrounding unmasked UI is reviewed; the known Portfolio helper remains visible in the backdrop.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-new-invalid-light-1440-top.png",
+        "browser": "chromium",
+        "state": "new-invalid",
+        "theme": "light",
+        "width": 1440,
+        "view": "top",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#profile-current-password",
+            "x": 375,
+            "y": 376.609375,
+            "width": 690,
+            "height": 44
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 375,
+            "y": 456.109375,
+            "width": 690,
+            "height": 44
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 375,
+            "y": 535.609375,
+            "width": 690,
+            "height": 44
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#profile-current-password",
+            "x": 375,
+            "y": 376.609375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 375,
+            "y": 456.109375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": "true",
+            "describedBy": "profile-password-error",
+            "focused": true,
+            "radius": "6px",
+            "outline": "solid",
+            "outlineWidth": "1px"
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 375,
+            "y": 535.609375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          }
+        ],
+        "bodyView": {
+          "scrollTop": 0,
+          "clientHeight": 636,
+          "scrollHeight": 765
+        },
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#profile-current-password",
+          "x": 375,
+          "y": 376.609375,
+          "width": 690,
+          "height": 44
+        },
+        {
+          "selector": "#profile-new-password",
+          "x": 375,
+          "y": 456.109375,
+          "width": 690,
+          "height": 44
+        },
+        {
+          "selector": "#profile-confirm-password",
+          "x": 375,
+          "y": 535.609375,
+          "width": 690,
+          "height": 44
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-new-invalid-light-390-bottom-panel-1.jpg",
@@ -279,8 +981,125 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Light390 new-password rejection bottom: all three labels and complete authenticator helper/password/setup region fit above the fixed Close/Update footer. Profile header remains stable; top companion contains the complete error. Masked password interiors and borders are excluded.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-new-invalid-light-390-bottom.png",
+        "browser": "chromium",
+        "state": "new-invalid",
+        "theme": "light",
+        "width": 390,
+        "view": "bottom",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#profile-current-password",
+            "x": 21,
+            "y": 188.40625,
+            "width": 348,
+            "height": 44
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 21,
+            "y": 267.90625,
+            "width": 348,
+            "height": 44
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 21,
+            "y": 347.40625,
+            "width": 348,
+            "height": 44
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#profile-current-password",
+            "x": 21,
+            "y": 188.40625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 21,
+            "y": 267.90625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": "true",
+            "describedBy": "profile-password-error",
+            "focused": true,
+            "radius": "6px",
+            "outline": "solid",
+            "outlineWidth": "1px"
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 21,
+            "y": 347.40625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          }
+        ],
+        "bodyView": {
+          "scrollTop": 231,
+          "clientHeight": 584,
+          "scrollHeight": 815
+        },
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#profile-current-password",
+          "x": 21,
+          "y": 188.40625,
+          "width": 348,
+          "height": 44
+        },
+        {
+          "selector": "#profile-new-password",
+          "x": 21,
+          "y": 267.90625,
+          "width": 348,
+          "height": 44
+        },
+        {
+          "selector": "#profile-confirm-password",
+          "x": 21,
+          "y": 347.40625,
+          "width": 348,
+          "height": 44
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-new-invalid-light-390-top-panel-1.jpg",
@@ -313,8 +1132,125 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Light390 new-password rejection top: selected Security tab, complete guidance and wrapped error are legible, with separated labels and no horizontal overflow. Top/bottom views overlap through the fields and authenticator heading; masked rectangles are excluded.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-new-invalid-light-390-top.png",
+        "browser": "chromium",
+        "state": "new-invalid",
+        "theme": "light",
+        "width": 390,
+        "view": "top",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#profile-current-password",
+            "x": 21,
+            "y": 419.40625,
+            "width": 348,
+            "height": 44
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 21,
+            "y": 498.90625,
+            "width": 348,
+            "height": 44
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 21,
+            "y": 578.40625,
+            "width": 348,
+            "height": 44
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#profile-current-password",
+            "x": 21,
+            "y": 419.40625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 21,
+            "y": 498.90625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": "true",
+            "describedBy": "profile-password-error",
+            "focused": true,
+            "radius": "6px",
+            "outline": "solid",
+            "outlineWidth": "1px"
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 21,
+            "y": 578.40625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          }
+        ],
+        "bodyView": {
+          "scrollTop": 0,
+          "clientHeight": 584,
+          "scrollHeight": 815
+        },
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#profile-current-password",
+          "x": 21,
+          "y": 419.40625,
+          "width": 348,
+          "height": 44
+        },
+        {
+          "selector": "#profile-new-password",
+          "x": 21,
+          "y": 498.90625,
+          "width": 348,
+          "height": 44
+        },
+        {
+          "selector": "#profile-confirm-password",
+          "x": 21,
+          "y": 578.40625,
+          "width": 348,
+          "height": 44
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-old-password-rejected-dark-1440-top-panel-1.jpg",
@@ -347,8 +1283,61 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Dark1440 rejected-old-password sign-in: complete Invalid credentials message, retained fixture email, visible password wrapper icons, Remember choice and full primary/recovery/account actions fit. The password input rectangle is masked and excluded from pixel review.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-old-password-rejected-dark-1440-top.png",
+        "browser": "chromium",
+        "state": "old-password-rejected",
+        "theme": "dark",
+        "width": 1440,
+        "view": "top",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#login-password",
+            "x": 775.1875,
+            "y": 422.109375,
+            "width": 370.8125,
+            "height": 36
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#login-password",
+            "x": 775.1875,
+            "y": 422.109375,
+            "width": 370.8125,
+            "height": 36,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "0px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          }
+        ],
+        "bodyView": null,
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#login-password",
+          "x": 775.1875,
+          "y": 422.109375,
+          "width": 370.8125,
+          "height": 36
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-old-password-rejected-dark-390-top-panel-1.jpg",
@@ -381,8 +1370,61 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Dark390 rejected-old-password sign-in: error, full email, labels, input-wrapper icons and all lower links/footer fit without horizontal clipping. The password mask excludes the input rectangle; the visible surrounding form remains coherent.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-old-password-rejected-dark-390-top.png",
+        "browser": "chromium",
+        "state": "old-password-rejected",
+        "theme": "dark",
+        "width": 390,
+        "view": "top",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#login-password",
+            "x": 66,
+            "y": 362.328125,
+            "width": 230,
+            "height": 36
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#login-password",
+            "x": 66,
+            "y": 362.328125,
+            "width": 230,
+            "height": 36,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "0px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          }
+        ],
+        "bodyView": null,
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#login-password",
+          "x": 66,
+          "y": 362.328125,
+          "width": 230,
+          "height": 36
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-old-password-rejected-light-1440-top-panel-1.jpg",
@@ -415,8 +1457,61 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Light1440 rejected-old-password sign-in: complete error, unchanged email/remember/primary action hierarchy and recovery/account links are visible. Password input pixels are masked and excluded; surrounding control icons remain visible.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-old-password-rejected-light-1440-top.png",
+        "browser": "chromium",
+        "state": "old-password-rejected",
+        "theme": "light",
+        "width": 1440,
+        "view": "top",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#login-password",
+            "x": 775.1875,
+            "y": 422.109375,
+            "width": 370.8125,
+            "height": 36
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#login-password",
+            "x": 775.1875,
+            "y": 422.109375,
+            "width": 370.8125,
+            "height": 36,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "0px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          }
+        ],
+        "bodyView": null,
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#login-password",
+          "x": 775.1875,
+          "y": 422.109375,
+          "width": 370.8125,
+          "height": 36
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-old-password-rejected-light-390-top-panel-1.jpg",
@@ -449,8 +1544,61 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Light390 rejected-old-password sign-in: full Invalid credentials text and email fit; clear recovery, Remember and primary action remain separated, with all lower links/footer visible. The masked password rectangle is excluded.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-old-password-rejected-light-390-top.png",
+        "browser": "chromium",
+        "state": "old-password-rejected",
+        "theme": "light",
+        "width": 390,
+        "view": "top",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#login-password",
+            "x": 66,
+            "y": 362.328125,
+            "width": 230,
+            "height": 36
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#login-password",
+            "x": 66,
+            "y": 362.328125,
+            "width": 230,
+            "height": 36,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "0px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          }
+        ],
+        "bodyView": null,
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#login-password",
+          "x": 66,
+          "y": 362.328125,
+          "width": 230,
+          "height": 36
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-signed-out-dark-1440-top-panel-1.jpg",
@@ -483,8 +1631,45 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Dark1440 post-change sign-in: default email hint and resting password wrapper/icons are visible, with no error panel or screenshot mask. Two-column layout, full primary and recovery/account actions remain intact.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "None: password controls are empty.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-signed-out-dark-1440-top.png",
+        "browser": "chromium",
+        "state": "signed-out",
+        "theme": "dark",
+        "width": 1440,
+        "view": "top",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": false,
+        "maskColor": "#667085",
+        "masks": [],
+        "fields": [
+          {
+            "selector": "#login-password",
+            "x": 775.1875,
+            "y": 400.34375,
+            "width": 370.8125,
+            "height": 36,
+            "type": "password",
+            "populated": false,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "0px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          }
+        ],
+        "bodyView": null,
+        "excludedPixels": "None: password controls are empty.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": []
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-signed-out-dark-390-top-panel-1.jpg",
@@ -517,8 +1702,45 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Dark390 post-change sign-in: complete default email hint, password wrapper/icons, Remember choice and all primary/recovery/account/footer content fit; no screenshot mask is visible.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "None: password controls are empty.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-signed-out-dark-390-top.png",
+        "browser": "chromium",
+        "state": "signed-out",
+        "theme": "dark",
+        "width": 390,
+        "view": "top",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": false,
+        "maskColor": "#667085",
+        "masks": [],
+        "fields": [
+          {
+            "selector": "#login-password",
+            "x": 66,
+            "y": 318.828125,
+            "width": 230,
+            "height": 36,
+            "type": "password",
+            "populated": false,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "0px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          }
+        ],
+        "bodyView": null,
+        "excludedPixels": "None: password controls are empty.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": []
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-signed-out-light-1440-top-panel-1.jpg",
@@ -551,8 +1773,45 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Light1440 post-change sign-in: complete resting form and illustration align cleanly, with visible default email hint and all links; no screenshot mask or residual error panel is visible.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "None: password controls are empty.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-signed-out-light-1440-top.png",
+        "browser": "chromium",
+        "state": "signed-out",
+        "theme": "light",
+        "width": 1440,
+        "view": "top",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": false,
+        "maskColor": "#667085",
+        "masks": [],
+        "fields": [
+          {
+            "selector": "#login-password",
+            "x": 775.1875,
+            "y": 400.34375,
+            "width": 370.8125,
+            "height": 36,
+            "type": "password",
+            "populated": false,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "0px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          }
+        ],
+        "bodyView": null,
+        "excludedPixels": "None: password controls are empty.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": []
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-signed-out-light-390-top-panel-1.jpg",
@@ -585,8 +1844,45 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Light390 post-change sign-in: all labels, default email hint, password wrapper/icons and full-width sign-in action fit, with lower links/footer unobstructed and no screenshot mask visible.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "None: password controls are empty.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-signed-out-light-390-top.png",
+        "browser": "chromium",
+        "state": "signed-out",
+        "theme": "light",
+        "width": 390,
+        "view": "top",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": false,
+        "maskColor": "#667085",
+        "masks": [],
+        "fields": [
+          {
+            "selector": "#login-password",
+            "x": 66,
+            "y": 318.828125,
+            "width": 230,
+            "height": 36,
+            "type": "password",
+            "populated": false,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "0px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          }
+        ],
+        "bodyView": null,
+        "excludedPixels": "None: password controls are empty.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": []
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-valid-dark-1440-bottom-panel-1.jpg",
@@ -619,8 +1915,125 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Dark1440 valid-password bottom: no residual error is present; complete labels, change-password guidance and lower authenticator password/setup action are visible with stable Close/Update footer. Populated password controls are masked and excluded.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-valid-dark-1440-bottom.png",
+        "browser": "chromium",
+        "state": "valid",
+        "theme": "dark",
+        "width": 1440,
+        "view": "bottom",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#profile-current-password",
+            "x": 375,
+            "y": 247.609375,
+            "width": 690,
+            "height": 44
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 375,
+            "y": 327.109375,
+            "width": 690,
+            "height": 44
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 375,
+            "y": 406.609375,
+            "width": 690,
+            "height": 44
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#profile-current-password",
+            "x": 375,
+            "y": 247.609375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 375,
+            "y": 327.109375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 375,
+            "y": 406.609375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": true,
+            "radius": "6px",
+            "outline": "solid",
+            "outlineWidth": "1px"
+          }
+        ],
+        "bodyView": {
+          "scrollTop": 74,
+          "clientHeight": 636,
+          "scrollHeight": 710
+        },
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#profile-current-password",
+          "x": 375,
+          "y": 247.609375,
+          "width": 690,
+          "height": 44
+        },
+        {
+          "selector": "#profile-new-password",
+          "x": 375,
+          "y": 327.109375,
+          "width": 690,
+          "height": 44
+        },
+        {
+          "selector": "#profile-confirm-password",
+          "x": 375,
+          "y": 406.609375,
+          "width": 690,
+          "height": 44
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-valid-dark-1440-top-panel-1.jpg",
@@ -653,8 +2066,125 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Dark1440 valid-password top: selected Security tab and complete guidance remain visible; three fields align with consistent spacing and no error. Top/bottom views overlap through the authenticator region; masks exclude the populated input rectangles and borders.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-valid-dark-1440-top.png",
+        "browser": "chromium",
+        "state": "valid",
+        "theme": "dark",
+        "width": 1440,
+        "view": "top",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#profile-current-password",
+            "x": 375,
+            "y": 321.609375,
+            "width": 690,
+            "height": 44
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 375,
+            "y": 401.109375,
+            "width": 690,
+            "height": 44
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 375,
+            "y": 480.609375,
+            "width": 690,
+            "height": 44
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#profile-current-password",
+            "x": 375,
+            "y": 321.609375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 375,
+            "y": 401.109375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 375,
+            "y": 480.609375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": true,
+            "radius": "6px",
+            "outline": "solid",
+            "outlineWidth": "1px"
+          }
+        ],
+        "bodyView": {
+          "scrollTop": 0,
+          "clientHeight": 636,
+          "scrollHeight": 710
+        },
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#profile-current-password",
+          "x": 375,
+          "y": 321.609375,
+          "width": 690,
+          "height": 44
+        },
+        {
+          "selector": "#profile-new-password",
+          "x": 375,
+          "y": 401.109375,
+          "width": 690,
+          "height": 44
+        },
+        {
+          "selector": "#profile-confirm-password",
+          "x": 375,
+          "y": 480.609375,
+          "width": 690,
+          "height": 44
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-valid-dark-390-bottom-panel-1.jpg",
@@ -687,8 +2217,125 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Dark390 valid-password bottom: complete field labels, authenticator guidance/status, empty settings-password field and setup button are visible above the stable footer. No error remains; password masks exclude the populated input pixels and borders.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-valid-dark-390-bottom.png",
+        "browser": "chromium",
+        "state": "valid",
+        "theme": "dark",
+        "width": 390,
+        "view": "bottom",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#profile-current-password",
+            "x": 21,
+            "y": 188.40625,
+            "width": 348,
+            "height": 44
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 21,
+            "y": 267.90625,
+            "width": 348,
+            "height": 44
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 21,
+            "y": 347.40625,
+            "width": 348,
+            "height": 44
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#profile-current-password",
+            "x": 21,
+            "y": 188.40625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 21,
+            "y": 267.90625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 21,
+            "y": 347.40625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": true,
+            "radius": "6px",
+            "outline": "solid",
+            "outlineWidth": "1px"
+          }
+        ],
+        "bodyView": {
+          "scrollTop": 155,
+          "clientHeight": 584,
+          "scrollHeight": 739
+        },
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#profile-current-password",
+          "x": 21,
+          "y": 188.40625,
+          "width": 348,
+          "height": 44
+        },
+        {
+          "selector": "#profile-new-password",
+          "x": 21,
+          "y": 267.90625,
+          "width": 348,
+          "height": 44
+        },
+        {
+          "selector": "#profile-confirm-password",
+          "x": 21,
+          "y": 347.40625,
+          "width": 348,
+          "height": 44
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-valid-dark-390-top-panel-1.jpg",
@@ -721,8 +2368,125 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Dark390 valid-password top: selected Security tab, change-password/session guidance and all field labels fit, with a readable authenticator heading/helper below. Bottom companion covers the lower settings field/action. No new unmasked layout defect is visible.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-valid-dark-390-top.png",
+        "browser": "chromium",
+        "state": "valid",
+        "theme": "dark",
+        "width": 390,
+        "view": "top",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#profile-current-password",
+            "x": 21,
+            "y": 343.40625,
+            "width": 348,
+            "height": 44
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 21,
+            "y": 422.90625,
+            "width": 348,
+            "height": 44
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 21,
+            "y": 502.40625,
+            "width": 348,
+            "height": 44
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#profile-current-password",
+            "x": 21,
+            "y": 343.40625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 21,
+            "y": 422.90625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 21,
+            "y": 502.40625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": true,
+            "radius": "6px",
+            "outline": "solid",
+            "outlineWidth": "1px"
+          }
+        ],
+        "bodyView": {
+          "scrollTop": 0,
+          "clientHeight": 584,
+          "scrollHeight": 739
+        },
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#profile-current-password",
+          "x": 21,
+          "y": 343.40625,
+          "width": 348,
+          "height": 44
+        },
+        {
+          "selector": "#profile-new-password",
+          "x": 21,
+          "y": 422.90625,
+          "width": 348,
+          "height": 44
+        },
+        {
+          "selector": "#profile-confirm-password",
+          "x": 21,
+          "y": 502.40625,
+          "width": 348,
+          "height": 44
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-valid-light-1440-bottom-panel-1.jpg",
@@ -755,8 +2519,125 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Light1440 valid-password bottom: complete password labels/guidance and authenticator settings-password/setup area are visible without residual error. Stable Close/Update actions remain clear. Masks exclude populated password rectangles and borders.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-valid-light-1440-bottom.png",
+        "browser": "chromium",
+        "state": "valid",
+        "theme": "light",
+        "width": 1440,
+        "view": "bottom",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#profile-current-password",
+            "x": 375,
+            "y": 247.609375,
+            "width": 690,
+            "height": 44
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 375,
+            "y": 327.109375,
+            "width": 690,
+            "height": 44
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 375,
+            "y": 406.609375,
+            "width": 690,
+            "height": 44
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#profile-current-password",
+            "x": 375,
+            "y": 247.609375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 375,
+            "y": 327.109375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 375,
+            "y": 406.609375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": true,
+            "radius": "6px",
+            "outline": "solid",
+            "outlineWidth": "1px"
+          }
+        ],
+        "bodyView": {
+          "scrollTop": 74,
+          "clientHeight": 636,
+          "scrollHeight": 710
+        },
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#profile-current-password",
+          "x": 375,
+          "y": 247.609375,
+          "width": 690,
+          "height": 44
+        },
+        {
+          "selector": "#profile-new-password",
+          "x": 375,
+          "y": 327.109375,
+          "width": 690,
+          "height": 44
+        },
+        {
+          "selector": "#profile-confirm-password",
+          "x": 375,
+          "y": 406.609375,
+          "width": 690,
+          "height": 44
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-valid-light-1440-top-panel-1.jpg",
@@ -789,8 +2670,125 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Light1440 valid-password top: complete Security tab/section hierarchy and three labeled masked fields align consistently; authenticator content overlaps with the bottom view. No new visible defect outside masks; background Portfolio wording is the previously recorded finding.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-valid-light-1440-top.png",
+        "browser": "chromium",
+        "state": "valid",
+        "theme": "light",
+        "width": 1440,
+        "view": "top",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#profile-current-password",
+            "x": 375,
+            "y": 321.609375,
+            "width": 690,
+            "height": 44
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 375,
+            "y": 401.109375,
+            "width": 690,
+            "height": 44
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 375,
+            "y": 480.609375,
+            "width": 690,
+            "height": 44
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#profile-current-password",
+            "x": 375,
+            "y": 321.609375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 375,
+            "y": 401.109375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 375,
+            "y": 480.609375,
+            "width": 690,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": true,
+            "radius": "6px",
+            "outline": "solid",
+            "outlineWidth": "1px"
+          }
+        ],
+        "bodyView": {
+          "scrollTop": 0,
+          "clientHeight": 636,
+          "scrollHeight": 710
+        },
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#profile-current-password",
+          "x": 375,
+          "y": 321.609375,
+          "width": 690,
+          "height": 44
+        },
+        {
+          "selector": "#profile-new-password",
+          "x": 375,
+          "y": 401.109375,
+          "width": 690,
+          "height": 44
+        },
+        {
+          "selector": "#profile-confirm-password",
+          "x": 375,
+          "y": 480.609375,
+          "width": 690,
+          "height": 44
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-valid-light-390-bottom-panel-1.jpg",
@@ -823,8 +2821,125 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Light390 valid-password bottom: complete labels and lower authenticator guidance/status/field/action fit above stable Close/Update controls. The profile header remains contained; masked input rectangles and their borders are excluded.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-valid-light-390-bottom.png",
+        "browser": "chromium",
+        "state": "valid",
+        "theme": "light",
+        "width": 390,
+        "view": "bottom",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#profile-current-password",
+            "x": 21,
+            "y": 188.40625,
+            "width": 348,
+            "height": 44
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 21,
+            "y": 267.90625,
+            "width": 348,
+            "height": 44
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 21,
+            "y": 347.40625,
+            "width": 348,
+            "height": 44
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#profile-current-password",
+            "x": 21,
+            "y": 188.40625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 21,
+            "y": 267.90625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 21,
+            "y": 347.40625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": true,
+            "radius": "6px",
+            "outline": "solid",
+            "outlineWidth": "1px"
+          }
+        ],
+        "bodyView": {
+          "scrollTop": 155,
+          "clientHeight": 584,
+          "scrollHeight": 739
+        },
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#profile-current-password",
+          "x": 21,
+          "y": 188.40625,
+          "width": 348,
+          "height": 44
+        },
+        {
+          "selector": "#profile-new-password",
+          "x": 21,
+          "y": 267.90625,
+          "width": 348,
+          "height": 44
+        },
+        {
+          "selector": "#profile-confirm-password",
+          "x": 21,
+          "y": 347.40625,
+          "width": 348,
+          "height": 44
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-profile-password-redacted-valid-light-390-top-panel-1.jpg",
@@ -857,8 +2972,125 @@
       "actuallyDisplayed": true,
       "inspection": "Actual isolated/bounded source JPEG display after complete byte/part/hash/source validation; fallback recovery after previous checkpoint dispatch stalled",
       "observation": "Light390 valid-password top: selected Security tab, full password/session guidance and labels fit without horizontal overflow. The top and bottom views overlap through all fields and the authenticator block; no residual error is visible outside masks.",
-      "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
-      "findings": []
+      "maskExclusion": "Entire populated password input rectangles, including contents and border.",
+      "findings": [],
+      "captureEvidence": {
+        "path": "test-results/route-compliance/chromium-profile-password-redacted-valid-light-390-top.png",
+        "browser": "chromium",
+        "state": "valid",
+        "theme": "light",
+        "width": 390,
+        "view": "top",
+        "busy": false,
+        "busyPresentation": null,
+        "axe": true,
+        "redacted": true,
+        "maskColor": "#667085",
+        "masks": [
+          {
+            "selector": "#profile-current-password",
+            "x": 21,
+            "y": 343.40625,
+            "width": 348,
+            "height": 44
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 21,
+            "y": 422.90625,
+            "width": 348,
+            "height": 44
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 21,
+            "y": 502.40625,
+            "width": 348,
+            "height": 44
+          }
+        ],
+        "fields": [
+          {
+            "selector": "#profile-current-password",
+            "x": 21,
+            "y": 343.40625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-new-password",
+            "x": 21,
+            "y": 422.90625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": false,
+            "radius": "6px",
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "selector": "#profile-confirm-password",
+            "x": 21,
+            "y": 502.40625,
+            "width": 348,
+            "height": 44,
+            "type": "password",
+            "populated": true,
+            "disabled": false,
+            "invalid": null,
+            "describedBy": null,
+            "focused": true,
+            "radius": "6px",
+            "outline": "solid",
+            "outlineWidth": "1px"
+          }
+        ],
+        "bodyView": {
+          "scrollTop": 0,
+          "clientHeight": 584,
+          "scrollHeight": 739
+        },
+        "excludedPixels": "Entire populated password input rectangles, including contents and border.",
+        "sourceJobId": 150603113131,
+        "manifestCompleted": true
+      },
+      "excludedMaskRectangles": [
+        {
+          "selector": "#profile-current-password",
+          "x": 21,
+          "y": 343.40625,
+          "width": 348,
+          "height": 44
+        },
+        {
+          "selector": "#profile-new-password",
+          "x": 21,
+          "y": 422.90625,
+          "width": 348,
+          "height": 44
+        },
+        {
+          "selector": "#profile-confirm-password",
+          "x": 21,
+          "y": 502.40625,
+          "width": 348,
+          "height": 44
+        }
+      ]
     },
     {
       "filename": "route-compliance-chromium-public-accept-invitation-dark-panel-1.jpg",
@@ -1157,5 +3389,1017 @@
       "findings": []
     }
   ],
-  "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job."
+  "maskExclusion": "Entire password input rectangles are excluded from pixel acceptance where masked, including borders/content. Surrounding labels, validation, scroll coverage, actions and layout are inspected. Native state/geometry/session evidence is separately retained in the exact source job.",
+  "nativeCaptureManifest": {
+    "sourceJobId": 150603113131,
+    "candidateSha": "2ff330d3a6a7f1575a3d476770a5582e01ca9fe3",
+    "browser": "chromium",
+    "completed": true,
+    "passwordPrimaryCount": 32,
+    "passwordCaptures": 56,
+    "passwordStates": [
+      "blank",
+      "mismatch",
+      "current-invalid",
+      "new-invalid",
+      "valid",
+      "busy",
+      "signed-out",
+      "old-password-rejected"
+    ],
+    "passwordLayouts": [
+      {
+        "state": "blank",
+        "theme": "light",
+        "width": 1440,
+        "needsBottom": true,
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "dialog": {
+          "x": 350,
+          "y": 45,
+          "width": 740,
+          "height": 810,
+          "right": 1090,
+          "bottom": 855
+        },
+        "body": {
+          "x": 351,
+          "y": 140.515625,
+          "width": 738,
+          "height": 636.484375,
+          "right": 1089,
+          "bottom": 777,
+          "clientWidth": 738,
+          "scrollWidth": 738,
+          "clientHeight": 636,
+          "scrollHeight": 710
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "blank",
+        "theme": "dark",
+        "width": 1440,
+        "needsBottom": true,
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "dialog": {
+          "x": 350,
+          "y": 45,
+          "width": 740,
+          "height": 810,
+          "right": 1090,
+          "bottom": 855
+        },
+        "body": {
+          "x": 351,
+          "y": 140.515625,
+          "width": 738,
+          "height": 636.484375,
+          "right": 1089,
+          "bottom": 777,
+          "clientWidth": 738,
+          "scrollWidth": 738,
+          "clientHeight": 636,
+          "scrollHeight": 710
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "blank",
+        "theme": "light",
+        "width": 390,
+        "needsBottom": true,
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "dialog": {
+          "x": 8,
+          "y": 42.203125,
+          "width": 374,
+          "height": 759.59375,
+          "right": 382,
+          "bottom": 801.796875
+        },
+        "body": {
+          "x": 9,
+          "y": 147.71875,
+          "width": 372,
+          "height": 584.078125,
+          "right": 381,
+          "bottom": 731.796875,
+          "clientWidth": 372,
+          "scrollWidth": 372,
+          "clientHeight": 584,
+          "scrollHeight": 739
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "blank",
+        "theme": "dark",
+        "width": 390,
+        "needsBottom": true,
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "dialog": {
+          "x": 8,
+          "y": 42.203125,
+          "width": 374,
+          "height": 759.59375,
+          "right": 382,
+          "bottom": 801.796875
+        },
+        "body": {
+          "x": 9,
+          "y": 147.71875,
+          "width": 372,
+          "height": 584.078125,
+          "right": 381,
+          "bottom": 731.796875,
+          "clientWidth": 372,
+          "scrollWidth": 372,
+          "clientHeight": 584,
+          "scrollHeight": 739
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "mismatch",
+        "theme": "light",
+        "width": 1440,
+        "needsBottom": true,
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "dialog": {
+          "x": 350,
+          "y": 45,
+          "width": 740,
+          "height": 810,
+          "right": 1090,
+          "bottom": 855
+        },
+        "body": {
+          "x": 351,
+          "y": 140.515625,
+          "width": 738,
+          "height": 636.484375,
+          "right": 1089,
+          "bottom": 777,
+          "clientWidth": 738,
+          "scrollWidth": 738,
+          "clientHeight": 636,
+          "scrollHeight": 765
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "mismatch",
+        "theme": "dark",
+        "width": 1440,
+        "needsBottom": true,
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "dialog": {
+          "x": 350,
+          "y": 45,
+          "width": 740,
+          "height": 810,
+          "right": 1090,
+          "bottom": 855
+        },
+        "body": {
+          "x": 351,
+          "y": 140.515625,
+          "width": 738,
+          "height": 636.484375,
+          "right": 1089,
+          "bottom": 777,
+          "clientWidth": 738,
+          "scrollWidth": 738,
+          "clientHeight": 636,
+          "scrollHeight": 765
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "mismatch",
+        "theme": "light",
+        "width": 390,
+        "needsBottom": true,
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "dialog": {
+          "x": 8,
+          "y": 42.203125,
+          "width": 374,
+          "height": 759.59375,
+          "right": 382,
+          "bottom": 801.796875
+        },
+        "body": {
+          "x": 9,
+          "y": 147.71875,
+          "width": 372,
+          "height": 584.078125,
+          "right": 381,
+          "bottom": 731.796875,
+          "clientWidth": 372,
+          "scrollWidth": 372,
+          "clientHeight": 584,
+          "scrollHeight": 794
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "mismatch",
+        "theme": "dark",
+        "width": 390,
+        "needsBottom": true,
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "dialog": {
+          "x": 8,
+          "y": 42.203125,
+          "width": 374,
+          "height": 759.59375,
+          "right": 382,
+          "bottom": 801.796875
+        },
+        "body": {
+          "x": 9,
+          "y": 147.71875,
+          "width": 372,
+          "height": 584.078125,
+          "right": 381,
+          "bottom": 731.796875,
+          "clientWidth": 372,
+          "scrollWidth": 372,
+          "clientHeight": 584,
+          "scrollHeight": 794
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "current-invalid",
+        "theme": "light",
+        "width": 1440,
+        "needsBottom": true,
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "dialog": {
+          "x": 350,
+          "y": 45,
+          "width": 740,
+          "height": 810,
+          "right": 1090,
+          "bottom": 855
+        },
+        "body": {
+          "x": 351,
+          "y": 140.515625,
+          "width": 738,
+          "height": 636.484375,
+          "right": 1089,
+          "bottom": 777,
+          "clientWidth": 738,
+          "scrollWidth": 738,
+          "clientHeight": 636,
+          "scrollHeight": 765
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "current-invalid",
+        "theme": "dark",
+        "width": 1440,
+        "needsBottom": true,
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "dialog": {
+          "x": 350,
+          "y": 45,
+          "width": 740,
+          "height": 810,
+          "right": 1090,
+          "bottom": 855
+        },
+        "body": {
+          "x": 351,
+          "y": 140.515625,
+          "width": 738,
+          "height": 636.484375,
+          "right": 1089,
+          "bottom": 777,
+          "clientWidth": 738,
+          "scrollWidth": 738,
+          "clientHeight": 636,
+          "scrollHeight": 765
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "current-invalid",
+        "theme": "light",
+        "width": 390,
+        "needsBottom": true,
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "dialog": {
+          "x": 8,
+          "y": 42.203125,
+          "width": 374,
+          "height": 759.59375,
+          "right": 382,
+          "bottom": 801.796875
+        },
+        "body": {
+          "x": 9,
+          "y": 147.71875,
+          "width": 372,
+          "height": 584.078125,
+          "right": 381,
+          "bottom": 731.796875,
+          "clientWidth": 372,
+          "scrollWidth": 372,
+          "clientHeight": 584,
+          "scrollHeight": 794
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "current-invalid",
+        "theme": "dark",
+        "width": 390,
+        "needsBottom": true,
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "dialog": {
+          "x": 8,
+          "y": 42.203125,
+          "width": 374,
+          "height": 759.59375,
+          "right": 382,
+          "bottom": 801.796875
+        },
+        "body": {
+          "x": 9,
+          "y": 147.71875,
+          "width": 372,
+          "height": 584.078125,
+          "right": 381,
+          "bottom": 731.796875,
+          "clientWidth": 372,
+          "scrollWidth": 372,
+          "clientHeight": 584,
+          "scrollHeight": 794
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "new-invalid",
+        "theme": "light",
+        "width": 1440,
+        "needsBottom": true,
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "dialog": {
+          "x": 350,
+          "y": 45,
+          "width": 740,
+          "height": 810,
+          "right": 1090,
+          "bottom": 855
+        },
+        "body": {
+          "x": 351,
+          "y": 140.515625,
+          "width": 738,
+          "height": 636.484375,
+          "right": 1089,
+          "bottom": 777,
+          "clientWidth": 738,
+          "scrollWidth": 738,
+          "clientHeight": 636,
+          "scrollHeight": 765
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "new-invalid",
+        "theme": "dark",
+        "width": 1440,
+        "needsBottom": true,
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "dialog": {
+          "x": 350,
+          "y": 45,
+          "width": 740,
+          "height": 810,
+          "right": 1090,
+          "bottom": 855
+        },
+        "body": {
+          "x": 351,
+          "y": 140.515625,
+          "width": 738,
+          "height": 636.484375,
+          "right": 1089,
+          "bottom": 777,
+          "clientWidth": 738,
+          "scrollWidth": 738,
+          "clientHeight": 636,
+          "scrollHeight": 765
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "new-invalid",
+        "theme": "light",
+        "width": 390,
+        "needsBottom": true,
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "dialog": {
+          "x": 8,
+          "y": 42.203125,
+          "width": 374,
+          "height": 759.59375,
+          "right": 382,
+          "bottom": 801.796875
+        },
+        "body": {
+          "x": 9,
+          "y": 147.71875,
+          "width": 372,
+          "height": 584.078125,
+          "right": 381,
+          "bottom": 731.796875,
+          "clientWidth": 372,
+          "scrollWidth": 372,
+          "clientHeight": 584,
+          "scrollHeight": 815
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "new-invalid",
+        "theme": "dark",
+        "width": 390,
+        "needsBottom": true,
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "dialog": {
+          "x": 8,
+          "y": 42.203125,
+          "width": 374,
+          "height": 759.59375,
+          "right": 382,
+          "bottom": 801.796875
+        },
+        "body": {
+          "x": 9,
+          "y": 147.71875,
+          "width": 372,
+          "height": 584.078125,
+          "right": 381,
+          "bottom": 731.796875,
+          "clientWidth": 372,
+          "scrollWidth": 372,
+          "clientHeight": 584,
+          "scrollHeight": 815
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "valid",
+        "theme": "light",
+        "width": 1440,
+        "needsBottom": true,
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "dialog": {
+          "x": 350,
+          "y": 45,
+          "width": 740,
+          "height": 810,
+          "right": 1090,
+          "bottom": 855
+        },
+        "body": {
+          "x": 351,
+          "y": 140.515625,
+          "width": 738,
+          "height": 636.484375,
+          "right": 1089,
+          "bottom": 777,
+          "clientWidth": 738,
+          "scrollWidth": 738,
+          "clientHeight": 636,
+          "scrollHeight": 710
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "valid",
+        "theme": "dark",
+        "width": 1440,
+        "needsBottom": true,
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "dialog": {
+          "x": 350,
+          "y": 45,
+          "width": 740,
+          "height": 810,
+          "right": 1090,
+          "bottom": 855
+        },
+        "body": {
+          "x": 351,
+          "y": 140.515625,
+          "width": 738,
+          "height": 636.484375,
+          "right": 1089,
+          "bottom": 777,
+          "clientWidth": 738,
+          "scrollWidth": 738,
+          "clientHeight": 636,
+          "scrollHeight": 710
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "valid",
+        "theme": "light",
+        "width": 390,
+        "needsBottom": true,
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "dialog": {
+          "x": 8,
+          "y": 42.203125,
+          "width": 374,
+          "height": 759.59375,
+          "right": 382,
+          "bottom": 801.796875
+        },
+        "body": {
+          "x": 9,
+          "y": 147.71875,
+          "width": 372,
+          "height": 584.078125,
+          "right": 381,
+          "bottom": 731.796875,
+          "clientWidth": 372,
+          "scrollWidth": 372,
+          "clientHeight": 584,
+          "scrollHeight": 739
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "valid",
+        "theme": "dark",
+        "width": 390,
+        "needsBottom": true,
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "dialog": {
+          "x": 8,
+          "y": 42.203125,
+          "width": 374,
+          "height": 759.59375,
+          "right": 382,
+          "bottom": 801.796875
+        },
+        "body": {
+          "x": 9,
+          "y": 147.71875,
+          "width": 372,
+          "height": 584.078125,
+          "right": 381,
+          "bottom": 731.796875,
+          "clientWidth": 372,
+          "scrollWidth": 372,
+          "clientHeight": 584,
+          "scrollHeight": 739
+        },
+        "busyPresentation": null
+      },
+      {
+        "state": "busy",
+        "theme": "light",
+        "width": 1440,
+        "needsBottom": true,
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "dialog": {
+          "x": 350,
+          "y": 45,
+          "width": 740,
+          "height": 810,
+          "right": 1090,
+          "bottom": 855
+        },
+        "body": {
+          "x": 351,
+          "y": 140.515625,
+          "width": 738,
+          "height": 636.484375,
+          "right": 1089,
+          "bottom": 777,
+          "clientWidth": 738,
+          "scrollWidth": 738,
+          "clientHeight": 636,
+          "scrollHeight": 710
+        },
+        "busyPresentation": {
+          "selected": {
+            "text": "Security",
+            "disabled": true,
+            "pressed": "true",
+            "background": "color(srgb 0.911137 0.93098 0.964627)",
+            "color": "color(srgb 0.15949 0.309216 0.563098)",
+            "border": "rgb(49, 95, 173)",
+            "opacity": 0.65
+          },
+          "inactive": {
+            "disabled": true,
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(0, 0, 0, 0)"
+          },
+          "expected": {
+            "background": "color(srgb 0.911137 0.93098 0.964627)",
+            "color": "color(srgb 0.15949 0.309216 0.563098)",
+            "border": "rgb(49, 95, 173)"
+          },
+          "spinner": {
+            "width": 16,
+            "height": 16,
+            "borderWidth": 2,
+            "borderColor": "rgb(255, 255, 255)",
+            "gapColor": "rgba(0, 0, 0, 0)",
+            "expectedSize": 16
+          }
+        }
+      },
+      {
+        "state": "busy",
+        "theme": "dark",
+        "width": 1440,
+        "needsBottom": true,
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "dialog": {
+          "x": 350,
+          "y": 45,
+          "width": 740,
+          "height": 810,
+          "right": 1090,
+          "bottom": 855
+        },
+        "body": {
+          "x": 351,
+          "y": 140.515625,
+          "width": 738,
+          "height": 636.484375,
+          "right": 1089,
+          "bottom": 777,
+          "clientWidth": 738,
+          "scrollWidth": 738,
+          "clientHeight": 636,
+          "scrollHeight": 710
+        },
+        "busyPresentation": {
+          "selected": {
+            "text": "Security",
+            "disabled": true,
+            "pressed": "true",
+            "background": "color(srgb 0.179412 0.19498 0.231804)",
+            "color": "rgb(157, 185, 238)",
+            "border": "rgb(157, 185, 238)",
+            "opacity": 0.65
+          },
+          "inactive": {
+            "disabled": true,
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(0, 0, 0, 0)"
+          },
+          "expected": {
+            "background": "color(srgb 0.179412 0.19498 0.231804)",
+            "color": "rgb(157, 185, 238)",
+            "border": "rgb(157, 185, 238)"
+          },
+          "spinner": {
+            "width": 16,
+            "height": 16,
+            "borderWidth": 2,
+            "borderColor": "rgb(16, 17, 21)",
+            "gapColor": "rgba(0, 0, 0, 0)",
+            "expectedSize": 16
+          }
+        }
+      },
+      {
+        "state": "busy",
+        "theme": "light",
+        "width": 390,
+        "needsBottom": true,
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "dialog": {
+          "x": 8,
+          "y": 42.203125,
+          "width": 374,
+          "height": 759.59375,
+          "right": 382,
+          "bottom": 801.796875
+        },
+        "body": {
+          "x": 9,
+          "y": 147.71875,
+          "width": 372,
+          "height": 584.078125,
+          "right": 381,
+          "bottom": 731.796875,
+          "clientWidth": 372,
+          "scrollWidth": 372,
+          "clientHeight": 584,
+          "scrollHeight": 739
+        },
+        "busyPresentation": {
+          "selected": {
+            "text": "Security",
+            "disabled": true,
+            "pressed": "true",
+            "background": "color(srgb 0.911137 0.93098 0.964627)",
+            "color": "color(srgb 0.15949 0.309216 0.563098)",
+            "border": "rgb(49, 95, 173)",
+            "opacity": 0.65
+          },
+          "inactive": {
+            "disabled": true,
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(0, 0, 0, 0)"
+          },
+          "expected": {
+            "background": "color(srgb 0.911137 0.93098 0.964627)",
+            "color": "color(srgb 0.15949 0.309216 0.563098)",
+            "border": "rgb(49, 95, 173)"
+          },
+          "spinner": {
+            "width": 16,
+            "height": 16,
+            "borderWidth": 2,
+            "borderColor": "rgb(255, 255, 255)",
+            "gapColor": "rgba(0, 0, 0, 0)",
+            "expectedSize": 16
+          }
+        }
+      },
+      {
+        "state": "busy",
+        "theme": "dark",
+        "width": 390,
+        "needsBottom": true,
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "dialog": {
+          "x": 8,
+          "y": 42.203125,
+          "width": 374,
+          "height": 759.59375,
+          "right": 382,
+          "bottom": 801.796875
+        },
+        "body": {
+          "x": 9,
+          "y": 147.71875,
+          "width": 372,
+          "height": 584.078125,
+          "right": 381,
+          "bottom": 731.796875,
+          "clientWidth": 372,
+          "scrollWidth": 372,
+          "clientHeight": 584,
+          "scrollHeight": 739
+        },
+        "busyPresentation": {
+          "selected": {
+            "text": "Security",
+            "disabled": true,
+            "pressed": "true",
+            "background": "color(srgb 0.179412 0.19498 0.231804)",
+            "color": "rgb(157, 185, 238)",
+            "border": "rgb(157, 185, 238)",
+            "opacity": 0.65
+          },
+          "inactive": {
+            "disabled": true,
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "rgba(0, 0, 0, 0)"
+          },
+          "expected": {
+            "background": "color(srgb 0.179412 0.19498 0.231804)",
+            "color": "rgb(157, 185, 238)",
+            "border": "rgb(157, 185, 238)"
+          },
+          "spinner": {
+            "width": 16,
+            "height": 16,
+            "borderWidth": 2,
+            "borderColor": "rgb(16, 17, 21)",
+            "gapColor": "rgba(0, 0, 0, 0)",
+            "expectedSize": 16
+          }
+        }
+      },
+      {
+        "state": "signed-out",
+        "theme": "light",
+        "width": 1440,
+        "needsBottom": false,
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "dialog": null,
+        "body": null,
+        "busyPresentation": null
+      },
+      {
+        "state": "signed-out",
+        "theme": "dark",
+        "width": 1440,
+        "needsBottom": false,
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "dialog": null,
+        "body": null,
+        "busyPresentation": null
+      },
+      {
+        "state": "signed-out",
+        "theme": "light",
+        "width": 390,
+        "needsBottom": false,
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "dialog": null,
+        "body": null,
+        "busyPresentation": null
+      },
+      {
+        "state": "signed-out",
+        "theme": "dark",
+        "width": 390,
+        "needsBottom": false,
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "dialog": null,
+        "body": null,
+        "busyPresentation": null
+      },
+      {
+        "state": "old-password-rejected",
+        "theme": "light",
+        "width": 1440,
+        "needsBottom": false,
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "dialog": null,
+        "body": null,
+        "busyPresentation": null
+      },
+      {
+        "state": "old-password-rejected",
+        "theme": "dark",
+        "width": 1440,
+        "needsBottom": false,
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "dialog": null,
+        "body": null,
+        "busyPresentation": null
+      },
+      {
+        "state": "old-password-rejected",
+        "theme": "light",
+        "width": 390,
+        "needsBottom": false,
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "dialog": null,
+        "body": null,
+        "busyPresentation": null
+      },
+      {
+        "state": "old-password-rejected",
+        "theme": "dark",
+        "width": 390,
+        "needsBottom": false,
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "dialog": null,
+        "body": null,
+        "busyPresentation": null
+      }
+    ]
+  }
 }
