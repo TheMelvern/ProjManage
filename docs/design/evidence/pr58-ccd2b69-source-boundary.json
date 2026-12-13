@@ -1,0 +1,1203 @@
+{
+  "schemaVersion": 1,
+  "kind": "exact-final-candidate-source-boundary",
+  "repository": "TheMelvern/ProjManage",
+  "pullRequest": 58,
+  "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "mergeBaseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+  "treeSha": "e227015cd77177fd8e8843fc012af7dc1340bfce",
+  "sourceRunId": 49081554289,
+  "compareUrl": "https://github.com/TheMelvern/ProjManage/compare/5b973adc5b707b2e185514d6055944bf6954960e...ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+  "totalCommits": 73,
+  "changedPathCount": 168,
+  "files": [
+    {
+      "path": ".github/workflows/astryx-pilot-lockfile.yml",
+      "status": "added",
+      "additions": 115,
+      "deletions": 0,
+      "sha": "c7dc37bfea239b182b7f2040ddf286a42fcee4be"
+    },
+    {
+      "path": ".github/workflows/verify.yml",
+      "status": "modified",
+      "additions": 236,
+      "deletions": 15,
+      "sha": "dce764f05cd083af95f1fafae5e24ec2c75ef972"
+    },
+    {
+      "path": ".github/workflows/visual-review.yml",
+      "status": "added",
+      "additions": 256,
+      "deletions": 0,
+      "sha": "46cab9c7a8939d32ef4ba1a05d0881a0e1e7fa19"
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "modified",
+      "additions": 6,
+      "deletions": 0,
+      "sha": "007615e63f45958be3b302cfb90472b2b716b1bf"
+    },
+    {
+      "path": "backend/test/integration.mjs",
+      "status": "modified",
+      "additions": 53,
+      "deletions": 2,
+      "sha": "da7435517979c07caaf8315dcc8c15fbb052491b"
+    },
+    {
+      "path": "backend/test/seed-astryx-pilot.mjs",
+      "status": "added",
+      "additions": 54,
+      "deletions": 0,
+      "sha": "e2a45b871029759708900deeb6859dbeefd36e14"
+    },
+    {
+      "path": "docs/design/evidence/pr58-7289-protected-password-diagnostics.json",
+      "status": "added",
+      "additions": 7943,
+      "deletions": 0,
+      "sha": "b4feb95245f732a6a36bb93e59b142546660c50b"
+    },
+    {
+      "path": "docs/design/evidence/pr58-90d-user-access-diagnostics.json",
+      "status": "added",
+      "additions": 298,
+      "deletions": 0,
+      "sha": "f67775c19d502082b9e7f3732b72cc2497910954"
+    },
+    {
+      "path": "docs/design/evidence/pr58-90d0-password-busy-diagnostics.json",
+      "status": "added",
+      "additions": 1709,
+      "deletions": 0,
+      "sha": "70169fb6026377ee3fb3bb0852c75d13263eed1d"
+    },
+    {
+      "path": "docs/design/evidence/pr58-d2-auth-visual-review.json",
+      "status": "added",
+      "additions": 7908,
+      "deletions": 0,
+      "sha": "cc9b54513a41e8ef1638b3143e48fede5a24584d"
+    },
+    {
+      "path": "docs/design/evidence/pr58-d2-inspection-reconciliation.json",
+      "status": "added",
+      "additions": 21,
+      "deletions": 0,
+      "sha": "615736fc3b8c3b5f03917216aeda987f38d07080"
+    },
+    {
+      "path": "docs/design/evidence/pr58-d2-root-visual-review.json",
+      "status": "added",
+      "additions": 5623,
+      "deletions": 0,
+      "sha": "d650eadf23e246e3d46570ac318f91faa9eeaddb"
+    },
+    {
+      "path": "docs/design/linear-redesign-milestone.md",
+      "status": "added",
+      "additions": 22,
+      "deletions": 0,
+      "sha": "06105535264f02aa9962487ff43ad32ff47c6def"
+    },
+    {
+      "path": "docs/design/linear-redesign-performance.md",
+      "status": "added",
+      "additions": 9,
+      "deletions": 0,
+      "sha": "7bfb5a280be410c689bb35d59884cbb77ca0ca97"
+    },
+    {
+      "path": "docs/design/linear-redesign-phase-4.md",
+      "status": "added",
+      "additions": 37,
+      "deletions": 0,
+      "sha": "1376f1eec746dac06752741c63dcc215e0765f8d"
+    },
+    {
+      "path": "docs/design/linear-redesign-phase-5.md",
+      "status": "added",
+      "additions": 28,
+      "deletions": 0,
+      "sha": "dd05f37a379d0554093484d31e2f96f5d6d040be"
+    },
+    {
+      "path": "docs/design/linear-redesign-release.md",
+      "status": "added",
+      "additions": 593,
+      "deletions": 0,
+      "sha": "d361feda7d14caaf072b9012ce6cd9c23d62f0b3"
+    },
+    {
+      "path": "docs/design/reviews/pr58-7289-diagnostic-first-half-visual-ledger.json",
+      "status": "added",
+      "additions": 498,
+      "deletions": 0,
+      "sha": "579a2a2487d5d8d808fa20a58933ab869fbddff8"
+    },
+    {
+      "path": "docs/design/reviews/pr58-90d-diagnostic-first-half-visual-ledger.json",
+      "status": "added",
+      "additions": 951,
+      "deletions": 0,
+      "sha": "84c8fd722b3265192e9762435b8883f607943ab4"
+    },
+    {
+      "path": "docs/design/reviews/pr58-d2-first-half-visual-ledger.json",
+      "status": "added",
+      "additions": 3740,
+      "deletions": 0,
+      "sha": "24b5b4b65b108b1e238414d4818d1274141833d0"
+    },
+    {
+      "path": "docs/design/ui-design-ecosystem.md",
+      "status": "modified",
+      "additions": 72,
+      "deletions": 24,
+      "sha": "63554de7eb366c0f7750aac1b9ecace5a5d6fc40"
+    },
+    {
+      "path": "docs/qa/astryx-pilot.md",
+      "status": "added",
+      "additions": 81,
+      "deletions": 0,
+      "sha": "ce5d35f69f6540afd5a77ce9848cda185abcdf62"
+    },
+    {
+      "path": "docs/release-evidence/pr58-7289-native-zoom-diagnostic-review.json",
+      "status": "added",
+      "additions": 280,
+      "deletions": 0,
+      "sha": "46b5fd9317776a82e739fb4a34205d67b4fe08af"
+    },
+    {
+      "path": "docs/release-evidence/pr58-90d-zoom-analytics-diagnostic-review.json",
+      "status": "added",
+      "additions": 480,
+      "deletions": 0,
+      "sha": "11220ba2d91dc10ac7111575f5a36af66a1095dd"
+    },
+    {
+      "path": "docs/release-evidence/pr58-d2-analytics-readability-review.json",
+      "status": "added",
+      "additions": 130,
+      "deletions": 0,
+      "sha": "2bcb59a318518cb749e2360e405218f939dad79b"
+    },
+    {
+      "path": "docs/release-evidence/pr58-d2-pilot-integrity-review.json",
+      "status": "added",
+      "additions": 3509,
+      "deletions": 0,
+      "sha": "57581a35df70efffd8f7579e01aa17dd85e16a1c"
+    },
+    {
+      "path": "docs/release-evidence/pr58-d2-specialized-integrity-review.json",
+      "status": "added",
+      "additions": 3458,
+      "deletions": 0,
+      "sha": "32ae6b836b0bb0acc6f6c3cdbccc68737100ca19"
+    },
+    {
+      "path": "docs/release-evidence/pr58-playwright-lock-provenance.json",
+      "status": "added",
+      "additions": 100,
+      "deletions": 0,
+      "sha": "b0447437a70b7e7e865b1d43a07a9966bc4e4990"
+    },
+    {
+      "path": "frontend/ASTRYX.md",
+      "status": "added",
+      "additions": 70,
+      "deletions": 0,
+      "sha": "5706824b3c39329d35ba4a1f90dc5e7d49076fcf"
+    },
+    {
+      "path": "frontend/CALENDARS.md",
+      "status": "added",
+      "additions": 198,
+      "deletions": 0,
+      "sha": "77079376c305423dc63c1e415a6227b9bd1abf63"
+    },
+    {
+      "path": "frontend/e2e/appearance.mjs",
+      "status": "modified",
+      "additions": 24,
+      "deletions": 9,
+      "sha": "dded2350fd829f4db7f41a52a75ba398f09b3fac"
+    },
+    {
+      "path": "frontend/e2e/astryx-pilot.mjs",
+      "status": "added",
+      "additions": 870,
+      "deletions": 0,
+      "sha": "13829fb3a6b8a32d6e2452d1ee45f538546b9dfa"
+    },
+    {
+      "path": "frontend/e2e/auth-flow.mjs",
+      "status": "modified",
+      "additions": 313,
+      "deletions": 26,
+      "sha": "c69ca357779df11001bdcd882400c160d93bdc1d"
+    },
+    {
+      "path": "frontend/e2e/design-system.mjs",
+      "status": "modified",
+      "additions": 736,
+      "deletions": 11,
+      "sha": "71673c317cafc225e7e9fed0576020319c2fea0b"
+    },
+    {
+      "path": "frontend/e2e/mfa-flow.mjs",
+      "status": "modified",
+      "additions": 598,
+      "deletions": 6,
+      "sha": "dc6530b6f20c7a8cab145b0311137aa9a07822c4"
+    },
+    {
+      "path": "frontend/e2e/operational-flow.mjs",
+      "status": "modified",
+      "additions": 21,
+      "deletions": 8,
+      "sha": "7d132c70db8615cfbbfc13471381594529c02bd1"
+    },
+    {
+      "path": "frontend/e2e/release-zoom.mjs",
+      "status": "added",
+      "additions": 196,
+      "deletions": 0,
+      "sha": "a66f9461622a33092153913cd7e31d3318dce668"
+    },
+    {
+      "path": "frontend/e2e/route-compliance.mjs",
+      "status": "modified",
+      "additions": 1326,
+      "deletions": 28,
+      "sha": "da7769b27026ba7f574cef45b43018c4d98c121e"
+    },
+    {
+      "path": "frontend/e2e/runtime-performance.mjs",
+      "status": "added",
+      "additions": 234,
+      "deletions": 0,
+      "sha": "a32ca4f92005aa1036c3e9da07ef8708fd3b3dee"
+    },
+    {
+      "path": "frontend/e2e/smoke.mjs",
+      "status": "modified",
+      "additions": 597,
+      "deletions": 40,
+      "sha": "fdfe5980c3d893a6a110ac8e4614ffaeb8acbf6d"
+    },
+    {
+      "path": "frontend/e2e/ui-routes.mjs",
+      "status": "modified",
+      "additions": 80,
+      "deletions": 5,
+      "sha": "df68d7637a7451525d9bf5d93a890dbc0b7b2fde"
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "status": "modified",
+      "additions": 2426,
+      "deletions": 15,
+      "sha": "64e58c19842568dae3f38d756c37a5e40e5cf34e"
+    },
+    {
+      "path": "frontend/package.json",
+      "status": "modified",
+      "additions": 7,
+      "deletions": 3,
+      "sha": "6e993fabef39dc90a27c3077179014ae62400d23"
+    },
+    {
+      "path": "frontend/public/licenses/bootstrap-icons.txt",
+      "status": "added",
+      "additions": 21,
+      "deletions": 0,
+      "sha": "f95243911022df8e34bb8c73c87ef491ee1696cf"
+    },
+    {
+      "path": "frontend/scripts/check-ui-contract.mjs",
+      "status": "modified",
+      "additions": 117,
+      "deletions": 0,
+      "sha": "68700b287c5b51c92508803b23522b88cef6e122"
+    },
+    {
+      "path": "frontend/scripts/compare-bundles.mjs",
+      "status": "added",
+      "additions": 173,
+      "deletions": 0,
+      "sha": "9abc9010209998429ecc6c21ce0aff2d2ef3fa29"
+    },
+    {
+      "path": "frontend/scripts/compare-runtime.mjs",
+      "status": "added",
+      "additions": 77,
+      "deletions": 0,
+      "sha": "826881527f04e4687bb5fc069d7544eee9bea339"
+    },
+    {
+      "path": "frontend/scripts/emit-api-failure-diagnostic.mjs",
+      "status": "added",
+      "additions": 141,
+      "deletions": 0,
+      "sha": "f80d48fae373a7e52508744e411df4b287cb4fc5"
+    },
+    {
+      "path": "frontend/scripts/emit-specialized-review-chunk.mjs",
+      "status": "added",
+      "additions": 42,
+      "deletions": 0,
+      "sha": "f9df6190fd07ca5d4aff883abc995820ed8450ac"
+    },
+    {
+      "path": "frontend/scripts/measure-bundle.mjs",
+      "status": "added",
+      "additions": 218,
+      "deletions": 0,
+      "sha": "62cf665f71dcdeb55659167ce95cc1c5a7b3d4a7"
+    },
+    {
+      "path": "frontend/scripts/plan-specialized-review.mjs",
+      "status": "added",
+      "additions": 43,
+      "deletions": 0,
+      "sha": "c0b4a8cc0a27ae2f7626f865dedc78b5d128adfe"
+    },
+    {
+      "path": "frontend/scripts/prepare-specialized-review.mjs",
+      "status": "added",
+      "additions": 130,
+      "deletions": 0,
+      "sha": "4d663b3f2c4c8ae6b5a44871ea9820436f8aa5e5"
+    },
+    {
+      "path": "frontend/scripts/prepare-visual-review.mjs",
+      "status": "added",
+      "additions": 71,
+      "deletions": 0,
+      "sha": "82b9bf7bfedf93957d576e001fc280bd07ddac46"
+    },
+    {
+      "path": "frontend/scripts/specialized-review-contract.mjs",
+      "status": "added",
+      "additions": 185,
+      "deletions": 0,
+      "sha": "be0b62b8f6fb3cf2ab8395ebbfeb4c0f6e1bdf9c"
+    },
+    {
+      "path": "frontend/scripts/stamp-preview-evidence.mjs",
+      "status": "added",
+      "additions": 17,
+      "deletions": 0,
+      "sha": "2164ad4a22f29efaf40e69b9c04461d26fac5845"
+    },
+    {
+      "path": "frontend/scripts/verify-astryx-evidence.mjs",
+      "status": "added",
+      "additions": 64,
+      "deletions": 0,
+      "sha": "1092903208a0d3f817a50aabd57c91b8b6e0784e"
+    },
+    {
+      "path": "frontend/scripts/verify-specialized-review-chunks.mjs",
+      "status": "added",
+      "additions": 31,
+      "deletions": 0,
+      "sha": "490a348823f5f1700caadf9e43f013792f6f6eed"
+    },
+    {
+      "path": "frontend/scripts/wait-preview-evidence.mjs",
+      "status": "added",
+      "additions": 27,
+      "deletions": 0,
+      "sha": "701e9baaf1c3817612e8ea8ce4f687fbfa46215a"
+    },
+    {
+      "path": "frontend/src/App.tsx",
+      "status": "modified",
+      "additions": 17,
+      "deletions": 15,
+      "sha": "e855558666cef16efee26f66455cad128714f548"
+    },
+    {
+      "path": "frontend/src/api/axiosConfig.ts",
+      "status": "modified",
+      "additions": 8,
+      "deletions": 1,
+      "sha": "b29f872ebe4e9fd76d51b2a4a8d5e033f497550a"
+    },
+    {
+      "path": "frontend/src/components/ActionButton.css",
+      "status": "modified",
+      "additions": 11,
+      "deletions": 10,
+      "sha": "e036421132528175009ba152d483165131ce42ed"
+    },
+    {
+      "path": "frontend/src/components/CalendarMonthView.tsx",
+      "status": "added",
+      "additions": 64,
+      "deletions": 0,
+      "sha": "30de1a3371a440d312fec283b279aef874a3aa63"
+    },
+    {
+      "path": "frontend/src/components/EmptyState.tsx",
+      "status": "modified",
+      "additions": 2,
+      "deletions": 3,
+      "sha": "58bafdcbbd2bbd071d332c242bd9d321defe3be6"
+    },
+    {
+      "path": "frontend/src/components/ErrorPromptDialog.css",
+      "status": "modified",
+      "additions": 7,
+      "deletions": 9,
+      "sha": "c62d540652466028980ae092ca3eac34f458e0e8"
+    },
+    {
+      "path": "frontend/src/components/ErrorPromptDialog.tsx",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 1,
+      "sha": "42e11edff4d9a7700294b35eba69b127652c6b23"
+    },
+    {
+      "path": "frontend/src/components/Feedback.tsx",
+      "status": "added",
+      "additions": 34,
+      "deletions": 0,
+      "sha": "871653282776042946bfe5b31e26c3df861dde5f"
+    },
+    {
+      "path": "frontend/src/components/FilterSummary.tsx",
+      "status": "modified",
+      "additions": 13,
+      "deletions": 1,
+      "sha": "982f6f7926d78411c003352c0f61eadde494aaff"
+    },
+    {
+      "path": "frontend/src/components/Icon.tsx",
+      "status": "modified",
+      "additions": 290,
+      "deletions": 82,
+      "sha": "d48ea9c8c3b1e34dbf0c956e9a931af7ff1bdf71"
+    },
+    {
+      "path": "frontend/src/components/PortfolioSnapshot.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 4,
+      "sha": "1125a0d29c38ab2e80433d72a1ea4cbfaada75d1"
+    },
+    {
+      "path": "frontend/src/components/PortfolioSnapshot.tsx",
+      "status": "modified",
+      "additions": 5,
+      "deletions": 4,
+      "sha": "1aa3cfd0c69731ff276ab914b69a7887cee7fa83"
+    },
+    {
+      "path": "frontend/src/components/PremiumComposeDialog.css",
+      "status": "modified",
+      "additions": 9,
+      "deletions": 8,
+      "sha": "2acd1d09ed1caa8996e2d166d6face2dd3a577df"
+    },
+    {
+      "path": "frontend/src/components/QuickCreate.tsx",
+      "status": "modified",
+      "additions": 3,
+      "deletions": 3,
+      "sha": "f86e1045abb75e2053400bdc3ec8d123f50c0200"
+    },
+    {
+      "path": "frontend/src/components/SmartDatePicker.css",
+      "status": "modified",
+      "additions": 2,
+      "deletions": 10,
+      "sha": "60174cf10014368a6d5900fba2629169c8460567"
+    },
+    {
+      "path": "frontend/src/components/SmartDatePicker.tsx",
+      "status": "modified",
+      "additions": 137,
+      "deletions": 120,
+      "sha": "851fd4c11c1bc34eb6c626c0a18a9adf08d6be50"
+    },
+    {
+      "path": "frontend/src/components/SmartSelect.tsx",
+      "status": "modified",
+      "additions": 3,
+      "deletions": 2,
+      "sha": "363ff9b2f95f75b2ac6befacfb9c4fa6d154999f"
+    },
+    {
+      "path": "frontend/src/components/Tooltip.tsx",
+      "status": "added",
+      "additions": 66,
+      "deletions": 0,
+      "sha": "acc2b5584261caf2b572ae764011a9e002bafdc4"
+    },
+    {
+      "path": "frontend/src/components/WorkspaceSearch.tsx",
+      "status": "modified",
+      "additions": 2,
+      "deletions": 2,
+      "sha": "f004ba146317b69974bde81c8d8b7d3ffcdfcbb7"
+    },
+    {
+      "path": "frontend/src/components/astryx/PmoAstryx.css",
+      "status": "added",
+      "additions": 44,
+      "deletions": 0,
+      "sha": "d7487f32b582c83b88f1a76341b717e4cfe283ec"
+    },
+    {
+      "path": "frontend/src/components/astryx/PmoAstryx.tsx",
+      "status": "added",
+      "additions": 240,
+      "deletions": 0,
+      "sha": "2c565b152852734fad6317f4cf2b9acb0cde1555"
+    },
+    {
+      "path": "frontend/src/components/astryx/PmoCalendarPopover.tsx",
+      "status": "added",
+      "additions": 102,
+      "deletions": 0,
+      "sha": "bab07db92278f9a88a9195c2fe94ae1b4325863e"
+    },
+    {
+      "path": "frontend/src/components/calendarDate.ts",
+      "status": "added",
+      "additions": 25,
+      "deletions": 0,
+      "sha": "7fa159a1f3e6edb203e535d099390120858448de"
+    },
+    {
+      "path": "frontend/src/main.tsx",
+      "status": "modified",
+      "additions": 42,
+      "deletions": 23,
+      "sha": "a00f99c970031e70461b9d67084af5fc57dee046"
+    },
+    {
+      "path": "frontend/src/styles/shared/adaptive-premium.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "da5535db85028e21ca7e6c7ded65e93b9f1fe35f"
+    },
+    {
+      "path": "frontend/src/styles/shared/app.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "e3cae753737626e2cc9e8dec4fe7fd85e887c7fc"
+    },
+    {
+      "path": "frontend/src/styles/shared/auth-layout.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "be2fe30a012af67d9c587ce71132d309adc8a42e"
+    },
+    {
+      "path": "frontend/src/styles/shared/calendar.css",
+      "status": "added",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "36201f751c024ef25c60c7c80af00afa3d8b1a6d"
+    },
+    {
+      "path": "frontend/src/styles/shared/data-tables.css",
+      "status": "added",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "56f38014b55751176e821e6be9f5f6b245bb5d4b"
+    },
+    {
+      "path": "frontend/src/styles/shared/feedback.css",
+      "status": "added",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "a7d5e0451f48acc746ad065df3f4634ac338bff9"
+    },
+    {
+      "path": "frontend/src/styles/shared/field-controls.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "c97cc0cb186a37399efebc231d9e39aa62cf3e62"
+    },
+    {
+      "path": "frontend/src/styles/shared/filter-controls.css",
+      "status": "added",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "e0e99d129ae1b358ad7824e58926a1762d6517c2"
+    },
+    {
+      "path": "frontend/src/styles/shared/icons.css",
+      "status": "added",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "4dc88faf802b9d0ee92391124efe28d34099f11c"
+    },
+    {
+      "path": "frontend/src/styles/shared/layers.css",
+      "status": "added",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "8fd8bd8ef4a1916285900affe970e36d81190bc1"
+    },
+    {
+      "path": "frontend/src/styles/shared/overlays.css",
+      "status": "added",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "80c093675ad77a50c2880650431edafb1a1f96a9"
+    },
+    {
+      "path": "frontend/src/styles/shared/product-design.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "1067665783bb440146364c194dd20c77132d9768"
+    },
+    {
+      "path": "frontend/src/styles/shared/shell.css",
+      "status": "added",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "0fb5eed61af2ae18a4de96e62909510129bb0c57"
+    },
+    {
+      "path": "frontend/src/styles/shared/tailwind.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "3f45530690810ccddae0586d31bb398b77bceffb"
+    },
+    {
+      "path": "frontend/src/styles/shared/themes.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "e699b1fafde19a8b6842cef4a8fa171184ae17ec"
+    },
+    {
+      "path": "frontend/src/styles/shared/tokens.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "6bb814fb38979637e3be0dc29d1d114e4de6deda"
+    },
+    {
+      "path": "frontend/src/styles/shared/typography.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "adec52cb80e2df0158d69c7a133ccd056026baf7"
+    },
+    {
+      "path": "frontend/src/styles/shared/view-controls.css",
+      "status": "added",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "0680524aa696284fb6905abe0461d99ec0dda26e"
+    },
+    {
+      "path": "frontend/src/styles/shared/workplace-layout.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "7b9390c7bd5d615b543534a48b5602bec7c194fb"
+    },
+    {
+      "path": "frontend/src/views/modules/ModuleFrame.tsx",
+      "status": "added",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "244371388b87fe23f7ea0222b4ba71e7c4ae0daa"
+    },
+    {
+      "path": "frontend/src/views/modules/ModuleWorkspace.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "33cbfe4aa147e2cedd2db2348bf699b642bef0a3"
+    },
+    {
+      "path": "frontend/src/views/modules/MyWork.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "22b1cce6e893745fe3314107c7f7edfeec0b6d62"
+    },
+    {
+      "path": "frontend/src/views/modules/WorkplaceHome.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "6a8bdd6322668c99e71a49c4d92367c06b8340c1"
+    },
+    {
+      "path": "frontend/src/views/modules/WorkplaceHome.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "f0e195de55b26d6f3d108db28f1c9e74aec9dff4"
+    },
+    {
+      "path": "frontend/src/views/modules/administration/AuditLog.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "38f50a5274079abdfb4b824ed4ebd0cd8a816a4c"
+    },
+    {
+      "path": "frontend/src/views/modules/administration/AuditLog.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "db5b09663c9d173882559b3cf36e5535cccc8824"
+    },
+    {
+      "path": "frontend/src/views/modules/administration/DesignSystem.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "9cafc79da3a601434a6e2dce94da7f8f71924a8f"
+    },
+    {
+      "path": "frontend/src/views/modules/administration/DesignSystem.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "a0e1ca4c213bfbd6494d4bce6246d66bff25d219"
+    },
+    {
+      "path": "frontend/src/views/modules/administration/MfaSettings.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "42022f51e40b075a975c6b60072fe0641b8ffe7d"
+    },
+    {
+      "path": "frontend/src/views/modules/administration/NotificationCenter.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "162b9f0c4feaee58c6a7816889ac8a0d4e46d167"
+    },
+    {
+      "path": "frontend/src/views/modules/administration/NotificationCenter.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "add50263e93699f0162dadf84b1c92f2ca4e1d2e"
+    },
+    {
+      "path": "frontend/src/views/modules/administration/Parameters.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "029383fba029e6f3bd1342414c9797f335eb3a8b"
+    },
+    {
+      "path": "frontend/src/views/modules/administration/Parameters.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "1d0c1a959037905c9fb6ba3c1286257795445010"
+    },
+    {
+      "path": "frontend/src/views/modules/administration/ProfileManagementModal.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "c503159461e1185737f209ac46565924750952ad"
+    },
+    {
+      "path": "frontend/src/views/modules/administration/ProfileManagementModal.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "c152190c1df6cb1d7b2f233bd43e7762435b75d4"
+    },
+    {
+      "path": "frontend/src/views/modules/administration/ReviewCenter.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "760e5362bc4da09b3a1d5eb2d056bbb184da5cef"
+    },
+    {
+      "path": "frontend/src/views/modules/administration/ReviewCenter.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "00b63bba129025afd56a59adab032f32910225ba"
+    },
+    {
+      "path": "frontend/src/views/modules/administration/RolePermissions.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "a074f987ac694c2dec6c4e896027a491b41e0f0b"
+    },
+    {
+      "path": "frontend/src/views/modules/administration/UserAdmin.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "7a45289a7d4335310bc384c34f142a4d00fb72ef"
+    },
+    {
+      "path": "frontend/src/views/modules/administration/UserAdmin.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "f8fccf50ae4ad8adf157dfab698c8319293016f8"
+    },
+    {
+      "path": "frontend/src/views/modules/authentication/AccountAccess.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "1ed5c94a1c102a0dc7dea5dbe02e5509fcac90d4"
+    },
+    {
+      "path": "frontend/src/views/modules/authentication/Login.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "e61424c714673e05d37eccd78c9d43f2137b39c5"
+    },
+    {
+      "path": "frontend/src/views/modules/authentication/Signup.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "275dde27d2ff7100eb06aecf2c000332007f818e"
+    },
+    {
+      "path": "frontend/src/views/modules/people/ClaimsWorkspace.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "b991c9803b4723a6606db8534e555c074ddc9e5f"
+    },
+    {
+      "path": "frontend/src/views/modules/people/LeaveRecords.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "185edebd08af45f239b2cf84abc9c1b6e7ad800d"
+    },
+    {
+      "path": "frontend/src/views/modules/people/LeaveRecords.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "2a3a9b31a9fe69e268e16ad13288e3bbd947d4fa"
+    },
+    {
+      "path": "frontend/src/views/modules/people/LeaveTracker.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "d79c123402ea596450c4aa88fa15c2bd36ef3282"
+    },
+    {
+      "path": "frontend/src/views/modules/people/LeaveTracker.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "34741051de079e470537ccc96d0cd58e62ecd46f"
+    },
+    {
+      "path": "frontend/src/views/modules/people/TeamAvailability.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "d2d82c992623a323df2180c3970a8415c2973c6c"
+    },
+    {
+      "path": "frontend/src/views/modules/people/TeamAvailability.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "29f2f3ba19fce38e98b61268b2641eca0d40e21b"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/AgileBacklog.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "a0a9cb42907911b3ba64ce7c31fdb0bce4147cdc"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/AgileBacklog.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "2c1c447e57f142a92062956eabd4fb6ab0b02968"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/DeliveryAnalytics.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "e064a7a76490152acc2f979b8f8d0ace4daa0b13"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/DeliveryAnalytics.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "35fa18ef7ae95928b7885b9e57a61b1ca5558bee"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/DetailWorkspace.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "299557d8f2a956535424f68d964e0a602d74ce96"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/DetailWorkspace.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "6e88a055544b980dc00672d316122eddac21cb37"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/DhtmlxSchedule.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "caae98529cf8952bde65093252c942c5257048ad"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/DhtmlxSchedule.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "878daa2eab34c7d33446d30cb6fe52a8351cd903"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/PlanningApproachPicker.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "dadddc29352df7462252b50a8eb0cece50207688"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/PlanningApproachPicker.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "810a43e264af9d8029ecbdcd58575afb66d22cd7"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/ProjectCreate.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "3436167a9ac3672a5ad52b7f4ba81d50e2029a88"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/ProjectCreate.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "529ef13f80964eb6c3e872b5df073e7f38051727"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/ProjectHub.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "89c350bcb5fc1de531dd95550446e02d27393a25"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/ProjectHub.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "dbcd19c253d745aa504fd4b4b17fdd370d23ea52"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/ProjectPlan.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "963a612cd09aa156155a79d6f3558513adc88d1c"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/ProjectWorkspace.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "87d183a2dc7ea90ef0543da424f9212b25d30cd0"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/ProjectWorkspace.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "0a06a49079be31277f80a8c57db588c7c7afe270"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/RaidWorkspace.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "eb4477530ef05230df87740f8ffe474627378f5b"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/RaidWorkspace.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "a39677c72efb5b51f9ed7ac7ef7e241edf4ada68"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/ResourceCapacity.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "b7ee8733d4164e66c3ea0ebcda4b553043eaf39a"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/ResourceCapacity.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "661de8e368d659578d09c63448ca1d0ffe403d1b"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/ScheduleGrid.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "609b1e21a7658e12da2cf983f237bffc9571f633"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/ScheduleList.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "dddc0f096533853c7101056ed7bc4fc394d5402a"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/ScheduleList.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "c8f3c5c97a82f7133f36d4a307a484c928e32b8d"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/ScheduleToolbar.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "89c3bb399c1189c4035a294e6b66dd3804a1a78d"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/SprintBacklog.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "7202e52ca6091c33b984fbd41611a10fd9e3c486"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/SprintBacklog.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "0afe4d2b3f7224644fd8df26843fb3fd7d68c687"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/TimesheetWorkspace.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "d5433be7f7ca58cfa2237ff3120bf4fd682e4f0f"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/TimesheetWorkspace.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "7e2ff966a74a57715702b190b6f3d7182a816207"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/WorkflowSettings.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "60fa3e33be6745c0cb3675e9cf823b7a7afb9fb8"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/WorkflowSettings.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "d09cc19ec6d71d337d305a2aaa2505d77fc60cb3"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/pmoDashboard/PortfolioOverview.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "8f999b2959c112d3126c53e3aabee12656324169"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/pmoDashboard/PortfolioOverview.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "e53474fb1afdb38116cd8aeb69b6c3c99fcfdc84"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/reports/ReportsView.css",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "473109df67ec4f8f4275bcb492b002ab702a78c3"
+    },
+    {
+      "path": "frontend/src/views/modules/projects/reports/ReportsView.tsx",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "56af585cbb6c2971c5451aa919ee049e96a317bb"
+    },
+    {
+      "path": "frontend/src/workplaceNavigation.ts",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 0,
+      "sha": "a0a13556387764392dd68bb2b889482072fcba8e"
+    }
+  ],
+  "backendPaths": [
+    "backend/test/integration.mjs",
+    "backend/test/seed-astryx-pilot.mjs"
+  ],
+  "productionBackendChanged": false,
+  "schemaOrMigrationChanged": false,
+  "productionDataAccess": false,
+  "limits": [
+    "Source boundary only; separate Actions evidence is required for runtime, disposable PostgreSQL, permissions and independent application approvals.",
+    "No human GitHub PR approval is asserted."
+  ]
+}
