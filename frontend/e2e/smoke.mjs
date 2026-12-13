@@ -30,8 +30,41 @@ async function approve(kind,matching) {
   const review=rows.find(r=>r.kind===kind && r.status==='PENDING' &&
     (!matching || r.summary.includes(matching)));
   assert.ok(review,'Missing pending '+kind+' '+(matching||''));
-  const approved=await request('/reviews/'+review.id+'/decision',checker,'POST',{decision:'APPROVED'});
-  assert.equal(approved.status,'APPROVED');
+  const started=performance.now();
+  try{
+    const approved=await request('/reviews/'+review.id+'/decision',checker,'POST',{decision:'APPROVED'});
+    assert.equal(approved.status,'APPROVED');
+  }catch(error){
+    if(kind==='TASK_UPDATE'){
+      try{
+        const proposed=review.proposed||{},values=proposed.values||{};
+        const keys=['id','projectId','targetId','updatedAt','previousUpdatedAt','itemType','status','priority','storyPoints','sprintNumber','plannedHours','queueRank','parentId','dependsOnId','assigneeId','startDate','dueDate'];
+        const safeFields=value=>Object.fromEntries(keys.filter(key=>Object.hasOwn(value||{},key)).map(key=>{
+          const field=value[key];
+          return [key,field===null||typeof field==='number'||typeof field==='boolean'?field:
+            typeof field==='string'&&field.length<=80&&!/[\r\n]/.test(field)?field:'[non-scalar-or-long-value]'];
+        }));
+        const failure={reviewId:review.id,kind,statusBefore:review.status,
+          elapsedMs:Math.round(performance.now()-started),
+          responseStatus:Number(/\/decision: (\d{3})/.exec(String(error?.message))?.[1])||null,
+          proposal:safeFields(proposed),valueKeys:Object.keys(values).sort().slice(0,40),values:safeFields(values)};
+        // A bounded read records the persisted version after failure. Never retry the decision.
+        try{
+          assert.match(String(proposed.projectId),/^[0-9a-f-]{36}$/i);
+          const response=await fetch(base+'/projects/'+proposed.projectId+'/tasks',{
+            headers:{Authorization:'Bearer '+checker},signal:AbortSignal.timeout(3000)
+          });
+          failure.readbackStatus=response.status;
+          if(response.ok){
+            const result=await response.json();
+            failure.persistedTask=safeFields(result.data?.find(task=>task.id===proposed.targetId)||{});
+          }
+        }catch(readbackError){failure.readbackUnavailable=readbackError?.name||'readback-error';}
+        console.log('PMO_TASK_APPROVAL_FAILURE '+JSON.stringify(failure));
+      }catch{console.log('PMO_TASK_APPROVAL_FAILURE '+JSON.stringify({reviewId:review.id,kind,diagnosticUnavailable:true}));}
+    }
+    throw error;
+  }
 }
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});

@@ -299,6 +299,80 @@ and assertions remain unchanged, and the original failure is rethrown. This
 instrumentation is not a claimed fix; a fresh exact-source run must expose or
 clear the blocker before release acceptance.
 
+## Failed diagnostic verification — f16baaf7
+
+[Run 484](https://github.com/TheMelvern/ProjManage/actions/runs/49076739775)
+binds f16baaf7acbde8f9e774444fdaf66e11460b8e00 to the unchanged exact base.
+Build, dependency audit, disposable database integrity and the complete Firefox
+job passed. Chromium's business lifecycle received an API 500 during independent
+TASK_UPDATE approval of the story "Verify an email address" from Sprint 2 to
+Backlog. The UI proposal had been submitted and shown as pending. No failed
+approval is retried or accepted. The runner did not retain the underlying server
+exception, so its cause is not established from that run.
+
+WebKit's ten new diagnostics all identify the old-document wait before teardown.
+Every snapshot has zero observed active requests; the first is 21,131 ms after
+the last request completion and the last is 201,904 ms after it. The Google
+Fonts stylesheet and all five observed font requests completed successfully
+before the first failure. An outstanding font request is therefore not supported
+as the timeout cause. The exact internal Playwright lifecycle event sequence was
+not captured. Pinned Playwright source distinguishes cached frame lifecycle from
+fresh request observation; those are not interchangeable evidence.
+
+The next navigation correction changes only the obsolete-page teardown boundary:
+all observed requests must terminate and remain quiet for at least 500 ms, within
+the existing 20-second deadline. An uncapped active-request set, monotonic quiet
+time and close/crash/timer cleanup support that condition. Destination native
+network-idle, authenticated profile, rendered-content, font, state and capture
+guards remain unchanged. Each native engine must hold one real authenticated
+read-only profile request longer than the quiet interval, prove the guard cannot
+resolve while it is held, continue the real response, and observe a complete
+500 ms after requestfinished. No response is fabricated and no domain data is
+written by this proof. Fresh execution is required before accepting the change.
+
+The actual f16baaf7 diagnostic review inspected 38 targeted panels. Twelve
+Chromium/Firefox Workflow-focus images show the lazy "Loading schedule"
+placeholder, and the eight narrow Review-focus views do not expose their lower
+member row and footer. These are incomplete ready-state and body evidence.
+The capture now waits for the real Gantt container and rendered nonempty timeline
+scale, with the loading fallback absent. It retains all 36 primary focused wizard
+screenshots. Measured Workflow/Review overflow requires additional overlapping
+actual document-scroll views through the form bottom and unobscured footer.
+Stable layout, real scroll positions, no unseen middle band and absence of
+unaccounted nested vertical scrollers are required; exact scroll and keyboard
+focus are restored before the original navigation assertions. Each necessary
+companion is inventoried exactly once. Native geometry, draft/date/member
+preservation and no-domain-write guards remain. No responsive-hidden toolbar
+control is used as a readiness prerequisite.
+The same diagnostic review confirmed complete narrow Portfolio wording,
+project-name example, member-search hint and organization-name hint.
+[The diagnostic image ledger and request trace](https://github.com/TheMelvern/ProjManage/tree/9d8768cff8075cf7837e6f20f3a2d858650de661/docs/design/evidence)
+remain explicitly failed-source evidence.
+
+The approval regression reproduces the actual UI's changed-field payload,
+values: {sprintNumber: null}, while preserving the existing five-point estimate.
+It verifies unchanged approved data while pending, a separate maker and checker,
+exact approved field preservation, and a real restore to Sprint 2 before the
+pre-existing five-to-zero-point test. Failure diagnostics add only bounded,
+allowlisted exception classes/codes, fixed transaction/constraint facts, numeric
+timing, parsed backend stack metadata and whitelisted task/version state.
+Raw server lines, arbitrary messages, payloads, collections and credential
+material are never emitted. Required self-tests include arrays, nested objects,
+a read tail beginning inside a private-key block, environment values, retained
+error evidence and the output byte cap. The decision is never retried, and its
+original failure remains a failure.
+Production approval logic is unchanged. These additions require fresh execution
+and do not establish the cause or repair of the earlier unexplained API 500.
+
+The complete historical 2ff330d3 review now reconciles 64 core sheets and 967
+specialized panels: 1,031 actually inspected unique images, zero missing or
+duplicate entries, and zero original PNG/JPEG metadata mismatches. Detailed
+records, exact masks/scroll evidence and unresolved finding dispositions are in
+[immutable review evidence](https://github.com/TheMelvern/ProjManage/tree/42ba7a63b386791c720fc7055c27dc4e8b2f9022/docs/design/evidence).
+This does not accept f16baaf7. Its failed run emitted 942 diagnostic specialized
+panels but no core comparison sheets, because required representative UI-audit
+captures were missing. A complete passing final-source inventory remains required.
+
 ## Phase 5 — data patterns
 
 Shared table/metric, status, local scroll and numeric alignment patterns remain

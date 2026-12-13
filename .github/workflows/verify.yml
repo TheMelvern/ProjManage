@@ -33,6 +33,8 @@ jobs:
         env:
           PMO_UI_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/check-ui-contract.mjs
+      - name: Verify safe API failure diagnostics
+        run: node scripts/emit-api-failure-diagnostic.mjs --self-test
       - run: npm run typecheck
       - name: Build the exact candidate with a size manifest
         run: |
@@ -255,6 +257,12 @@ jobs:
         env:
           PMO_TEST_BROWSER: ${{ matrix.browser }}
         run: node e2e/smoke.mjs
+      - name: Capture bounded API diagnostics after a failed business lifecycle
+        if: always() && !cancelled() && steps.business-lifecycle.outcome == 'failure'
+        working-directory: frontend
+        env:
+          PMO_TEST_BROWSER: ${{ matrix.browser }}
+        run: node scripts/emit-api-failure-diagnostic.mjs /tmp/pmo-api-browser.log
       - name: Real public account lifecycle and visual states
         if: always() && !cancelled() && steps.candidate-ready.outcome == 'success'
         working-directory: frontend

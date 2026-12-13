@@ -252,6 +252,30 @@ try {
   assert.equal(approvedStory.sprintNumber,2);
   assert.equal(approvedStory.plannedHours,null);
   assert.equal(agileTasks.find(task=>task.title===unsized.title).storyPoints,null);
+  // ProjectHub.saveDetails submits only the changed sprint field. Keeping the
+  // existing five-point estimate is a separate path from the zero-point replan below.
+  const preserveEstimate = await proposal(maker,'TASK_UPDATE',agileProject.id,
+    {sprintNumber:null},'Edit work item '+approvedStory.title,approvedStory.id);
+  assert.deepEqual(preserveEstimate.proposed.values,{sprintNumber:null});
+  assert.equal(preserveEstimate.proposed.previousUpdatedAt,approvedStory.updatedAt);
+  const whilePending=(await request('GET','/projects/'+agileProject.id+'/tasks',maker,undefined,200)).data.find(task=>task.id===approvedStory.id);
+  assert.deepEqual(whilePending,approvedStory,'A pending backlog proposal must not change approved task data');
+  const preservedReview=await approve(checker,preserveEstimate.id);
+  assert.equal(preservedReview.status,'APPROVED');
+  assert.notEqual(preservedReview.checkerId,preservedReview.makerId,'The backlog move requires an independent checker');
+  const preservedStory=(await request('GET','/projects/'+agileProject.id+'/tasks',maker,undefined,200)).data.find(task=>task.id===approvedStory.id);
+  const {updatedAt:originalVersion,...originalStoryFields}=approvedStory;
+  const {updatedAt:preservedVersion,...preservedStoryFields}=preservedStory;
+  assert.deepEqual(preservedStoryFields,{...originalStoryFields,sprintNumber:null},
+    'The exact UI backlog payload clears sprint membership and preserves five points and every other approved field');
+  assert.ok(Date.parse(preservedVersion)>=Date.parse(originalVersion),'Approved move exposes a non-regressing task version');
+  const restoreSprint=await proposal(maker,'TASK_UPDATE',agileProject.id,{sprintNumber:2},'Restore integration sprint membership',approvedStory.id);
+  await approve(checker,restoreSprint.id);
+  const restoredStory=(await request('GET','/projects/'+agileProject.id+'/tasks',maker,undefined,200)).data.find(task=>task.id===approvedStory.id);
+  const {updatedAt:restoredVersion,...restoredStoryFields}=restoredStory;
+  assert.deepEqual(restoredStoryFields,originalStoryFields,'Restoring Sprint 2 must also preserve the five-point story');
+  assert.ok(Date.parse(restoredVersion)>=Date.parse(preservedVersion),'Restored membership exposes a non-regressing task version');
+  console.log('PASS exact UI partial TASK_UPDATE moves a five-point story to Backlog only after independent approval');
   const replan = await proposal(maker,'TASK_UPDATE',agileProject.id,{sprintNumber:null,storyPoints:0},'Move story to backlog',approvedStory.id);
   await approve(checker,replan.id);
   const replanned = (await request('GET','/projects/'+agileProject.id+'/tasks',maker,undefined,200)).data.find(task=>task.id===approvedStory.id);

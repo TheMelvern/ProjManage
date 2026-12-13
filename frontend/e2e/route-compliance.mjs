@@ -8,7 +8,7 @@ const axePath=require.resolve('axe-core/axe.min.js');
 const frontend=process.env.PMO_TEST_FRONTEND_URL||'http://localhost:5174';
 const output='test-results/route-compliance';
 await mkdir(output,{recursive:true});
-const findings=[], captures=[], surfaceCoverage=[], userAccessCoverage=[], composerCoverage=[], navigationCoverage=[], wizardStepCoverage=[];
+const findings=[], captures=[], surfaceCoverage=[], userAccessCoverage=[], composerCoverage=[], navigationCoverage=[], wizardStepCoverage=[], requestQuiescenceCoverage=[];
 const engines={chromium,firefox,webkit};
 const publicRoutes=['/login','/signup','/forgot-password','/resend-verification','/verify-email','/accept-invitation','/reset-password'];
 const routes=['/workplace','/my-work','/portfolio','/projects','/projects/new','/raid','/timesheets','/reports','/leave','/leave/team','/claims','/people/setup','/admin/parameters','/admin/users','/admin/audit','/admin/design-system','/notifications','/demo','/projects/approvals','/raid/approvals','/timesheets/approvals','/reports/approvals','/leave/approvals','/claims/approvals','/admin/users/approvals','/admin/parameters/approvals','/admin/audit/approvals','/people/setup/approvals'];
@@ -73,13 +73,19 @@ function routeDiagnosticPath(value){
   }catch{return '<unparseable-path>';}
 }
 function observeRouteNetwork(page){
-  const active=new Map(),recent=[];
+  const active=new Map(),recent=[],waiters=new Set();
+  let lastActivityMonotonicMs=performance.now(),terminatedError=null;
   const describe=request=>({method:request.method(),path:routeDiagnosticPath(request.url()),resourceType:request.resourceType()});
   const remember=event=>{recent.push(event);if(recent.length>40)recent.shift();};
+  const changed=()=>{
+    lastActivityMonotonicMs=performance.now();
+    for(const wake of [...waiters])wake();
+  };
   const requestStarted=request=>{
     const entry={...describe(request),startedAt:Date.now()};
     active.set(request,entry);
     remember({event:'started',...entry});
+    changed();
   };
   const responseReceived=response=>{
     const entry=active.get(response.request());
@@ -89,37 +95,157 @@ function observeRouteNetwork(page){
     const now=Date.now(),entry=active.get(request);
     active.delete(request);
     remember({event,...(entry||describe(request)),completedAt:now,durationMs:entry?now-entry.startedAt:null});
+    changed();
   };
   const requestFinished=request=>completed(request,'finished');
   const requestFailed=request=>completed(request,'failed');
   const snapshot=()=>{
     const now=Date.now();
-    return {observedAt:now,activeCount:active.size,
+    return {observedAt:now,lastActivityMonotonicMs,activeCount:active.size,
       active:[...active.values()].map(entry=>({...entry,ageMs:now-entry.startedAt})).sort((a,b)=>b.ageMs-a.ageMs).slice(0,40),
       recent:[...recent]};
   };
-  routeNetworkDiagnostics.set(page,snapshot);
+  const waitForQuiescence=()=>new Promise((resolve,reject)=>{
+    const startedAt=performance.now(),deadline=startedAt+20000;
+    let quietTimer,deadlineTimer,done=false;
+    const finish=(error,result)=>{
+      if(done)return;
+      done=true;clearTimeout(quietTimer);clearTimeout(deadlineTimer);waiters.delete(check);
+      if(error)reject(error);else resolve(result);
+    };
+    const timeout=()=>{
+      const error=new Error('Observed request quiescence: Timeout 20000ms exceeded before 500ms of request quiet.');
+      error.name='TimeoutError';
+      finish(error);
+    };
+    const check=()=>{
+      clearTimeout(quietTimer);quietTimer=undefined;
+      if(terminatedError||page.isClosed())return finish(terminatedError||new Error('Page closed before observed request quiescence.'));
+      const now=performance.now();
+      if(now>=deadline)return timeout();
+      const quietMs=now-lastActivityMonotonicMs;
+      if(active.size===0&&quietMs>=500)return finish(null,{elapsedMs:now-startedAt,quietMs,activeCount:0,lastActivityMonotonicMs,resolvedAtMonotonicMs:now});
+      if(active.size===0)quietTimer=setTimeout(check,Math.max(1,500-quietMs));
+    };
+    waiters.add(check);
+    deadlineTimer=setTimeout(timeout,20000);
+    check();
+  });
+  const terminate=error=>{
+    if(terminatedError)return;
+    terminatedError=error;
+    page.off('request',requestStarted);page.off('response',responseReceived);
+    page.off('requestfinished',requestFinished);page.off('requestfailed',requestFailed);
+    page.off('close',pageClosed);page.off('crash',pageCrashed);
+    for(const wake of [...waiters])wake();
+    routeNetworkDiagnostics.delete(page);
+  };
+  const pageClosed=()=>terminate(new Error('Page closed before observed request quiescence.'));
+  const pageCrashed=()=>terminate(new Error('Page crashed before observed request quiescence.'));
+  routeNetworkDiagnostics.set(page,{snapshot,waitForQuiescence,hasActiveRequest:request=>active.has(request)});
   page.on('request',requestStarted);
   page.on('response',responseReceived);
   page.on('requestfinished',requestFinished);
   page.on('requestfailed',requestFailed);
-  page.once('close',()=>{
-    page.off('request',requestStarted);page.off('response',responseReceived);
-    page.off('requestfinished',requestFinished);page.off('requestfailed',requestFailed);
-    routeNetworkDiagnostics.delete(page);
-  });
+  page.once('close',pageClosed);page.once('crash',pageCrashed);
 }
 async function routeNetworkIdle(page,path,stage){
+  const monitor=routeNetworkDiagnostics.get(page);
   try{
+    if(stage==='previous-document-before-teardown'){
+      // This boundary prevents teardown from cancelling in-flight work. A
+      // historical document lifecycle flag can remain unavailable after later
+      // lazy work even when every observed request has already finished.
+      assert.ok(monitor,'Request observation must start before the first navigation');
+      return await monitor.waitForQuiescence();
+    }
+    // Keep the destination's native lifecycle readiness and all subsequent
+    // authenticated-profile, rendered-content and font readiness checks.
     await page.waitForLoadState('networkidle',{timeout:20000});
   }catch(error){
     console.log('PMO_ROUTE_NETWORK_DIAGNOSTIC '+JSON.stringify({
       stage,requestedPath:routeDiagnosticPath(path),documentPath:routeDiagnosticPath(page.url()),
       frames:page.frames().map(frame=>({main:frame===page.mainFrame(),path:routeDiagnosticPath(frame.url())})),
-      network:routeNetworkDiagnostics.get(page)?.()||null,
+      network:monitor?.snapshot()||null,
       error:String(error),stack:error instanceof Error?error.stack:null
     }));
     throw error;
+  }
+}
+
+// Exercise the teardown guard once in each native engine with a held real GET.
+// The response comes from the actual authenticated API; no response is mocked,
+// no record is written, and the request is released before any navigation.
+async function assertRouteRequestQuiescence(page,browser){
+  const monitor=routeNetworkDiagnostics.get(page);
+  assert.ok(monitor,'Native request proof requires the real page observer');
+  const endpoint=new URL(apiBase+'/profile').href;
+  const matches=url=>url.href===endpoint;
+  let releaseRequest,acceptHeld,rejectHeld,heldRequest,finishedAtMonotonicMs=null,interceptTimer,reading,waiting,routed=false,interceptions=0;
+  const release=new Promise(resolve=>{releaseRequest=resolve;});
+  const intercepted=new Promise((resolve,reject)=>{
+    acceptHeld=resolve;rejectHeld=reject;
+  });
+  const handler=async route=>{
+    if(route.request().method()!=='GET'){await route.continue();return;}
+    interceptions++;
+    if(interceptions>1){await route.continue();return;}
+    heldRequest=route.request();acceptHeld(heldRequest);
+    await release;
+    await route.continue();
+  };
+  const finished=request=>{
+    if(request===heldRequest)finishedAtMonotonicMs=monitor.snapshot().lastActivityMonotonicMs;
+  };
+  page.on('requestfinished',finished);
+  try{
+    await page.route(matches,handler);routed=true;
+    interceptTimer=setTimeout(()=>rejectHeld(new Error('The real profile read was not intercepted within 20000ms.')),20000);
+    // Consume the actual body before returning only its status. The abort is
+    // bounded failed-proof cleanup; a cancelled or failed read cannot pass.
+    reading=page.evaluate(async endpoint=>{
+      const token=localStorage.getItem('access_token');
+      if(!token)throw new Error('Missing authenticated request-proof identity');
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+      try{
+        const response=await fetch(endpoint,{method:'GET',headers:{Authorization:'Bearer '+token},signal:controller.signal});
+        await response.arrayBuffer();
+        return {status:response.status};
+      }finally{clearTimeout(timer);}
+    },endpoint).then(value=>({value}),error=>({error}));
+    await intercepted;clearTimeout(interceptTimer);
+    assert.equal(heldRequest.method(),'GET','The guarded probe must remain read-only');
+    assert.equal(monitor.hasActiveRequest(heldRequest),true,'The exact held request must be observed as active');
+    let settled=false;
+    waiting=routeNetworkIdle(page,'/projects','previous-document-before-teardown').then(value=>{settled=true;return {value};},error=>{settled=true;return {error};});
+    const heldAtMonotonicMs=performance.now();
+    await new Promise(resolve=>setTimeout(resolve,600));
+    assert.equal(settled,false,'A held real request must prevent early quiescence');
+    assert.equal(finishedAtMonotonicMs,null,'The held read must not finish before release');
+    assert.equal(monitor.hasActiveRequest(heldRequest),true,'The exact held read must remain active for the entire hold');
+    const releasedAtMonotonicMs=performance.now();
+    assert.ok(releasedAtMonotonicMs-heldAtMonotonicMs>=500,'The held-request proof must exceed the quiet interval');
+    releaseRequest();
+    const [response,result]=await Promise.all([reading,waiting]);
+    if(response.error)throw response.error;
+    if(result.error)throw result.error;
+    assert.ok(response.value.status===200||response.value.status===304,'The released real profile request must succeed');
+    assert.equal(interceptions,1,'The proof must observe exactly its one real profile read');
+    assert.ok(finishedAtMonotonicMs!==null,'The actual requestfinished event is required');
+    assert.ok(result.value.resolvedAtMonotonicMs-finishedAtMonotonicMs>=500,'The guard must preserve the entire 500ms interval after actual completion');
+    assert.ok(result.value.quietMs>=500&&result.value.activeCount===0,'The guard requires no active requests and 500ms of quiet');
+    assert.ok(result.value.elapsedMs<20000,'The existing 20s deadline must remain in force');
+    const evidence={browser,method:'GET',path:routeDiagnosticPath(endpoint),status:response.value.status,
+      heldMs:releasedAtMonotonicMs-heldAtMonotonicMs,
+      quietAfterCompletionMs:result.value.resolvedAtMonotonicMs-finishedAtMonotonicMs,
+      ...result.value,complete:true};
+    requestQuiescenceCoverage.push(evidence);
+    console.log('PMO_ROUTE_QUIESCENCE_PROOF '+JSON.stringify(evidence));
+  }finally{
+    clearTimeout(interceptTimer);releaseRequest();
+    await Promise.allSettled([reading,waiting].filter(Boolean));
+    page.off('requestfinished',finished);
+    if(routed)await page.unroute(matches,handler);
   }
 }
 
@@ -845,8 +971,81 @@ async function checkNativeWizardSteps(page,browser,theme,width,member){
       assert.equal(await steps.locator('li').nth(index).getAttribute('aria-current'),'step','The expected wizard stage is current');
       assert.deepEqual(await steps.getByRole('button').evaluateAll(nodes=>nodes.map(node=>node.disabled)),labels.map((_,i)=>i>=index),'Current/future steps remain disabled while completed steps are enabled');
     };
+    const inspectStageBody=async(captureName,focusedIndex)=>{
+      const measure=()=>page.locator('#project-charter-form').evaluate(form=>{
+        const box=form.getBoundingClientRect(),scroller=document.scrollingElement;
+        const header=document.querySelector('.app-topbar'),headerBox=header?.getBoundingClientRect();
+        const pinned=header&&['fixed','sticky'].includes(getComputedStyle(header).position);
+        const topInset=pinned&&headerBox.top<=0&&headerBox.bottom>0?Math.min(innerHeight,headerBox.bottom):0;
+        const verticalScroller=el=>{
+          const r=el.getBoundingClientRect();
+          return r.width>0&&r.height>0&&/(auto|scroll)/.test(getComputedStyle(el).overflowY)&&el.scrollHeight>el.clientHeight+2;
+        };
+        const ancestors=[];for(let el=form.parentElement;el&&el!==scroller;el=el.parentElement)if(verticalScroller(el))ancestors.push(el);
+        const nested=[...ancestors,...form.querySelectorAll('*')].filter(verticalScroller).map(el=>({
+          tag:el.tagName,className:String(el.className),scrollTop:el.scrollTop,clientHeight:el.clientHeight,scrollHeight:el.scrollHeight
+        }));
+        return {scrollX,scrollY,viewportHeight:innerHeight,viewportWidth:innerWidth,topInset,nestedVerticalScrollers:nested,
+          maximum:Math.max(0,scroller.scrollHeight-scroller.clientHeight),
+          formTop:box.top+scrollY,formBottom:box.bottom+scrollY,formHeight:box.height,
+          visibleTop:scrollY+topInset,visibleBottom:scrollY+innerHeight,
+          footer:[...form.querySelectorAll('.charter-actions button')].map(button=>{
+            const r=button.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+            return {label:button.textContent.trim(),left:r.left,right:r.right,top:r.top,bottom:r.bottom,
+              visible:r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth+1&&r.top>=topInset&&r.bottom<=innerHeight+1,
+              unobscured:hit===button||button.contains(hit)};
+          })};
+      });
+      const initial=await measure(),bands=[initial],companions=[];
+      assert.ok(initial.formHeight>0&&initial.viewportHeight-initial.topInset>192,'The actual wizard body must have a measurable viewport');
+      assert.deepEqual(initial.nestedVerticalScrollers,[],'Document coverage cannot silently stand in for an independently scrolling wizard region');
+      assert.ok(initial.formTop>=initial.visibleTop-1,'The primary focus capture must include the beginning of the wizard body');
+      let current=initial;
+      try{
+        while(current.formBottom>current.visibleBottom+1){
+          assert.ok(companions.length<8,'The wizard body must not require an unbounded capture sweep');
+          const target=Math.min(current.maximum,current.scrollY+current.viewportHeight-current.topInset-96);
+          assert.ok(target>current.scrollY+1,'A clipped wizard body must be reachable through actual document scrolling');
+          await page.evaluate(top=>window.scrollTo({top,left:0,behavior:'instant'}),target);
+          await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+          const next=await measure();
+          assert.ok(Math.abs(next.scrollY-target)<=1,'The document must reach the measured body capture position');
+          assert.deepEqual(next.nestedVerticalScrollers,[],'Every measured stage band must retain document-owned vertical scrolling');
+          assert.ok(Math.abs(next.formTop-initial.formTop)<=2&&Math.abs(next.formBottom-initial.formBottom)<=2,'Wizard body layout must remain stable throughout actual capture');
+          assert.ok(next.visibleTop<=current.visibleBottom-64,'Companion body views must overlap and leave no unseen middle band');
+          assert.ok(next.visibleBottom>current.visibleBottom+1,'Each companion must expose additional actual body content');
+          const name=captureName+' body-view-'+(companions.length+2),file=output+'/'+slug(name)+'.png';
+          await shot(page,name);
+          companions.push({file,band:next});bands.push(next);current=next;
+        }
+        assert.ok(current.formBottom<=current.visibleBottom+1,'The measured wizard body bottom must be captured');
+        assert.equal(current.footer.length,3,'Actual Back, Discard draft and primary action remain present');
+        assert.ok(current.footer.every(control=>control.visible&&control.unobscured),'The final actual body view must contain every unobscured footer action');
+        return {complete:true,initial,final:current,bands,companions,needsCompanion:initial.formBottom>initial.visibleBottom+1,requiredCompanions:companions.length};
+      }finally{
+        await stepButton(focusedIndex).evaluate(el=>el.focus({preventScroll:true}));
+        await page.evaluate(({x,y})=>window.scrollTo({left:x,top:y,behavior:'instant'}),{x:initial.scrollX,y:initial.scrollY});
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        const restored=await page.evaluate(()=>({x:scrollX,y:scrollY}));
+        assert.ok(Math.abs(restored.x-initial.scrollX)<=1&&Math.abs(restored.y-initial.scrollY)<=1,'Wizard body inspection restores its exact initial scroll');
+        assert.equal(await stepButton(focusedIndex).evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')),true,'Wizard body inspection preserves the enabled step keyboard focus');
+      }
+    };
     const inspect=async(index,focusedIndex,state)=>{
       await current(index);
+      if(index===1){
+        // This is a ready Workflow view, not the lazy-loading fallback. The
+        // timeline scale remains rendered at desktop and narrow widths; no
+        // responsive-hidden toolbar control is used as the readiness signal.
+        const chart=page.locator('.compact-project-gantt .gantt_container');
+        await chart.waitFor({state:'visible',timeout:20000});
+        await chart.locator('.gantt_task_scale').waitFor({state:'visible',timeout:20000});
+        await page.getByText('Loading schedule…',{exact:true}).waitFor({state:'hidden',timeout:20000});
+        assert.ok(await chart.locator('.gantt_scale_cell').evaluateAll(cells=>cells.some(cell=>{
+          const box=cell.getBoundingClientRect();
+          return box.width>0&&box.height>0&&Boolean(cell.textContent.trim());
+        })),'The real Waterfall timeline must have a rendered nonempty scale before its focus capture');
+      }
       await page.evaluate(()=>window.scrollTo({top:0,left:0,behavior:'instant'}));
       const back=page.getByRole('link',{name:'Back to projects',exact:true});
       await back.focus();
@@ -879,7 +1078,8 @@ async function checkNativeWizardSteps(page,browser,theme,width,member){
       assert.deepEqual([focused.outline,focused.ring,focused.offset],['solid','2px','2px'],'Enabled wizard navigation retains the shared keyboard ring');
       const captureName=browser+' wizard steps '+state+' '+theme+' '+width;
       await audit(page,captureName);
-      views.push({state,file:output+'/'+slug(captureName)+'.png',geometry});
+      const bodyCoverage=await inspectStageBody(captureName,focusedIndex);
+      views.push({state,file:output+'/'+slug(captureName)+'.png',geometry,bodyCoverage});
     };
     const assertInfo=async()=>{
       await current(0);
@@ -1052,6 +1252,7 @@ for(const name of selected){
     // any route scan, even when an earlier lifecycle check could not complete.
     await ensurePlanningFixtures(page);
     await open(page,'/projects');
+    await check(name+' observed old-document request quiescence',()=>assertRouteRequestQuiescence(page,name),page);
     await page.getByLabel('Search projects',{exact:true}).fill('E2E Delivery Project');
     const project=page.getByRole('link',{name:'E2E Delivery Project',exact:true});
     await project.waitFor({state:'visible'});
@@ -1385,9 +1586,12 @@ for(const name of selected){
   }catch(error){issues(name,{rule:'browser-setup-or-lifecycle',message:String(error)});}
   finally{await browser.close();}
 }
+for(const browser of selected)if(requestQuiescenceCoverage.filter(row=>row.browser===browser&&row.complete).length!==1)issues(browser+' request quiescence',{rule:'request-quiescence-proof-missing',message:'Every native engine must prove that a held real read cannot pass the old-document guard early'});
 const expectedWizardSteps=selected.flatMap(browser=>['light','dark'].flatMap(theme=>[1440,390,320].map(width=>({browser,theme,width}))));
 for(const expected of expectedWizardSteps)if(wizardStepCoverage.filter(row=>row.complete&&row.browser===expected.browser&&row.theme===expected.theme&&row.width===expected.width).length!==1)issues('wizard steps '+JSON.stringify(expected),{rule:'wizard-step-coverage-missing',message:'Every native appearance requires measured enabled-stage geometry and actual keyboard navigation'});
-const wizardStepFiles=wizardStepCoverage.flatMap(row=>row.views.map(view=>view.file));
+const wizardPrimaryFiles=wizardStepCoverage.flatMap(row=>row.views.map(view=>view.file));
+const wizardStepFiles=wizardStepCoverage.flatMap(row=>row.views.flatMap(view=>[view.file,...view.bodyCoverage.companions.map(companion=>companion.file)]));
+for(const row of wizardStepCoverage)for(const view of row.views)if(!view.bodyCoverage.complete||view.bodyCoverage.needsCompanion!==(view.bodyCoverage.companions.length>0)||view.bodyCoverage.requiredCompanions!==view.bodyCoverage.companions.length||view.bodyCoverage.bands.length!==view.bodyCoverage.companions.length+1)issues(row.scope+' '+view.state,{rule:'wizard-body-coverage-missing',message:'Every measured wizard body requires complete overlapping main and companion captures'});
 for(const row of wizardStepCoverage)if(JSON.stringify(row.views.map(view=>view.state))!==JSON.stringify(['workflow-focus','review-focus']))issues(row.scope,{rule:'wizard-step-state-missing',message:'Both Workflow and Review enabled navigation states require actual captures'});
 for(const file of wizardStepFiles)if(captures.filter(capture=>capture===file).length!==1)issues(file,{rule:'wizard-step-capture-missing',message:'Every native enabled-step state must be captured exactly once'});
 const expectedUserAccessScopes=selected.flatMap(name=>['light','dark'].flatMap(theme=>[1440,390,320].flatMap(width=>['edit access','add user'].map(state=>name+' real dialogs '+theme+' '+width+' '+state))));
@@ -1402,8 +1606,8 @@ const expectedNavigation=selected.flatMap(browser=>['light','dark'].flatMap(them
 for(const expected of expectedNavigation)if(navigationCoverage.filter(row=>row.complete&&row.browser===expected.browser&&row.theme===expected.theme&&row.kind===expected.kind&&row.width===expected.width).length!==1)issues('standalone navigation '+JSON.stringify(expected),{rule:'navigation-coverage-missing',message:'Every affected native appearance requires actual target and keyboard evidence'});
 const navigationFiles=navigationCoverage.flatMap(row=>row.controls.map(control=>control.file).filter(Boolean));
 for(const file of navigationFiles)if(captures.filter(capture=>capture===file).length!==1)issues(file,{rule:'navigation-capture-missing',message:'Every planned footer/lower navigation image must exist exactly once'});
-await writeFile(output+'/report-'+selected.join('-')+'.json',JSON.stringify({browsers:selected,findings,captures,surfaceCoverage,userAccessCoverage,composerCoverage,navigationCoverage,wizardStepCoverage},null,2));
-console.log('PMO_WIZARD_STEP_COVERAGE '+JSON.stringify({browsers:selected,expectedAppearances:expectedWizardSteps.length,completedAppearances:wizardStepCoverage.length,captures:wizardStepFiles.length,views:wizardStepCoverage}));
+await writeFile(output+'/report-'+selected.join('-')+'.json',JSON.stringify({browsers:selected,findings,captures,surfaceCoverage,userAccessCoverage,composerCoverage,navigationCoverage,wizardStepCoverage,requestQuiescenceCoverage},null,2));
+console.log('PMO_WIZARD_STEP_COVERAGE '+JSON.stringify({browsers:selected,expectedAppearances:expectedWizardSteps.length,completedAppearances:wizardStepCoverage.length,primaryCaptures:wizardPrimaryFiles.length,companionCaptures:wizardStepFiles.length-wizardPrimaryFiles.length,captures:wizardStepFiles.length,views:wizardStepCoverage}));
 console.log('PMO_NAVIGATION_COVERAGE '+JSON.stringify({browsers:selected,expectedAppearances:expectedNavigation.length,completedAppearances:navigationCoverage.length,captures:navigationFiles.length,views:navigationCoverage}));
 console.log('PMO_COMPOSER_COVERAGE '+JSON.stringify({browsers:selected,expectedAppearances:expectedComposerScopes.length,completedAppearances:composerCoverage.length,captures:composerFiles.length,views:composerCoverage}));
 console.log('PMO_USER_ACCESS_COVERAGE '+JSON.stringify({browsers:selected,expectedDialogAppearances:expectedUserAccessScopes.length,completedDialogAppearances:userAccessCoverage.length,captures:userAccessFiles.length,views:userAccessCoverage}));
