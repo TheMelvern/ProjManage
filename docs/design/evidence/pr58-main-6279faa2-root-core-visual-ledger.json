@@ -1,0 +1,1281 @@
+{
+  "schemaVersion": 1,
+  "kind": "main-root-core-visual-ledger",
+  "repository": "TheMelvern/ProjManage",
+  "pullRequest": 58,
+  "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+  "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "sourceRunId": 49085050021,
+  "sourceAggregateJobId": 150992071143,
+  "readerRunId": 49085049996,
+  "sourceArtifactId": 16664636841,
+  "planArtifactId": 16664034831,
+  "planSha256": "4808dea3060ab0d2f93d74793012f8e80a587c54c1ff593bb6f66105dc09060c",
+  "sourceConclusion": "success",
+  "counts": {
+    "required": 32,
+    "actual": 14,
+    "strictOriginalPngPairTransfers": 18,
+    "findings": 0
+  },
+  "actual": [
+    {
+      "filename": "ui-route-leave-light-1440.jpg",
+      "parts": 14,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "a52216ed4640da74ffadc5d4ab964282fca515f2e534958ef9a990965b0520cb",
+      "candidatePngSha256": "f89b5afce9f2a9422ae03b9a6eeebe068df00838b7efc0a4337f99cfccb3ac63",
+      "kind": "core",
+      "source": "ui-route-leave-light-1440.png",
+      "before": [
+        1440,
+        900
+      ],
+      "after": [
+        1440,
+        900
+      ],
+      "panel": 1,
+      "panels": 1,
+      "jpegBytes": 61196,
+      "jpegSha256": "8cfd5e34ffa373682d07497fed268c00173ee03eebd547b7916a04c59f15b451",
+      "jpegDimensions": {
+        "width": 1476,
+        "height": 538
+      },
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": true,
+      "inspectionMode": "actual current-main comparison JPEG displayed and visually inspected",
+      "observations": "Actual main light desktop Leave comparison: annual/medical balances17/14, approved request row, filters, Request leave, Refresh/Export and organization policy remain visible. Separate summary cards align; compact current shell and toolbar have no clipping. Submitted-date fixture is13Dec in main; no verified visual defect.",
+      "findings": [],
+      "accepted": true,
+      "limits": [
+        "Scaled before-and-after review sheet; original PNG hashes and complete encoded JPEG bytes verified."
+      ],
+      "originalDimensionsEvidence": "Dimensions visibly printed in the inspected comparison-sheet captions."
+    },
+    {
+      "filename": "ui-route-leave-dark-1440.jpg",
+      "parts": 15,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "52557bcc4c5acbfc0d31ff821189b5c003eafc1a4a9e729add025e4ea26def23",
+      "candidatePngSha256": "dcc9e17801a1fda36d4139cc256798ac77b7fefdc28dbf856c1b65a3af94b3e2",
+      "kind": "core",
+      "source": "ui-route-leave-dark-1440.png",
+      "before": [
+        1440,
+        900
+      ],
+      "after": [
+        1440,
+        900
+      ],
+      "panel": 1,
+      "panels": 1,
+      "jpegBytes": 63507,
+      "jpegSha256": "31b9856f1c5babed1f15dafdba1908e554a5261e294dcd7ae9f532f23ce22d1f",
+      "jpegDimensions": {
+        "width": 1476,
+        "height": 538
+      },
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": true,
+      "inspectionMode": "actual current-main comparison JPEG displayed and visually inspected",
+      "observations": "Actual main dark desktop Leave comparison: neutral charcoal surfaces, separate balance cards, approved status and policy link are legible. Filter/export controls and request-detail row fit without collision; no verified visual defect.",
+      "findings": [],
+      "accepted": true,
+      "limits": [
+        "Scaled before-and-after review sheet; original PNG hashes and complete encoded JPEG bytes verified."
+      ],
+      "originalDimensionsEvidence": "Dimensions visibly printed in the inspected comparison-sheet captions."
+    },
+    {
+      "filename": "ui-route-admin-users-light-1440.jpg",
+      "parts": 12,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "f77a841353babad83e7b081ba439102bcc43c37701cab33cfbb7c471e596af59",
+      "candidatePngSha256": "c2646d1e5c6e12674dea4491b8a37dde133925f4c9e8aaeb95ee80b744977a13",
+      "kind": "core",
+      "source": "ui-route-admin-users-light-1440.png",
+      "before": [
+        1440,
+        900
+      ],
+      "after": [
+        1440,
+        900
+      ],
+      "panel": 1,
+      "panels": 1,
+      "jpegBytes": 53716,
+      "jpegSha256": "5cc45c17085adbcd41110a10f4bc619250ea6c5772a0d57750b3e633516669b8",
+      "jpegDimensions": {
+        "width": 1476,
+        "height": 538
+      },
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": true,
+      "inspectionMode": "actual current-main comparison JPEG displayed and visually inspected",
+      "observations": "Actual main light desktop Users shows four seeded users, department/status/login columns and distinct edit/lock/delete controls. Search/status filter and Add user align; larger outlined action targets remain within every row. Dynamic account suffixes/dates differ from base. No verified visual defect.",
+      "findings": [],
+      "accepted": true,
+      "limits": [
+        "Scaled before-and-after review sheet; original PNG hashes and complete encoded JPEG bytes verified."
+      ],
+      "originalDimensionsEvidence": "Dimensions visibly printed in the inspected comparison-sheet captions."
+    },
+    {
+      "filename": "ui-route-admin-users-light-390.jpg",
+      "parts": 12,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "63c1b31a8ef8f8369cba4008b730fa92705ec772ee628b2f6201ac9f12f670ba",
+      "candidatePngSha256": "924e888aba41eb5248d52736314fe811bf6ba441e13032e0f4aa8486f688fa28",
+      "kind": "core",
+      "source": "ui-route-admin-users-light-390.png",
+      "before": [
+        390,
+        844
+      ],
+      "after": [
+        390,
+        844
+      ],
+      "panel": 1,
+      "panels": 1,
+      "jpegBytes": 52907,
+      "jpegSha256": "dcbc8432834536f178c19d0759bdf2691a7382e86160d6505a5fb1c0a5e34432",
+      "jpegDimensions": {
+        "width": 720,
+        "height": 828
+      },
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": true,
+      "inspectionMode": "actual current-main comparison JPEG displayed and visually inspected",
+      "observations": "Actual main390 light Users retains full All statuses text, separate refresh button, wrapped user identities and stacked edit/lock/delete actions. Active chips remain readable and controls do not overlap identity text. Taller accessible rows continue vertically below viewport; no horizontal clipping.",
+      "findings": [],
+      "accepted": true,
+      "limits": [
+        "Scaled before-and-after review sheet; original PNG hashes and complete encoded JPEG bytes verified."
+      ],
+      "originalDimensionsEvidence": "Dimensions visibly printed in the inspected comparison-sheet captions."
+    },
+    {
+      "filename": "ui-route-admin-users-dark-1440.jpg",
+      "parts": 13,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "2e46c25efa2e68dcc829356bb6f3aadb0de72e996db8b60bde4309e5cec34e42",
+      "candidatePngSha256": "84174b6143c8762124b21ca826b3ba08bc7f6b88917e92808dba66e2de420e7b",
+      "kind": "core",
+      "source": "ui-route-admin-users-dark-1440.png",
+      "before": [
+        1440,
+        900
+      ],
+      "after": [
+        1440,
+        900
+      ],
+      "panel": 1,
+      "panels": 1,
+      "jpegBytes": 56573,
+      "jpegSha256": "5337576ecd4a679d38de768a6de268d3834cab1a447bde04f7e2f2c20564632d",
+      "jpegDimensions": {
+        "width": 1476,
+        "height": 538
+      },
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": true,
+      "inspectionMode": "actual current-main comparison JPEG displayed and visually inspected",
+      "observations": "Actual main dark desktop Users: neutral table surface and compact shell preserve all four accounts, role identity text, Active status, last-login column and separate outlined action controls. Search and status controls fit; no verified clipping or overlap.",
+      "findings": [],
+      "accepted": true,
+      "limits": [
+        "Scaled before-and-after review sheet; original PNG hashes and complete encoded JPEG bytes verified."
+      ],
+      "originalDimensionsEvidence": "Dimensions visibly printed in the inspected comparison-sheet captions."
+    },
+    {
+      "filename": "ui-route-admin-users-dark-390.jpg",
+      "parts": 13,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "d8dae19ca263008100c8894cb07d8b8190b6b9f78cc146204689b09713618252",
+      "candidatePngSha256": "75b497b81d0b530a343d03cef9f53d12b7f7ed5d2aed520b6ee21a6aee4e802e",
+      "kind": "core",
+      "source": "ui-route-admin-users-dark-390.png",
+      "before": [
+        390,
+        844
+      ],
+      "after": [
+        390,
+        844
+      ],
+      "panel": 1,
+      "panels": 1,
+      "jpegBytes": 55019,
+      "jpegSha256": "b79fc4fbf4645563e07886d87dffd1f759eaed612d74c15d2d590b6f2e3d20ef",
+      "jpegDimensions": {
+        "width": 720,
+        "height": 828
+      },
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": true,
+      "inspectionMode": "actual current-main comparison JPEG displayed and visually inspected",
+      "observations": "Actual main dark390 Users: full status label and refresh remain usable, wrapped user identities are separate from green Active chips and vertical action stacks. Three rows are visible with remaining content below; no horizontal overflow or overlay on row text.",
+      "findings": [],
+      "accepted": true,
+      "limits": [
+        "Scaled before-and-after review sheet; original PNG hashes and complete encoded JPEG bytes verified."
+      ],
+      "originalDimensionsEvidence": "Dimensions visibly printed in the inspected comparison-sheet captions."
+    },
+    {
+      "filename": "ui-route-admin-audit-light-1440.jpg",
+      "parts": 18,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "6dcae85ac7e5df11799f393f22b97fafdc568f885f1eb444007adbee9a260fb0",
+      "candidatePngSha256": "51ac581018f1a366ac44b178db1e26c42fa7e87eed9af8ea31b94b741017231c",
+      "kind": "core",
+      "source": "ui-route-admin-audit-light-1440.png",
+      "before": [
+        1440,
+        900
+      ],
+      "after": [
+        1440,
+        900
+      ],
+      "panel": 1,
+      "panels": 1,
+      "jpegBytes": 80980,
+      "jpegSha256": "bc696bbc28832777c23471aa11f7a4eeb25826ce4ca3c04d60df52a4bb10ed02",
+      "jpegDimensions": {
+        "width": 1476,
+        "height": 538
+      },
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": true,
+      "inspectionMode": "actual current-main comparison JPEG displayed and visually inspected",
+      "observations": "Actual main light desktop Audit shows action/search/date filters, event count55, actor/event/entity/reference columns and current administrative events. Compact Select date controls align and no toolbar collision occurs. Live fixture timestamps/count differ from base53; no verified layout defect.",
+      "findings": [],
+      "accepted": true,
+      "limits": [
+        "Scaled before-and-after review sheet; original PNG hashes and complete encoded JPEG bytes verified."
+      ],
+      "originalDimensionsEvidence": "Dimensions visibly printed in the inspected comparison-sheet captions."
+    },
+    {
+      "filename": "ui-route-admin-audit-light-390.jpg",
+      "parts": 14,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "eaefda2359325cbd3208193eb41942f0a69f5a349cccab4d88ec7af6e118f292",
+      "candidatePngSha256": "138e1dadc868f268b3bae26a3e28b5f7e293d0a0d1d01ac8bac21e2143d6a50c",
+      "kind": "core",
+      "source": "ui-route-admin-audit-light-390.png",
+      "before": [
+        390,
+        844
+      ],
+      "after": [
+        390,
+        844
+      ],
+      "panel": 1,
+      "panels": 1,
+      "jpegBytes": 62360,
+      "jpegSha256": "971baca77e0b9450d09fc96409614a60908d5cc2e162ca6d345cc64bfabf6a6d",
+      "jpegDimensions": {
+        "width": 720,
+        "height": 828
+      },
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": true,
+      "inspectionMode": "actual current-main comparison JPEG displayed and visually inspected",
+      "observations": "Actual main light390 Audit reflows Action and Search into full-width rows and From/To into two readable date controls. Event count and timestamp/actor table region are legible within the mobile card, with further table content continuing outside this viewport; no clipped form label or collided control.",
+      "findings": [],
+      "accepted": true,
+      "limits": [
+        "Scaled before-and-after review sheet; original PNG hashes and complete encoded JPEG bytes verified."
+      ],
+      "originalDimensionsEvidence": "Dimensions visibly printed in the inspected comparison-sheet captions."
+    },
+    {
+      "filename": "ui-route-admin-audit-dark-1440.jpg",
+      "parts": 19,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "2499ccbced2f6050aa9d71a6354b4607d0e7424d6b16c307b7ee7dbc794b73fb",
+      "candidatePngSha256": "8b07e22ae1eb36d34dedcfdbcf0c02ec3bf5be4708c68200d7eb91c1e7b4ef3f",
+      "kind": "core",
+      "source": "ui-route-admin-audit-dark-1440.png",
+      "before": [
+        1440,
+        900
+      ],
+      "after": [
+        1440,
+        900
+      ],
+      "panel": 1,
+      "panels": 1,
+      "jpegBytes": 81865,
+      "jpegSha256": "6a6db398b4b77ad9e02b7e6359a7664ec6a1f2ebdeb3c213e43ab62548150c67",
+      "jpegDimensions": {
+        "width": 1476,
+        "height": 538
+      },
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": true,
+      "inspectionMode": "actual current-main comparison JPEG displayed and visually inspected",
+      "observations": "Actual main dark1440 Audit: neutral shell and card surfaces preserve legible filters, date placeholders, event badges and actor/entity columns. Current administrative user-create/delete rows and55-event count are visible; no verified clipped controls or row collision.",
+      "findings": [],
+      "accepted": true,
+      "limits": [
+        "Scaled before-and-after review sheet; original PNG hashes and complete encoded JPEG bytes verified."
+      ]
+    },
+    {
+      "filename": "ui-route-admin-audit-dark-390.jpg",
+      "parts": 15,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "2f9eafdd5e0c89cce595af3b8f4eb2596b913ccb21a3fa9e4313af82fcac82ae",
+      "candidatePngSha256": "c968d9e8d78a23009546f5ed747990cd9ac70b02769f1667f9b010bf51feaf2f",
+      "kind": "core",
+      "source": "ui-route-admin-audit-dark-390.png",
+      "before": [
+        390,
+        844
+      ],
+      "after": [
+        390,
+        844
+      ],
+      "panel": 1,
+      "panels": 1,
+      "jpegBytes": 64020,
+      "jpegSha256": "a0e73bc2898cf48578f51daa222ea0c73e2ae01f38e7fe4dc0abeede6f5d8756",
+      "jpegDimensions": {
+        "width": 720,
+        "height": 828
+      },
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": true,
+      "inspectionMode": "actual current-main comparison JPEG displayed and visually inspected",
+      "observations": "Actual main dark390 Audit: full action and search controls, paired Select date buttons and event count fit the card; heading/subtitle and actor/timestamp rows remain readable. Table continuation stays in its content region; no horizontal form overflow.",
+      "findings": [],
+      "accepted": true,
+      "limits": [
+        "Scaled before-and-after review sheet; original PNG hashes and complete encoded JPEG bytes verified."
+      ]
+    },
+    {
+      "filename": "ui-route-notifications-light-1440.jpg",
+      "parts": 15,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "25fdf206c9a2475c51e290efe45c16f0e826f77a5eb6888d7db9cb014500f2f5",
+      "candidatePngSha256": "0a032f2589cf981fdca851c2ce63f4ee2dc83954ed435f08fb659d0dae403b3b",
+      "kind": "core",
+      "source": "ui-route-notifications-light-1440.png",
+      "before": [
+        1440,
+        900
+      ],
+      "after": [
+        1440,
+        900
+      ],
+      "panel": 1,
+      "panels": 1,
+      "jpegBytes": 65848,
+      "jpegSha256": "4b87cf24ae2f65caedfcd6578064a307df85ecc3e9d5c50a87f1f8e71b3b8e53",
+      "jpegDimensions": {
+        "width": 1476,
+        "height": 538
+      },
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": true,
+      "inspectionMode": "actual current-main comparison JPEG displayed and visually inspected",
+      "observations": "Actual main light1440 Notifications: Inbox tabs, unread count11, Mark all read, per-row Mark read/Open and approval/activity entries align without collision. Unread tinted rows and icons remain distinguishable; current timestamps are the expected run-dependent differences.",
+      "findings": [],
+      "accepted": true,
+      "limits": [
+        "Scaled before-and-after review sheet; original PNG hashes and complete encoded JPEG bytes verified."
+      ]
+    },
+    {
+      "filename": "ui-route-notifications-light-390.jpg",
+      "parts": 13,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "7c3d8fc208223763f228f255d99f160d906904e56d5b29978d61390054d83595",
+      "candidatePngSha256": "e4a0097181b03fd100ea98700a3ba3abd0ac151f0d0b8501f563f4efaf657b76",
+      "kind": "core",
+      "source": "ui-route-notifications-light-390.png",
+      "before": [
+        390,
+        844
+      ],
+      "after": [
+        390,
+        844
+      ],
+      "panel": 1,
+      "panels": 1,
+      "jpegBytes": 54405,
+      "jpegSha256": "98755d1909382c2f5f9ac4a0b23769844301bed1af18a9449ac17dcf5186c15b",
+      "jpegDimensions": {
+        "width": 720,
+        "height": 828
+      },
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": true,
+      "inspectionMode": "actual current-main comparison JPEG displayed and visually inspected",
+      "observations": "Actual main light390 Notifications: tabs and Mark all read reflow above notification cards; long approval descriptions wrap while dot indicators and separate row actions stay visible. Main retains readable icon/heading/date hierarchy and natural vertical continuation.",
+      "findings": [],
+      "accepted": true,
+      "limits": [
+        "Scaled before-and-after review sheet; original PNG hashes and complete encoded JPEG bytes verified."
+      ]
+    },
+    {
+      "filename": "ui-route-notifications-dark-1440.jpg",
+      "parts": 15,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "29f05d161127e6806832a008ad9521a9f0b0313125b38dd7716e99d286c1c004",
+      "candidatePngSha256": "f2ff571b36d350071d25f589c5966edc239160cfdc1de4ffddc15d343d2aa3f2",
+      "kind": "core",
+      "source": "ui-route-notifications-dark-1440.png",
+      "before": [
+        1440,
+        900
+      ],
+      "after": [
+        1440,
+        900
+      ],
+      "panel": 1,
+      "panels": 1,
+      "jpegBytes": 65814,
+      "jpegSha256": "2edf9260c4ca57f28eadc2e6d269277b11e34c9c8df71d0918b82b76b26aae6d",
+      "jpegDimensions": {
+        "width": 1476,
+        "height": 538
+      },
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": true,
+      "inspectionMode": "actual current-main comparison JPEG displayed and visually inspected",
+      "observations": "Actual main dark1440 Notifications: Inbox tabs, unread11 count, Mark all read and row Mark read/Open actions retain spacing. Neutral charcoal page and tinted unread rows distinguish activity groups without covering text; no verified visual defect.",
+      "findings": [],
+      "accepted": true,
+      "limits": [
+        "Scaled before-and-after review sheet; original PNG hashes and complete encoded JPEG bytes verified."
+      ]
+    },
+    {
+      "filename": "ui-route-notifications-dark-390.jpg",
+      "parts": 13,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "08a5d919be9ddc2a163b328c433ad3a9f9aad897b3672ca2e9266b6177add2fb",
+      "candidatePngSha256": "1a7963446871f1c849f0ce3558d8347c8664b90dcf248da2774758e3e7b09a2f",
+      "kind": "core",
+      "source": "ui-route-notifications-dark-390.png",
+      "before": [
+        390,
+        844
+      ],
+      "after": [
+        390,
+        844
+      ],
+      "panel": 1,
+      "panels": 1,
+      "jpegBytes": 54979,
+      "jpegSha256": "57cd6ca95dab1b737ed58371349265e02475737ec01dd3beb4ee4ef6ae1c8672",
+      "jpegDimensions": {
+        "width": 720,
+        "height": 828
+      },
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": true,
+      "inspectionMode": "actual current-main comparison JPEG displayed and visually inspected",
+      "observations": "Actual main dark390 Notifications: heading/subtitle, tabs, Mark all read and wrapped approval rows fit; per-item actions and unread dots remain separate and visible. Lower activity rows continue naturally below viewport; no horizontal collision.",
+      "findings": [],
+      "accepted": true,
+      "limits": [
+        "Scaled before-and-after review sheet; original PNG hashes and complete encoded JPEG bytes verified."
+      ]
+    }
+  ],
+  "transfers": [
+    {
+      "filename": "ui-route-leave-light-390.jpg",
+      "parts": 12,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "63874c50cd2022b5f7a6f9d7872f449363789e41341a19e953bf8e3b2cba84e0",
+      "candidatePngSha256": "ce9a4bde203a575cfb29de1158b4f51f86398e62a90721dbf0c445b3e5baf2d8",
+      "kind": "core",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "jpegSha256": "763f7ec98d428c50895c42e6b65600c275c6ad486b8ecdf7a73e4e6ed8e30afa",
+      "jpegBytes": 53587,
+      "jpegDimensions": {
+        "width": 720,
+        "height": 828
+      },
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": false,
+      "inspectionMode": "strict original-PNG-pair transfer from actual accepted CCD image",
+      "observations": "Light390 Leave tracker: full-width Request leave action, tabs, two stacked balance cards and history actions are readable. Leave-type filter now uses available width. Bottom of the viewport cuts lower history content; specialized full-height/history panels establish the remaining area.",
+      "findings": [],
+      "accepted": true,
+      "priorEvidence": {
+        "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+        "sourceRunId": 49081554289,
+        "evidenceCommit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+        "path": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+        "filename": "ui-route-leave-light-390.jpg",
+        "actualDisplayed": true
+      },
+      "identityChecks": {
+        "originalPngPair": true,
+        "sourceFilename": true,
+        "jpegDimensions": true,
+        "priorActualClean": true
+      }
+    },
+    {
+      "filename": "ui-route-leave-dark-390.jpg",
+      "parts": 13,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "4c44d4b9cb2d02c278574aa6aebe40aa4552cb6a167fc2eb9cc0f108bfab30d5",
+      "candidatePngSha256": "238c77e5e182e881a095f0bb706bde27ee703553755f23a48194fb371e8f95bb",
+      "kind": "core",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "jpegSha256": "45fc7ab36c3f369245831ae60df0006154e69d492e7b3ba8cf5337dd4ff1498f",
+      "jpegBytes": 54863,
+      "jpegDimensions": {
+        "width": 720,
+        "height": 828
+      },
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": false,
+      "inspectionMode": "strict original-PNG-pair transfer from actual accepted CCD image",
+      "observations": "Dark390 Leave tracker: stacked balance cards and full-width primary action retain readable text; history action buttons and widened leave filter fit. Lower history is outside the resting viewport and requires specialized coverage.",
+      "findings": [],
+      "accepted": true,
+      "priorEvidence": {
+        "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+        "sourceRunId": 49081554289,
+        "evidenceCommit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+        "path": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+        "filename": "ui-route-leave-dark-390.jpg",
+        "actualDisplayed": true
+      },
+      "identityChecks": {
+        "originalPngPair": true,
+        "sourceFilename": true,
+        "jpegDimensions": true,
+        "priorActualClean": true
+      }
+    },
+    {
+      "filename": "ui-route-leave-team-light-1440.jpg",
+      "parts": 13,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "957e4cda40ab496835eaf1e39f208edc95e9080cb834d22fed9c0502a166536e",
+      "candidatePngSha256": "4c913ca30444b7d20407d840165b9f8595e3ad8c62af55779150303ae90e0a4d",
+      "kind": "core",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "jpegSha256": "e6017c51ad917965a856960161513e87442336e5bfbf8e72e9fefed649521765",
+      "jpegBytes": 55333,
+      "jpegDimensions": {
+        "width": 1476,
+        "height": 538
+      },
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": false,
+      "inspectionMode": "strict original-PNG-pair transfer from actual accepted CCD image",
+      "observations": "Light1440 Team leave: three metric cards, month controls and seven-column calendar align; current-day marker reflects the candidate capture date. Visible approved entry remains contained; final calendar rows continue below resting viewport.",
+      "findings": [],
+      "accepted": true,
+      "priorEvidence": {
+        "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+        "sourceRunId": 49081554289,
+        "evidenceCommit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+        "path": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+        "filename": "ui-route-leave-team-light-1440.jpg",
+        "actualDisplayed": true
+      },
+      "identityChecks": {
+        "originalPngPair": true,
+        "sourceFilename": true,
+        "jpegDimensions": true,
+        "priorActualClean": true
+      }
+    },
+    {
+      "filename": "ui-route-leave-team-light-390.jpg",
+      "parts": 12,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "fe78b93f29c54b4b9eaa5476981a4294097d6b6d9068de50780b07c385609e5b",
+      "candidatePngSha256": "d85a86fd31cf6508bc5440bbfcb1d37d3cfa95e783fd299af756ce6dcc38d78f",
+      "kind": "core",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "jpegSha256": "76e6b5317118040c41f64cb3ee2905a52862521d1048622cf8eacb274defed6e",
+      "jpegBytes": 51554,
+      "jpegDimensions": {
+        "width": 720,
+        "height": 828
+      },
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": false,
+      "inspectionMode": "strict original-PNG-pair transfer from actual accepted CCD image",
+      "observations": "Light390 Team leave: month controls and compact agenda reflow cleanly. Corrected 1 record caption, complete annual-leave range and Approved badge remain separated; three metrics fit a two-column wrap without clipping.",
+      "findings": [],
+      "accepted": true,
+      "priorEvidence": {
+        "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+        "sourceRunId": 49081554289,
+        "evidenceCommit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+        "path": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+        "filename": "ui-route-leave-team-light-390.jpg",
+        "actualDisplayed": true
+      },
+      "identityChecks": {
+        "originalPngPair": true,
+        "sourceFilename": true,
+        "jpegDimensions": true,
+        "priorActualClean": true
+      }
+    },
+    {
+      "filename": "ui-route-leave-team-dark-1440.jpg",
+      "parts": 13,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "f6da1d4958e55725189b87f59253805411f4a06a191e79f2303a8b12dcbc6364",
+      "candidatePngSha256": "dadfaf471bb300c8283358533a366181e9c591d066c7d3efa744f860b10ecf74",
+      "kind": "core",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "jpegSha256": "9ec2b133909e0f522a8599ee98a8149fc3289ae2ff83a76410351c756fd6eecc",
+      "jpegBytes": 57744,
+      "jpegDimensions": {
+        "width": 1476,
+        "height": 538
+      },
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": false,
+      "inspectionMode": "strict original-PNG-pair transfer from actual accepted CCD image",
+      "observations": "Dark1440 Team leave: aligned metric cards and calendar grid with visible current-day marker and approved entry. Dark borders separate cells without obscuring dates; lower rows continue offscreen.",
+      "findings": [],
+      "accepted": true,
+      "priorEvidence": {
+        "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+        "sourceRunId": 49081554289,
+        "evidenceCommit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+        "path": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+        "filename": "ui-route-leave-team-dark-1440.jpg",
+        "actualDisplayed": true
+      },
+      "identityChecks": {
+        "originalPngPair": true,
+        "sourceFilename": true,
+        "jpegDimensions": true,
+        "priorActualClean": true
+      }
+    },
+    {
+      "filename": "ui-route-leave-team-dark-390.jpg",
+      "parts": 13,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "b77dfb9ccd251cb857cb804a55cb163d652a6986a4ab7077d155119a199f922f",
+      "candidatePngSha256": "6bb509e40ef5991400d66b8bbf852953ca2f97088c162e6f7a5761111fab9124",
+      "kind": "core",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "jpegSha256": "a813de52f4daa8f897c6a0d0484c7f4cfff7f096ae3f4a21447856367695915f",
+      "jpegBytes": 54244,
+      "jpegDimensions": {
+        "width": 720,
+        "height": 828
+      },
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": false,
+      "inspectionMode": "strict original-PNG-pair transfer from actual accepted CCD image",
+      "observations": "Dark390 Team leave: singular 1 record, complete user/date and Approved state fit the agenda card. Month navigation and wrapped metrics stay readable; no visible collision or cut control.",
+      "findings": [],
+      "accepted": true,
+      "priorEvidence": {
+        "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+        "sourceRunId": 49081554289,
+        "evidenceCommit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+        "path": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+        "filename": "ui-route-leave-team-dark-390.jpg",
+        "actualDisplayed": true
+      },
+      "identityChecks": {
+        "originalPngPair": true,
+        "sourceFilename": true,
+        "jpegDimensions": true,
+        "priorActualClean": true
+      }
+    },
+    {
+      "filename": "ui-route-claims-light-1440.jpg",
+      "parts": 10,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "a4dc3869c43bd887a7774824f2430c76928b2bb9be274dabef006e767884b5f8",
+      "candidatePngSha256": "a284aac37421503ed3f3551e7140710bdb1578ecac66baa49a00009aa661cc65",
+      "kind": "core",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "jpegSha256": "80517b439d447acda42f841c3f1f66962ed6d5674ad5e39e44c79ecea5f3280c",
+      "jpegBytes": 40869,
+      "jpegDimensions": {
+        "width": 1476,
+        "height": 538
+      },
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": false,
+      "inspectionMode": "strict original-PNG-pair transfer from actual accepted CCD image",
+      "observations": "Light1440 Expense claims: compact empty state replaces decorative stacked skeleton artwork with a clear icon, message and New claim action. Header, currency, Refresh and tabs remain visible and aligned.",
+      "findings": [],
+      "accepted": true,
+      "priorEvidence": {
+        "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+        "sourceRunId": 49081554289,
+        "evidenceCommit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+        "path": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+        "filename": "ui-route-claims-light-1440.jpg",
+        "actualDisplayed": true
+      },
+      "identityChecks": {
+        "originalPngPair": true,
+        "sourceFilename": true,
+        "jpegDimensions": true,
+        "priorActualClean": true
+      }
+    },
+    {
+      "filename": "ui-route-claims-light-390.jpg",
+      "parts": 9,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "948a8a7f8ac6e3fa907c5daf0e031b0e1553eecabaeadce15def0fbe64e29190",
+      "candidatePngSha256": "f17b826e3ca19df7d6b07ebbc4c3aec0de46160c6c48646adbd925613cdd584f",
+      "kind": "core",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "jpegSha256": "7aa71398ef171567bea424b71fe304010c7acca08c52c2a1683ab49448520b78",
+      "jpegBytes": 36595,
+      "jpegDimensions": {
+        "width": 720,
+        "height": 828
+      },
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": false,
+      "inspectionMode": "strict original-PNG-pair transfer from actual accepted CCD image",
+      "observations": "Light390 Expense claims: title/action, tabs and My claims header fit narrow layout; empty-state copy wraps cleanly with one centered action and no clipping.",
+      "findings": [],
+      "accepted": true,
+      "priorEvidence": {
+        "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+        "sourceRunId": 49081554289,
+        "evidenceCommit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+        "path": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+        "filename": "ui-route-claims-light-390.jpg",
+        "actualDisplayed": true
+      },
+      "identityChecks": {
+        "originalPngPair": true,
+        "sourceFilename": true,
+        "jpegDimensions": true,
+        "priorActualClean": true
+      }
+    },
+    {
+      "filename": "ui-route-claims-dark-1440.jpg",
+      "parts": 10,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "a2628602fe4e7f2bdbb674c2fa2446639647a14ea84f4b71356e128062064baa",
+      "candidatePngSha256": "6b050cb5f08ea85241fdcb4c3b36ca29ee7178a074ff65884e7f90c58bddaf45",
+      "kind": "core",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "jpegSha256": "c0c489fbf585800e143d591e00856e27195222ad0ae02c12837b1b3880b3abe0",
+      "jpegBytes": 43948,
+      "jpegDimensions": {
+        "width": 1476,
+        "height": 538
+      },
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": false,
+      "inspectionMode": "strict original-PNG-pair transfer from actual accepted CCD image",
+      "observations": "Dark1440 Expense claims: compact empty state and its New claim action remain visible on neutral dark panel; active navigation/tab and Refresh affordance are clear. No content overlap.",
+      "findings": [],
+      "accepted": true,
+      "priorEvidence": {
+        "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+        "sourceRunId": 49081554289,
+        "evidenceCommit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+        "path": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+        "filename": "ui-route-claims-dark-1440.jpg",
+        "actualDisplayed": true
+      },
+      "identityChecks": {
+        "originalPngPair": true,
+        "sourceFilename": true,
+        "jpegDimensions": true,
+        "priorActualClean": true
+      }
+    },
+    {
+      "filename": "ui-route-claims-dark-390.jpg",
+      "parts": 9,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "925b715687c47c88a60a061b3c5248315939193b8fa1cd848ff3ed1dfc44e080",
+      "candidatePngSha256": "a7a412058c6843b79b18d0273a6ab5ce7c8def40df7f579698d518522700d5b5",
+      "kind": "core",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "jpegSha256": "bd1e7b4336fa1a4bdb9f12359edb635a5c65154875066c0845d7a0b8d2c32db8",
+      "jpegBytes": 38996,
+      "jpegDimensions": {
+        "width": 720,
+        "height": 828
+      },
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": false,
+      "inspectionMode": "strict original-PNG-pair transfer from actual accepted CCD image",
+      "observations": "Dark390 Expense claims: heading, tabs, currency, Refresh and compact empty-state content remain legible; New claim action contrasts with the surface and fits without wrapping.",
+      "findings": [],
+      "accepted": true,
+      "priorEvidence": {
+        "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+        "sourceRunId": 49081554289,
+        "evidenceCommit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+        "path": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+        "filename": "ui-route-claims-dark-390.jpg",
+        "actualDisplayed": true
+      },
+      "identityChecks": {
+        "originalPngPair": true,
+        "sourceFilename": true,
+        "jpegDimensions": true,
+        "priorActualClean": true
+      }
+    },
+    {
+      "filename": "ui-route-admin-parameters-light-1440.jpg",
+      "parts": 14,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "0e7d4e93455b69e9407011831ddd41ccf7a27bb48815ba2e013aa6f1cd09978e",
+      "candidatePngSha256": "508aa89089b843ec7ce96be4f01feac3c2be4381d00cb65beb89833b4ce844f1",
+      "kind": "core",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "jpegSha256": "3f17ef2431cf0464c322b62d5680e431a69df80560d7318426e7cb8644999d02",
+      "jpegBytes": 62535,
+      "jpegDimensions": {
+        "width": 1476,
+        "height": 538
+      },
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": false,
+      "inspectionMode": "strict original-PNG-pair transfer from actual accepted CCD image",
+      "observations": "Light1440 Parameters: searchable settings, category dividers and right-side Propose change actions align; independent-approval instruction and values remain visible. Lower categories extend beyond resting frame.",
+      "findings": [],
+      "accepted": true,
+      "priorEvidence": {
+        "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+        "sourceRunId": 49081554289,
+        "evidenceCommit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+        "path": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+        "filename": "ui-route-admin-parameters-light-1440.jpg",
+        "actualDisplayed": true
+      },
+      "identityChecks": {
+        "originalPngPair": true,
+        "sourceFilename": true,
+        "jpegDimensions": true,
+        "priorActualClean": true
+      }
+    },
+    {
+      "filename": "ui-route-admin-parameters-light-390.jpg",
+      "parts": 15,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "9198feb1575130309b8a923731770a562d0ae9b691f88142c53612db5bcd9419",
+      "candidatePngSha256": "7cae72345d1c3ac6d0aeb4380a0926cf52f1e59ca534354d5ae1e96d13bbe67d",
+      "kind": "core",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "jpegSha256": "ba5460ccf82fc03e2588bd8e0574990b62e0989f7790ceff270547d1a2f276b8",
+      "jpegBytes": 64445,
+      "jpegDimensions": {
+        "width": 720,
+        "height": 828
+      },
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": false,
+      "inspectionMode": "strict original-PNG-pair transfer from actual accepted CCD image",
+      "observations": "Light390 Parameters: full-width Find a setting control and visible labels are legible. Longer setting rows wrap their Propose change action below the label rather than overlap; independent-approval explanation is intact.",
+      "findings": [],
+      "accepted": true,
+      "priorEvidence": {
+        "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+        "sourceRunId": 49081554289,
+        "evidenceCommit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+        "path": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+        "filename": "ui-route-admin-parameters-light-390.jpg",
+        "actualDisplayed": true
+      },
+      "identityChecks": {
+        "originalPngPair": true,
+        "sourceFilename": true,
+        "jpegDimensions": true,
+        "priorActualClean": true
+      }
+    },
+    {
+      "filename": "ui-route-admin-parameters-dark-1440.jpg",
+      "parts": 15,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "200d77f9d67f40331dfe10936835f48a91f125e6abcdc53745fe04380e702df9",
+      "candidatePngSha256": "86b06e8f91d1502cbc0bee83ea20d553ad22152182a03a0686e5c00e3069c0e9",
+      "kind": "core",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "jpegSha256": "32353a22c19f7436a70ab21cd9b422b7f1247585bc7f59baae0f34f0da5a3b65",
+      "jpegBytes": 63281,
+      "jpegDimensions": {
+        "width": 1476,
+        "height": 538
+      },
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": false,
+      "inspectionMode": "strict original-PNG-pair transfer from actual accepted CCD image",
+      "observations": "Dark1440 Parameters: search, labels, categories and change actions remain aligned and readable on neutral dark panel. No visible overlap or hidden current value in captured rows.",
+      "findings": [],
+      "accepted": true,
+      "priorEvidence": {
+        "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+        "sourceRunId": 49081554289,
+        "evidenceCommit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+        "path": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+        "filename": "ui-route-admin-parameters-dark-1440.jpg",
+        "actualDisplayed": true
+      },
+      "identityChecks": {
+        "originalPngPair": true,
+        "sourceFilename": true,
+        "jpegDimensions": true,
+        "priorActualClean": true
+      }
+    },
+    {
+      "filename": "ui-route-admin-parameters-dark-390.jpg",
+      "parts": 15,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "f7c78eb81801c6c4559d0209493da60348badbdbbe209f6a933ddcf36beb397c",
+      "candidatePngSha256": "5e06f0cea3a9f2d99dfb413d019ee8354dfb62003fae1051b04c384e53bd26f4",
+      "kind": "core",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "jpegSha256": "c761e0bb1b0e7bac37ed623a935b1f590d7a07a345edb014d32d91c7cd599c4b",
+      "jpegBytes": 65578,
+      "jpegDimensions": {
+        "width": 720,
+        "height": 828
+      },
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": false,
+      "inspectionMode": "strict original-PNG-pair transfer from actual accepted CCD image",
+      "observations": "Dark390 Parameters: widened search, complete explanation and long setting labels fit; change actions wrap into their own row consistently, with visible separators and no action/text collision.",
+      "findings": [],
+      "accepted": true,
+      "priorEvidence": {
+        "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+        "sourceRunId": 49081554289,
+        "evidenceCommit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+        "path": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+        "filename": "ui-route-admin-parameters-dark-390.jpg",
+        "actualDisplayed": true
+      },
+      "identityChecks": {
+        "originalPngPair": true,
+        "sourceFilename": true,
+        "jpegDimensions": true,
+        "priorActualClean": true
+      }
+    },
+    {
+      "filename": "ui-route-login-light-1440.jpg",
+      "parts": 13,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "059ebb9856842b867b35a7940b8e50748e4eeb9719d6464d6ef8ac47c5b47278",
+      "candidatePngSha256": "ee003762213e4b0cc4d96be6455c8de4527be37f32504ccd5dfaea92ba6ec750",
+      "kind": "core",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "jpegSha256": "7b9cb82b31082db5c74e7e649e672d063882c99e045d6289cc96a77a8fece355",
+      "jpegBytes": 54195,
+      "jpegDimensions": {
+        "width": 1476,
+        "height": 538
+      },
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": false,
+      "inspectionMode": "strict original-PNG-pair transfer from actual accepted CCD image",
+      "observations": "Light1440 Login: balanced two-column desktop composition, illustrative overview labelled as such, complete labelled email/password controls and separate recovery/signup/verification links. No visible clipping.",
+      "findings": [],
+      "accepted": true,
+      "priorEvidence": {
+        "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+        "sourceRunId": 49081554289,
+        "evidenceCommit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+        "path": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+        "filename": "ui-route-login-light-1440.jpg",
+        "actualDisplayed": true
+      },
+      "identityChecks": {
+        "originalPngPair": true,
+        "sourceFilename": true,
+        "jpegDimensions": true,
+        "priorActualClean": true
+      }
+    },
+    {
+      "filename": "ui-route-login-light-390.jpg",
+      "parts": 12,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "bc8a458c010412606bdcb554b851675d323df316ba830189bb5598def63c8807",
+      "candidatePngSha256": "9748f484ab0e8aaef93132360a0761ed7d9272af398da3f414092cd727c197ab",
+      "kind": "core",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "jpegSha256": "a676e56bbfbe306a1cfcbb3003525c7213f79f484799f96718039b5e4a73f7a7",
+      "jpegBytes": 50488,
+      "jpegDimensions": {
+        "width": 720,
+        "height": 828
+      },
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": false,
+      "inspectionMode": "strict original-PNG-pair transfer from actual accepted CCD image",
+      "observations": "Light390 Login: single-column form contains complete labels, password-visibility control, remember-email checkbox, full-width Sign In and all recovery/account links. Footer remains visible and no horizontal overflow appears.",
+      "findings": [],
+      "accepted": true,
+      "priorEvidence": {
+        "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+        "sourceRunId": 49081554289,
+        "evidenceCommit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+        "path": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+        "filename": "ui-route-login-light-390.jpg",
+        "actualDisplayed": true
+      },
+      "identityChecks": {
+        "originalPngPair": true,
+        "sourceFilename": true,
+        "jpegDimensions": true,
+        "priorActualClean": true
+      }
+    },
+    {
+      "filename": "ui-route-login-dark-1440.jpg",
+      "parts": 12,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "428fadc876cd3daff0f5417918ca589f51ff859a7d56828a421ea64575eaf6fb",
+      "candidatePngSha256": "2523260414c2c47903894a2a1a56eb2e3e87b285e5e1992478bc562a640fc054",
+      "kind": "core",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "jpegSha256": "079b6afdd823c1ebd3e3f1d82b26d468cfb7978b5701ada30340db7c8736135a",
+      "jpegBytes": 53913,
+      "jpegDimensions": {
+        "width": 1476,
+        "height": 538
+      },
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": false,
+      "inspectionMode": "strict original-PNG-pair transfer from actual accepted CCD image",
+      "observations": "Dark1440 Login: complete two-column form and illustrative overview remain balanced; labels, secondary recovery/account links and primary Sign In are legible on the dark theme.",
+      "findings": [],
+      "accepted": true,
+      "priorEvidence": {
+        "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+        "sourceRunId": 49081554289,
+        "evidenceCommit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+        "path": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+        "filename": "ui-route-login-dark-1440.jpg",
+        "actualDisplayed": true
+      },
+      "identityChecks": {
+        "originalPngPair": true,
+        "sourceFilename": true,
+        "jpegDimensions": true,
+        "priorActualClean": true
+      }
+    },
+    {
+      "filename": "ui-route-login-dark-390.jpg",
+      "parts": 12,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "baselinePngSha256": "96ffb9c1d976fa357c29e3b9333e4fe3984e0c34d1f15fec4cd4d5f15e3d6d51",
+      "candidatePngSha256": "3603faa9fff6af02a038b427c34c5bdfef6f322642e631f97190b67d12524cd4",
+      "kind": "core",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "sourceConclusion": "success",
+      "jpegSha256": "b204be5acb83e73433fbc7c2cc6d6f8c7fd4ace6e9c387c8f31b78983771f551",
+      "jpegBytes": 50728,
+      "jpegDimensions": {
+        "width": 720,
+        "height": 828
+      },
+      "assignedOwner": "root",
+      "reviewer": "root",
+      "actualDisplayedInFinalRun": false,
+      "inspectionMode": "strict original-PNG-pair transfer from actual accepted CCD image",
+      "observations": "Dark390 Login: entire compact sign-in form and footer are visible, with full email/password labels, visibility icon, remember-email and recovery/signup/verification actions. No clipping or overlapping content.",
+      "findings": [],
+      "accepted": true,
+      "priorEvidence": {
+        "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+        "sourceRunId": 49081554289,
+        "evidenceCommit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+        "path": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+        "filename": "ui-route-login-dark-390.jpg",
+        "actualDisplayed": true
+      },
+      "identityChecks": {
+        "originalPngPair": true,
+        "sourceFilename": true,
+        "jpegDimensions": true,
+        "priorActualClean": true
+      }
+    }
+  ]
+}
