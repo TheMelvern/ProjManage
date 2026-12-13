@@ -7,10 +7,7 @@
   "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
   "sourceRunId": 49085050021,
   "sourceAggregateJobId": 150992071143,
-  "readerRunId": 49085049996,
-  "sourceArtifactId": 16664636841,
-  "planArtifactId": 16664034831,
-  "planSha256": "4808dea3060ab0d2f93d74793012f8e80a587c54c1ff593bb6f66105dc09060c",
+  "sourceArtifactId": 16664417533,
   "sourceConclusion": "success",
   "counts": {
     "required": 32,
@@ -1277,5 +1274,7 @@
         "priorActualClean": true
       }
     }
-  ]
+  ],
+  "sourceArtifactName": "pmo-visual-review",
+  "captureOrigin": "PMO_REVIEW_META/PART from successful exact-main aggregate150992071143; core pmo-visual-review artifact16664417533. The separately planned specialized reader uses artifact16664636841."
 }
