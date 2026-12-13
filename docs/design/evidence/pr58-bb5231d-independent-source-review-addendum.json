@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "reviewType": "independent-source-review-addendum",
+  "reviewer": "/root/visual_auth_final",
+  "repository": "TheMelvern/ProjManage",
+  "pullRequest": 58,
+  "candidateCommit": "bb5231d68e391444201628649e4068b58c737b75",
+  "candidateTree": "5e8d8b16a0d098c64e105b41c8a495a5e27284ff",
+  "reviewedCorrectionCommit": "09365c83d6f2e0ddd03f8c602d4fa60a3c051c55",
+  "previousReview": {
+    "commit": "58a6a64f961f8a11320b897cf6b541245c3bb8af",
+    "path": "docs/design/evidence/pr58-1f7dfc1-independent-source-review.json"
+  },
+  "correction": "The earlier test incorrectly read proposed from the POST submission receipt. The prior source review missed that response-shape assumption. The corrected test reads the persisted proposal through the authorized exact-ID GET.",
+  "result": "No source blocker found in the receipt-contract correction.",
+  "testSource": {
+    "path": "backend/test/integration.mjs",
+    "blobSha": "da7435517979c07caaf8315dcc8c15fbb052491b",
+    "identicalToReviewedCorrection": true
+  },
+  "verifiedApiOwners": [
+    {
+      "path": "backend/src/proposals.controller.ts",
+      "blobSha": "dc6bcc28281b71d78ff0f680ce80b74014ea0a27",
+      "identicalToReviewedOwner": true
+    },
+    {
+      "path": "backend/src/reviews.controller.ts",
+      "blobSha": "22d169a39f78533e1adb8d04fdc723c267d84501",
+      "identicalToReviewedOwner": true
+    },
+    {
+      "path": "backend/src/review-response.ts",
+      "blobSha": "ab34df3044599fdf6b44cc41611e5a9c6f9300e5",
+      "identicalToReviewedOwner": true
+    }
+  ],
+  "verifiedContract": [
+    "POST /reviews/operations returns data:{id,kind,status}, without proposed.",
+    "GET /reviews?id=<receipt-id> applies exact ID and organization scope; authorization permits the record's maker or an authorized visible kind.",
+    "An ID-filtered read remains unpaged and returns a data array.",
+    "safeRequest exposes the persisted TASK_UPDATE payload as proposed.",
+    "The test requires exactly one result with matching ID, TASK_UPDATE and PENDING before asserting exact values:{sprintNumber:null} and previousUpdatedAt."
+  ],
+  "preservedAssertions": [
+    "Pending proposal leaves the complete approved task unchanged.",
+    "A separate checker approves the review.",
+    "The approved move preserves five story points and every other field except sprint membership and the task version.",
+    "A real approved restoration to Sprint 2 precedes the unchanged five-to-zero regression."
+  ],
+  "scopeLimits": [
+    "Only the integration-test correction is accepted by this addendum; production API owners were read and verified unchanged.",
+    "No approval decision is retried, and no API 500 cause or fix is claimed.",
+    "Fresh exact-candidate Actions must execute the corrected regression through the decision and remaining checks."
+  ],
+  "acceptance": {
+    "sourceScopeAccepted": true,
+    "actionsRunAccepted": false,
+    "runtimeAccepted": false,
+    "visualAccepted": false,
+    "humanGitHubPullRequestApproval": false,
+    "wholeCandidateReleaseAccepted": false
+  },
+  "refsChanged": false
+}

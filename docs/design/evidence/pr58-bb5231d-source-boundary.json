@@ -1,0 +1,1559 @@
+{
+  "schemaVersion": 1,
+  "repository": "TheMelvern/ProjManage",
+  "pullRequest": 58,
+  "headSha": "bb5231d68e391444201628649e4068b58c737b75",
+  "treeSha": "5e8d8b16a0d098c64e105b41c8a495a5e27284ff",
+  "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "sourceRunId": 49079914567,
+  "reviewType": "static-source-boundary",
+  "changedFileCount": 168,
+  "latestIncrement": [
+    {
+      "filename": "backend/test/integration.mjs",
+      "status": "modified",
+      "additions": 9,
+      "deletions": 2,
+      "changes": 11,
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/design/linear-redesign-release.md",
+      "status": "modified",
+      "additions": 21,
+      "deletions": 0,
+      "changes": 21,
+      "previous_filename": null
+    }
+  ],
+  "backendPaths": [
+    "backend/test/integration.mjs",
+    "backend/test/seed-astryx-pilot.mjs"
+  ],
+  "productionBackendChanged": false,
+  "schemaOrMigrationChanged": false,
+  "productionDataAccessed": false,
+  "wholeReleaseAccepted": false,
+  "limits": "Static GitHub source comparison only. Actions and actual final visual acceptance remain required. Disposable database evidence does not establish production database state. Full base comparison is the recorded parent comparison plus the verified two-path test/document-only increment.",
+  "unchangedProductionBoundaryFrom": "1f7dfc1f2612e3263ed23a8e7d0b03c3e2a1b7d7",
+  "parentBaseComparison": {
+    "headSha": "1f7dfc1f2612e3263ed23a8e7d0b03c3e2a1b7d7",
+    "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+    "files": [
+      {
+        "filename": ".github/workflows/astryx-pilot-lockfile.yml",
+        "status": "added",
+        "additions": 115,
+        "deletions": 0,
+        "changes": 115,
+        "previous_filename": null
+      },
+      {
+        "filename": ".github/workflows/verify.yml",
+        "status": "modified",
+        "additions": 236,
+        "deletions": 15,
+        "changes": 251,
+        "previous_filename": null
+      },
+      {
+        "filename": ".github/workflows/visual-review.yml",
+        "status": "added",
+        "additions": 256,
+        "deletions": 0,
+        "changes": 256,
+        "previous_filename": null
+      },
+      {
+        "filename": "AGENTS.md",
+        "status": "modified",
+        "additions": 6,
+        "deletions": 0,
+        "changes": 6,
+        "previous_filename": null
+      },
+      {
+        "filename": "backend/test/integration.mjs",
+        "status": "modified",
+        "additions": 46,
+        "deletions": 2,
+        "changes": 48,
+        "previous_filename": null
+      },
+      {
+        "filename": "backend/test/seed-astryx-pilot.mjs",
+        "status": "added",
+        "additions": 54,
+        "deletions": 0,
+        "changes": 54,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/design/evidence/pr58-7289-protected-password-diagnostics.json",
+        "status": "added",
+        "additions": 7943,
+        "deletions": 0,
+        "changes": 7943,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/design/evidence/pr58-90d-user-access-diagnostics.json",
+        "status": "added",
+        "additions": 298,
+        "deletions": 0,
+        "changes": 298,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/design/evidence/pr58-90d0-password-busy-diagnostics.json",
+        "status": "added",
+        "additions": 1709,
+        "deletions": 0,
+        "changes": 1709,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/design/evidence/pr58-d2-auth-visual-review.json",
+        "status": "added",
+        "additions": 7908,
+        "deletions": 0,
+        "changes": 7908,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/design/evidence/pr58-d2-inspection-reconciliation.json",
+        "status": "added",
+        "additions": 21,
+        "deletions": 0,
+        "changes": 21,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/design/evidence/pr58-d2-root-visual-review.json",
+        "status": "added",
+        "additions": 5623,
+        "deletions": 0,
+        "changes": 5623,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/design/linear-redesign-milestone.md",
+        "status": "added",
+        "additions": 22,
+        "deletions": 0,
+        "changes": 22,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/design/linear-redesign-performance.md",
+        "status": "added",
+        "additions": 9,
+        "deletions": 0,
+        "changes": 9,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/design/linear-redesign-phase-4.md",
+        "status": "added",
+        "additions": 37,
+        "deletions": 0,
+        "changes": 37,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/design/linear-redesign-phase-5.md",
+        "status": "added",
+        "additions": 28,
+        "deletions": 0,
+        "changes": 28,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/design/linear-redesign-release.md",
+        "status": "added",
+        "additions": 549,
+        "deletions": 0,
+        "changes": 549,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/design/reviews/pr58-7289-diagnostic-first-half-visual-ledger.json",
+        "status": "added",
+        "additions": 498,
+        "deletions": 0,
+        "changes": 498,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/design/reviews/pr58-90d-diagnostic-first-half-visual-ledger.json",
+        "status": "added",
+        "additions": 951,
+        "deletions": 0,
+        "changes": 951,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/design/reviews/pr58-d2-first-half-visual-ledger.json",
+        "status": "added",
+        "additions": 3740,
+        "deletions": 0,
+        "changes": 3740,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/design/ui-design-ecosystem.md",
+        "status": "modified",
+        "additions": 72,
+        "deletions": 24,
+        "changes": 96,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/qa/astryx-pilot.md",
+        "status": "added",
+        "additions": 81,
+        "deletions": 0,
+        "changes": 81,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/release-evidence/pr58-7289-native-zoom-diagnostic-review.json",
+        "status": "added",
+        "additions": 280,
+        "deletions": 0,
+        "changes": 280,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/release-evidence/pr58-90d-zoom-analytics-diagnostic-review.json",
+        "status": "added",
+        "additions": 480,
+        "deletions": 0,
+        "changes": 480,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/release-evidence/pr58-d2-analytics-readability-review.json",
+        "status": "added",
+        "additions": 130,
+        "deletions": 0,
+        "changes": 130,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/release-evidence/pr58-d2-pilot-integrity-review.json",
+        "status": "added",
+        "additions": 3509,
+        "deletions": 0,
+        "changes": 3509,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/release-evidence/pr58-d2-specialized-integrity-review.json",
+        "status": "added",
+        "additions": 3458,
+        "deletions": 0,
+        "changes": 3458,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/release-evidence/pr58-playwright-lock-provenance.json",
+        "status": "added",
+        "additions": 100,
+        "deletions": 0,
+        "changes": 100,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/ASTRYX.md",
+        "status": "added",
+        "additions": 70,
+        "deletions": 0,
+        "changes": 70,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/CALENDARS.md",
+        "status": "added",
+        "additions": 198,
+        "deletions": 0,
+        "changes": 198,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/e2e/appearance.mjs",
+        "status": "modified",
+        "additions": 24,
+        "deletions": 9,
+        "changes": 33,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/e2e/astryx-pilot.mjs",
+        "status": "added",
+        "additions": 870,
+        "deletions": 0,
+        "changes": 870,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/e2e/auth-flow.mjs",
+        "status": "modified",
+        "additions": 313,
+        "deletions": 26,
+        "changes": 339,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/e2e/design-system.mjs",
+        "status": "modified",
+        "additions": 736,
+        "deletions": 11,
+        "changes": 747,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/e2e/mfa-flow.mjs",
+        "status": "modified",
+        "additions": 598,
+        "deletions": 6,
+        "changes": 604,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/e2e/operational-flow.mjs",
+        "status": "modified",
+        "additions": 21,
+        "deletions": 8,
+        "changes": 29,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/e2e/release-zoom.mjs",
+        "status": "added",
+        "additions": 196,
+        "deletions": 0,
+        "changes": 196,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/e2e/route-compliance.mjs",
+        "status": "modified",
+        "additions": 1315,
+        "deletions": 28,
+        "changes": 1343,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/e2e/runtime-performance.mjs",
+        "status": "added",
+        "additions": 234,
+        "deletions": 0,
+        "changes": 234,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/e2e/smoke.mjs",
+        "status": "modified",
+        "additions": 597,
+        "deletions": 40,
+        "changes": 637,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/e2e/ui-routes.mjs",
+        "status": "modified",
+        "additions": 80,
+        "deletions": 5,
+        "changes": 85,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/package-lock.json",
+        "status": "modified",
+        "additions": 2426,
+        "deletions": 15,
+        "changes": 2441,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/package.json",
+        "status": "modified",
+        "additions": 7,
+        "deletions": 3,
+        "changes": 10,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/public/licenses/bootstrap-icons.txt",
+        "status": "added",
+        "additions": 21,
+        "deletions": 0,
+        "changes": 21,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/scripts/check-ui-contract.mjs",
+        "status": "modified",
+        "additions": 117,
+        "deletions": 0,
+        "changes": 117,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/scripts/compare-bundles.mjs",
+        "status": "added",
+        "additions": 173,
+        "deletions": 0,
+        "changes": 173,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/scripts/compare-runtime.mjs",
+        "status": "added",
+        "additions": 77,
+        "deletions": 0,
+        "changes": 77,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/scripts/emit-api-failure-diagnostic.mjs",
+        "status": "added",
+        "additions": 141,
+        "deletions": 0,
+        "changes": 141,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/scripts/emit-specialized-review-chunk.mjs",
+        "status": "added",
+        "additions": 42,
+        "deletions": 0,
+        "changes": 42,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/scripts/measure-bundle.mjs",
+        "status": "added",
+        "additions": 218,
+        "deletions": 0,
+        "changes": 218,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/scripts/plan-specialized-review.mjs",
+        "status": "added",
+        "additions": 43,
+        "deletions": 0,
+        "changes": 43,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/scripts/prepare-specialized-review.mjs",
+        "status": "added",
+        "additions": 130,
+        "deletions": 0,
+        "changes": 130,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/scripts/prepare-visual-review.mjs",
+        "status": "added",
+        "additions": 71,
+        "deletions": 0,
+        "changes": 71,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/scripts/specialized-review-contract.mjs",
+        "status": "added",
+        "additions": 185,
+        "deletions": 0,
+        "changes": 185,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/scripts/stamp-preview-evidence.mjs",
+        "status": "added",
+        "additions": 17,
+        "deletions": 0,
+        "changes": 17,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/scripts/verify-astryx-evidence.mjs",
+        "status": "added",
+        "additions": 64,
+        "deletions": 0,
+        "changes": 64,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/scripts/verify-specialized-review-chunks.mjs",
+        "status": "added",
+        "additions": 31,
+        "deletions": 0,
+        "changes": 31,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/scripts/wait-preview-evidence.mjs",
+        "status": "added",
+        "additions": 27,
+        "deletions": 0,
+        "changes": 27,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/App.tsx",
+        "status": "modified",
+        "additions": 17,
+        "deletions": 15,
+        "changes": 32,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/api/axiosConfig.ts",
+        "status": "modified",
+        "additions": 8,
+        "deletions": 1,
+        "changes": 9,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/ActionButton.css",
+        "status": "modified",
+        "additions": 11,
+        "deletions": 10,
+        "changes": 21,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/CalendarMonthView.tsx",
+        "status": "added",
+        "additions": 64,
+        "deletions": 0,
+        "changes": 64,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/EmptyState.tsx",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 3,
+        "changes": 5,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/ErrorPromptDialog.css",
+        "status": "modified",
+        "additions": 7,
+        "deletions": 9,
+        "changes": 16,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/ErrorPromptDialog.tsx",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "changes": 2,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/Feedback.tsx",
+        "status": "added",
+        "additions": 34,
+        "deletions": 0,
+        "changes": 34,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/FilterSummary.tsx",
+        "status": "modified",
+        "additions": 13,
+        "deletions": 1,
+        "changes": 14,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/Icon.tsx",
+        "status": "modified",
+        "additions": 290,
+        "deletions": 82,
+        "changes": 372,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/PortfolioSnapshot.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 4,
+        "changes": 4,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/PortfolioSnapshot.tsx",
+        "status": "modified",
+        "additions": 5,
+        "deletions": 4,
+        "changes": 9,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/PremiumComposeDialog.css",
+        "status": "modified",
+        "additions": 9,
+        "deletions": 8,
+        "changes": 17,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/QuickCreate.tsx",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 3,
+        "changes": 6,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/SmartDatePicker.css",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 10,
+        "changes": 12,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/SmartDatePicker.tsx",
+        "status": "modified",
+        "additions": 137,
+        "deletions": 120,
+        "changes": 257,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/SmartSelect.tsx",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 2,
+        "changes": 5,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/Tooltip.tsx",
+        "status": "added",
+        "additions": 66,
+        "deletions": 0,
+        "changes": 66,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/WorkspaceSearch.tsx",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 2,
+        "changes": 4,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/astryx/PmoAstryx.css",
+        "status": "added",
+        "additions": 44,
+        "deletions": 0,
+        "changes": 44,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/astryx/PmoAstryx.tsx",
+        "status": "added",
+        "additions": 240,
+        "deletions": 0,
+        "changes": 240,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/astryx/PmoCalendarPopover.tsx",
+        "status": "added",
+        "additions": 102,
+        "deletions": 0,
+        "changes": 102,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/components/calendarDate.ts",
+        "status": "added",
+        "additions": 25,
+        "deletions": 0,
+        "changes": 25,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/main.tsx",
+        "status": "modified",
+        "additions": 42,
+        "deletions": 23,
+        "changes": 65,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/styles/shared/adaptive-premium.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/styles/shared/app.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/styles/shared/auth-layout.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/styles/shared/calendar.css",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/styles/shared/data-tables.css",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/styles/shared/feedback.css",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/styles/shared/field-controls.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/styles/shared/filter-controls.css",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/styles/shared/icons.css",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/styles/shared/layers.css",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/styles/shared/overlays.css",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/styles/shared/product-design.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/styles/shared/shell.css",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/styles/shared/tailwind.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/styles/shared/themes.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/styles/shared/tokens.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/styles/shared/typography.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/styles/shared/view-controls.css",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/styles/shared/workplace-layout.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/ModuleFrame.tsx",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/ModuleWorkspace.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/MyWork.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/WorkplaceHome.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/WorkplaceHome.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/administration/AuditLog.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/administration/AuditLog.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/administration/DesignSystem.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/administration/DesignSystem.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/administration/MfaSettings.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/administration/NotificationCenter.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/administration/NotificationCenter.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/administration/Parameters.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/administration/Parameters.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/administration/ProfileManagementModal.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/administration/ProfileManagementModal.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/administration/ReviewCenter.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/administration/ReviewCenter.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/administration/RolePermissions.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/administration/UserAdmin.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/administration/UserAdmin.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/authentication/AccountAccess.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/authentication/Login.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/authentication/Signup.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/people/ClaimsWorkspace.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/people/LeaveRecords.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/people/LeaveRecords.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/people/LeaveTracker.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/people/LeaveTracker.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/people/TeamAvailability.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/people/TeamAvailability.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/AgileBacklog.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/AgileBacklog.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/DeliveryAnalytics.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/DeliveryAnalytics.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/DetailWorkspace.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/DetailWorkspace.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/DhtmlxSchedule.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/DhtmlxSchedule.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/PlanningApproachPicker.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/PlanningApproachPicker.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/ProjectCreate.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/ProjectCreate.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/ProjectHub.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/ProjectHub.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/ProjectPlan.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/ProjectWorkspace.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/ProjectWorkspace.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/RaidWorkspace.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/RaidWorkspace.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/ResourceCapacity.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/ResourceCapacity.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/ScheduleGrid.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/ScheduleList.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/ScheduleList.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/ScheduleToolbar.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/SprintBacklog.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/SprintBacklog.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/TimesheetWorkspace.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/TimesheetWorkspace.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/WorkflowSettings.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/WorkflowSettings.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/pmoDashboard/PortfolioOverview.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/pmoDashboard/PortfolioOverview.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/reports/ReportsView.css",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/views/modules/projects/reports/ReportsView.tsx",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "frontend/src/workplaceNavigation.ts",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      }
+    ]
+  },
+  "changedPaths": [
+    ".github/workflows/astryx-pilot-lockfile.yml",
+    ".github/workflows/verify.yml",
+    ".github/workflows/visual-review.yml",
+    "AGENTS.md",
+    "backend/test/integration.mjs",
+    "backend/test/seed-astryx-pilot.mjs",
+    "docs/design/evidence/pr58-7289-protected-password-diagnostics.json",
+    "docs/design/evidence/pr58-90d-user-access-diagnostics.json",
+    "docs/design/evidence/pr58-90d0-password-busy-diagnostics.json",
+    "docs/design/evidence/pr58-d2-auth-visual-review.json",
+    "docs/design/evidence/pr58-d2-inspection-reconciliation.json",
+    "docs/design/evidence/pr58-d2-root-visual-review.json",
+    "docs/design/linear-redesign-milestone.md",
+    "docs/design/linear-redesign-performance.md",
+    "docs/design/linear-redesign-phase-4.md",
+    "docs/design/linear-redesign-phase-5.md",
+    "docs/design/linear-redesign-release.md",
+    "docs/design/reviews/pr58-7289-diagnostic-first-half-visual-ledger.json",
+    "docs/design/reviews/pr58-90d-diagnostic-first-half-visual-ledger.json",
+    "docs/design/reviews/pr58-d2-first-half-visual-ledger.json",
+    "docs/design/ui-design-ecosystem.md",
+    "docs/qa/astryx-pilot.md",
+    "docs/release-evidence/pr58-7289-native-zoom-diagnostic-review.json",
+    "docs/release-evidence/pr58-90d-zoom-analytics-diagnostic-review.json",
+    "docs/release-evidence/pr58-d2-analytics-readability-review.json",
+    "docs/release-evidence/pr58-d2-pilot-integrity-review.json",
+    "docs/release-evidence/pr58-d2-specialized-integrity-review.json",
+    "docs/release-evidence/pr58-playwright-lock-provenance.json",
+    "frontend/ASTRYX.md",
+    "frontend/CALENDARS.md",
+    "frontend/e2e/appearance.mjs",
+    "frontend/e2e/astryx-pilot.mjs",
+    "frontend/e2e/auth-flow.mjs",
+    "frontend/e2e/design-system.mjs",
+    "frontend/e2e/mfa-flow.mjs",
+    "frontend/e2e/operational-flow.mjs",
+    "frontend/e2e/release-zoom.mjs",
+    "frontend/e2e/route-compliance.mjs",
+    "frontend/e2e/runtime-performance.mjs",
+    "frontend/e2e/smoke.mjs",
+    "frontend/e2e/ui-routes.mjs",
+    "frontend/package-lock.json",
+    "frontend/package.json",
+    "frontend/public/licenses/bootstrap-icons.txt",
+    "frontend/scripts/check-ui-contract.mjs",
+    "frontend/scripts/compare-bundles.mjs",
+    "frontend/scripts/compare-runtime.mjs",
+    "frontend/scripts/emit-api-failure-diagnostic.mjs",
+    "frontend/scripts/emit-specialized-review-chunk.mjs",
+    "frontend/scripts/measure-bundle.mjs",
+    "frontend/scripts/plan-specialized-review.mjs",
+    "frontend/scripts/prepare-specialized-review.mjs",
+    "frontend/scripts/prepare-visual-review.mjs",
+    "frontend/scripts/specialized-review-contract.mjs",
+    "frontend/scripts/stamp-preview-evidence.mjs",
+    "frontend/scripts/verify-astryx-evidence.mjs",
+    "frontend/scripts/verify-specialized-review-chunks.mjs",
+    "frontend/scripts/wait-preview-evidence.mjs",
+    "frontend/src/App.tsx",
+    "frontend/src/api/axiosConfig.ts",
+    "frontend/src/components/ActionButton.css",
+    "frontend/src/components/CalendarMonthView.tsx",
+    "frontend/src/components/EmptyState.tsx",
+    "frontend/src/components/ErrorPromptDialog.css",
+    "frontend/src/components/ErrorPromptDialog.tsx",
+    "frontend/src/components/Feedback.tsx",
+    "frontend/src/components/FilterSummary.tsx",
+    "frontend/src/components/Icon.tsx",
+    "frontend/src/components/PortfolioSnapshot.css",
+    "frontend/src/components/PortfolioSnapshot.tsx",
+    "frontend/src/components/PremiumComposeDialog.css",
+    "frontend/src/components/QuickCreate.tsx",
+    "frontend/src/components/SmartDatePicker.css",
+    "frontend/src/components/SmartDatePicker.tsx",
+    "frontend/src/components/SmartSelect.tsx",
+    "frontend/src/components/Tooltip.tsx",
+    "frontend/src/components/WorkspaceSearch.tsx",
+    "frontend/src/components/astryx/PmoAstryx.css",
+    "frontend/src/components/astryx/PmoAstryx.tsx",
+    "frontend/src/components/astryx/PmoCalendarPopover.tsx",
+    "frontend/src/components/calendarDate.ts",
+    "frontend/src/main.tsx",
+    "frontend/src/styles/shared/adaptive-premium.css",
+    "frontend/src/styles/shared/app.css",
+    "frontend/src/styles/shared/auth-layout.css",
+    "frontend/src/styles/shared/calendar.css",
+    "frontend/src/styles/shared/data-tables.css",
+    "frontend/src/styles/shared/feedback.css",
+    "frontend/src/styles/shared/field-controls.css",
+    "frontend/src/styles/shared/filter-controls.css",
+    "frontend/src/styles/shared/icons.css",
+    "frontend/src/styles/shared/layers.css",
+    "frontend/src/styles/shared/overlays.css",
+    "frontend/src/styles/shared/product-design.css",
+    "frontend/src/styles/shared/shell.css",
+    "frontend/src/styles/shared/tailwind.css",
+    "frontend/src/styles/shared/themes.css",
+    "frontend/src/styles/shared/tokens.css",
+    "frontend/src/styles/shared/typography.css",
+    "frontend/src/styles/shared/view-controls.css",
+    "frontend/src/styles/shared/workplace-layout.css",
+    "frontend/src/views/modules/ModuleFrame.tsx",
+    "frontend/src/views/modules/ModuleWorkspace.tsx",
+    "frontend/src/views/modules/MyWork.tsx",
+    "frontend/src/views/modules/WorkplaceHome.css",
+    "frontend/src/views/modules/WorkplaceHome.tsx",
+    "frontend/src/views/modules/administration/AuditLog.css",
+    "frontend/src/views/modules/administration/AuditLog.tsx",
+    "frontend/src/views/modules/administration/DesignSystem.css",
+    "frontend/src/views/modules/administration/DesignSystem.tsx",
+    "frontend/src/views/modules/administration/MfaSettings.tsx",
+    "frontend/src/views/modules/administration/NotificationCenter.css",
+    "frontend/src/views/modules/administration/NotificationCenter.tsx",
+    "frontend/src/views/modules/administration/Parameters.css",
+    "frontend/src/views/modules/administration/Parameters.tsx",
+    "frontend/src/views/modules/administration/ProfileManagementModal.css",
+    "frontend/src/views/modules/administration/ProfileManagementModal.tsx",
+    "frontend/src/views/modules/administration/ReviewCenter.css",
+    "frontend/src/views/modules/administration/ReviewCenter.tsx",
+    "frontend/src/views/modules/administration/RolePermissions.tsx",
+    "frontend/src/views/modules/administration/UserAdmin.css",
+    "frontend/src/views/modules/administration/UserAdmin.tsx",
+    "frontend/src/views/modules/authentication/AccountAccess.tsx",
+    "frontend/src/views/modules/authentication/Login.tsx",
+    "frontend/src/views/modules/authentication/Signup.tsx",
+    "frontend/src/views/modules/people/ClaimsWorkspace.tsx",
+    "frontend/src/views/modules/people/LeaveRecords.css",
+    "frontend/src/views/modules/people/LeaveRecords.tsx",
+    "frontend/src/views/modules/people/LeaveTracker.css",
+    "frontend/src/views/modules/people/LeaveTracker.tsx",
+    "frontend/src/views/modules/people/TeamAvailability.css",
+    "frontend/src/views/modules/people/TeamAvailability.tsx",
+    "frontend/src/views/modules/projects/AgileBacklog.css",
+    "frontend/src/views/modules/projects/AgileBacklog.tsx",
+    "frontend/src/views/modules/projects/DeliveryAnalytics.css",
+    "frontend/src/views/modules/projects/DeliveryAnalytics.tsx",
+    "frontend/src/views/modules/projects/DetailWorkspace.css",
+    "frontend/src/views/modules/projects/DetailWorkspace.tsx",
+    "frontend/src/views/modules/projects/DhtmlxSchedule.css",
+    "frontend/src/views/modules/projects/DhtmlxSchedule.tsx",
+    "frontend/src/views/modules/projects/PlanningApproachPicker.css",
+    "frontend/src/views/modules/projects/PlanningApproachPicker.tsx",
+    "frontend/src/views/modules/projects/ProjectCreate.css",
+    "frontend/src/views/modules/projects/ProjectCreate.tsx",
+    "frontend/src/views/modules/projects/ProjectHub.css",
+    "frontend/src/views/modules/projects/ProjectHub.tsx",
+    "frontend/src/views/modules/projects/ProjectPlan.tsx",
+    "frontend/src/views/modules/projects/ProjectWorkspace.css",
+    "frontend/src/views/modules/projects/ProjectWorkspace.tsx",
+    "frontend/src/views/modules/projects/RaidWorkspace.css",
+    "frontend/src/views/modules/projects/RaidWorkspace.tsx",
+    "frontend/src/views/modules/projects/ResourceCapacity.css",
+    "frontend/src/views/modules/projects/ResourceCapacity.tsx",
+    "frontend/src/views/modules/projects/ScheduleGrid.tsx",
+    "frontend/src/views/modules/projects/ScheduleList.css",
+    "frontend/src/views/modules/projects/ScheduleList.tsx",
+    "frontend/src/views/modules/projects/ScheduleToolbar.css",
+    "frontend/src/views/modules/projects/SprintBacklog.css",
+    "frontend/src/views/modules/projects/SprintBacklog.tsx",
+    "frontend/src/views/modules/projects/TimesheetWorkspace.css",
+    "frontend/src/views/modules/projects/TimesheetWorkspace.tsx",
+    "frontend/src/views/modules/projects/WorkflowSettings.css",
+    "frontend/src/views/modules/projects/WorkflowSettings.tsx",
+    "frontend/src/views/modules/projects/pmoDashboard/PortfolioOverview.css",
+    "frontend/src/views/modules/projects/pmoDashboard/PortfolioOverview.tsx",
+    "frontend/src/views/modules/projects/reports/ReportsView.css",
+    "frontend/src/views/modules/projects/reports/ReportsView.tsx",
+    "frontend/src/workplaceNavigation.ts"
+  ]
+}
