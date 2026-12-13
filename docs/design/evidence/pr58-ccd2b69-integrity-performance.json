@@ -1,0 +1,1769 @@
+{
+  "schemaVersion": 1,
+  "kind": "Exact candidate automated integrity and performance verification",
+  "repository": "TheMelvern/ProjManage",
+  "pr": 58,
+  "owner": "integrity_performance",
+  "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+  "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "sourceRunId": 49081554289,
+  "sourceRunNumber": 487,
+  "readerRunId": 49081554214,
+  "automatedChecksComplete": true,
+  "releaseAccepted": false,
+  "visualAcceptance": false,
+  "evidenceSources": {
+    "rootSource": {
+      "commit": "f81716481534c5cac21401ae2ef01382b551c49b",
+      "path": "docs/design/evidence/pr58-ccd2b69-root-numeric-source-evidence.json",
+      "blobSha": "69f92250bc0f2326a7acac85dabea29040172340"
+    },
+    "aggregate": {
+      "jobId": 150980980693,
+      "independentlyRead": true
+    },
+    "firefox": {
+      "jobId": 150977497168,
+      "independentlyRead": true
+    }
+  },
+  "sourceJobs": [
+    {
+      "id": 150977496847,
+      "name": "frontend-build",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150977497039,
+      "name": "backend-smoke",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150977497139,
+      "name": "browser-engine (webkit)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150977497168,
+      "name": "browser-engine (firefox)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150977497201,
+      "name": "browser-engine (chromium)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150977497296,
+      "name": "dependency-audit",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150980980693,
+      "name": "browser-e2e",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "backend": {
+    "jobId": 150977497039,
+    "conclusion": "success",
+    "namedPassCount": 43,
+    "namedPasses": [
+      "PASS exact UI partial TASK_UPDATE moves a five-point story to Backlog only after independent approval",
+      "PASS Timesheet reads enforce explicit capabilities and tenant boundaries",
+      "PASS RISK_UPDATE rejects unsupported task statuses",
+      "PASS RISK_UPDATE applies explicitly cleared fields only after approval",
+      "PASS RISK_UPDATE rejects a concurrent stale source version",
+      "PASS ISSUE_UPDATE rejects unsupported task statuses",
+      "PASS ISSUE_UPDATE applies explicitly cleared fields only after approval",
+      "PASS ISSUE_UPDATE rejects a concurrent stale source version",
+      "PASS ACTION_UPDATE rejects unsupported task statuses",
+      "PASS ACTION_UPDATE applies explicitly cleared fields only after approval",
+      "PASS ACTION_UPDATE rejects a concurrent stale source version",
+      "PASS Future and impossible calendar dates cannot enter timesheet approval",
+      "PASS Concurrent failed logins enforce the account lock and reset its counter after expiry",
+      "PASS Next-year leave uses next-year entitlement, not the exhausted current year",
+      "PASS Concurrent overlapping leave proposals cannot create two pending absences",
+      "PASS Approval rejects leave made non-working by a later holiday policy",
+      "PASS Concurrent registration submissions cannot duplicate pending applications",
+      "PASS Parameter proposals reject invalid risk threshold and session duration",
+      "PASS Directly assigned independent checkers receive their review notification",
+      "PASS User access changes preserve independent administrative governance at submission and approval",
+      "PASS Project amendments reject null required fields and whitespace-only names or reasons",
+      "PASS Approved escalation policy affects live and immutable published report metrics",
+      "PASS Team availability retains half-day sessions and actual working dates",
+      "PASS New passwords cannot be silently truncated by bcrypt",
+      "PASS Concurrent password changes cannot both overwrite the proven current credential",
+      "PASS Partial task relationship changes cannot make a parent its own dependency",
+      "PASS Operation updates require a non-empty change and a meaningful rationale",
+      "PASS Submission and audit records roll back together if activity cannot be written",
+      "PASS Bootstrap is idempotent and cannot reset an existing credential",
+      "PASS Returned project charters permit only one successor under concurrent submission",
+      "PASS Returned leave requests permit only one successor even across different dates",
+      "PASS Approval queue filters before paging and retains old pending requests without cross-tenant leakage",
+      "PASS Workspace drafts are private, conflict-safe and atomically cleared only after successful submission",
+      "PASS Database invariant: task references stay within their project and form an acyclic graph",
+      "PASS Database invariant: sprint assignment and active-sprint lifecycle remain consistent",
+      "PASS Database invariant: approved hours stay within per-entry and daily limits",
+      "PASS Database invariant: independent reviews and single pending registration per organization and email",
+      "PASS persisted atomic rate limiting across two independent service instances",
+      "PASS readiness, safe response headers and production configuration rejection",
+      "PASS encrypted enrollment, one-time recovery storage and session revocation",
+      "PASS second-factor requirement, TOTP replay protection and concurrent recovery-code single use",
+      "PASS challenge attempt limit, expiry, revoked-session binding, disable and audit trail",
+      "PASS disposable database backup/restore: 24 table content digests, 62 constraints, 64 indexes"
+    ],
+    "integrationSummary": "PASS: claims, tenant isolation, registration, projects/tasks, RAID, timesheets, reports, leave, parameters, users, role approvals, audit, JWT revocation",
+    "restore": {
+      "tableDigests": 24,
+      "constraints": 62,
+      "indexes": 64
+    },
+    "scope": "Committed migrations, generated-client clean build, disposable PostgreSQL fixtures and independent maker/checker approvals. No production data access.",
+    "independentRead": "Full root-preserved immutable source evidence fetched and reconciled; original job log read by root."
+  },
+  "build": {
+    "jobId": 150977496847,
+    "conclusion": "success",
+    "contracts": [
+      "Icon source contract passed for 130 application files; chart SVG remains a data visualization.",
+      "Calendar source contract passed: lazy released Calendar/constraints, shared read-only month, canonical styles and no native date fields.",
+      "UI contract passed for 57 stylesheets; zero raw visual declarations or competing focus overrides. Browser verification remains required.",
+      "API failure diagnostic contract passed: allowlisted exception facts, collection/PEM omission, bounded output and retained code/stack."
+    ],
+    "bundleLines": [
+      "Bundle ccd2b69ae3764ac5f7da29a649e839c5ec60b191: 3515536 total JS/CSS bytes; 183628 initial gzip bytes; 428840 initial + ProjectWorkspace gzip bytes; 245212 additional route gzip bytes; 319418 initial + Calendar popup gzip bytes; 135790 additional popup gzip bytes; 441925 initial + ProjectWorkspace + Calendar popup gzip bytes; 13085 additional popup after ProjectWorkspace gzip bytes.",
+      "Bundle 5b973adc5b707b2e185514d6055944bf6954960e: 2279350 total JS/CSS bytes; 242255 initial gzip bytes; 242255 initial + ProjectWorkspace gzip bytes; 0 additional route gzip bytes; 242255 initial + Calendar popup gzip bytes; 0 additional popup gzip bytes; 242255 initial + ProjectWorkspace + Calendar popup gzip bytes; 0 additional popup after ProjectWorkspace gzip bytes."
+    ],
+    "limitation": "Bundle totals are emitted JS/CSS compression estimates; images/fonts excluded. No invented size budget and no claim that all routes are smaller."
+  },
+  "dependencyAudit": {
+    "jobId": 150977497296,
+    "conclusion": "success",
+    "checks": [
+      {
+        "name": "Fail on high severity production dependency vulnerabilities",
+        "conclusion": "success"
+      },
+      {
+        "name": "Fail on high severity backend production dependency vulnerabilities",
+        "conclusion": "success"
+      },
+      {
+        "name": "Fail on all frontend development and production advisories",
+        "conclusion": "success"
+      },
+      {
+        "name": "Fail on all backend development and production advisories",
+        "conclusion": "success"
+      }
+    ],
+    "reportedVulnerabilities": 0
+  },
+  "runtime": {
+    "status": "passed unchanged strict comparator",
+    "producerJobId": 150977497201,
+    "comparisonJobId": 150980980693,
+    "comparatorSource": {
+      "path": "frontend/scripts/compare-runtime.mjs",
+      "blobSha": "826881527f04e4687bb5fc069d7544eee9bea339"
+    },
+    "comparison": {
+      "schemaVersion": 1,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+      "workflowRunId": "49081554289",
+      "browser": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "environment": {
+        "playwrightVersion": "1.66.0",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "locale": "en-GB",
+        "timezoneId": "UTC",
+        "reducedMotion": "reduce",
+        "colorScheme": "light",
+        "cache": "new browser context for each scenario",
+        "network": "unthrottled loopback",
+        "cpuThrottle": 1,
+        "samples": 3
+      },
+      "engineeringSmokeCeilings": {
+        "routeReadyMs": 5000,
+        "inputPaintMs": 1500,
+        "firstInputDelayMs": 200,
+        "longestTaskMs": 1000
+      },
+      "interpretation": "Three-sample medians on unthrottled loopback CI. Ceilings detect pathological blocking and are not device or production service guarantees. Relative flags require more than 3x baseline plus a material absolute increase. Calendar inputPaintMs is the browser readiness plus two-frame observation; browserReadyMs and the original automationObservedPaintMs expose render and locator timing separately. Signed automationObservationOverheadMs is diagnostic only. Bundle bytes and runtime are distinct evidence.",
+      "rows": [
+        {
+          "scenario": "cold-workplace",
+          "metrics": {
+            "readyMs": {
+              "baselineMedian": 222,
+              "candidateMedian": 204.20000000006985,
+              "delta": -17.79999999993015,
+              "ratio": 0.9198198198201345
+            },
+            "inputPaintMs": {
+              "baselineMedian": 31.300000000046566,
+              "candidateMedian": 45.59999999997672,
+              "delta": 14.29999999993015,
+              "ratio": 1.4568690095817531
+            },
+            "firstContentfulPaintMs": {
+              "baselineMedian": 152,
+              "candidateMedian": 156,
+              "delta": 4,
+              "ratio": 1.0263157894736843
+            },
+            "largestContentfulPaintMs": {
+              "baselineMedian": 152,
+              "candidateMedian": 156,
+              "delta": 4,
+              "ratio": 1.0263157894736843
+            },
+            "clsMaxSession": {
+              "baselineMedian": 0.08182699870461463,
+              "candidateMedian": 0.07811015347034678,
+              "delta": -0.0037168452342678515,
+              "ratio": 0.9545767864750214
+            },
+            "longTaskCount": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longTaskTotalMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longestTaskMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "firstInputDelayMs": {
+              "baselineMedian": 1.599999999976717,
+              "candidateMedian": 1.6999999999534339,
+              "delta": 0.09999999997671694,
+              "ratio": 1.0624999999863576
+            },
+            "assetRequests": {
+              "baselineMedian": 2,
+              "candidateMedian": 3,
+              "delta": 1,
+              "ratio": 1.5
+            },
+            "assetTransferBytes": {
+              "baselineMedian": 326890,
+              "candidateMedian": 253773,
+              "delta": -73117,
+              "ratio": 0.7763253693903148
+            },
+            "assetEncodedBytes": {
+              "baselineMedian": 326290,
+              "candidateMedian": 252873,
+              "delta": -73417,
+              "ratio": 0.7749946366728984
+            },
+            "assetDecodedBytes": {
+              "baselineMedian": 1328477,
+              "candidateMedian": 939674,
+              "delta": -388803,
+              "ratio": 0.7073317791726917
+            }
+          }
+        },
+        {
+          "scenario": "cold-projects",
+          "metrics": {
+            "readyMs": {
+              "baselineMedian": 239.5,
+              "candidateMedian": 405.20000000006985,
+              "delta": 165.70000000006985,
+              "ratio": 1.6918580375785797
+            },
+            "inputPaintMs": {
+              "baselineMedian": 29.29999999993015,
+              "candidateMedian": 29.599999999976717,
+              "delta": 0.30000000004656613,
+              "ratio": 1.010238907851443
+            },
+            "firstContentfulPaintMs": {
+              "baselineMedian": 148,
+              "candidateMedian": 188,
+              "delta": 40,
+              "ratio": 1.2702702702702702
+            },
+            "largestContentfulPaintMs": {
+              "baselineMedian": 208,
+              "candidateMedian": 312,
+              "delta": 104,
+              "ratio": 1.5
+            },
+            "clsMaxSession": {
+              "baselineMedian": 0.07278044373312115,
+              "candidateMedian": 0.054446610899455586,
+              "delta": -0.01833383283366556,
+              "ratio": 0.7480939673726921
+            },
+            "longTaskCount": {
+              "baselineMedian": 0,
+              "candidateMedian": 1,
+              "delta": 1,
+              "ratio": null
+            },
+            "longTaskTotalMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 92,
+              "delta": 92,
+              "ratio": null
+            },
+            "longestTaskMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 92,
+              "delta": 92,
+              "ratio": null
+            },
+            "firstInputDelayMs": {
+              "baselineMedian": 1.7999999999301508,
+              "candidateMedian": 1.8000000000465661,
+              "delta": 1.1641532182693481e-10,
+              "ratio": 1.0000000000646752
+            },
+            "assetRequests": {
+              "baselineMedian": 2,
+              "candidateMedian": 16,
+              "delta": 14,
+              "ratio": 8
+            },
+            "assetTransferBytes": {
+              "baselineMedian": 326890,
+              "candidateMedian": 511642,
+              "delta": 184752,
+              "ratio": 1.5651809477194163
+            },
+            "assetEncodedBytes": {
+              "baselineMedian": 326290,
+              "candidateMedian": 506842,
+              "delta": 180552,
+              "ratio": 1.5533482484906065
+            },
+            "assetDecodedBytes": {
+              "baselineMedian": 1328477,
+              "candidateMedian": 1912530,
+              "delta": 584053,
+              "ratio": 1.4396410325508082
+            }
+          }
+        },
+        {
+          "scenario": "calendar-before-projects",
+          "metrics": {
+            "readyMs": {
+              "baselineMedian": 214.30000000004657,
+              "candidateMedian": 217.40000000002328,
+              "delta": 3.099999999976717,
+              "ratio": 1.0144657022864025
+            },
+            "inputPaintMs": {
+              "baselineMedian": 29.20000000006985,
+              "candidateMedian": 95,
+              "delta": 65.79999999993015,
+              "ratio": 3.2534246575264643
+            },
+            "browserReadyMs": {
+              "baselineMedian": 9.300000000046566,
+              "candidateMedian": 75.09999999997672,
+              "delta": 65.79999999993015,
+              "ratio": 8.075268817161364
+            },
+            "automationObservedPaintMs": {
+              "baselineMedian": 46.699999999953434,
+              "candidateMedian": 96.5,
+              "delta": 49.800000000046566,
+              "ratio": 2.066381156318977
+            },
+            "automationObservationOverheadMs": {
+              "baselineMedian": 17.400000000023283,
+              "candidateMedian": 17.599999999976717,
+              "delta": 0.19999999995343387,
+              "ratio": null
+            },
+            "firstContentfulPaintMs": {
+              "baselineMedian": 160,
+              "candidateMedian": 172,
+              "delta": 12,
+              "ratio": 1.075
+            },
+            "largestContentfulPaintMs": {
+              "baselineMedian": 160,
+              "candidateMedian": 172,
+              "delta": 12,
+              "ratio": 1.075
+            },
+            "clsMaxSession": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longTaskCount": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longTaskTotalMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longestTaskMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "firstInputDelayMs": {
+              "baselineMedian": 1.6999999999534339,
+              "candidateMedian": 1.7000000000698492,
+              "delta": 1.1641532182693481e-10,
+              "ratio": 1.0000000000684797
+            },
+            "assetRequests": {
+              "baselineMedian": 0,
+              "candidateMedian": 5,
+              "delta": 5,
+              "ratio": null
+            },
+            "assetTransferBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 137282,
+              "delta": 137282,
+              "ratio": null
+            },
+            "assetEncodedBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 135782,
+              "delta": 135782,
+              "ratio": null
+            },
+            "assetDecodedBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 579827,
+              "delta": 579827,
+              "ratio": null
+            }
+          }
+        },
+        {
+          "scenario": "calendar-after-projects",
+          "metrics": {
+            "readyMs": {
+              "baselineMedian": 101.40000000002328,
+              "candidateMedian": 164.59999999997672,
+              "delta": 63.199999999953434,
+              "ratio": 1.6232741617350979
+            },
+            "inputPaintMs": {
+              "baselineMedian": 29.900000000023283,
+              "candidateMedian": 63.5,
+              "delta": 33.59999999997672,
+              "ratio": 2.1237458193963397
+            },
+            "browserReadyMs": {
+              "baselineMedian": 7.399999999906868,
+              "candidateMedian": 40.40000000002328,
+              "delta": 33.000000000116415,
+              "ratio": 5.459459459531316
+            },
+            "automationObservedPaintMs": {
+              "baselineMedian": 47.29999999993015,
+              "candidateMedian": 65,
+              "delta": 17.70000000006985,
+              "ratio": 1.3742071881627058
+            },
+            "automationObservationOverheadMs": {
+              "baselineMedian": 17.399999999906868,
+              "candidateMedian": 0.8000000000465661,
+              "delta": -16.5999999998603,
+              "ratio": null
+            },
+            "firstContentfulPaintMs": {
+              "baselineMedian": 156,
+              "candidateMedian": 192,
+              "delta": 36,
+              "ratio": 1.2307692307692308
+            },
+            "largestContentfulPaintMs": {
+              "baselineMedian": 216,
+              "candidateMedian": 328,
+              "delta": 112,
+              "ratio": 1.5185185185185186
+            },
+            "clsMaxSession": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longTaskCount": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longTaskTotalMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longestTaskMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "firstInputDelayMs": {
+              "baselineMedian": 1.8000000000465661,
+              "candidateMedian": 2,
+              "delta": 0.19999999995343387,
+              "ratio": 1.1111111110823666
+            },
+            "assetRequests": {
+              "baselineMedian": 0,
+              "candidateMedian": 2,
+              "delta": 2,
+              "ratio": null
+            },
+            "assetTransferBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 14099,
+              "delta": 14099,
+              "ratio": null
+            },
+            "assetEncodedBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 13499,
+              "delta": 13499,
+              "ratio": null
+            },
+            "assetDecodedBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 35365,
+              "delta": 35365,
+              "ratio": null
+            }
+          }
+        },
+        {
+          "scenario": "calendar-before-projects-reopen",
+          "metrics": {
+            "inputPaintMs": {
+              "baselineMedian": 31.20000000006985,
+              "candidateMedian": 47.300000000046566,
+              "delta": 16.099999999976717,
+              "ratio": 1.5160256410237396
+            },
+            "browserReadyMs": {
+              "baselineMedian": 5.400000000023283,
+              "candidateMedian": 20.20000000006985,
+              "delta": 14.800000000046566,
+              "ratio": 3.740740740737547
+            },
+            "automationObservedPaintMs": {
+              "baselineMedian": 32,
+              "candidateMedian": 48.10000000009313,
+              "delta": 16.100000000093132,
+              "ratio": 1.5031250000029104
+            },
+            "automationObservationOverheadMs": {
+              "baselineMedian": 0.7999999999301508,
+              "candidateMedian": 0.8000000000465661,
+              "delta": 1.1641532182693481e-10,
+              "ratio": null
+            },
+            "firstContentfulPaintMs": {
+              "baselineMedian": 160,
+              "candidateMedian": 172,
+              "delta": 12,
+              "ratio": 1.075
+            },
+            "largestContentfulPaintMs": {
+              "baselineMedian": 160,
+              "candidateMedian": 172,
+              "delta": 12,
+              "ratio": 1.075
+            },
+            "clsMaxSession": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longTaskCount": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longTaskTotalMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longestTaskMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "firstInputDelayMs": {
+              "baselineMedian": 1.6999999999534339,
+              "candidateMedian": 1.7000000000698492,
+              "delta": 1.1641532182693481e-10,
+              "ratio": 1.0000000000684797
+            },
+            "assetRequests": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "assetTransferBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "assetEncodedBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "assetDecodedBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            }
+          }
+        },
+        {
+          "scenario": "calendar-after-projects-reopen",
+          "metrics": {
+            "inputPaintMs": {
+              "baselineMedian": 31.099999999976717,
+              "candidateMedian": 47.79999999993015,
+              "delta": 16.699999999953434,
+              "ratio": 1.5369774919603194
+            },
+            "browserReadyMs": {
+              "baselineMedian": 5.300000000046566,
+              "candidateMedian": 18.79999999993015,
+              "delta": 13.499999999883585,
+              "ratio": 3.54716981127641
+            },
+            "automationObservedPaintMs": {
+              "baselineMedian": 31.900000000023283,
+              "candidateMedian": 48.70000000006985,
+              "delta": 16.800000000046566,
+              "ratio": 1.5266457680261538
+            },
+            "automationObservationOverheadMs": {
+              "baselineMedian": 0.7999999999301508,
+              "candidateMedian": 1.1000000000931323,
+              "delta": 0.30000000016298145,
+              "ratio": null
+            },
+            "firstContentfulPaintMs": {
+              "baselineMedian": 156,
+              "candidateMedian": 192,
+              "delta": 36,
+              "ratio": 1.2307692307692308
+            },
+            "largestContentfulPaintMs": {
+              "baselineMedian": 216,
+              "candidateMedian": 328,
+              "delta": 112,
+              "ratio": 1.5185185185185186
+            },
+            "clsMaxSession": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longTaskCount": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longTaskTotalMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longestTaskMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "firstInputDelayMs": {
+              "baselineMedian": 1.8000000000465661,
+              "candidateMedian": 2,
+              "delta": 0.19999999995343387,
+              "ratio": 1.1111111110823666
+            },
+            "assetRequests": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "assetTransferBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "assetEncodedBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "assetDecodedBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            }
+          }
+        }
+      ],
+      "failures": []
+    },
+    "sampleReconciliation": {
+      "reportCount": 2,
+      "sampleCount": 36,
+      "medianValuesCompared": 176,
+      "mismatches": 0,
+      "afterProjectsSameDocument": {
+        "baseline": [
+          true,
+          true,
+          true
+        ],
+        "candidate": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    "rules": {
+      "absoluteMedianCeilingsMs": {
+        "ready": 5000,
+        "inputPaint": 1500,
+        "firstInputDelay": 200,
+        "longestTask": 1000
+      },
+      "relative": {
+        "condition": "candidate >3×baseline AND candidate-baseline >material delta",
+        "materialDeltaMs": {
+          "ready": 500,
+          "inputPaint": 250,
+          "firstInputDelay": 100
+        }
+      },
+      "coldCls": {
+        "condition": "candidate>0.1 AND candidate-baseline>0.02"
+      }
+    },
+    "interpretation": [
+      "Baseline and candidate run in the same installed Playwright1.66.0/Chromium160.0.8195.19 environment.3-sample medians, unthrottled loopback, noCPUthrottle. These declared engineering guards are not field performance or device/production guarantees.",
+      "Cold Workplace readiness222.0→204.2ms; cold Projects239.5→405.2ms. Calendar first inputPaint29.2→95.0ms beforeProjects and29.9→63.5ms after same-documentProjects. Reopens31.2→47.3ms and31.1→47.8ms. Passing guards does not mean every interaction became faster.",
+      "Entry transfer326890→253773B. ColdProjects326890→511642B. Deferred firstpopup137282B/5assets; afterProjects14099B/2assets;reopens0B.",
+      "Initial gzip242255→183628B; Projects closure242255→428840B; Calendar closure242255→319418B; combined242255→441925B. Deferred closures and measured latency increase while entry shrinks. Compressed estimates and observed transfer/runtime are distinct.",
+      "Calendar browser readiness, actual browser-side two-frame inputPaint and original automationObservedPaint are retained separately; automation polling delay is not substituted for browser paint.",
+      "Prior exact2ff/source482 medians388.7→605.0ms coldProjects and27.7→127.1ms firstCalendar remain historical evidence in pr58-2ff-integrity-performance.json. They are not mixed into this run's medians."
+    ]
+  },
+  "nativeZoom": {
+    "sourceCommit": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+    "workflowRunId": "49081554289",
+    "browserVersion": "160.0.8195.19",
+    "method": "Native tabs.setZoom(2), confirmed with tabs.getZoom and CSS viewport/DPR changes",
+    "screenshotMethod": "Unclipped native compositor viewport through CDP Page.captureScreenshot",
+    "captures": [
+      "test-results/release-zoom-chromium-login-light-200-focus.png",
+      "test-results/release-zoom-chromium-login-dark-200-focus.png",
+      "test-results/release-zoom-chromium-workplace-light-200-focus.png",
+      "test-results/release-zoom-chromium-workplace-dark-200-focus.png",
+      "test-results/release-zoom-chromium-projects-light-200-focus.png",
+      "test-results/release-zoom-chromium-projects-dark-200-focus.png",
+      "test-results/release-zoom-chromium-projects-new-light-200-focus.png",
+      "test-results/release-zoom-chromium-projects-new-dark-200-focus.png",
+      "test-results/release-zoom-chromium-admin-design-system-light-200-focus.png",
+      "test-results/release-zoom-chromium-dialog-light-200.png",
+      "test-results/release-zoom-chromium-calendar-light-200.png",
+      "test-results/release-zoom-chromium-admin-design-system-dark-200-focus.png",
+      "test-results/release-zoom-chromium-dialog-dark-200.png",
+      "test-results/release-zoom-chromium-calendar-dark-200.png"
+    ],
+    "checkCount": 19,
+    "errors": [],
+    "fullProofRef": {
+      "commit": "f81716481534c5cac21401ae2ef01382b551c49b",
+      "path": "docs/design/evidence/pr58-ccd2b69-root-numeric-source-evidence.json",
+      "blobSha": "69f92250bc0f2326a7acac85dabea29040172340"
+    },
+    "limitation": "Successful DOM/focus/occlusion/pixel guards do not replace actual inspection of all14 exact PNG captures."
+  },
+  "firefox": {
+    "jobId": 150977497168,
+    "conclusion": "success",
+    "uiMatrix": {
+      "checks": 1044,
+      "findings": 0
+    },
+    "route": {
+      "screenshots": 343,
+      "findings": 0
+    },
+    "calendarDeferredLoading": true,
+    "sharedReferenceAndTextScaling": true,
+    "quiescenceProof": [
+      {
+        "browser": "firefox",
+        "method": "GET",
+        "path": "/api/profile",
+        "status": 200,
+        "heldMs": 600.7869089999986,
+        "quietAfterCompletionMs": 500.69321800000034,
+        "elapsedMs": 1111.7446189999973,
+        "quietMs": 500.69321800000034,
+        "activeCount": 0,
+        "lastActivityMonotonicMs": 19189.689343,
+        "resolvedAtMonotonicMs": 19690.382561,
+        "complete": true
+      }
+    ],
+    "networkTimeoutDiagnostics": [],
+    "wizard": {
+      "appearances": 6,
+      "primary": 12,
+      "companions": 8,
+      "captures": 20,
+      "records": [
+        {
+          "scope": "firefox wizard steps light 1440",
+          "state": "workflow-focus",
+          "file": "test-results/route-compliance/firefox-wizard-steps-workflow-focus-light-1440.png",
+          "complete": true,
+          "compactOwner": ".planning-identity .planning-status",
+          "compactSurfaces": [
+            {
+              "text": "planning",
+              "width": 62.81666564941406,
+              "height": 22,
+              "radii": [
+                "4px",
+                "4px",
+                "4px",
+                "4px"
+              ]
+            },
+            {
+              "text": "Waterfall",
+              "width": 64.25,
+              "height": 22,
+              "radii": [
+                "4px",
+                "4px",
+                "4px",
+                "4px"
+              ]
+            }
+          ],
+          "companions": [],
+          "finalFooter": [
+            {
+              "label": "Back",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Discard draft",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Next",
+              "visible": true,
+              "unobscured": true
+            }
+          ]
+        },
+        {
+          "scope": "firefox wizard steps light 1440",
+          "state": "review-focus",
+          "file": "test-results/route-compliance/firefox-wizard-steps-review-focus-light-1440.png",
+          "complete": true,
+          "compactOwner": ".charter-review .review-identity",
+          "compactSurfaces": [
+            {
+              "text": "Native wizard navigation firefox1 team member · 0 tasks · 0 h planned",
+              "width": 1142.4000244140625,
+              "height": 72.90000915527344,
+              "radii": [
+                "4px",
+                "4px",
+                "4px",
+                "4px"
+              ]
+            }
+          ],
+          "companions": [],
+          "finalFooter": [
+            {
+              "label": "Back",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Discard draft",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Submit project for approval",
+              "visible": true,
+              "unobscured": true
+            }
+          ]
+        },
+        {
+          "scope": "firefox wizard steps dark 1440",
+          "state": "workflow-focus",
+          "file": "test-results/route-compliance/firefox-wizard-steps-workflow-focus-dark-1440.png",
+          "complete": true,
+          "compactOwner": ".planning-identity .planning-status",
+          "compactSurfaces": [
+            {
+              "text": "planning",
+              "width": 62.81666564941406,
+              "height": 22,
+              "radii": [
+                "4px",
+                "4px",
+                "4px",
+                "4px"
+              ]
+            },
+            {
+              "text": "Waterfall",
+              "width": 64.25,
+              "height": 22,
+              "radii": [
+                "4px",
+                "4px",
+                "4px",
+                "4px"
+              ]
+            }
+          ],
+          "companions": [],
+          "finalFooter": [
+            {
+              "label": "Back",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Discard draft",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Next",
+              "visible": true,
+              "unobscured": true
+            }
+          ]
+        },
+        {
+          "scope": "firefox wizard steps dark 1440",
+          "state": "review-focus",
+          "file": "test-results/route-compliance/firefox-wizard-steps-review-focus-dark-1440.png",
+          "complete": true,
+          "compactOwner": ".charter-review .review-identity",
+          "compactSurfaces": [
+            {
+              "text": "Native wizard navigation firefox1 team member · 0 tasks · 0 h planned",
+              "width": 1142.4000244140625,
+              "height": 72.90000915527344,
+              "radii": [
+                "4px",
+                "4px",
+                "4px",
+                "4px"
+              ]
+            }
+          ],
+          "companions": [],
+          "finalFooter": [
+            {
+              "label": "Back",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Discard draft",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Submit project for approval",
+              "visible": true,
+              "unobscured": true
+            }
+          ]
+        },
+        {
+          "scope": "firefox wizard steps light 390",
+          "state": "workflow-focus",
+          "file": "test-results/route-compliance/firefox-wizard-steps-workflow-focus-light-390.png",
+          "complete": true,
+          "compactOwner": ".planning-identity .planning-status",
+          "compactSurfaces": [
+            {
+              "text": "planning",
+              "width": 62.81666564941406,
+              "height": 22,
+              "radii": [
+                "4px",
+                "4px",
+                "4px",
+                "4px"
+              ]
+            },
+            {
+              "text": "Waterfall",
+              "width": 64.25,
+              "height": 22,
+              "radii": [
+                "4px",
+                "4px",
+                "4px",
+                "4px"
+              ]
+            }
+          ],
+          "companions": [
+            "test-results/route-compliance/firefox-wizard-steps-workflow-focus-light-390-body-view-2.png"
+          ],
+          "finalFooter": [
+            {
+              "label": "Back",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Discard draft",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Next",
+              "visible": true,
+              "unobscured": true
+            }
+          ]
+        },
+        {
+          "scope": "firefox wizard steps light 390",
+          "state": "review-focus",
+          "file": "test-results/route-compliance/firefox-wizard-steps-review-focus-light-390.png",
+          "complete": true,
+          "compactOwner": ".charter-review .review-identity",
+          "compactSurfaces": [
+            {
+              "text": "Native wizard navigation firefox1 team member · 0 tasks · 0 h planned",
+              "width": 358,
+              "height": 72.90000915527344,
+              "radii": [
+                "4px",
+                "4px",
+                "4px",
+                "4px"
+              ]
+            }
+          ],
+          "companions": [
+            "test-results/route-compliance/firefox-wizard-steps-review-focus-light-390-body-view-2.png"
+          ],
+          "finalFooter": [
+            {
+              "label": "Back",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Discard draft",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Submit project for approval",
+              "visible": true,
+              "unobscured": true
+            }
+          ]
+        },
+        {
+          "scope": "firefox wizard steps dark 390",
+          "state": "workflow-focus",
+          "file": "test-results/route-compliance/firefox-wizard-steps-workflow-focus-dark-390.png",
+          "complete": true,
+          "compactOwner": ".planning-identity .planning-status",
+          "compactSurfaces": [
+            {
+              "text": "planning",
+              "width": 62.81666564941406,
+              "height": 22,
+              "radii": [
+                "4px",
+                "4px",
+                "4px",
+                "4px"
+              ]
+            },
+            {
+              "text": "Waterfall",
+              "width": 64.25,
+              "height": 22,
+              "radii": [
+                "4px",
+                "4px",
+                "4px",
+                "4px"
+              ]
+            }
+          ],
+          "companions": [
+            "test-results/route-compliance/firefox-wizard-steps-workflow-focus-dark-390-body-view-2.png"
+          ],
+          "finalFooter": [
+            {
+              "label": "Back",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Discard draft",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Next",
+              "visible": true,
+              "unobscured": true
+            }
+          ]
+        },
+        {
+          "scope": "firefox wizard steps dark 390",
+          "state": "review-focus",
+          "file": "test-results/route-compliance/firefox-wizard-steps-review-focus-dark-390.png",
+          "complete": true,
+          "compactOwner": ".charter-review .review-identity",
+          "compactSurfaces": [
+            {
+              "text": "Native wizard navigation firefox1 team member · 0 tasks · 0 h planned",
+              "width": 358,
+              "height": 72.90000915527344,
+              "radii": [
+                "4px",
+                "4px",
+                "4px",
+                "4px"
+              ]
+            }
+          ],
+          "companions": [
+            "test-results/route-compliance/firefox-wizard-steps-review-focus-dark-390-body-view-2.png"
+          ],
+          "finalFooter": [
+            {
+              "label": "Back",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Discard draft",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Submit project for approval",
+              "visible": true,
+              "unobscured": true
+            }
+          ]
+        },
+        {
+          "scope": "firefox wizard steps light 320",
+          "state": "workflow-focus",
+          "file": "test-results/route-compliance/firefox-wizard-steps-workflow-focus-light-320.png",
+          "complete": true,
+          "compactOwner": ".planning-identity .planning-status",
+          "compactSurfaces": [
+            {
+              "text": "planning",
+              "width": 62.81666564941406,
+              "height": 22,
+              "radii": [
+                "4px",
+                "4px",
+                "4px",
+                "4px"
+              ]
+            },
+            {
+              "text": "Waterfall",
+              "width": 64.25,
+              "height": 22,
+              "radii": [
+                "4px",
+                "4px",
+                "4px",
+                "4px"
+              ]
+            }
+          ],
+          "companions": [
+            "test-results/route-compliance/firefox-wizard-steps-workflow-focus-light-320-body-view-2.png"
+          ],
+          "finalFooter": [
+            {
+              "label": "Back",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Discard draft",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Next",
+              "visible": true,
+              "unobscured": true
+            }
+          ]
+        },
+        {
+          "scope": "firefox wizard steps light 320",
+          "state": "review-focus",
+          "file": "test-results/route-compliance/firefox-wizard-steps-review-focus-light-320.png",
+          "complete": true,
+          "compactOwner": ".charter-review .review-identity",
+          "compactSurfaces": [
+            {
+              "text": "Native wizard navigation firefox1 team member · 0 tasks · 0 h planned",
+              "width": 288,
+              "height": 72.89999389648438,
+              "radii": [
+                "4px",
+                "4px",
+                "4px",
+                "4px"
+              ]
+            }
+          ],
+          "companions": [
+            "test-results/route-compliance/firefox-wizard-steps-review-focus-light-320-body-view-2.png"
+          ],
+          "finalFooter": [
+            {
+              "label": "Back",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Discard draft",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Submit project for approval",
+              "visible": true,
+              "unobscured": true
+            }
+          ]
+        },
+        {
+          "scope": "firefox wizard steps dark 320",
+          "state": "workflow-focus",
+          "file": "test-results/route-compliance/firefox-wizard-steps-workflow-focus-dark-320.png",
+          "complete": true,
+          "compactOwner": ".planning-identity .planning-status",
+          "compactSurfaces": [
+            {
+              "text": "planning",
+              "width": 62.81666564941406,
+              "height": 22,
+              "radii": [
+                "4px",
+                "4px",
+                "4px",
+                "4px"
+              ]
+            },
+            {
+              "text": "Waterfall",
+              "width": 64.25,
+              "height": 22,
+              "radii": [
+                "4px",
+                "4px",
+                "4px",
+                "4px"
+              ]
+            }
+          ],
+          "companions": [
+            "test-results/route-compliance/firefox-wizard-steps-workflow-focus-dark-320-body-view-2.png"
+          ],
+          "finalFooter": [
+            {
+              "label": "Back",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Discard draft",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Next",
+              "visible": true,
+              "unobscured": true
+            }
+          ]
+        },
+        {
+          "scope": "firefox wizard steps dark 320",
+          "state": "review-focus",
+          "file": "test-results/route-compliance/firefox-wizard-steps-review-focus-dark-320.png",
+          "complete": true,
+          "compactOwner": ".charter-review .review-identity",
+          "compactSurfaces": [
+            {
+              "text": "Native wizard navigation firefox1 team member · 0 tasks · 0 h planned",
+              "width": 288,
+              "height": 72.89999389648438,
+              "radii": [
+                "4px",
+                "4px",
+                "4px",
+                "4px"
+              ]
+            }
+          ],
+          "companions": [
+            "test-results/route-compliance/firefox-wizard-steps-review-focus-dark-320-body-view-2.png"
+          ],
+          "finalFooter": [
+            {
+              "label": "Back",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Discard draft",
+              "visible": true,
+              "unobscured": true
+            },
+            {
+              "label": "Submit project for approval",
+              "visible": true,
+              "unobscured": true
+            }
+          ]
+        }
+      ]
+    },
+    "nativeMfa": {
+      "completed": true,
+      "expected": 17,
+      "actual": 17
+    },
+    "pilot": {
+      "baseline": {
+        "appearances": 18,
+        "checks": 3,
+        "captures": 36
+      },
+      "candidate": {
+        "appearances": 18,
+        "checks": 13,
+        "captures": 53
+      }
+    },
+    "surfaceCoverage": [
+      {
+        "browsers": [
+          "firefox"
+        ],
+        "surfaces": [
+          {
+            "selector": ".premium-add-bar",
+            "expected": "12px",
+            "count": 10,
+            "distinctScopes": 10
+          },
+          {
+            "selector": ".availability .absence-list article",
+            "expected": "12px",
+            "count": 4,
+            "distinctScopes": 4
+          },
+          {
+            "selector": ".user-directory-page #users-directory .scroll",
+            "expected": "12px",
+            "count": 18,
+            "distinctScopes": 18
+          },
+          {
+            "selector": ".audit-screen .action",
+            "expected": "4px",
+            "count": 330,
+            "distinctScopes": 6
+          },
+          {
+            "selector": ".hub .information > div",
+            "expected": "12px",
+            "count": 40,
+            "distinctScopes": 4
+          },
+          {
+            "selector": ".hub .work-row",
+            "expected": "12px",
+            "count": 20,
+            "distinctScopes": 20
+          },
+          {
+            "selector": ".sprint-group",
+            "expected": "12px",
+            "count": 40,
+            "distinctScopes": 24
+          },
+          {
+            "selector": ".detail-screen .metric-grid article",
+            "expected": "12px",
+            "count": 16,
+            "distinctScopes": 4
+          },
+          {
+            "selector": ".user-access-dialog .user-access-details",
+            "expected": "12px",
+            "count": 12,
+            "distinctScopes": 12
+          },
+          {
+            "selector": ".app-content .item-form",
+            "expected": "12px",
+            "count": 4,
+            "distinctScopes": 4
+          },
+          {
+            "selector": ".agile-flow-column",
+            "expected": "12px",
+            "count": 40,
+            "distinctScopes": 16
+          }
+        ]
+      }
+    ],
+    "analyticsReadability": [
+      {
+        "label": "desktop",
+        "viewport": 1440,
+        "minimumRenderedFont": 16.822429906542055,
+        "labels": 7,
+        "series": [
+          2,
+          2
+        ],
+        "points": 2,
+        "history": {
+          "tabIndex": 0,
+          "width": 1108,
+          "scrollWidth": 1108,
+          "cells": [
+            {
+              "text": "START",
+              "lines": 1,
+              "contained": true
+            },
+            {
+              "text": "points",
+              "lines": 1,
+              "contained": true
+            },
+            {
+              "text": "COMPLETE",
+              "lines": 1,
+              "contained": true
+            },
+            {
+              "text": "points",
+              "lines": 1,
+              "contained": true
+            }
+          ]
+        }
+      },
+      {
+        "label": "desktop dark",
+        "viewport": 1440,
+        "minimumRenderedFont": 16.822429906542055,
+        "labels": 7,
+        "series": [
+          2,
+          2
+        ],
+        "points": 2,
+        "history": {
+          "tabIndex": 0,
+          "width": 1108,
+          "scrollWidth": 1108,
+          "cells": [
+            {
+              "text": "START",
+              "lines": 1,
+              "contained": true
+            },
+            {
+              "text": "points",
+              "lines": 1,
+              "contained": true
+            },
+            {
+              "text": "COMPLETE",
+              "lines": 1,
+              "contained": true
+            },
+            {
+              "text": "points",
+              "lines": 1,
+              "contained": true
+            }
+          ]
+        }
+      },
+      {
+        "label": "390 light",
+        "viewport": 390,
+        "minimumRenderedFont": 12,
+        "labels": 7,
+        "series": [
+          2,
+          2
+        ],
+        "points": 2,
+        "history": {
+          "tabIndex": 0,
+          "width": 324,
+          "scrollWidth": 650,
+          "cells": [
+            {
+              "text": "START",
+              "lines": 1,
+              "contained": true
+            },
+            {
+              "text": "points",
+              "lines": 1,
+              "contained": true
+            },
+            {
+              "text": "COMPLETE",
+              "lines": 1,
+              "contained": true
+            },
+            {
+              "text": "points",
+              "lines": 1,
+              "contained": true
+            }
+          ]
+        }
+      },
+      {
+        "label": "390 dark",
+        "viewport": 390,
+        "minimumRenderedFont": 12,
+        "labels": 7,
+        "series": [
+          2,
+          2
+        ],
+        "points": 2,
+        "history": {
+          "tabIndex": 0,
+          "width": 324,
+          "scrollWidth": 650,
+          "cells": [
+            {
+              "text": "START",
+              "lines": 1,
+              "contained": true
+            },
+            {
+              "text": "points",
+              "lines": 1,
+              "contained": true
+            },
+            {
+              "text": "COMPLETE",
+              "lines": 1,
+              "contained": true
+            },
+            {
+              "text": "points",
+              "lines": 1,
+              "contained": true
+            }
+          ]
+        }
+      },
+      {
+        "label": "320 light",
+        "viewport": 320,
+        "minimumRenderedFont": 12,
+        "labels": 7,
+        "series": [
+          2,
+          2
+        ],
+        "points": 2,
+        "history": {
+          "tabIndex": 0,
+          "width": 254,
+          "scrollWidth": 650,
+          "cells": [
+            {
+              "text": "START",
+              "lines": 1,
+              "contained": true
+            },
+            {
+              "text": "points",
+              "lines": 1,
+              "contained": true
+            },
+            {
+              "text": "COMPLETE",
+              "lines": 1,
+              "contained": true
+            },
+            {
+              "text": "points",
+              "lines": 1,
+              "contained": true
+            }
+          ]
+        }
+      },
+      {
+        "label": "320 dark",
+        "viewport": 320,
+        "minimumRenderedFont": 12,
+        "labels": 7,
+        "series": [
+          2,
+          2
+        ],
+        "points": 2,
+        "history": {
+          "tabIndex": 0,
+          "width": 254,
+          "scrollWidth": 650,
+          "cells": [
+            {
+              "text": "START",
+              "lines": 1,
+              "contained": true
+            },
+            {
+              "text": "points",
+              "lines": 1,
+              "contained": true
+            },
+            {
+              "text": "COMPLETE",
+              "lines": 1,
+              "contained": true
+            },
+            {
+              "text": "points",
+              "lines": 1,
+              "contained": true
+            }
+          ]
+        }
+      }
+    ],
+    "analyticsEngineCaveat": "smoke.mjs runs Chromium in every engine job; these6 chart measurements are not native Firefox assertions."
+  },
+  "inventory": {
+    "main": {
+      "paired": 1571,
+      "missing": 0,
+      "added": 1034
+    },
+    "pilot": {
+      "paired": 108,
+      "missing": 0,
+      "added": 51
+    },
+    "corePanels": 64,
+    "specializedPanels": 1027,
+    "specializedSourcePngs": 949,
+    "allRequiredBaselineImagesPresent": true,
+    "actualImagesAcceptedByThisFile": 0
+  },
+  "limitations": [
+    "Release acceptance and merge remain blocked until the independent exact image ledger and remaining closure conditions complete. This file claims automated/numerical evidence only.",
+    "Database tests use disposable CI fixtures; no production database was accessed or restored.",
+    "Source484's one historical TASK_UPDATE500 had no preserved exception. The exact5-point payload now passes independently governed approval and restoration and all current browser lifecycles; this does not identify the unrecorded historical exception.",
+    "The held optional900285 logger extension and3a20082 remote-font patch were not included. Current comparison thresholds remain identical to blob826881527f04e4687bb5fc069d7544eee9bea339."
+  ]
+}
