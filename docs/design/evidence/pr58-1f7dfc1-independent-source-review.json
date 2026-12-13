@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "reviewType": "independent-source-review",
+  "reviewer": "/root/visual_auth_final",
+  "repository": "TheMelvern/ProjManage",
+  "pullRequest": 58,
+  "candidateCommit": "1f7dfc1f2612e3263ed23a8e7d0b03c3e2a1b7d7",
+  "candidateTree": "2aa62e328a9b46e6387fe0fe14576c33807a3389",
+  "baseCommit": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "reviewedPatchCommits": [
+    "d47f924345f7609ec7dd79559d1f277b9d7ccae1",
+    "3af85e8d0722633c17b246654bab8d113dca803b"
+  ],
+  "result": "No source blocker found in the stated scope.",
+  "scope": "Diagnostic logger and its regression/workflow integration; observed old-document request quiescence; wizard readiness and complete stage-body capture.",
+  "sourceIdentity": [
+    {
+      "path": "frontend/scripts/emit-api-failure-diagnostic.mjs",
+      "blobSha": "f80d48fae373a7e52508744e411df4b287cb4fc5",
+      "identicalToReviewedBlob": true
+    },
+    {
+      "path": "frontend/e2e/route-compliance.mjs",
+      "blobSha": "f7f021d8f3416e909e1618a5ad23a3aa40012af5",
+      "identicalToReviewedBlob": true
+    },
+    {
+      "path": "backend/test/integration.mjs",
+      "blobSha": "c2d3f1bc8152a97771ec3b21b6457161f6febd6c",
+      "identicalToReviewedBlob": true
+    },
+    {
+      "path": "frontend/e2e/smoke.mjs",
+      "blobSha": "fdfe5980c3d893a6a110ac8e4614ffaeb8acbf6d",
+      "identicalToReviewedBlob": true
+    },
+    {
+      "path": ".github/workflows/verify.yml",
+      "blobSha": "dce764f05cd083af95f1fafae5e24ec2c75ef972",
+      "identicalToReviewedBlob": true
+    }
+  ],
+  "checks": {
+    "logger": [
+      "Reconstructs only constrained exception classes, codes, fixed facts, numeric timing, allowed Prisma operations and backend-relative stack metadata; raw lines and arbitrary payload/message values are omitted.",
+      "Prior credential collection and partial-PEM-tail leaks are resolved.",
+      "Actual pure self-test body and independent credential-array, nested-object, partial-PEM, arbitrary-message, environment-sentinel-in-stack, P2028/timing, task.update and oversized-input cases passed in memory.",
+      "Recognized code, transaction timing and backend stack remain available. Input is bounded to 1 MiB, retained events to 160 and output payload to 32 KiB."
+    ],
+    "failureAndRegression": [
+      "One decision POST, no retry, optional GET readback with AbortSignal.timeout(3000), and original caught failure rethrown.",
+      "Exact values:{sprintNumber:null} regression preserves five points, pending approved data, independent checker approval and other fields; an approved restore precedes the unchanged five-to-zero regression.",
+      "Production backend source is unchanged. Required logger self-test and failed-lifecycle-only diagnostic step do not suppress failed Actions."
+    ],
+    "routeAndCaptures": [
+      "Observer is attached before navigation, retains every active Request, settles on requestfinished/requestfailed and requires at least 500 ms quiet under the unchanged 20 s deadline; close/crash and timers are cleaned up.",
+      "Only the old-document teardown boundary uses observed quiescence. Destination native networkidle, authentication, profile, rendered-content, route and font guards remain.",
+      "Each engine must prove a held real read blocks the waiter and is followed by actual successful completion plus the full quiet interval.",
+      "Workflow requires visible real Gantt container/scale, a nonempty rendered scale cell and hidden loading fallback before capture.",
+      "Original keyboard-focused main captures remain; measured real document scroll adds overlapping body companions when needed, verifies stable form extent and all footer actions, then restores scroll and keyboard-visible focus.",
+      "Current ProjectCreate form/footer structure and normal-flow CSS match the capture assumptions; original 36 expected primary states and no-domain-write assertions remain, with companions required in inventory."
+    ]
+  },
+  "pureCheckEvidence": {
+    "actualSelfTest": [
+      "API failure diagnostic contract passed: allowlisted exception facts, collection/PEM omission, bounded output and retained code/stack."
+    ],
+    "independentTests": "passed",
+    "outputBytes": 1049,
+    "oversizedOutputBytes": 13710
+  },
+  "acceptance": {
+    "sourceScopeAccepted": true,
+    "actionsRunAccepted": false,
+    "runtimeAccepted": false,
+    "visualAccepted": false,
+    "humanGitHubPullRequestApproval": false,
+    "wholeCandidateReleaseAccepted": false
+  },
+  "remainingVerification": [
+    "Fresh Actions on the exact published candidate, including logger self-test, backend regression and each native-engine request proof.",
+    "Actual geometry and companion-image inventory; validate and display every changed/new panel before visual acceptance.",
+    "No API 500 fix or exact internal Playwright failure-event sequence is claimed."
+  ],
+  "refsChanged": false
+}
