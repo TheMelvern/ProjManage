@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "repository": "TheMelvern/ProjManage",
+  "pullRequest": 58,
+  "reviewer": "visual_auth_final",
+  "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+  "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "sourceRunId": "49081554289",
+  "readerRunId": 49081554214,
+  "planSha256": "4875fc5e4cd63cd7d9f419eee77d58a2528ef55d660e8a8907fef6fa17d00bd0",
+  "sourceArtifactId": 16661999480,
+  "assignmentCommit": "0f75ff2c034e9a43e53b823a24f14fab792f4160",
+  "assignmentPath": "docs/design/evidence/pr58-ccd-specialized-assignment-visual_auth_final.json",
+  "nativeManifest": {
+    "commit": "fd18a0f0d8c1c3d642ee88d40080d3e5ca7841a8",
+    "path": "docs/design/evidence/pr58-ccd2b69-chromium-mfa-state-manifest.json",
+    "blob": "6260b2d3cd935339c140ffe292a8912669d2618e",
+    "recordContainer": "manifest.captures/securityCaptures/passwordCaptures or legacyCapture",
+    "jobId": 150977497201
+  },
+  "priorEvidence": {
+    "commit": "53325f15bb1c70918f574e7afb77f451fc9d4820",
+    "index": "docs/design/evidence/pr58-bb523-authentication-visual-review-index.json"
+  },
+  "pixelScope": "Unmasked visible content only. Every entire recorded mask rectangle, including contents and border, is excluded. Native DOM/state/geometry evidence is separately evaluated and never creates masked pixel acceptance.",
+  "wholeReleaseAccepted": false,
+  "humanGitHubApproval": false,
+  "kind": "completed-exact-candidate-authentication-visual-review-index",
+  "status": "Assigned CCD authentication, MFA security and password scope accepted with explicit mask exclusions",
+  "releaseScope": "This index accepts only the assigned visual and native auth scope at this exact head. Root consolidates all other scopes and release gates. This is not human GitHub PR approval.",
+  "counts": {
+    "assigned": 256,
+    "sourcePngs": 251,
+    "actualFreshImagesDisplayed": 96,
+    "exactOriginalPngPairTransfers": 160,
+    "completeReconstructedAndHashedJpegs": 256,
+    "maskedPanels": 64,
+    "maskedTransfers": 21,
+    "sourceBoundNativeRecords": 109,
+    "transferredNativeRecords": 47,
+    "nativeLayoutsVerified": 52,
+    "passwordCaptureRecordsVerified": 56,
+    "priorResolvedHintFindingsRetained": 3,
+    "newFindings": 0
+  },
+  "assignmentBlob": "5051474ff7c2647b80aeba3fc0c7879c85efeece",
+  "sourceRuns": [
+    {
+      "id": 49081554289,
+      "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+      "runNumber": 487,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 49081554214,
+      "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+      "runNumber": 11,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "sourceAggregateJobId": 150980980693,
+  "planArtifactId": 16662789048,
+  "parts": [
+    {
+      "path": "docs/design/evidence/pr58-ccd2b69-auth-actual-01.json",
+      "sha": "e5f3a410245ff434fcc9a0463a25ac4ed8ed8b52",
+      "count": 40,
+      "mode": "actual",
+      "bytes": 46493
+    },
+    {
+      "path": "docs/design/evidence/pr58-ccd2b69-auth-actual-02.json",
+      "sha": "9b17768a1d025798b32e2985df32675b264a3184",
+      "count": 40,
+      "mode": "actual",
+      "bytes": 63788
+    },
+    {
+      "path": "docs/design/evidence/pr58-ccd2b69-auth-actual-03.json",
+      "sha": "2bab2fec2b1dcb9ea6835bd6ec38775f0c7c7383",
+      "count": 16,
+      "mode": "actual",
+      "bytes": 29137
+    },
+    {
+      "path": "docs/design/evidence/pr58-ccd2b69-auth-transfer-01.json",
+      "sha": "bdbc1b0c985847072b78e7eb5bb053f7130708a6",
+      "count": 40,
+      "mode": "transfer",
+      "bytes": 74807
+    },
+    {
+      "path": "docs/design/evidence/pr58-ccd2b69-auth-transfer-02.json",
+      "sha": "133201bd3d784b7c0016c5ba3e69332b0f4b3bd8",
+      "count": 40,
+      "mode": "transfer",
+      "bytes": 90058
+    },
+    {
+      "path": "docs/design/evidence/pr58-ccd2b69-auth-transfer-03.json",
+      "sha": "99479502fc22d18e30f44d34ca48b4426fbfbddc",
+      "count": 40,
+      "mode": "transfer",
+      "bytes": 81359
+    },
+    {
+      "path": "docs/design/evidence/pr58-ccd2b69-auth-transfer-04.json",
+      "sha": "69ec08b6320212dc896a3bed08bab466dedcc0a2",
+      "count": 40,
+      "mode": "transfer",
+      "bytes": 78645
+    }
+  ],
+  "validatedChunkJobs": [
+    {
+      "chunkId": "chunk-0009",
+      "jobId": 150981698385
+    },
+    {
+      "chunkId": "chunk-0010",
+      "jobId": 150981698337
+    },
+    {
+      "chunkId": "chunk-0011",
+      "jobId": 150981698435
+    },
+    {
+      "chunkId": "chunk-0012",
+      "jobId": 150981698410
+    },
+    {
+      "chunkId": "chunk-0015",
+      "jobId": 150981699584
+    },
+    {
+      "chunkId": "chunk-0016",
+      "jobId": 150981699627
+    },
+    {
+      "chunkId": "chunk-0018",
+      "jobId": 150981699587
+    },
+    {
+      "chunkId": "chunk-0019",
+      "jobId": 150981699697
+    },
+    {
+      "chunkId": "chunk-0020",
+      "jobId": 150981699689
+    },
+    {
+      "chunkId": "chunk-0025",
+      "jobId": 150981700584
+    },
+    {
+      "chunkId": "chunk-0026",
+      "jobId": 150981700620
+    },
+    {
+      "chunkId": "chunk-0027",
+      "jobId": 150981700650
+    }
+  ],
+  "transportValidation": {
+    "orderedParts": true,
+    "partCounts": true,
+    "byteCounts": true,
+    "independentJpegSha256": true,
+    "sha256KnownVectors": [
+      "empty",
+      "abc"
+    ],
+    "independentJpegSofDimensions": true,
+    "metadataBindings": "Exact head/base/source run/source conclusion/reader run/plan/chunk/source path/original PNG hashes/panel/dimensions compared to assignment joined to full source aggregate metadata.",
+    "rawOriginalPngBytesRehashedHere": false,
+    "originalPngHashAuthority": "Successful source/reader metadata bound to the exact source run; actual decoded and inspected image bytes here are verified reader JPEG panels."
+  },
+  "panelComposition": {
+    "contractBlob": "be0b62b8f6fb3cf2ab8395ebbfeb4c0f6e1bdf9c",
+    "compositionBlob": "4d663b3f2c4c8ae6b5a44871ea9820436f8aa5e5",
+    "exactSameContractAndCompositionBlobsAsBB": true,
+    "geometryVerified": 256,
+    "rule": "Source width scaled by min(1,900/width), 1100px body bands, exact panel/count and offset, 36px pair or 24px single gutter, 88px header/footer; expected dimensions matched JPEG SOF."
+  },
+  "nativeValidation": {
+    "sourceBound": true,
+    "records": 109,
+    "maskedPanels": 64,
+    "transferredNative": 47,
+    "transferredMasked": 21,
+    "layoutCoverage": 52,
+    "fullNativeArraysIdenticalToReviewedBB": true,
+    "errors": [],
+    "passwordFieldProof": {
+      "captureCount": 56,
+      "profileFields": 144,
+      "loginFields": 8,
+      "busyCaptures": 8,
+      "invalidCaptures": 24,
+      "profileControlGeometry": "Profile-owned inputs independently checked for 6px radius and >=44px height. Inner login-password fields retain separate wrapper ownership.",
+      "maskRectanglesMatchRecordedFields": true,
+      "invalidFieldAssociationsChecked": true,
+      "busyDisabledTabsAndSpinnerChecked": true,
+      "axeScope": "Native report runs axe for idle password captures; busy captures explicitly record axe:false.",
+      "errors": []
+    },
+    "manifest": {
+      "commit": "fd18a0f0d8c1c3d642ee88d40080d3e5ca7841a8",
+      "path": "docs/design/evidence/pr58-ccd2b69-chromium-mfa-state-manifest.json",
+      "blob": "6260b2d3cd935339c140ffe292a8912669d2618e",
+      "recordContainer": "manifest.captures/securityCaptures/passwordCaptures or legacyCapture",
+      "jobId": 150977497201
+    }
+  },
+  "bodyCoverage": {
+    "layouts": 52,
+    "errors": [],
+    "rule": "Dialog contained in viewport; no document/body horizontal overflow; every needsBottom layout has top at zero and bottom reaching complete content with >=64px overlap."
+  },
+  "priorResolvedHintFindings": [
+    {
+      "filename": "route-compliance-chromium-auth-signup-disabled-dark-390-panel-1.jpg",
+      "resolution": "Organization hint clipping resolved by fully visible Ask your administrator",
+      "priorAcceptedHead": "bb5231d68e391444201628649e4068b58c737b75",
+      "currentOriginalPngPairAndPanelIdentityVerified": true
+    },
+    {
+      "filename": "ui-route-signup-dark-390-panel-1.jpg",
+      "resolution": "Organization hint clipping resolved by fully visible Ask your administrator",
+      "priorAcceptedHead": "bb5231d68e391444201628649e4068b58c737b75",
+      "currentOriginalPngPairAndPanelIdentityVerified": true
+    },
+    {
+      "filename": "ui-route-signup-light-390-panel-1.jpg",
+      "resolution": "Organization hint clipping resolved by fully visible Ask your administrator",
+      "priorAcceptedHead": "bb5231d68e391444201628649e4068b58c737b75",
+      "currentOriginalPngPairAndPanelIdentityVerified": true
+    }
+  ],
+  "newFindings": [],
+  "transferPolicy": "Both original baseline and candidate PNG hashes, baseline absence/source, dimensions, panel/count, identical composition, prior accepted inspection chain and no unresolved finding required. Fresh CCD native masks, state and body-scroll metadata compared for all transferred native records. Masked rectangle pixels including borders are never accepted.",
+  "otherDelegatedWork": "The additional 37 light-auth panels owned by visual_first_half are outside these 256 entries and will receive a separate supplemental ledger."
+}

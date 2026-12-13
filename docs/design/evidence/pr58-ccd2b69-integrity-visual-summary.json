@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "kind": "Completed specialized visual scope",
+  "repository": "TheMelvern/ProjManage",
+  "pr": 58,
+  "owner": "integrity_performance",
+  "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+  "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "sourceRunId": 49081554289,
+  "readerRunId": 49081554214,
+  "planSha256": "4875fc5e4cd63cd7d9f419eee77d58a2528ef55d660e8a8907fef6fa17d00bd0",
+  "assignment": {
+    "commit": "bb332826168c82aeedfa0fd61616c09f8bc53117",
+    "path": "docs/design/evidence/pr58-ccd-specialized-assignment-integrity_performance.json",
+    "blobSha": "0761a60326907f9efb52d0f994eb497bd99bdb03"
+  },
+  "assignedPanels": 235,
+  "actualFreshPanels": 99,
+  "exactOriginalPngTransferPanels": 136,
+  "uniqueReviewedPanels": 235,
+  "missing": 0,
+  "duplicates": 0,
+  "jpegHashByteDimensionChecks": 235,
+  "verifiedNewDefects": 0,
+  "assignedScopeReviewComplete": true,
+  "releaseAccepted": false,
+  "files": [
+    {
+      "path": "docs/design/evidence/pr58-ccd2b69-integrity-visual-actual.json",
+      "rows": 99,
+      "method": "actual current-candidate displays"
+    },
+    {
+      "path": "docs/design/evidence/pr58-ccd2b69-integrity-visual-transfers-1.json",
+      "rows": 68,
+      "method": "exact original PNG identity transfer"
+    },
+    {
+      "path": "docs/design/evidence/pr58-ccd2b69-integrity-visual-transfers-2.json",
+      "rows": 68,
+      "method": "exact original PNG identity transfer"
+    }
+  ],
+  "findingsVisuallyConfirmedResolved": [
+    "Four seed analytics singular executable-item captions",
+    "Readable390px and320px burndown axes/date labels without removed metrics",
+    "Whole COMPLETE and points history values at390px",
+    "Native200% focused date fields free of footer occlusion and fully painted calendar/dialog captures"
+  ],
+  "limitations": [
+    "This covers only the assigned235 specialized panels. The additional31 delegated root panels and overall release/main closure are separate.",
+    "No pixels in this ledger are inferred acceptable from green CI. Fresh states were actually displayed; transfers require both originalPNG identities and identical source/panel boundaries plus no prior unresolved finding.",
+    "OriginalPNG hashes are verified in Actions and reconciled through immutable metadata; decoded reviewJPEG hashes/bytes/dimensions were independently checked in memory."
+  ]
+}
