@@ -1,0 +1,679 @@
+{
+  "schemaVersion": 2,
+  "repository": "TheMelvern/ProjManage",
+  "pullRequest": 58,
+  "kind": "final-exact-candidate-pre-merge-acceptance",
+  "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+  "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "treeSha": "e227015cd77177fd8e8843fc012af7dc1340bfce",
+  "sourceRunId": 49081554289,
+  "sourceAggregateJobId": 150980980693,
+  "readerRunId": 49081554214,
+  "sourceArtifactId": 16661999480,
+  "planArtifactId": 16662789048,
+  "planSha256": "4875fc5e4cd63cd7d9f419eee77d58a2528ef55d660e8a8907fef6fa17d00bd0",
+  "preMergeAcceptance": true,
+  "wholeReleaseClosed": false,
+  "mainVerification": {
+    "status": "required after merge",
+    "required": "Same complete seven-job workflow and bounded reader; source tree identical to accepted tree; inspect every differing visual panel and bind unchanged-pixel transfers/native masks to fresh source."
+  },
+  "visual": {
+    "coreFreshActual": 64,
+    "specializedPanels": 1027,
+    "specializedSourcePngs": 949,
+    "specializedFreshActual": 430,
+    "specializedExactOriginalPngTransfers": 597,
+    "totalPanels": 1091,
+    "totalFreshActual": 494,
+    "missing": [],
+    "duplicates": [],
+    "metadataMismatches": [],
+    "unresolvedFindings": [],
+    "inventorySha256": "04142af44ac7285e82617fbebc8435f4c225aba0aa63efd5597ab71ed500d7dd",
+    "inventoryHashDefinition": "SHA-256 of ASCII JSON of records {filename,source,baselinePngSha256,candidatePngSha256,jpegSha256,mode,evidencePath}, sorted by filename.localeCompare; reconstruct from the listed exact blob partitions.",
+    "forcedFresh": {
+      "wizardPrimary": 36,
+      "wizardBodyCompanions": 24,
+      "previousCompactRadiusPictures": 7,
+      "all67ActuallyDisplayed": true
+    },
+    "owners": {
+      "root": {
+        "actual": 101,
+        "transfers": 132
+      },
+      "visual_first_half": {
+        "actual": 134,
+        "transfers": 169
+      },
+      "integrity_performance": {
+        "actual": 99,
+        "transfers": 136
+      },
+      "visual_auth_final": {
+        "actual": 96,
+        "transfers": 160
+      }
+    },
+    "method": "All64core were actually displayed at this exact candidate. Every new, changed or previously defective specialized panel was actually displayed; transfers require the same original baseline/candidate PNG SHA-256, explicit baseline presence/absence, source, dimensions, panel boundaries and a successful prior actual inspection without an unresolved finding. Reader receipts alone never count as inspection. Source-run failures never grant acceptance.",
+    "maskLimits": "Every entire recorded masked rectangle, including its border, is excluded from pixel acceptance. Fresh native field/state/geometry and scroll evidence are separately checked and do not create masked-pixel acceptance.",
+    "maskedPanels": 64,
+    "nativeAuthRecords": 109,
+    "nativeAuthLayouts": 52,
+    "passwordCaptures": 56,
+    "nativeAuthCurrentVsPrevious": "All manifest fields except the required candidateSha are identical to reviewed predecessor; current candidate binding independently checked.",
+    "userAccessCoverage": {
+      "scopes": 4,
+      "views": 42,
+      "fresh": 16,
+      "exactPriorActualTransfers": 26,
+      "fullVerticalHorizontalProduct": true,
+      "allFresh16MatchedToCurrentActualLedgers": true,
+      "proof": "docs/design/evidence/pr58-ccd2b69-user-access-capture-closure.json"
+    },
+    "coreEvidence": [
+      {
+        "path": "docs/design/evidence/pr58-ccd2b69-root-visual-ledger.json",
+        "blob": "b44e93ba54e63083271772f880998b47f984eee0",
+        "count": 32
+      },
+      {
+        "path": "docs/design/evidence/pr58-ccd-first-half-core-visual-ledger.json",
+        "blob": "bf558abe9c45c85b3cfc76bfd3f6422f0a6c9b0b",
+        "count": 32
+      }
+    ],
+    "partitions": [
+      {
+        "owner": "root",
+        "path": "docs/design/evidence/pr58-ccd2b69-root-specialized-actual-01.json",
+        "blob": "2b465747d9ebde46c6535ee3eb9bec7af40f3e71",
+        "actual": 20,
+        "transfer": 0
+      },
+      {
+        "owner": "root",
+        "path": "docs/design/evidence/pr58-ccd2b69-root-specialized-actual-02.json",
+        "blob": "11ebc4c41c2883c8a72f41168db4363c83f233fe",
+        "actual": 20,
+        "transfer": 0
+      },
+      {
+        "owner": "root",
+        "path": "docs/design/evidence/pr58-ccd2b69-root-specialized-actual-03.json",
+        "blob": "adda0886e1af099e05fc2d853351637abb6aa532",
+        "actual": 20,
+        "transfer": 0
+      },
+      {
+        "owner": "root",
+        "path": "docs/design/evidence/pr58-ccd2b69-root-specialized-actual-04.json",
+        "blob": "3617ba24db46d2270dba2de7f93353428dd7968c",
+        "actual": 10,
+        "transfer": 0
+      },
+      {
+        "owner": "root",
+        "path": "docs/design/evidence/pr58-ccd2b69-root-specialized-transfers-01.json",
+        "blob": "e22013074f875138cc1965897be098ecf68d7537",
+        "actual": 0,
+        "transfer": 33
+      },
+      {
+        "owner": "root",
+        "path": "docs/design/evidence/pr58-ccd2b69-root-specialized-transfers-02.json",
+        "blob": "ea25b21513d7e2e4a9b2db4bced437d766f5f8a6",
+        "actual": 0,
+        "transfer": 33
+      },
+      {
+        "owner": "root",
+        "path": "docs/design/evidence/pr58-ccd2b69-root-specialized-transfers-03.json",
+        "blob": "6299235666bcb5ce0300ff94e4c5bc4bce846416",
+        "actual": 0,
+        "transfer": 33
+      },
+      {
+        "owner": "root",
+        "path": "docs/design/evidence/pr58-ccd2b69-root-specialized-transfers-04.json",
+        "blob": "ca8b0473f391efe5426d7a8d092c9b347a15543d",
+        "actual": 0,
+        "transfer": 33
+      },
+      {
+        "owner": "root",
+        "inspector": "integrity_performance",
+        "path": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json",
+        "blob": "bd419ee4c945855c55b3befef8ab30fd93c0d62e",
+        "actual": 31,
+        "transfer": 0
+      },
+      {
+        "owner": "visual_first_half",
+        "inspector": "visual_first_half",
+        "path": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-1.json",
+        "blob": "708117609ff4a79222fb99d4b44579395304a57d",
+        "actual": 17,
+        "transfer": 0
+      },
+      {
+        "owner": "visual_first_half",
+        "inspector": "visual_first_half",
+        "path": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-2.json",
+        "blob": "d287b5a1a886b3235a1c4dbb160d82e0feed56f2",
+        "actual": 20,
+        "transfer": 0
+      },
+      {
+        "owner": "visual_first_half",
+        "inspector": "visual_first_half",
+        "path": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-3.json",
+        "blob": "be6a174a31110c1b5c1a9b03c0aaaf652a8e8b8e",
+        "actual": 20,
+        "transfer": 0
+      },
+      {
+        "owner": "visual_first_half",
+        "inspector": "visual_first_half",
+        "path": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-4.json",
+        "blob": "5207dad95808bc9c29ea1a3bbad5131017ee3daa",
+        "actual": 20,
+        "transfer": 0
+      },
+      {
+        "owner": "visual_first_half",
+        "inspector": "visual_first_half",
+        "path": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-5.json",
+        "blob": "57b83985b693d8003fc4fab62683fd59b6d77d8b",
+        "actual": 20,
+        "transfer": 0
+      },
+      {
+        "owner": "visual_first_half",
+        "inspector": "visual_first_half",
+        "path": "docs/design/evidence/pr58-ccd-first-half-transfers-1.json",
+        "blob": "d30b1f09de3bfaea4605c32bb68feb6c9db21a7f",
+        "actual": 0,
+        "transfer": 34
+      },
+      {
+        "owner": "visual_first_half",
+        "inspector": "visual_first_half",
+        "path": "docs/design/evidence/pr58-ccd-first-half-transfers-2.json",
+        "blob": "586a8b8a50fefbce60d8675100628b1e6b004921",
+        "actual": 0,
+        "transfer": 34
+      },
+      {
+        "owner": "visual_first_half",
+        "inspector": "visual_first_half",
+        "path": "docs/design/evidence/pr58-ccd-first-half-transfers-3.json",
+        "blob": "cef60ed102ed7e57cc9d36aa5a507d704c711797",
+        "actual": 0,
+        "transfer": 34
+      },
+      {
+        "owner": "visual_first_half",
+        "inspector": "visual_first_half",
+        "path": "docs/design/evidence/pr58-ccd-first-half-transfers-4.json",
+        "blob": "ef2874b91b929c2eac10a8f2ad9596cb0b5b770f",
+        "actual": 0,
+        "transfer": 34
+      },
+      {
+        "owner": "visual_first_half",
+        "inspector": "visual_first_half",
+        "path": "docs/design/evidence/pr58-ccd-first-half-transfers-5.json",
+        "blob": "667ed933026893f8554f237e279a4c2f49550922",
+        "actual": 0,
+        "transfer": 33
+      },
+      {
+        "owner": "visual_first_half",
+        "inspector": "visual_auth_final",
+        "path": "docs/design/evidence/pr58-ccd2b69-first-half-auth-supplement.json",
+        "blob": "30db5b9e32f45edea7e7c91d45f428b0f03f5e21",
+        "actual": 37,
+        "transfer": 0
+      },
+      {
+        "owner": "integrity_performance",
+        "path": "docs/design/evidence/pr58-ccd2b69-integrity-visual-actual.json",
+        "blob": "8d125c06b9f1dfbe9a66ed360bf91d59ce82d68b",
+        "actual": 99,
+        "transfer": 0
+      },
+      {
+        "owner": "integrity_performance",
+        "path": "docs/design/evidence/pr58-ccd2b69-integrity-visual-transfers-1.json",
+        "blob": "b0614867abc99ac89c407d970b1b96455d8300cf",
+        "actual": 0,
+        "transfer": 68
+      },
+      {
+        "owner": "integrity_performance",
+        "path": "docs/design/evidence/pr58-ccd2b69-integrity-visual-transfers-2.json",
+        "blob": "54562eb7235a795d55dfc35cc33ec3961345eff4",
+        "actual": 0,
+        "transfer": 68
+      },
+      {
+        "owner": "visual_auth_final",
+        "path": "docs/design/evidence/pr58-ccd2b69-auth-actual-01.json",
+        "blob": "e5f3a410245ff434fcc9a0463a25ac4ed8ed8b52",
+        "actual": 40,
+        "transfer": 0
+      },
+      {
+        "owner": "visual_auth_final",
+        "path": "docs/design/evidence/pr58-ccd2b69-auth-actual-02.json",
+        "blob": "9b17768a1d025798b32e2985df32675b264a3184",
+        "actual": 40,
+        "transfer": 0
+      },
+      {
+        "owner": "visual_auth_final",
+        "path": "docs/design/evidence/pr58-ccd2b69-auth-actual-03.json",
+        "blob": "2bab2fec2b1dcb9ea6835bd6ec38775f0c7c7383",
+        "actual": 16,
+        "transfer": 0
+      },
+      {
+        "owner": "visual_auth_final",
+        "path": "docs/design/evidence/pr58-ccd2b69-auth-transfer-01.json",
+        "blob": "bdbc1b0c985847072b78e7eb5bb053f7130708a6",
+        "actual": 0,
+        "transfer": 40
+      },
+      {
+        "owner": "visual_auth_final",
+        "path": "docs/design/evidence/pr58-ccd2b69-auth-transfer-02.json",
+        "blob": "133201bd3d784b7c0016c5ba3e69332b0f4b3bd8",
+        "actual": 0,
+        "transfer": 40
+      },
+      {
+        "owner": "visual_auth_final",
+        "path": "docs/design/evidence/pr58-ccd2b69-auth-transfer-03.json",
+        "blob": "99479502fc22d18e30f44d34ca48b4426fbfbddc",
+        "actual": 0,
+        "transfer": 40
+      },
+      {
+        "owner": "visual_auth_final",
+        "path": "docs/design/evidence/pr58-ccd2b69-auth-transfer-04.json",
+        "blob": "69ec08b6320212dc896a3bed08bab466dedcc0a2",
+        "actual": 0,
+        "transfer": 40
+      }
+    ]
+  },
+  "gates": {
+    "sourceRunId": 49081554289,
+    "sourceJobs": [
+      {
+        "id": 150977496847,
+        "name": "frontend-build",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150977497039,
+        "name": "backend-smoke",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150977497139,
+        "name": "browser-engine (webkit)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150977497168,
+        "name": "browser-engine (firefox)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150977497201,
+        "name": "browser-engine (chromium)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150977497296,
+        "name": "dependency-audit",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150980980693,
+        "name": "browser-e2e",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "readerRunId": 49081554214,
+    "readerJobs": [
+      {
+        "id": 150977496500,
+        "name": "prepare",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981698337,
+        "name": "Review chunk-0010",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981698368,
+        "name": "Review chunk-0001",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981698376,
+        "name": "Review chunk-0003",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981698377,
+        "name": "Review chunk-0004",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981698379,
+        "name": "Review chunk-0002",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981698385,
+        "name": "Review chunk-0009",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981698391,
+        "name": "Review chunk-0006",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981698401,
+        "name": "Review chunk-0008",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981698405,
+        "name": "Review chunk-0005",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981698410,
+        "name": "Review chunk-0012",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981698411,
+        "name": "Review chunk-0013",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981698435,
+        "name": "Review chunk-0011",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981698481,
+        "name": "Review chunk-0007",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981699534,
+        "name": "Review chunk-0014",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981699584,
+        "name": "Review chunk-0015",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981699587,
+        "name": "Review chunk-0018",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981699600,
+        "name": "Review chunk-0017",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981699627,
+        "name": "Review chunk-0016",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981699689,
+        "name": "Review chunk-0020",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981699697,
+        "name": "Review chunk-0019",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981699760,
+        "name": "Review chunk-0021",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981699776,
+        "name": "Review chunk-0023",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981699804,
+        "name": "Review chunk-0022",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981700561,
+        "name": "Review chunk-0024",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981700584,
+        "name": "Review chunk-0025",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981700620,
+        "name": "Review chunk-0026",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150981700650,
+        "name": "Review chunk-0027",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150982502424,
+        "name": "verify-receipts",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "all36GitHubChecksSuccessful": true,
+    "strictRuntimeFailures": [],
+    "independentlyRecomputedMedians": 176,
+    "rawRuntimeSamples": 36,
+    "uiMatrix": {
+      "nativeEngines": 3,
+      "checksEach": 1044,
+      "findingsEach": 0
+    },
+    "routeCaptures": {
+      "chromium": 439,
+      "firefox": 343,
+      "webkit": 343,
+      "findingsEach": 0
+    },
+    "globalVisualRegression": {
+      "paired": 1571,
+      "missing": 0,
+      "added": 1034
+    },
+    "pilotVisualRegression": {
+      "paired": 108,
+      "missing": 0,
+      "added": 51
+    },
+    "dependencyAudit": {
+      "gates": 4,
+      "vulnerabilities": 0
+    },
+    "backend": {
+      "namedPasses": 43,
+      "integrityCases": 36,
+      "securitySuites": 5,
+      "restore": {
+        "tableDigests": 24,
+        "constraints": 62,
+        "indexes": 64,
+        "matched": true
+      },
+      "exactPartialTaskUpdateApprovalRegression": true
+    },
+    "accessibility": {
+      "axeWcag22AA": true,
+      "nativeChromium200PercentZoom": {
+        "captures": 14,
+        "checks": 19,
+        "errors": 0
+      },
+      "actualText200PercentAllThreeEngines": true,
+      "formalCertification": false
+    },
+    "approvals": "Independent application maker/checker workflows verified. Agent reviews do not constitute human GitHub PR approval.",
+    "performance": {
+      "unit": "ms except bytes",
+      "coldWorkplaceReady": [
+        222,
+        204.2
+      ],
+      "coldProjectsReady": [
+        239.5,
+        405.2
+      ],
+      "calendarFirstInputPaintBeforeProjects": [
+        29.2,
+        95
+      ],
+      "calendarFirstInputPaintAfterProjects": [
+        29.9,
+        63.5
+      ],
+      "entryTransferredBytes": [
+        326890,
+        253773
+      ],
+      "gzip": {
+        "baseInitial": 242255,
+        "candidateInitial": 183628,
+        "candidateWithProjects": 428840,
+        "candidateWithCalendar": 319418,
+        "candidateWithProjectsAndCalendar": 441925,
+        "baseAllJsCss": 2279350,
+        "candidateAllJsCss": 3515536
+      },
+      "qualification": "Entry shrinks while total/lazy route code and first-open medians increase. Unchanged broad engineering smoke thresholds pass; these are not a production SLA or real-user guarantee."
+    }
+  },
+  "phases": {
+    "5": {
+      "accepted": true,
+      "scope": "Shared data patterns;39TSXfiles/20table declarations/16owners;2retained legacy editor declarations unrouted."
+    },
+    "6": {
+      "accepted": true,
+      "scope": "64core +1027specialized panels fully reconciled as above."
+    },
+    "7": {
+      "accepted": true,
+      "scope": "Canonical shell/filter/field/action/icon ownership;57stylesheet contract passes;73proven shadowed shell declarations,13empty rules and9old typography rules removed. No claim every theoretical CSS redundancy was eliminated."
+    },
+    "8": {
+      "accepted": true,
+      "scope": "58routes x18appearances x3native engines;6accents,light/dark/system,1440/768/390/320,keyboard/reduced-motion/applicable forced-colors."
+    },
+    "9": {
+      "accepted": true,
+      "scope": "Automated and actual visual accessibility evidence, actual200%Chromium zoom and200%textall3 engines;notformalcertification."
+    },
+    "10": {
+      "accepted": true,
+      "scope": "Unchanged runtime guards, permissions/independent approvals,disposable database/integration/restore;no production backend/schema/migration/data mutation."
+    },
+    "11": {
+      "preMergeGatesAccepted": true,
+      "mergeAndMainVerificationPending": true
+    }
+  },
+  "sourceBoundary": {
+    "compareCommitCount": 73,
+    "changedPaths": 168,
+    "productionBackendChanged": false,
+    "schemaOrMigrationChanged": false,
+    "backendChanges": [
+      "backend/test/integration.mjs",
+      "backend/test/seed-astryx-pilot.mjs"
+    ],
+    "proof": "docs/design/evidence/pr58-ccd2b69-source-boundary.json"
+  },
+  "independentEvidence": [
+    "docs/design/evidence/pr58-ccd-first-half-final-visual-index.json",
+    "docs/design/evidence/pr58-ccd2b69-authentication-visual-review-index.json",
+    "docs/design/evidence/pr58-ccd2b69-integrity-visual-summary.json",
+    "docs/design/evidence/pr58-ccd2b69-integrity-performance.json",
+    "docs/design/evidence/pr58-ccd-webkit-native-verification.json",
+    "docs/design/evidence/pr58-ccd2b69-independent-wizard-radius-review.json",
+    "docs/design/evidence/pr58-ccd2b69-root-numeric-source-evidence.json"
+  ],
+  "historicalLimit": "The original one-off TASK_UPDATE500 in failed run484 has no preserved exception establishing its cause. Exact pending-immutability, independent-checker, five-point/null-sprint and restore regressions now pass in fresh source, with bounded failure-only diagnostics. No original cause or production fix is invented; no failure/retry/budget is waived.",
+  "repositoryReview": {
+    "reviewsRecorded": 0,
+    "reviewThreads": 0,
+    "rulesetsReturned": 0,
+    "humanApprovalClaimed": false,
+    "mergePolicy": "Use normal GitHub merge API with accepted expected-head SHA; no direct main ref update or requested rule bypass."
+  }
+}
