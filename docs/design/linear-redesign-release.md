@@ -373,6 +373,27 @@ This does not accept f16baaf7. Its failed run emitted 942 diagnostic specialized
 panels but no core comparison sheets, because required representative UI-audit
 captures were missing. A complete passing final-source inventory remains required.
 
+
+## Submission receipt regression correction — 1f7dfc1f
+
+[Run 485](https://github.com/TheMelvern/ProjManage/actions/runs/49079435091)
+failed the new backend regression before its decision request. The test read
+`proposed.values` directly from the POST submission receipt, but the actual
+endpoint returns only `id`, `kind` and `status`. This is a test response-shape
+error, not evidence of an application approval defect or the earlier API 500.
+
+The correction reads the saved request through the existing authenticated
+`GET /reviews?id=...` endpoint. It requires exactly one matching request in
+PENDING state before asserting the exact partial payload and source version.
+The organization and maker visibility guards remain in force. Full approved
+task immutability while pending, independent-checker approval, five-point and
+other-field preservation, an approved restoration to Sprint 2 and the retained
+five-to-zero regression are unchanged. Production API/DTO logic is unchanged.
+Both root and an independent source reviewer checked the actual POST receipt,
+authorized GET, response mapping and retained assertions. The correction still
+requires a fresh complete exact-source Actions run; source review is not runtime
+or visual acceptance.
+
 ## Phase 5 — data patterns
 
 Shared table/metric, status, local scroll and numeric alignment patterns remain

@@ -256,8 +256,15 @@ try {
   // existing five-point estimate is a separate path from the zero-point replan below.
   const preserveEstimate = await proposal(maker,'TASK_UPDATE',agileProject.id,
     {sprintNumber:null},'Edit work item '+approvedStory.title,approvedStory.id);
-  assert.deepEqual(preserveEstimate.proposed.values,{sprintNumber:null});
-  assert.equal(preserveEstimate.proposed.previousUpdatedAt,approvedStory.updatedAt);
+  // POST returns only the submission receipt; the authorized detail read exposes
+  // the persisted proposal that the checker will decide.
+  const pendingPreserveEstimate=(await request('GET','/reviews?id='+preserveEstimate.id,maker,undefined,200)).data;
+  assert.equal(pendingPreserveEstimate.length,1,'The maker can read the exact submitted backlog proposal');
+  assert.equal(pendingPreserveEstimate[0].id,preserveEstimate.id);
+  assert.equal(pendingPreserveEstimate[0].kind,'TASK_UPDATE');
+  assert.equal(pendingPreserveEstimate[0].status,'PENDING');
+  assert.deepEqual(pendingPreserveEstimate[0].proposed.values,{sprintNumber:null});
+  assert.equal(pendingPreserveEstimate[0].proposed.previousUpdatedAt,approvedStory.updatedAt);
   const whilePending=(await request('GET','/projects/'+agileProject.id+'/tasks',maker,undefined,200)).data.find(task=>task.id===approvedStory.id);
   assert.deepEqual(whilePending,approvedStory,'A pending backlog proposal must not change approved task data');
   const preservedReview=await approve(checker,preserveEstimate.id);
