@@ -1,0 +1,986 @@
+{
+  "schemaVersion": 1,
+  "kind": "PR58 final design acceptance and release closure",
+  "repository": "TheMelvern/ProjManage",
+  "pullRequest": 58,
+  "status": "complete",
+  "wholeReleaseClosed": true,
+  "requestedStartingCandidate": "aa751ba3",
+  "acceptedCandidate": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+  "mainSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+  "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "applicationTreeSha": "e227015cd77177fd8e8843fc012af7dc1340bfce",
+  "evidenceRecordedAtUtc": "2026-12-13 08:42:48 UTC",
+  "evidenceRecordedAtMalaysia": "2026-12-13 16:42:48 MYT",
+  "executionBoundary": "GitHub and GitHub Actions only; no local checkout, local application/browser execution or production database access.",
+  "preMergeAcceptance": {
+    "commit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+    "path": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+    "sourceRunId": 49081554289,
+    "readerRunId": 49081554214,
+    "coreActuallyInspected": 64,
+    "specializedFreshActual": 430,
+    "specializedStrictTransfers": 597,
+    "allPreMergeGatesPassed": true
+  },
+  "mainGateProof": {
+    "observedAtUtc": "2026-12-13 08:37:43 UTC",
+    "mainRef": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+    "mainTree": "e227015cd77177fd8e8843fc012af7dc1340bfce",
+    "parents": [
+      "5b973adc5b707b2e185514d6055944bf6954960e",
+      "ccd2b69ae3764ac5f7da29a649e839c5ec60b191"
+    ],
+    "acceptedCandidate": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+    "sameApplicationTreeAsAcceptedCandidate": true,
+    "pr": {
+      "number": 58,
+      "state": "closed",
+      "merged": true,
+      "mergedAt": "2026-12-13T08:03:46Z",
+      "mergeCommit": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+      "head": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+      "base": "5b973adc5b707b2e185514d6055944bf6954960e"
+    },
+    "sourceRunId": 49085050021,
+    "readerRunId": 49085049996,
+    "sourceJobCount": 7,
+    "readerJobCount": 29,
+    "allJobsCompletedSuccess": true,
+    "all36CheckRunsExactlyMatchSourceAndReaderJobs": true,
+    "checkRuns": [
+      {
+        "id": 150993787010,
+        "name": "verify-receipts",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992778871,
+        "name": "Review chunk-0024",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992778854,
+        "name": "Review chunk-0027",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992778839,
+        "name": "Review chunk-0026",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992778812,
+        "name": "Review chunk-0025",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992778254,
+        "name": "Review chunk-0023",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992778127,
+        "name": "Review chunk-0022",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992778008,
+        "name": "Review chunk-0021",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992777985,
+        "name": "Review chunk-0020",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992777964,
+        "name": "Review chunk-0019",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992777931,
+        "name": "Review chunk-0017",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992777928,
+        "name": "Review chunk-0016",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992777901,
+        "name": "Review chunk-0018",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992777890,
+        "name": "Review chunk-0014",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992777862,
+        "name": "Review chunk-0015",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992777097,
+        "name": "Review chunk-0008",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992776922,
+        "name": "Review chunk-0013",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992776893,
+        "name": "Review chunk-0011",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992776886,
+        "name": "Review chunk-0009",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992776881,
+        "name": "Review chunk-0012",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992776872,
+        "name": "Review chunk-0010",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992776848,
+        "name": "Review chunk-0003",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992776847,
+        "name": "Review chunk-0004",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992776833,
+        "name": "Review chunk-0005",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992776829,
+        "name": "Review chunk-0006",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992776815,
+        "name": "Review chunk-0007",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992776814,
+        "name": "Review chunk-0002",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992776787,
+        "name": "Review chunk-0001",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150992071143,
+        "name": "browser-e2e",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150988449569,
+        "name": "frontend-build",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150988449503,
+        "name": "browser-engine (firefox)",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150988449454,
+        "name": "browser-engine (chromium)",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150988449420,
+        "name": "dependency-audit",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150988449412,
+        "name": "browser-engine (webkit)",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150988449209,
+        "name": "backend-smoke",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      },
+      {
+        "id": 150988449141,
+        "name": "prepare",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+      }
+    ],
+    "readerReceipt": {
+      "jobId": 150993787010,
+      "verifiedDeliveredPanels": 1027,
+      "chunks": 27,
+      "sourceBindingMessage": "All review receipts remain bound to the exact successful verification run."
+    }
+  },
+  "sourceArtifacts": {
+    "core": {
+      "id": 16664417533,
+      "name": "pmo-visual-review",
+      "digest": "sha256:5ff3e9b3d8f4982dd1e99d52beb61b588c662614170af4f6b12904be1d04b26d",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0"
+    },
+    "specialized": {
+      "id": 16664636841,
+      "name": "pmo-specialized-review",
+      "sourceRunId": 49085050021,
+      "sourceAggregateJobId": 150992071143,
+      "readerRunId": 49085049996,
+      "planArtifactId": 16664034831,
+      "planSha256": "4808dea3060ab0d2f93d74793012f8e80a587c54c1ff593bb6f66105dc09060c"
+    }
+  },
+  "visual": {
+    "complete": true,
+    "core": {
+      "count": 64,
+      "actual": 25,
+      "transfer": 39
+    },
+    "special": {
+      "count": 1027,
+      "uniqueSources": 949,
+      "actual": 305,
+      "transfer": 722
+    },
+    "total": {
+      "count": 1091,
+      "actual": 330,
+      "transfer": 761
+    },
+    "ownership": {
+      "root": {
+        "total": 233,
+        "actual": 93,
+        "transfer": 140
+      },
+      "visual_first_half": {
+        "total": 303,
+        "actual": 103,
+        "transfer": 200
+      },
+      "visual_auth_final": {
+        "total": 256,
+        "actual": 95,
+        "transfer": 161
+      },
+      "integrity_performance": {
+        "total": 235,
+        "actual": 14,
+        "transfer": 221
+      }
+    },
+    "missing": 0,
+    "duplicates": 0,
+    "metadataMismatches": 0,
+    "unresolvedFindings": 0,
+    "allRequiredFreshInspections": true,
+    "mobileEditAccess": {
+      "panels": 42,
+      "actual": 18,
+      "transfer": 24
+    },
+    "wizard": {
+      "panels": 60,
+      "actual": 32,
+      "transfer": 28
+    },
+    "masked": {
+      "panels": 64,
+      "rectangles": 144,
+      "pixelAcceptance": "Entire masks including borders excluded; fresh native proof source verified."
+    },
+    "inventoryDigest": {
+      "algorithm": "sha256",
+      "encoding": "UTF-8 (ASCII-only normalized JSON)",
+      "sortedBy": "filename using localeCompare",
+      "fields": [
+        "filename",
+        "source",
+        "baseSha",
+        "headSha",
+        "baselineAvailable",
+        "baselineSource",
+        "baselineFile",
+        "baselinePngSha256",
+        "candidatePngSha256",
+        "panel",
+        "panels",
+        "before",
+        "after",
+        "jpegBytes",
+        "jpegSha256"
+      ],
+      "count": 1027,
+      "uniqueSources": 949,
+      "digest": "477f19e341f4ebf638bb71890cd27a22a7331a39d76017a940f0c7178cf17f43"
+    }
+  },
+  "phases": {
+    "5": {
+      "accepted": true,
+      "scope": "Shared data patterns;39TSXfiles/20table declarations/16owners;2retained legacy editor declarations unrouted."
+    },
+    "6": {
+      "accepted": true,
+      "scope": "64core +1027specialized panels fully reconciled as above."
+    },
+    "7": {
+      "accepted": true,
+      "scope": "Canonical shell/filter/field/action/icon ownership;57stylesheet contract passes;73proven shadowed shell declarations,13empty rules and9old typography rules removed. No claim every theoretical CSS redundancy was eliminated."
+    },
+    "8": {
+      "accepted": true,
+      "scope": "58routes x18appearances x3native engines;6accents,light/dark/system,1440/768/390/320,keyboard/reduced-motion/applicable forced-colors."
+    },
+    "9": {
+      "accepted": true,
+      "scope": "Automated and actual visual accessibility evidence, actual200%Chromium zoom and200%textall3 engines;notformalcertification."
+    },
+    "10": {
+      "accepted": true,
+      "scope": "Unchanged runtime guards, permissions/independent approvals,disposable database/integration/restore;no production backend/schema/migration/data mutation."
+    },
+    "11": {
+      "accepted": true,
+      "mergeVerified": true,
+      "mainWorkflowVerified": true,
+      "mainVisualAccepted": true,
+      "sourceAndReaderReceiptGatesVerified": true,
+      "completeImmutableEvidenceVerified": true,
+      "outstandingAcceptanceItems": []
+    }
+  },
+  "evidenceSnapshot": {
+    "commit": "e13dbd8f449cc98fcee91fc954d14cd3c752ef7a",
+    "tree": "d3a7d71b3c33fa12735653fe2bd20caaf023689f",
+    "files": [
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-root-actual-01.json",
+        "sha": "daab46b220ab82d4dca64bed8f424ac02036bc9d"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-root-transfers-01.json",
+        "sha": "d6a6650fb36650e860cda6da8f918ca755583773"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-root-transfers-02.json",
+        "sha": "c1719aef83e3aef531f5846bd1ea3e6b2154c8f3"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-root-transfers-03.json",
+        "sha": "4818723b3ff5e6a0381f48e9ec8da89c6cdce70f"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-root-transfers-04.json",
+        "sha": "b50d4e3f929a20d1f4ec24b697d60d08c39bc4d3"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-root-transfers-05.json",
+        "sha": "9f5401aac0cd7b918f1f7255c7d144d16f399e56"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-root-transfers-06.json",
+        "sha": "289963c2761a11e0ec6e31c1e6f02117e05e8522"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-root-transfers-07.json",
+        "sha": "b82a7c43b7bb9b26721cd26694cb0970a0e59ed5"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-root-actual-02.json",
+        "sha": "301721d2c6f3be3eba446eef21ee2312b99b4e89"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-root-actual-03.json",
+        "sha": "066b0148769271e3ec903557acda4d05f5da57f7"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-integrity-delegated-root-actual.json",
+        "sha": "e8fed8052907fa350701882151709c11c39a946a"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa-first-half-actual-specialized-1.json",
+        "sha": "9072fe7c7ab46af291281f3e5caa1a22b71f5611"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa-first-half-actual-specialized-2.json",
+        "sha": "fa790b6b9981271efd16d7921aac5f90d9a46036"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa-first-half-actual-specialized-3.json",
+        "sha": "be95f9d7d3e16c7b2aeb53e7093b0a6fac5ab300"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa-first-half-actual-specialized-4.json",
+        "sha": "12a69260d6c5f3142e46b7b477f663848c4998bf"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa-first-half-actual-specialized-5.json",
+        "sha": "dd61c5247d1bdc22ae5d9da761ce64fb534d2923"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa-first-half-transfers-1.json",
+        "sha": "835d070c7241e6853a29ffb3107cc7611e474269"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa-first-half-transfers-2.json",
+        "sha": "154db7e21b8c95b246ea97da1ca2f6e7008044c2"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa-first-half-transfers-3.json",
+        "sha": "176474b08346798bf3d67bd3e316a4ba74481e5b"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa-first-half-transfers-4.json",
+        "sha": "9b0642b9f91a5a57e32dd5be02911f61f591218a"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa-first-half-transfers-5.json",
+        "sha": "e363863a05b8f433d8d518f59450deec11560a9b"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa-first-half-transfers-6.json",
+        "sha": "dfcee209be270453b1d577ba4aaebc3b6f5969ee"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa-first-half-transfers-7.json",
+        "sha": "5fd98d5af3b14c4552979577586584c6f5d4c465"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-integrity-delegated-wizard-actual.json",
+        "sha": "b7c3a46d9b7cd540b82886a49c73a62ddcd3c678"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-auth-actual-01.json",
+        "sha": "3ef60a9a79bd32fbab8b21cbf49f4bd98b7e4a0a"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-auth-actual-02.json",
+        "sha": "89e8fb56751cab687bebc6a3f341c06456eae739"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-auth-actual-03.json",
+        "sha": "fe9d4823121d40f2ef694bcfdcc8eabb05d471ac"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-auth-transfer-01.json",
+        "sha": "7e2c45c5734834f1b3c164ce992584568fa50cb0"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-auth-transfer-02.json",
+        "sha": "32a6ea129acbb9418d47570113334a4df15a62d4"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-auth-transfer-03.json",
+        "sha": "b7b675f5d6124933ab6e8751ba636481a6b96ad0"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-auth-transfer-04.json",
+        "sha": "1cde5dddc31825806fd2fc62552e3cc3af4bc6cc"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-auth-transfer-05.json",
+        "sha": "77de85ec38abb53a80d880a1a53d08264d59e4e0"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-integrity-original-actual.json",
+        "sha": "ebd74f9e59dbcf3e84858efdcede3e4a971006d3"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-integrity-transfers-01.json",
+        "sha": "d15b6e12b8c92c977b02b93397a8934d986b7bc4"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-integrity-transfers-02.json",
+        "sha": "5b9da4db7cd2e7ff24db2225e8d1f51991480a14"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-integrity-transfers-03.json",
+        "sha": "e1f93b7043a06741d6ed116aa9e19c8f126f0661"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-integrity-transfers-04.json",
+        "sha": "473b19c7b7e852492178e3eb4066c91abc3d6dc9"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-integrity-transfers-05.json",
+        "sha": "10612790618b4b96494416ee626e6a45b910abf0"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-integrity-transfers-06.json",
+        "sha": "3e48419e3df2e741179380b3be10cff4cb1560de"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-integrity-transfers-07.json",
+        "sha": "bdde9a95cf46a71b1c1e01fb01e9c8f4d3d1b08e"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-integrity-transfers-08.json",
+        "sha": "d0277975049c5c183a26b143e22c9d8e34961dfc"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-root-core-visual-ledger.json",
+        "sha": "dff088322447ed71cd57941a949862c505e96589"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa-first-half-core-visual-ledger.json",
+        "sha": "7ae7fd7d295315c3ee5eb155c9d2ae15bc9a3959"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-root-specialized-review-index.json",
+        "sha": "e028927ff6c02a8c7dbb40b67a65c75d936c56e4"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-authentication-visual-review-index.json",
+        "sha": "ed41989f676b3b5e6b4f3398ec37e69fe43f3d6f"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa-first-half-final-visual-index.json",
+        "sha": "2b4effa141e10035bb566e37761e86d87efd45e4"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-integrity-visual-index.json",
+        "sha": "9a1f44109777e757fc872e828f8ec26ca24fd34c"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-integrity-performance.json",
+        "sha": "a26226c4a0965412befc9032c49c56776cd2fb15"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-auth-native-reconciliation.json",
+        "sha": "6ba23821001bf0d2574f1ea9d231b672e37b8c46"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa-webkit-native-verification.json",
+        "sha": "edd99b160500d251d5a5bfbbdce0f70ec26a573a"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-chromium-mfa-general-and-layouts.json",
+        "sha": "8722b817e0187991f109f37280dbf0716c305ea3"
+      },
+      {
+        "path": "docs/design/evidence/pr58-main-6279faa2-chromium-mfa-password-captures.json",
+        "sha": "293faf8b29433f946245306e8593ec64333c543e"
+      }
+    ],
+    "all52ReferencedFilesVerified": true,
+    "specialPartitionFiles": 41,
+    "coreLedgerFiles": 2,
+    "indices": 4,
+    "nativeNumericFiles": 5,
+    "coreMetadataCorrectionReadback": true
+  },
+  "native": {
+    "uiMatrix": {
+      "chromium": 1044,
+      "firefox": 1044,
+      "webkit": 1044,
+      "total": 3132,
+      "findings": 0
+    },
+    "routeChecks": {
+      "chromium": 439,
+      "firefox": 343,
+      "webkit": 343,
+      "findings": 0
+    },
+    "wizard": {
+      "nativeCaptures": 60,
+      "primary": 36,
+      "measuredBodyCompanions": 24,
+      "appearancesPerEngine": 6,
+      "compactOwnersPerEngine": 18,
+      "compactCornerRadiusPx": 4,
+      "allOwnersAndAllCornersPass": true
+    },
+    "accessibility": {
+      "automatedStandard": "WCAG 2.2 AA axe coverage plus keyboard/focus/state checks",
+      "actualChromium200PercentZoomCaptures": 14,
+      "zoomChecks": 19,
+      "actual200PercentTextEngines": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "formalCertification": false
+    },
+    "authentication": {
+      "captureRecords": 109,
+      "layouts": 52,
+      "pairedBodyLayouts": 40,
+      "passwordCaptures": 56,
+      "maskedPanels": 64,
+      "excludedMaskRectangles": 144,
+      "maskedMainTransfers": 24,
+      "sourceBoundNativeReconciliation": "docs/design/evidence/pr58-main-6279faa2-auth-native-reconciliation.json"
+    },
+    "quiescence": "Fresh real authenticated GET /api/profile held-response proofs passed in all three native engines with zero active requests plus500ms quiet inside the unchanged20s deadline.",
+    "browserScope": "Common business/public-account smoke is Chromium even when repeated in other matrix jobs. Dedicated native route/reference/Calendar/challenge-MFA/pilot/wizard suites run in their stated engines; protected-profile/password capture proof is Chromium."
+  },
+  "backend": {
+    "namedPassCount": 43,
+    "namedPasses": [
+      "PASS exact UI partial TASK_UPDATE moves a five-point story to Backlog only after independent approval",
+      "PASS Timesheet reads enforce explicit capabilities and tenant boundaries",
+      "PASS RISK_UPDATE rejects unsupported task statuses",
+      "PASS RISK_UPDATE applies explicitly cleared fields only after approval",
+      "PASS RISK_UPDATE rejects a concurrent stale source version",
+      "PASS ISSUE_UPDATE rejects unsupported task statuses",
+      "PASS ISSUE_UPDATE applies explicitly cleared fields only after approval",
+      "PASS ISSUE_UPDATE rejects a concurrent stale source version",
+      "PASS ACTION_UPDATE rejects unsupported task statuses",
+      "PASS ACTION_UPDATE applies explicitly cleared fields only after approval",
+      "PASS ACTION_UPDATE rejects a concurrent stale source version",
+      "PASS Future and impossible calendar dates cannot enter timesheet approval",
+      "PASS Concurrent failed logins enforce the account lock and reset its counter after expiry",
+      "PASS Next-year leave uses next-year entitlement, not the exhausted current year",
+      "PASS Concurrent overlapping leave proposals cannot create two pending absences",
+      "PASS Approval rejects leave made non-working by a later holiday policy",
+      "PASS Concurrent registration submissions cannot duplicate pending applications",
+      "PASS Parameter proposals reject invalid risk threshold and session duration",
+      "PASS Directly assigned independent checkers receive their review notification",
+      "PASS User access changes preserve independent administrative governance at submission and approval",
+      "PASS Project amendments reject null required fields and whitespace-only names or reasons",
+      "PASS Approved escalation policy affects live and immutable published report metrics",
+      "PASS Team availability retains half-day sessions and actual working dates",
+      "PASS New passwords cannot be silently truncated by bcrypt",
+      "PASS Concurrent password changes cannot both overwrite the proven current credential",
+      "PASS Partial task relationship changes cannot make a parent its own dependency",
+      "PASS Operation updates require a non-empty change and a meaningful rationale",
+      "PASS Submission and audit records roll back together if activity cannot be written",
+      "PASS Bootstrap is idempotent and cannot reset an existing credential",
+      "PASS Returned project charters permit only one successor under concurrent submission",
+      "PASS Returned leave requests permit only one successor even across different dates",
+      "PASS Approval queue filters before paging and retains old pending requests without cross-tenant leakage",
+      "PASS Workspace drafts are private, conflict-safe and atomically cleared only after successful submission",
+      "PASS Database invariant: task references stay within their project and form an acyclic graph",
+      "PASS Database invariant: sprint assignment and active-sprint lifecycle remain consistent",
+      "PASS Database invariant: approved hours stay within per-entry and daily limits",
+      "PASS Database invariant: independent reviews and single pending registration per organization and email",
+      "PASS persisted atomic rate limiting across two independent service instances",
+      "PASS readiness, safe response headers and production configuration rejection",
+      "PASS encrypted enrollment, one-time recovery storage and session revocation",
+      "PASS second-factor requirement, TOTP replay protection and concurrent recovery-code single use",
+      "PASS challenge attempt limit, expiry, revoked-session binding, disable and audit trail",
+      "PASS disposable database backup/restore: 24 table content digests, 62 constraints, 64 indexes"
+    ],
+    "restore": "PASS disposable database backup/restore: 24 table content digests, 62 constraints, 64 indexes",
+    "applicationIndependentApprovalsVerified": true,
+    "scope": "Disposable CI PostgreSQL, integration, permissions, tenant boundaries, concurrency, maker/checker workflows, audit atomicity and restore. Production data not accessed."
+  },
+  "build": {
+    "jobId": 150988449569,
+    "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+    "conclusion": "success",
+    "sourceContracts": [
+      "Icon source contract passed for 130 application files; chart SVG remains a data visualization.",
+      "Calendar source contract passed: lazy released Calendar/constraints, shared read-only month, canonical styles and no native date fields.",
+      "UI contract passed for 57 stylesheets; zero raw visual declarations or competing focus overrides. Browser verification remains required.",
+      "API failure diagnostic contract passed: allowlisted exception facts, collection/PEM omission, bounded output and retained code/stack."
+    ],
+    "bundleLines": [
+      "Bundle 6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0: 3515536 total JS/CSS bytes; 183628 initial gzip bytes; 428840 initial + ProjectWorkspace gzip bytes; 245212 additional route gzip bytes; 319418 initial + Calendar popup gzip bytes; 135790 additional popup gzip bytes; 441925 initial + ProjectWorkspace + Calendar popup gzip bytes; 13085 additional popup after ProjectWorkspace gzip bytes.",
+      "Bundle 5b973adc5b707b2e185514d6055944bf6954960e: 2279350 total JS/CSS bytes; 242255 initial gzip bytes; 242255 initial + ProjectWorkspace gzip bytes; 0 additional route gzip bytes; 242255 initial + Calendar popup gzip bytes; 0 additional popup gzip bytes; 242255 initial + ProjectWorkspace + Calendar popup gzip bytes; 0 additional popup after ProjectWorkspace gzip bytes."
+    ],
+    "typecheck": true,
+    "build": true,
+    "comparison": true,
+    "unchangedAcceptedBundleBytes": true,
+    "sourceContractsMatchAccepted": true
+  },
+  "dependencyAudit": {
+    "jobId": 150988449420,
+    "conclusion": "success",
+    "audits": [
+      {
+        "name": "Fail on high severity production dependency vulnerabilities",
+        "conclusion": "success"
+      },
+      {
+        "name": "Fail on high severity backend production dependency vulnerabilities",
+        "conclusion": "success"
+      },
+      {
+        "name": "Fail on all frontend development and production advisories",
+        "conclusion": "success"
+      },
+      {
+        "name": "Fail on all backend development and production advisories",
+        "conclusion": "success"
+      }
+    ],
+    "vulnerabilitiesReported": 0,
+    "scope": "Four npm audits: frontend/backend production high threshold and full dependency low threshold; disposable CI, not a production scan."
+  },
+  "performance": {
+    "static": {
+      "initialGzip": {
+        "baseline": 242255,
+        "main": 183628
+      },
+      "initialPlusProjectsGzip": {
+        "baseline": 242255,
+        "main": 428840
+      },
+      "initialPlusCalendarGzip": {
+        "baseline": 242255,
+        "main": 319418
+      },
+      "combinedInitialProjectsCalendarGzip": {
+        "baseline": 242255,
+        "main": 441925
+      },
+      "allEmittedUncompressedJsCssBytes": {
+        "baseline": 2279350,
+        "main": 3515536
+      },
+      "source": "frontend/scripts/measure-bundle.mjs",
+      "sourceBlob": "62cf665f71dcdeb55659167ce95cc1c5a7b3d4a7",
+      "unitCorrection": "The total 2279350→3515536 is uncompressed emitted JS/CSS bytes (report.all.combined.bytes), not gzip. Initial and route-closure values are gzip estimates (report.*.combined.gzipBytes)."
+    },
+    "runtime": {
+      "coldWorkplaceReadyMs": {
+        "baseline": 248.8,
+        "main": 232.1,
+        "delta": -16.7
+      },
+      "coldProjectsReadyMs": {
+        "baseline": 262,
+        "main": 432.2,
+        "delta": 170.2
+      },
+      "calendarFirstBeforeProjectsInputPaintMs": {
+        "baseline": 28.5,
+        "main": 95.2,
+        "delta": 66.7
+      },
+      "calendarFirstAfterProjectsInputPaintMs": {
+        "baseline": 29.9,
+        "main": 63.5,
+        "delta": 33.6
+      },
+      "calendarReopenBeforeProjectsInputPaintMs": {
+        "baseline": 30.9,
+        "main": 47.3,
+        "delta": 16.4
+      },
+      "calendarReopenAfterProjectsInputPaintMs": {
+        "baseline": 30.4,
+        "main": 47.6,
+        "delta": 17.2
+      },
+      "entryTransferBytes": {
+        "baseline": 326890,
+        "main": 253773,
+        "delta": -73117
+      },
+      "projectsTransferBytes": {
+        "baseline": 326890,
+        "main": 511642,
+        "delta": 184752
+      },
+      "calendarFirstBeforeProjectsTransferBytes": {
+        "baseline": 0,
+        "main": 137282,
+        "delta": 137282
+      },
+      "calendarFirstAfterProjectsTransferBytes": {
+        "baseline": 0,
+        "main": 14099,
+        "delta": 14099
+      }
+    },
+    "independentReconciliation": {
+      "reportCount": 2,
+      "sampleCount": 36,
+      "medianValuesCompared": 176,
+      "derivedValuesCompared": 176,
+      "calendarSamplesValidated": 24,
+      "mismatches": [],
+      "sameDocument": {
+        "baseline": [
+          true,
+          true,
+          true
+        ],
+        "pilot": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    "guards": {
+      "absoluteCeilingsMs": {
+        "ready": 5000,
+        "inputPaint": 1500,
+        "firstInputDelay": 200,
+        "longestTask": 1000
+      },
+      "relativeFailureRequiresBoth": {
+        "candidateOverThreeTimesBaseline": true,
+        "minimumDeltaMs": {
+          "ready": 500,
+          "inputPaint": 250,
+          "firstInputDelay": 100
+        }
+      },
+      "coldClsFailureRequiresBoth": {
+        "candidateAbove": 0.1,
+        "deltaAbove": 0.02
+      }
+    },
+    "comparator": {
+      "sourceComparatorBlob": "826881527f04e4687bb5fc069d7544eee9bea339",
+      "independentlyRecomputedFailures": [],
+      "reportedFailures": [],
+      "identicalGuardsToAcceptedCandidate": true
+    },
+    "interpretation": "Initial compressed closure and entry transfer decrease; total emitted bytes and some lazy-route/first-open timings increase. All unchanged engineering guards pass. These CI measurements are not a production SLA."
+  },
+  "sourceBoundary": {
+    "compareCommitCount": 73,
+    "changedPaths": 168,
+    "productionBackendChanged": false,
+    "schemaOrMigrationChanged": false,
+    "backendChanges": [
+      "backend/test/integration.mjs",
+      "backend/test/seed-astryx-pilot.mjs"
+    ],
+    "proof": "docs/design/evidence/pr58-ccd2b69-source-boundary.json"
+  },
+  "verifiedRemediation": {
+    "sharedPatterns": "Shared table/metric/status/field/action/icon/shell ownership; narrow controls, chart/history readability, singular captions, Portfolio denominator, member-search hint, project example and organization hint corrected and visually verified.",
+    "css": "Canonical shell/filter/field/action/icon ownership;57stylesheet contract passes.73proven shadowed shell declarations,13empty rules and9superseded typography rules removed. No claim that every theoretical CSS redundancy was eliminated.",
+    "finalRadiusCorrection": "Workflow planning-status spans and passive Review identity inset use4px status/inset token. Existing6px controls and12px outer panels retain ownership; positive geometry and all-corner assertions pass in all native engines.",
+    "verificationCorrections": "Ready Gantt content,60wizard views, full dialog scroll products, actual native zoom, observed request quiescence and authorized persisted-proposal read retained. No test retry/waiver or production DTO/API change was used to hide an acceptance failure."
+  },
+  "reportingCorrections": [
+    "The total 2279350→3515536 is uncompressed emitted JS/CSS bytes (report.all.combined.bytes), not gzip. Initial and route-closure values are gzip estimates (report.*.combined.gzipBytes).",
+    "Core ledger provenance explicitly references core artifact16664417533; specialized reader provenance references artifact16664636841. The core images and all32 root core inspection records remain unchanged."
+  ],
+  "historicalLimit": "The original one-off TASK_UPDATE500 in failed run484 has no preserved exception establishing its cause. Exact pending-immutability, independent-checker, five-point/null-sprint and restore regressions now pass in fresh source, with bounded failure-only diagnostics. No original cause or production fix is invented; no failure/retry/budget is waived.",
+  "approvalQualification": {
+    "applicationMakerChecker": true,
+    "independentAgentReviews": [
+      "visual_first_half",
+      "visual_auth_final",
+      "integrity_performance"
+    ],
+    "humanGitHubApprovalClaimed": false,
+    "mergeMethod": "Normal GitHub merge API with accepted expected-head SHA. No direct main ref update or rule bypass requested."
+  },
+  "limits": [
+    "Computed source/native assertions and passing jobs do not substitute for actual screenshot inspection. This report adds no image acceptance; exact-main changed-image review and raw-PNG transfer reconciliation are separate.",
+    "The existing smoke and public-account scripts launch Chromium in each browser matrix job. Their repeated execution is not native Firefox/WebKit business-flow or public-form coverage. Native route/reference/Calendar, challenge MFA, pilot and operational paging/draft suites use the selected engine.",
+    "Protected profile/security/password capture coverage is Chromium 109 total records; Firefox/WebKit native MFA records cover 17 challenge/legacy captures each, with no protected-password image claim.",
+    "Database, permission and restore checks use disposable CI fixtures. No production database or production account inspection occurred.",
+    "The source 484 TASK_UPDATE approval 500 did not preserve its server exception. Current exact-payload regression and subsequent passing lifecycles do not identify or invent that original cause; no 500 retry, assertion waiver or runtime-threshold relaxation was used.",
+    "Bundle numbers are emitted JS/CSS compression estimates, excluding images/fonts; they are distinct from measured runtime/network transfer. No invented size budget or all-routes-smaller claim is made.",
+    "Original PNG identities come from the exact successful source/reader artifact metadata. Current fresh comparison JPEGs were reconstructed and validated before actual inspection; transferred current JPEGs were not all redecoded by every reviewer. Transfers require identical original PNG identities and panel geometry plus clean prior actual inspection.",
+    "Masked rectangles, including contents and borders, are wholly excluded from pixel acceptance. Native field state/geometry and scroll evidence is evaluated separately.",
+    "The present source/workflow passes do not identify the missing original exception for historical failed run484. No unsupported root-cause or production-fix claim is made.",
+    "This closes the agreed PR58 acceptance/merge/main-verification scope; it does not claim a production deployment or a formal accessibility certification."
+  ],
+  "outstandingAcceptanceItems": [],
+  "unresolvedVerifiedCurrentDefects": []
+}
