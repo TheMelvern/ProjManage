@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "repository": "TheMelvern/ProjManage",
+  "pullRequest": 58,
+  "reviewer": "visual_auth_final",
+  "headSha": "bb5231d68e391444201628649e4068b58c737b75",
+  "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "sourceRunId": "49079914567",
+  "readerRunId": 49079914686,
+  "planSha256": "5bae7ccb7373fd6ca17c14eebf2de417254df6f6a65882b92d9fab5b6a2b0041",
+  "sourceArtifactId": 16662935206,
+  "assignmentCommit": "8d91e493b84fc1202791c3164075849eee57e53c",
+  "assignmentPath": "docs/design/evidence/pr58-bb-specialized-assignment-visual_auth_final.json",
+  "nativeManifest": {
+    "commit": "011bbe3b940fcdffef0391597a185a179a3750b1",
+    "path": "docs/design/evidence/pr58-bb523-chromium-mfa-state-manifest.json",
+    "blob": "b0259e82d56387989ea28251d9f02b981c2243e4",
+    "recordContainer": "manifest.captures/securityCaptures/passwordCaptures or legacyCapture",
+    "jobId": 150972350653
+  },
+  "historicalEvidenceCommit": "e1a15c2aa867089d9a604982ae82372c575ff740",
+  "pixelScope": "Unmasked visible content only. Every entire recorded mask rectangle, including contents and border, is excluded. Native DOM/state/geometry evidence is separately evaluated and never creates masked pixel acceptance.",
+  "wholeReleaseAccepted": false,
+  "humanGitHubApproval": false,
+  "kind": "completed-partial-candidate-authentication-visual-review-index",
+  "status": "assigned BB authentication scope accepted with explicit mask exclusions",
+  "releaseScope": "Individual BB auth/security/password state reviews only; BB whole release is unaccepted due to separate wizard radius findings. CCD requires its own exact image and fresh native reconciliation.",
+  "counts": {
+    "assigned": 256,
+    "sourcePngs": 251,
+    "actualFreshImagesDisplayed": 102,
+    "exactOriginalPngPairTransfers": 154,
+    "completeReconstructedAndHashedJpegs": 256,
+    "maskedPanels": 64,
+    "maskedTransfers": 28,
+    "sourceBoundNativeRecords": 109,
+    "nativeLayoutsVerified": 52,
+    "passwordCaptureRecordsVerified": 56,
+    "resolvedPriorHintFindings": 3,
+    "newFindings": 0
+  },
+  "assignmentBlob": "33099366182d780f12f0b23b87173392e2b4c02f",
+  "sourceRuns": [
+    {
+      "id": 49079914567,
+      "headSha": "bb5231d68e391444201628649e4068b58c737b75",
+      "runNumber": 486,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 49079914686,
+      "headSha": "bb5231d68e391444201628649e4068b58c737b75",
+      "runNumber": 10,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "sourceAggregateJobId": 150976815614,
+  "parts": [
+    {
+      "path": "docs/design/evidence/pr58-bb523-auth-actual-01.json",
+      "sha": "2111c1c2ba39a57008a9cfd94376f33b00846d50",
+      "count": 40,
+      "mode": "actual",
+      "characters": 47397
+    },
+    {
+      "path": "docs/design/evidence/pr58-bb523-auth-actual-02.json",
+      "sha": "d8d0fdf8e73600324998a030b23df64b3165c7eb",
+      "count": 40,
+      "mode": "actual",
+      "characters": 62116
+    },
+    {
+      "path": "docs/design/evidence/pr58-bb523-auth-actual-03.json",
+      "sha": "ded550823a592ae4d19c258b053f134840e998ef",
+      "count": 22,
+      "mode": "actual",
+      "characters": 36355
+    },
+    {
+      "path": "docs/design/evidence/pr58-bb523-auth-transfer-01.json",
+      "sha": "9fb43d2e8dd6480b822c9bc43a4d2a88a69ae9aa",
+      "count": 40,
+      "mode": "transfer",
+      "characters": 74170
+    },
+    {
+      "path": "docs/design/evidence/pr58-bb523-auth-transfer-02.json",
+      "sha": "33e6ab4c020716a9ee0f17856fb41cc039e7cba7",
+      "count": 40,
+      "mode": "transfer",
+      "characters": 90227
+    },
+    {
+      "path": "docs/design/evidence/pr58-bb523-auth-transfer-03.json",
+      "sha": "c8adb3d9d1c2abe18f1ff067a0dbfad32e8a84f6",
+      "count": 40,
+      "mode": "transfer",
+      "characters": 79426
+    },
+    {
+      "path": "docs/design/evidence/pr58-bb523-auth-transfer-04.json",
+      "sha": "97c932b56de414646f08645f1967b71dd393808b",
+      "count": 34,
+      "mode": "transfer",
+      "characters": 65844
+    }
+  ],
+  "transportValidation": {
+    "orderedParts": true,
+    "partCounts": true,
+    "byteCounts": true,
+    "independentJpegSha256": true,
+    "sha256KnownVectors": [
+      "empty",
+      "abc"
+    ],
+    "independentJpegSofDimensions": true,
+    "metadataBindings": "Exact head/base/source run/source conclusion/plan/chunk/source path/original PNG hashes/panel/dimensions compared to assignment.",
+    "rawOriginalPngBytesRehashedHere": false,
+    "originalPngHashAuthority": "Successful source/reader metadata bound to the exact source run; image bytes inspected here are verified reader JPEG panels."
+  },
+  "panelComposition": {
+    "sameContractBlob": true,
+    "currentCompositionBlob": "4d663b3f2c4c8ae6b5a44871ea9820436f8aa5e5",
+    "historicalCompositionBlob": "eea0443340f5b09253f5b82a33c7d2dbc0fa2d23",
+    "drawingBlockIdentical": true,
+    "geometryVerified": 256
+  },
+  "nativeValidation": {
+    "sourceBinding": true,
+    "records": 109,
+    "matchedAssigned": 109,
+    "maskedCount": 64,
+    "transferredMatched": 50,
+    "transferredMaskedMatched": 28,
+    "errors": [],
+    "coverageLayouts": 52,
+    "coverageErrors": [],
+    "passwordFieldProof": {
+      "captureCount": 56,
+      "profileFields": 144,
+      "loginFields": 8,
+      "profileControlGeometry": "Profile-owned inputs independently checked for 6px radius and >=44px height. Inner login-password fields have separate wrapper ownership and are not assigned the profile input geometry requirement.",
+      "maskRectanglesMatchRecordedFields": true,
+      "errors": []
+    },
+    "manifestCommit": "011bbe3b940fcdffef0391597a185a179a3750b1",
+    "manifestPath": "docs/design/evidence/pr58-bb523-chromium-mfa-state-manifest.json",
+    "manifestBlob": "b0259e82d56387989ea28251d9f02b981c2243e4"
+  },
+  "bodyCoverage": {
+    "layouts": 52,
+    "errors": [],
+    "rule": "Dialog contained in viewport; no document/body horizontal overflow; every needsBottom layout has top at zero and bottom reaching complete content with >=64px overlap."
+  },
+  "resolvedPriorFindings": [
+    {
+      "filename": "route-compliance-chromium-auth-signup-disabled-dark-390-panel-1.jpg",
+      "resolution": "Organization hint clipping resolved by fully visible Ask your administrator"
+    },
+    {
+      "filename": "ui-route-signup-dark-390-panel-1.jpg",
+      "resolution": "Organization hint clipping resolved by fully visible Ask your administrator"
+    },
+    {
+      "filename": "ui-route-signup-light-390-panel-1.jpg",
+      "resolution": "Organization hint clipping resolved by fully visible Ask your administrator"
+    }
+  ],
+  "newFindings": [],
+  "transferPolicy": "Both original baseline and candidate PNG hashes, baseline absence/source, dimensions, panel/count, identical composition block, historical actual inspection and no prior unresolved finding all required. Current native masks/state/body-scroll compared for every transferred native record. Masked rectangle pixels including borders never accepted.",
+  "delegatedRoot68": {
+    "actuallyDisplayed": 0,
+    "status": "Deferred entirely to CCD per root; absent from this review and these counts."
+  }
+}
