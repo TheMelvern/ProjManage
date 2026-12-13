@@ -1,0 +1,1814 @@
+{
+  "schemaVersion": 1,
+  "repository": "TheMelvern/ProjManage",
+  "pullRequestContext": 58,
+  "sourceEvent": "push",
+  "headSha": "6279faa2ab5f66e8df6c41f4185b30ea37e3f3f0",
+  "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "sourceRunId": 49085050021,
+  "sourceAggregateJobId": 150992071143,
+  "readerRunId": 49085049996,
+  "sourceArtifactId": 16664636841,
+  "planArtifactId": 16664034831,
+  "planSha256": "4808dea3060ab0d2f93d74793012f8e80a587c54c1ff593bb6f66105dc09060c",
+  "sourceConclusion": "success",
+  "priorAcceptedHead": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+  "priorAcceptedEvidenceCommit": "0b78f73e88706c80f0d45b22921b2a4d4026cbd0",
+  "priorAcceptedIndex": "docs/design/evidence/pr58-ccd2b69-final-acceptance.json",
+  "metadataJoin": "Join each filename to full PMO_SPECIAL_META from successful main aggregate. Independently recompute transfer eligibility from source/baseline availability/both original PNG identities/dimensions/panel boundaries and prior accepted actual inspection provenance. Assignment is not acceptance.",
+  "nativeAuth": {
+    "commit": "00137a9f70be7ce99156306ab229c9b4f120ffd7",
+    "path": "docs/design/evidence/pr58-main-6279faa2-auth-native-reconciliation.json",
+    "pixelScope": "Entire masked rectangles including borders excluded."
+  },
+  "assignedOwner": "integrity_performance",
+  "counts": {
+    "total": 235,
+    "actual": 14,
+    "transfers": 221
+  },
+  "delegatedOut": [],
+  "entries": [
+    {
+      "filename": "astryx-pilot-pilot-chromium-approved-reload-panel-1.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-dialog-keyboard-panel-1.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": true
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-blue-1440-panel-1.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-blue-1440-panel-2.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-blue-320-panel-1.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-blue-320-panel-2.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-blue-320-panel-3.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-blue-320-panel-4.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-blue-390-panel-1.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-blue-390-panel-2.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-blue-390-panel-3.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-blue-390-panel-4.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-blue-768-panel-1.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-blue-768-panel-2.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-graphite-1440-panel-1.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-graphite-1440-panel-2.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-green-1440-panel-1.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-green-1440-panel-2.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-purple-1440-panel-1.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-purple-1440-panel-2.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-rose-1440-panel-1.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-rose-1440-panel-2.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-teal-1440-panel-1.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-dark-teal-1440-panel-2.jpg",
+      "chunkId": "chunk-0001",
+      "readerJobId": 150992776787,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-blue-1440-panel-1.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-blue-1440-panel-2.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-blue-320-panel-1.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-blue-320-panel-2.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-blue-320-panel-3.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-blue-320-panel-4.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-blue-390-panel-1.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-blue-390-panel-2.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-blue-390-panel-3.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-blue-390-panel-4.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-blue-768-panel-1.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-blue-768-panel-2.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-graphite-1440-panel-1.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-graphite-1440-panel-2.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-green-1440-panel-1.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-green-1440-panel-2.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-purple-1440-panel-1.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-purple-1440-panel-2.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-rose-1440-panel-1.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-rose-1440-panel-2.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-teal-1440-panel-1.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-directory-light-teal-1440-panel-2.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-blue-1440-panel-1.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-blue-1440-panel-2.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-blue-320-panel-1.jpg",
+      "chunkId": "chunk-0002",
+      "readerJobId": 150992776814,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-blue-320-panel-2.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-blue-320-panel-3.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-blue-320-panel-4.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-blue-390-panel-1.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-blue-390-panel-2.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-blue-390-panel-3.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-blue-390-panel-4.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-blue-768-panel-1.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-blue-768-panel-2.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-graphite-1440-panel-1.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-graphite-1440-panel-2.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-green-1440-panel-1.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-green-1440-panel-2.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-purple-1440-panel-1.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-purple-1440-panel-2.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-rose-1440-panel-1.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-rose-1440-panel-2.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-teal-1440-panel-1.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-dark-teal-1440-panel-2.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-blue-1440-panel-1.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-blue-1440-panel-2.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-blue-320-panel-1.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-blue-320-panel-2.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-blue-320-panel-3.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-blue-320-panel-4.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-blue-390-panel-1.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-blue-390-panel-2.jpg",
+      "chunkId": "chunk-0003",
+      "readerJobId": 150992776848,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-blue-390-panel-3.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-blue-390-panel-4.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-blue-768-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-blue-768-panel-2.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-graphite-1440-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-graphite-1440-panel-2.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-green-1440-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-green-1440-panel-2.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-purple-1440-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-purple-1440-panel-2.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-rose-1440-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-rose-1440-panel-2.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-teal-1440-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-edit-light-teal-1440-panel-2.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-empty-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-filtered-empty-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-forced-colors-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-load-error-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-loading-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": true
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-pagination-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-pending-review-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-reflow-200-percent-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-reflow-200-percent-panel-2.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-selector-keyboard-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": true
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-submit-error-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-submit-loading-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-system-dark-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-system-light-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-task-invalid-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "astryx-pilot-pilot-chromium-viewer-read-only-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-320-dark-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-320-light-panel-1.jpg",
+      "chunkId": "chunk-0004",
+      "readerJobId": 150992776847,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-390-dark-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-390-light-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-768-dark-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-768-light-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-dark-blue-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-dark-graphite-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-dark-green-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-dark-purple-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-dark-rose-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-dark-teal-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-forced-colors-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-light-blue-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-light-graphite-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-light-green-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-light-purple-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-light-rose-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-light-teal-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "calendar-loading-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "design-system-controls-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "design-system-dialog-keyboard-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": true
+    },
+    {
+      "filename": "design-system-feedback-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "design-system-forced-colors-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "design-system-reflow-panel-1.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "design-system-reflow-panel-2.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "design-system-reflow-panel-3.jpg",
+      "chunkId": "chunk-0005",
+      "readerJobId": 150992776833,
+      "actualRequired": false
+    },
+    {
+      "filename": "design-system-reflow-panel-4.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "design-system-reflow-panel-5.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "design-system-reflow-panel-6.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "design-system-text-200-dark-controls-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "design-system-text-200-dark-focus-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "design-system-text-200-light-controls-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "design-system-text-200-light-focus-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "design-system-toast-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "design-system-tooltip-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-calendar-320-dark-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-calendar-320-light-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-calendar-390-dark-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-calendar-390-light-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-calendar-768-dark-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-calendar-768-light-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-calendar-dark-blue-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-calendar-dark-graphite-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-calendar-dark-green-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-calendar-dark-purple-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-calendar-dark-rose-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-calendar-dark-teal-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-calendar-light-blue-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-calendar-light-graphite-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-calendar-light-green-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-calendar-light-purple-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-calendar-light-rose-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-calendar-light-teal-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-calendar-loading-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-design-system-text-200-dark-controls-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-design-system-text-200-dark-focus-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-design-system-text-200-light-controls-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "firefox-design-system-text-200-light-focus-panel-1.jpg",
+      "chunkId": "chunk-0006",
+      "readerJobId": 150992776829,
+      "actualRequired": false
+    },
+    {
+      "filename": "project-analytics-desktop-panel-1.jpg",
+      "chunkId": "chunk-0007",
+      "readerJobId": 150992776815,
+      "actualRequired": false
+    },
+    {
+      "filename": "project-analytics-sprint-320-dark-panel-1.jpg",
+      "chunkId": "chunk-0007",
+      "readerJobId": 150992776815,
+      "actualRequired": false
+    },
+    {
+      "filename": "project-analytics-sprint-320-dark-panel-2.jpg",
+      "chunkId": "chunk-0007",
+      "readerJobId": 150992776815,
+      "actualRequired": false
+    },
+    {
+      "filename": "project-analytics-sprint-320-dark-panel-3.jpg",
+      "chunkId": "chunk-0007",
+      "readerJobId": 150992776815,
+      "actualRequired": false
+    },
+    {
+      "filename": "project-analytics-sprint-320-panel-1.jpg",
+      "chunkId": "chunk-0007",
+      "readerJobId": 150992776815,
+      "actualRequired": false
+    },
+    {
+      "filename": "project-analytics-sprint-320-panel-2.jpg",
+      "chunkId": "chunk-0007",
+      "readerJobId": 150992776815,
+      "actualRequired": false
+    },
+    {
+      "filename": "project-analytics-sprint-320-panel-3.jpg",
+      "chunkId": "chunk-0007",
+      "readerJobId": 150992776815,
+      "actualRequired": false
+    },
+    {
+      "filename": "project-analytics-sprint-desktop-dark-panel-1.jpg",
+      "chunkId": "chunk-0007",
+      "readerJobId": 150992776815,
+      "actualRequired": false
+    },
+    {
+      "filename": "project-analytics-sprint-desktop-panel-1.jpg",
+      "chunkId": "chunk-0007",
+      "readerJobId": 150992776815,
+      "actualRequired": false
+    },
+    {
+      "filename": "project-analytics-sprint-mobile-dark-panel-1.jpg",
+      "chunkId": "chunk-0007",
+      "readerJobId": 150992776815,
+      "actualRequired": false
+    },
+    {
+      "filename": "project-analytics-sprint-mobile-dark-panel-2.jpg",
+      "chunkId": "chunk-0007",
+      "readerJobId": 150992776815,
+      "actualRequired": false
+    },
+    {
+      "filename": "project-analytics-sprint-mobile-panel-1.jpg",
+      "chunkId": "chunk-0007",
+      "readerJobId": 150992776815,
+      "actualRequired": false
+    },
+    {
+      "filename": "project-analytics-sprint-mobile-panel-2.jpg",
+      "chunkId": "chunk-0007",
+      "readerJobId": 150992776815,
+      "actualRequired": false
+    },
+    {
+      "filename": "release-zoom-chromium-admin-design-system-dark-200-focus-panel-1.jpg",
+      "chunkId": "chunk-0008",
+      "readerJobId": 150992777097,
+      "actualRequired": false
+    },
+    {
+      "filename": "release-zoom-chromium-admin-design-system-light-200-focus-panel-1.jpg",
+      "chunkId": "chunk-0008",
+      "readerJobId": 150992777097,
+      "actualRequired": false
+    },
+    {
+      "filename": "release-zoom-chromium-calendar-dark-200-panel-1.jpg",
+      "chunkId": "chunk-0008",
+      "readerJobId": 150992777097,
+      "actualRequired": false
+    },
+    {
+      "filename": "release-zoom-chromium-calendar-light-200-panel-1.jpg",
+      "chunkId": "chunk-0008",
+      "readerJobId": 150992777097,
+      "actualRequired": false
+    },
+    {
+      "filename": "release-zoom-chromium-dialog-dark-200-panel-1.jpg",
+      "chunkId": "chunk-0008",
+      "readerJobId": 150992777097,
+      "actualRequired": true
+    },
+    {
+      "filename": "release-zoom-chromium-dialog-light-200-panel-1.jpg",
+      "chunkId": "chunk-0008",
+      "readerJobId": 150992777097,
+      "actualRequired": false
+    },
+    {
+      "filename": "release-zoom-chromium-login-dark-200-focus-panel-1.jpg",
+      "chunkId": "chunk-0008",
+      "readerJobId": 150992777097,
+      "actualRequired": false
+    },
+    {
+      "filename": "release-zoom-chromium-login-light-200-focus-panel-1.jpg",
+      "chunkId": "chunk-0008",
+      "readerJobId": 150992777097,
+      "actualRequired": false
+    },
+    {
+      "filename": "release-zoom-chromium-projects-dark-200-focus-panel-1.jpg",
+      "chunkId": "chunk-0008",
+      "readerJobId": 150992777097,
+      "actualRequired": false
+    },
+    {
+      "filename": "release-zoom-chromium-projects-light-200-focus-panel-1.jpg",
+      "chunkId": "chunk-0008",
+      "readerJobId": 150992777097,
+      "actualRequired": false
+    },
+    {
+      "filename": "release-zoom-chromium-projects-new-dark-200-focus-panel-1.jpg",
+      "chunkId": "chunk-0008",
+      "readerJobId": 150992777097,
+      "actualRequired": false
+    },
+    {
+      "filename": "release-zoom-chromium-projects-new-light-200-focus-panel-1.jpg",
+      "chunkId": "chunk-0008",
+      "readerJobId": 150992777097,
+      "actualRequired": false
+    },
+    {
+      "filename": "release-zoom-chromium-workplace-dark-200-focus-panel-1.jpg",
+      "chunkId": "chunk-0008",
+      "readerJobId": 150992777097,
+      "actualRequired": false
+    },
+    {
+      "filename": "release-zoom-chromium-workplace-light-200-focus-panel-1.jpg",
+      "chunkId": "chunk-0008",
+      "readerJobId": 150992777097,
+      "actualRequired": false
+    },
+    {
+      "filename": "route-compliance-chromium-approved-sprint-1440-dark-recorded-approval-history-panel-1.jpg",
+      "chunkId": "chunk-0009",
+      "readerJobId": 150992776886,
+      "actualRequired": true
+    },
+    {
+      "filename": "route-compliance-chromium-approved-sprint-1440-light-recorded-approval-history-panel-1.jpg",
+      "chunkId": "chunk-0009",
+      "readerJobId": 150992776886,
+      "actualRequired": true
+    },
+    {
+      "filename": "route-compliance-chromium-approved-sprint-390-dark-recorded-approval-history-panel-1.jpg",
+      "chunkId": "chunk-0009",
+      "readerJobId": 150992776886,
+      "actualRequired": true
+    },
+    {
+      "filename": "route-compliance-chromium-approved-sprint-390-light-recorded-approval-history-panel-1.jpg",
+      "chunkId": "chunk-0009",
+      "readerJobId": 150992776886,
+      "actualRequired": true
+    },
+    {
+      "filename": "route-compliance-chromium-desktop-admin-design-system-dark-panel-1.jpg",
+      "chunkId": "chunk-0012",
+      "readerJobId": 150992776881,
+      "actualRequired": false
+    },
+    {
+      "filename": "route-compliance-chromium-desktop-admin-design-system-light-panel-1.jpg",
+      "chunkId": "chunk-0012",
+      "readerJobId": 150992776881,
+      "actualRequired": false
+    },
+    {
+      "filename": "route-compliance-chromium-desktop-projects-seed-project-workspace-view-analytics-dark-panel-1.jpg",
+      "chunkId": "chunk-0013",
+      "readerJobId": 150992776922,
+      "actualRequired": true
+    },
+    {
+      "filename": "route-compliance-chromium-desktop-projects-seed-project-workspace-view-analytics-light-panel-1.jpg",
+      "chunkId": "chunk-0013",
+      "readerJobId": 150992776922,
+      "actualRequired": true
+    },
+    {
+      "filename": "route-compliance-chromium-mobile-admin-design-system-dark-panel-1.jpg",
+      "chunkId": "chunk-0016",
+      "readerJobId": 150992777928,
+      "actualRequired": false
+    },
+    {
+      "filename": "route-compliance-chromium-mobile-admin-design-system-light-panel-1.jpg",
+      "chunkId": "chunk-0016",
+      "readerJobId": 150992777928,
+      "actualRequired": false
+    },
+    {
+      "filename": "route-compliance-chromium-mobile-projects-seed-project-workspace-view-analytics-dark-panel-1.jpg",
+      "chunkId": "chunk-0017",
+      "readerJobId": 150992777931,
+      "actualRequired": false
+    },
+    {
+      "filename": "route-compliance-chromium-mobile-projects-seed-project-workspace-view-analytics-light-panel-1.jpg",
+      "chunkId": "chunk-0017",
+      "readerJobId": 150992777931,
+      "actualRequired": false
+    },
+    {
+      "filename": "route-compliance-chromium-real-dialogs-dark-1440-expense-calendar-panel-1.jpg",
+      "chunkId": "chunk-0020",
+      "readerJobId": 150992777985,
+      "actualRequired": false
+    },
+    {
+      "filename": "route-compliance-chromium-real-dialogs-dark-1440-leave-calendar-panel-1.jpg",
+      "chunkId": "chunk-0020",
+      "readerJobId": 150992777985,
+      "actualRequired": true
+    },
+    {
+      "filename": "route-compliance-chromium-real-dialogs-dark-390-expense-calendar-panel-1.jpg",
+      "chunkId": "chunk-0021",
+      "readerJobId": 150992778008,
+      "actualRequired": false
+    },
+    {
+      "filename": "route-compliance-chromium-real-dialogs-dark-390-leave-calendar-panel-1.jpg",
+      "chunkId": "chunk-0021",
+      "readerJobId": 150992778008,
+      "actualRequired": false
+    },
+    {
+      "filename": "route-compliance-chromium-real-dialogs-light-1440-expense-calendar-panel-1.jpg",
+      "chunkId": "chunk-0022",
+      "readerJobId": 150992778127,
+      "actualRequired": true
+    },
+    {
+      "filename": "route-compliance-chromium-real-dialogs-light-1440-leave-calendar-panel-1.jpg",
+      "chunkId": "chunk-0022",
+      "readerJobId": 150992778127,
+      "actualRequired": true
+    },
+    {
+      "filename": "route-compliance-chromium-real-dialogs-light-390-expense-calendar-panel-1.jpg",
+      "chunkId": "chunk-0023",
+      "readerJobId": 150992778254,
+      "actualRequired": false
+    },
+    {
+      "filename": "route-compliance-chromium-real-dialogs-light-390-leave-calendar-panel-1.jpg",
+      "chunkId": "chunk-0023",
+      "readerJobId": 150992778254,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-calendar-320-dark-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-calendar-320-light-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-calendar-390-dark-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-calendar-390-light-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-calendar-768-dark-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-calendar-768-light-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-calendar-dark-blue-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-calendar-dark-graphite-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-calendar-dark-green-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-calendar-dark-purple-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-calendar-dark-rose-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-calendar-dark-teal-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-calendar-light-blue-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-calendar-light-graphite-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-calendar-light-green-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-calendar-light-purple-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-calendar-light-rose-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-calendar-light-teal-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-calendar-loading-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-design-system-text-200-dark-controls-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-design-system-text-200-dark-focus-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-design-system-text-200-light-controls-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    },
+    {
+      "filename": "webkit-design-system-text-200-light-focus-panel-1.jpg",
+      "chunkId": "chunk-0027",
+      "readerJobId": 150992778854,
+      "actualRequired": false
+    }
+  ],
+  "delegatedIn": [
+    {
+      "owner": "root",
+      "count": 31,
+      "entries": [
+        {
+          "filename": "route-compliance-chromium-real-dialogs-dark-390-edit-access-coverage-v2-h2-panel-1.jpg",
+          "chunkId": "chunk-0021",
+          "readerJobId": 150992778008,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-root-specialized-transfers-03.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-dark-390-edit-access-panel-1.jpg",
+          "chunkId": "chunk-0021",
+          "readerJobId": 150992778008,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-root-specialized-actual-04.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-1440-add-user-coverage-v1-h1-panel-1.jpg",
+          "chunkId": "chunk-0021",
+          "readerJobId": 150992778008,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-root-specialized-actual-04.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-1440-add-user-coverage-v1-h2-panel-1.jpg",
+          "chunkId": "chunk-0021",
+          "readerJobId": 150992778008,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-1440-add-user-coverage-v2-h1-panel-1.jpg",
+          "chunkId": "chunk-0022",
+          "readerJobId": 150992778127,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-1440-add-user-coverage-v2-h2-panel-1.jpg",
+          "chunkId": "chunk-0022",
+          "readerJobId": 150992778127,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-1440-add-user-panel-1.jpg",
+          "chunkId": "chunk-0022",
+          "readerJobId": 150992778127,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-1440-edit-access-coverage-v1-h1-panel-1.jpg",
+          "chunkId": "chunk-0022",
+          "readerJobId": 150992778127,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-1440-edit-access-coverage-v1-h2-panel-1.jpg",
+          "chunkId": "chunk-0022",
+          "readerJobId": 150992778127,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-1440-edit-access-coverage-v2-h2-panel-1.jpg",
+          "chunkId": "chunk-0022",
+          "readerJobId": 150992778127,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-root-specialized-transfers-03.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-1440-edit-access-panel-1.jpg",
+          "chunkId": "chunk-0022",
+          "readerJobId": 150992778127,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-1440-expense-claim-panel-1.jpg",
+          "chunkId": "chunk-0022",
+          "readerJobId": 150992778127,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-1440-leave-request-panel-1.jpg",
+          "chunkId": "chunk-0022",
+          "readerJobId": 150992778127,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-320-edit-access-coverage-v1-h1-panel-1.jpg",
+          "chunkId": "chunk-0022",
+          "readerJobId": 150992778127,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-320-edit-access-coverage-v1-h2-panel-1.jpg",
+          "chunkId": "chunk-0022",
+          "readerJobId": 150992778127,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-320-edit-access-coverage-v1-h3-panel-1.jpg",
+          "chunkId": "chunk-0022",
+          "readerJobId": 150992778127,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-320-edit-access-coverage-v1-h4-panel-1.jpg",
+          "chunkId": "chunk-0022",
+          "readerJobId": 150992778127,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-320-edit-access-panel-1.jpg",
+          "chunkId": "chunk-0022",
+          "readerJobId": 150992778127,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-390-edit-access-coverage-v1-h1-panel-1.jpg",
+          "chunkId": "chunk-0023",
+          "readerJobId": 150992778254,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-390-edit-access-coverage-v1-h2-panel-1.jpg",
+          "chunkId": "chunk-0023",
+          "readerJobId": 150992778254,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-390-edit-access-coverage-v1-h3-panel-1.jpg",
+          "chunkId": "chunk-0023",
+          "readerJobId": 150992778254,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-390-edit-access-coverage-v2-h1-panel-1.jpg",
+          "chunkId": "chunk-0023",
+          "readerJobId": 150992778254,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-390-edit-access-coverage-v2-h2-panel-1.jpg",
+          "chunkId": "chunk-0023",
+          "readerJobId": 150992778254,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-root-specialized-transfers-04.json"
+        },
+        {
+          "filename": "route-compliance-chromium-real-dialogs-light-390-edit-access-panel-1.jpg",
+          "chunkId": "chunk-0023",
+          "readerJobId": 150992778254,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-release-narrow-admin-users-dark-panel-1.jpg",
+          "chunkId": "chunk-0023",
+          "readerJobId": 150992778254,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-release-narrow-admin-users-light-panel-1.jpg",
+          "chunkId": "chunk-0023",
+          "readerJobId": 150992778254,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-shell-account-panel-1.jpg",
+          "chunkId": "chunk-0023",
+          "readerJobId": 150992778254,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-shell-guide-tooltip-panel-1.jpg",
+          "chunkId": "chunk-0024",
+          "readerJobId": 150992778871,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-shell-notifications-panel-1.jpg",
+          "chunkId": "chunk-0024",
+          "readerJobId": 150992778871,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "route-compliance-chromium-shell-search-panel-1.jpg",
+          "chunkId": "chunk-0024",
+          "readerJobId": 150992778871,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        },
+        {
+          "filename": "workspace-search-desktop-panel-1.jpg",
+          "chunkId": "chunk-0027",
+          "readerJobId": 150992778854,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd2b69-delegated-31-integrity-visual-review.json"
+        }
+      ]
+    },
+    {
+      "owner": "visual_first_half",
+      "count": 20,
+      "entries": [
+        {
+          "filename": "route-compliance-chromium-wizard-steps-workflow-focus-dark-1440-panel-1.jpg",
+          "chunkId": "chunk-0024",
+          "readerJobId": 150992778871,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-3.json"
+        },
+        {
+          "filename": "route-compliance-chromium-wizard-steps-workflow-focus-dark-320-body-view-2-panel-1.jpg",
+          "chunkId": "chunk-0024",
+          "readerJobId": 150992778871,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-3.json"
+        },
+        {
+          "filename": "route-compliance-chromium-wizard-steps-workflow-focus-dark-320-panel-1.jpg",
+          "chunkId": "chunk-0024",
+          "readerJobId": 150992778871,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-3.json"
+        },
+        {
+          "filename": "route-compliance-chromium-wizard-steps-workflow-focus-dark-390-body-view-2-panel-1.jpg",
+          "chunkId": "chunk-0024",
+          "readerJobId": 150992778871,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-3.json"
+        },
+        {
+          "filename": "route-compliance-chromium-wizard-steps-workflow-focus-dark-390-panel-1.jpg",
+          "chunkId": "chunk-0024",
+          "readerJobId": 150992778871,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-3.json"
+        },
+        {
+          "filename": "route-compliance-chromium-wizard-steps-workflow-focus-light-1440-panel-1.jpg",
+          "chunkId": "chunk-0024",
+          "readerJobId": 150992778871,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-3.json"
+        },
+        {
+          "filename": "route-compliance-chromium-wizard-steps-workflow-focus-light-320-body-view-2-panel-1.jpg",
+          "chunkId": "chunk-0024",
+          "readerJobId": 150992778871,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-3.json"
+        },
+        {
+          "filename": "route-compliance-chromium-wizard-steps-workflow-focus-light-320-panel-1.jpg",
+          "chunkId": "chunk-0024",
+          "readerJobId": 150992778871,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-3.json"
+        },
+        {
+          "filename": "route-compliance-chromium-wizard-steps-workflow-focus-light-390-body-view-2-panel-1.jpg",
+          "chunkId": "chunk-0024",
+          "readerJobId": 150992778871,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-3.json"
+        },
+        {
+          "filename": "route-compliance-chromium-wizard-steps-workflow-focus-light-390-panel-1.jpg",
+          "chunkId": "chunk-0025",
+          "readerJobId": 150992778812,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-3.json"
+        },
+        {
+          "filename": "route-compliance-firefox-wizard-steps-workflow-focus-dark-1440-panel-1.jpg",
+          "chunkId": "chunk-0025",
+          "readerJobId": 150992778812,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-4.json"
+        },
+        {
+          "filename": "route-compliance-firefox-wizard-steps-workflow-focus-dark-320-body-view-2-panel-1.jpg",
+          "chunkId": "chunk-0025",
+          "readerJobId": 150992778812,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-4.json"
+        },
+        {
+          "filename": "route-compliance-firefox-wizard-steps-workflow-focus-dark-320-panel-1.jpg",
+          "chunkId": "chunk-0025",
+          "readerJobId": 150992778812,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-4.json"
+        },
+        {
+          "filename": "route-compliance-firefox-wizard-steps-workflow-focus-dark-390-body-view-2-panel-1.jpg",
+          "chunkId": "chunk-0025",
+          "readerJobId": 150992778812,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-4.json"
+        },
+        {
+          "filename": "route-compliance-firefox-wizard-steps-workflow-focus-dark-390-panel-1.jpg",
+          "chunkId": "chunk-0025",
+          "readerJobId": 150992778812,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-4.json"
+        },
+        {
+          "filename": "route-compliance-firefox-wizard-steps-workflow-focus-light-1440-panel-1.jpg",
+          "chunkId": "chunk-0025",
+          "readerJobId": 150992778812,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-4.json"
+        },
+        {
+          "filename": "route-compliance-firefox-wizard-steps-workflow-focus-light-320-body-view-2-panel-1.jpg",
+          "chunkId": "chunk-0026",
+          "readerJobId": 150992778839,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-4.json"
+        },
+        {
+          "filename": "route-compliance-firefox-wizard-steps-workflow-focus-light-320-panel-1.jpg",
+          "chunkId": "chunk-0026",
+          "readerJobId": 150992778839,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-4.json"
+        },
+        {
+          "filename": "route-compliance-firefox-wizard-steps-workflow-focus-light-390-body-view-2-panel-1.jpg",
+          "chunkId": "chunk-0026",
+          "readerJobId": 150992778839,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-4.json"
+        },
+        {
+          "filename": "route-compliance-firefox-wizard-steps-workflow-focus-light-390-panel-1.jpg",
+          "chunkId": "chunk-0026",
+          "readerJobId": 150992778839,
+          "actualRequired": true,
+          "priorEvidencePath": "docs/design/evidence/pr58-ccd-first-half-actual-specialized-4.json"
+        }
+      ]
+    }
+  ]
+}
