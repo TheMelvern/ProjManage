@@ -1,0 +1,3213 @@
+{
+  "schemaVersion": 1,
+  "repository": "TheMelvern/ProjManage",
+  "pullRequest": 58,
+  "headSha": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+  "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "sourceRunId": 49081554289,
+  "readFrom": "terminal GitHub Actions job logs",
+  "backend": {
+    "jobId": 150977497039,
+    "conclusion": "success",
+    "namedPassCount": 43,
+    "namedPasses": [
+      "PASS exact UI partial TASK_UPDATE moves a five-point story to Backlog only after independent approval",
+      "PASS Timesheet reads enforce explicit capabilities and tenant boundaries",
+      "PASS RISK_UPDATE rejects unsupported task statuses",
+      "PASS RISK_UPDATE applies explicitly cleared fields only after approval",
+      "PASS RISK_UPDATE rejects a concurrent stale source version",
+      "PASS ISSUE_UPDATE rejects unsupported task statuses",
+      "PASS ISSUE_UPDATE applies explicitly cleared fields only after approval",
+      "PASS ISSUE_UPDATE rejects a concurrent stale source version",
+      "PASS ACTION_UPDATE rejects unsupported task statuses",
+      "PASS ACTION_UPDATE applies explicitly cleared fields only after approval",
+      "PASS ACTION_UPDATE rejects a concurrent stale source version",
+      "PASS Future and impossible calendar dates cannot enter timesheet approval",
+      "PASS Concurrent failed logins enforce the account lock and reset its counter after expiry",
+      "PASS Next-year leave uses next-year entitlement, not the exhausted current year",
+      "PASS Concurrent overlapping leave proposals cannot create two pending absences",
+      "PASS Approval rejects leave made non-working by a later holiday policy",
+      "PASS Concurrent registration submissions cannot duplicate pending applications",
+      "PASS Parameter proposals reject invalid risk threshold and session duration",
+      "PASS Directly assigned independent checkers receive their review notification",
+      "PASS User access changes preserve independent administrative governance at submission and approval",
+      "PASS Project amendments reject null required fields and whitespace-only names or reasons",
+      "PASS Approved escalation policy affects live and immutable published report metrics",
+      "PASS Team availability retains half-day sessions and actual working dates",
+      "PASS New passwords cannot be silently truncated by bcrypt",
+      "PASS Concurrent password changes cannot both overwrite the proven current credential",
+      "PASS Partial task relationship changes cannot make a parent its own dependency",
+      "PASS Operation updates require a non-empty change and a meaningful rationale",
+      "PASS Submission and audit records roll back together if activity cannot be written",
+      "PASS Bootstrap is idempotent and cannot reset an existing credential",
+      "PASS Returned project charters permit only one successor under concurrent submission",
+      "PASS Returned leave requests permit only one successor even across different dates",
+      "PASS Approval queue filters before paging and retains old pending requests without cross-tenant leakage",
+      "PASS Workspace drafts are private, conflict-safe and atomically cleared only after successful submission",
+      "PASS Database invariant: task references stay within their project and form an acyclic graph",
+      "PASS Database invariant: sprint assignment and active-sprint lifecycle remain consistent",
+      "PASS Database invariant: approved hours stay within per-entry and daily limits",
+      "PASS Database invariant: independent reviews and single pending registration per organization and email",
+      "PASS persisted atomic rate limiting across two independent service instances",
+      "PASS readiness, safe response headers and production configuration rejection",
+      "PASS encrypted enrollment, one-time recovery storage and session revocation",
+      "PASS second-factor requirement, TOTP replay protection and concurrent recovery-code single use",
+      "PASS challenge attempt limit, expiry, revoked-session binding, disable and audit trail",
+      "PASS disposable database backup/restore: 24 table content digests, 62 constraints, 64 indexes"
+    ],
+    "integrationSummary": "PASS: claims, tenant isolation, registration, projects/tasks, RAID, timesheets, reports, leave, parameters, users, role approvals, audit, JWT revocation",
+    "restore": {
+      "tableDigests": 24,
+      "constraints": 62,
+      "indexes": 64
+    },
+    "scope": "Committed migrations, generated-client clean build, disposable PostgreSQL fixtures and independent maker/checker approvals. No production data access."
+  },
+  "build": {
+    "jobId": 150977496847,
+    "conclusion": "success",
+    "contracts": [
+      "Icon source contract passed for 130 application files; chart SVG remains a data visualization.",
+      "Calendar source contract passed: lazy released Calendar/constraints, shared read-only month, canonical styles and no native date fields.",
+      "UI contract passed for 57 stylesheets; zero raw visual declarations or competing focus overrides. Browser verification remains required.",
+      "API failure diagnostic contract passed: allowlisted exception facts, collection/PEM omission, bounded output and retained code/stack."
+    ],
+    "bundleLines": [
+      "Bundle ccd2b69ae3764ac5f7da29a649e839c5ec60b191: 3515536 total JS/CSS bytes; 183628 initial gzip bytes; 428840 initial + ProjectWorkspace gzip bytes; 245212 additional route gzip bytes; 319418 initial + Calendar popup gzip bytes; 135790 additional popup gzip bytes; 441925 initial + ProjectWorkspace + Calendar popup gzip bytes; 13085 additional popup after ProjectWorkspace gzip bytes.",
+      "Bundle 5b973adc5b707b2e185514d6055944bf6954960e: 2279350 total JS/CSS bytes; 242255 initial gzip bytes; 242255 initial + ProjectWorkspace gzip bytes; 0 additional route gzip bytes; 242255 initial + Calendar popup gzip bytes; 0 additional popup gzip bytes; 242255 initial + ProjectWorkspace + Calendar popup gzip bytes; 0 additional popup after ProjectWorkspace gzip bytes."
+    ],
+    "limitation": "Bundle totals are emitted JS/CSS compression estimates; images/fonts excluded. No invented size budget and no claim that all routes are smaller."
+  },
+  "dependencyAudit": {
+    "jobId": 150977497296,
+    "conclusion": "success",
+    "checks": [
+      {
+        "name": "Fail on high severity production dependency vulnerabilities",
+        "conclusion": "success"
+      },
+      {
+        "name": "Fail on high severity backend production dependency vulnerabilities",
+        "conclusion": "success"
+      },
+      {
+        "name": "Fail on all frontend development and production advisories",
+        "conclusion": "success"
+      },
+      {
+        "name": "Fail on all backend development and production advisories",
+        "conclusion": "success"
+      }
+    ],
+    "reportedVulnerabilities": 0
+  },
+  "chromium": {
+    "jobId": 150977497201,
+    "conclusion": "success",
+    "uiMatrix": {
+      "checks": 1044,
+      "findings": 0
+    },
+    "route": {
+      "screenshots": 439,
+      "findings": 0
+    },
+    "runtime": [
+      {
+        "mode": "baseline",
+        "appCommit": "5b973adc5b707b2e185514d6055944bf6954960e",
+        "samples": [
+          {
+            "scenario": "cold-workplace",
+            "sample": 1,
+            "readyMs": 261.69999999995343,
+            "inputPaintMs": 44.59999999997672,
+            "observationEndMs": 811.7999999999302,
+            "domContentLoadedMs": 125.90000000002328,
+            "loadMs": 128.5,
+            "firstContentfulPaintMs": 196,
+            "largestContentfulPaintMs": 196,
+            "clsMaxSession": 0.08182699870461463,
+            "longTaskCount": 1,
+            "longTaskTotalMs": 54,
+            "longestTaskMs": 54,
+            "firstInputDelayMs": 1.599999999976717,
+            "firstInputHandlerMs": 0.5,
+            "assetRequests": 2,
+            "assetTransferBytes": 326890,
+            "assetEncodedBytes": 326290,
+            "assetDecodedBytes": 1328477
+          },
+          {
+            "scenario": "cold-projects",
+            "sample": 1,
+            "readyMs": 239.5,
+            "inputPaintMs": 29.29999999993015,
+            "observationEndMs": 790.8000000000466,
+            "domContentLoadedMs": 97.40000000002328,
+            "loadMs": 99.30000000004657,
+            "firstContentfulPaintMs": 152,
+            "largestContentfulPaintMs": 208,
+            "clsMaxSession": 0.06624504377786351,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.199999999953434,
+            "firstInputHandlerMs": 0.40000000002328306,
+            "assetRequests": 2,
+            "assetTransferBytes": 326890,
+            "assetEncodedBytes": 326290,
+            "assetDecodedBytes": 1328477
+          },
+          {
+            "scenario": "calendar-before-projects",
+            "sample": 1,
+            "readyMs": 201.30000000004657,
+            "sameDocument": null,
+            "inputPaintMs": 28.900000000023283,
+            "automationObservedPaintMs": 46.300000000046566,
+            "browserReadyMs": 9.300000000046566,
+            "automationObservationOverheadMs": 17.400000000023283,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 688.8000000000466,
+              "pointerEventTimeStamp": 686.7000000000698,
+              "popupVisibleAt": 698.1000000000931,
+              "firstDateVisibleAt": 698.1000000000931,
+              "calendarReadyAt": 698.1000000000931,
+              "firstFrameAfterReadyAt": 701.2000000000698,
+              "paintedAt": 717.7000000000698,
+              "automationObservedAt": 735.1000000000931
+            },
+            "observationEndMs": 768.6000000000931,
+            "domContentLoadedMs": 85.80000000004657,
+            "loadMs": 87.70000000006985,
+            "firstContentfulPaintMs": 152,
+            "largestContentfulPaintMs": 152,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.6999999999534339,
+            "firstInputHandlerMs": 0.5,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-before-projects-reopen",
+            "sample": 1,
+            "inputPaintMs": 30.70000000006985,
+            "automationObservedPaintMs": 31.400000000023283,
+            "browserReadyMs": 5.400000000023283,
+            "automationObservationOverheadMs": 0.6999999999534339,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 803.4000000000233,
+              "pointerEventTimeStamp": 803,
+              "popupVisibleAt": 808.8000000000466,
+              "firstDateVisibleAt": 808.8000000000466,
+              "calendarReadyAt": 808.8000000000466,
+              "firstFrameAfterReadyAt": 817.5,
+              "paintedAt": 834.1000000000931,
+              "automationObservedAt": 834.8000000000466
+            },
+            "observationEndMs": 868.8000000000466,
+            "domContentLoadedMs": 85.80000000004657,
+            "loadMs": 87.70000000006985,
+            "firstContentfulPaintMs": 152,
+            "largestContentfulPaintMs": 152,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.6999999999534339,
+            "firstInputHandlerMs": 0.5,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-after-projects",
+            "sample": 1,
+            "readyMs": 97.09999999997672,
+            "sameDocument": true,
+            "inputPaintMs": 29.79999999993015,
+            "automationObservedPaintMs": 47.39999999990687,
+            "browserReadyMs": 7.399999999906868,
+            "automationObservationOverheadMs": 17.599999999976717,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 830.1000000000931,
+              "pointerEventTimeStamp": 829,
+              "popupVisibleAt": 837.5,
+              "firstDateVisibleAt": 837.5,
+              "calendarReadyAt": 837.5,
+              "firstFrameAfterReadyAt": 843.2000000000698,
+              "paintedAt": 859.9000000000233,
+              "automationObservedAt": 877.5
+            },
+            "observationEndMs": 910.9000000000233,
+            "domContentLoadedMs": 88.20000000006985,
+            "loadMs": 88.40000000002328,
+            "firstContentfulPaintMs": 132,
+            "largestContentfulPaintMs": 192,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.6999999999534339,
+            "firstInputHandlerMs": 0.5,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-after-projects-reopen",
+            "sample": 1,
+            "inputPaintMs": 30.70000000006985,
+            "automationObservedPaintMs": 31.5,
+            "browserReadyMs": 5.300000000046566,
+            "automationObservationOverheadMs": 0.7999999999301508,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 946,
+              "pointerEventTimeStamp": 945.5,
+              "popupVisibleAt": 951.3000000000466,
+              "firstDateVisibleAt": 951.3000000000466,
+              "calendarReadyAt": 951.3000000000466,
+              "firstFrameAfterReadyAt": 959.7000000000698,
+              "paintedAt": 976.7000000000698,
+              "automationObservedAt": 977.5
+            },
+            "observationEndMs": 1010.7000000000698,
+            "domContentLoadedMs": 88.20000000006985,
+            "loadMs": 88.40000000002328,
+            "firstContentfulPaintMs": 132,
+            "largestContentfulPaintMs": 192,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.6999999999534339,
+            "firstInputHandlerMs": 0.5,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "cold-workplace",
+            "sample": 2,
+            "readyMs": 218.5,
+            "inputPaintMs": 31.300000000046566,
+            "observationEndMs": 752.2999999999302,
+            "domContentLoadedMs": 93.29999999993015,
+            "loadMs": 93.5,
+            "firstContentfulPaintMs": 152,
+            "largestContentfulPaintMs": 152,
+            "clsMaxSession": 0.08182699870461463,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1,
+            "firstInputHandlerMs": 1.5,
+            "assetRequests": 2,
+            "assetTransferBytes": 326890,
+            "assetEncodedBytes": 326290,
+            "assetDecodedBytes": 1328477
+          },
+          {
+            "scenario": "cold-projects",
+            "sample": 2,
+            "readyMs": 248.39999999990687,
+            "inputPaintMs": 29.29999999993015,
+            "observationEndMs": 781.2999999999302,
+            "domContentLoadedMs": 90.09999999997672,
+            "loadMs": 92,
+            "firstContentfulPaintMs": 144,
+            "largestContentfulPaintMs": 208,
+            "clsMaxSession": 0.07278044373312115,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.7999999999301508,
+            "firstInputHandlerMs": 0.30000000004656613,
+            "assetRequests": 2,
+            "assetTransferBytes": 326890,
+            "assetEncodedBytes": 326290,
+            "assetDecodedBytes": 1328477
+          },
+          {
+            "scenario": "calendar-before-projects",
+            "sample": 2,
+            "readyMs": 214.30000000004657,
+            "sameDocument": null,
+            "inputPaintMs": 29.5,
+            "automationObservedPaintMs": 46.699999999953434,
+            "browserReadyMs": 8.599999999976717,
+            "automationObservationOverheadMs": 17.199999999953434,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 700.7000000000698,
+              "pointerEventTimeStamp": 698.7000000000698,
+              "popupVisibleAt": 709.3000000000466,
+              "firstDateVisibleAt": 709.3000000000466,
+              "calendarReadyAt": 709.3000000000466,
+              "firstFrameAfterReadyAt": 714.4000000000233,
+              "paintedAt": 730.2000000000698,
+              "automationObservedAt": 747.4000000000233
+            },
+            "observationEndMs": 781,
+            "domContentLoadedMs": 87.20000000006985,
+            "loadMs": 89.10000000009313,
+            "firstContentfulPaintMs": 172,
+            "largestContentfulPaintMs": 172,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.6999999999534339,
+            "firstInputHandlerMs": 0.5,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-before-projects-reopen",
+            "sample": 2,
+            "inputPaintMs": 31.20000000006985,
+            "automationObservedPaintMs": 32,
+            "browserReadyMs": 6,
+            "automationObservationOverheadMs": 0.7999999999301508,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 815.4000000000233,
+              "pointerEventTimeStamp": 815.1000000000931,
+              "popupVisibleAt": 821.4000000000233,
+              "firstDateVisibleAt": 821.4000000000233,
+              "calendarReadyAt": 821.4000000000233,
+              "firstFrameAfterReadyAt": 829.9000000000233,
+              "paintedAt": 846.6000000000931,
+              "automationObservedAt": 847.4000000000233
+            },
+            "observationEndMs": 881.3000000000466,
+            "domContentLoadedMs": 87.20000000006985,
+            "loadMs": 89.10000000009313,
+            "firstContentfulPaintMs": 172,
+            "largestContentfulPaintMs": 172,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.6999999999534339,
+            "firstInputHandlerMs": 0.5,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-after-projects",
+            "sample": 2,
+            "readyMs": 130.89999999990687,
+            "sameDocument": true,
+            "inputPaintMs": 30.699999999953434,
+            "automationObservedPaintMs": 31.599999999976717,
+            "browserReadyMs": 7.300000000046566,
+            "automationObservationOverheadMs": 0.9000000000232831,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 884.8000000000466,
+              "pointerEventTimeStamp": 883.8000000000466,
+              "popupVisibleAt": 892.1000000000931,
+              "firstDateVisibleAt": 892.1000000000931,
+              "calendarReadyAt": 892.1000000000931,
+              "firstFrameAfterReadyAt": 898.7000000000698,
+              "paintedAt": 915.5,
+              "automationObservedAt": 916.4000000000233
+            },
+            "observationEndMs": 949.8000000000466,
+            "domContentLoadedMs": 105,
+            "loadMs": 105.20000000006985,
+            "firstContentfulPaintMs": 160,
+            "largestContentfulPaintMs": 216,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.8000000000465661,
+            "firstInputHandlerMs": 0.39999999990686774,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-after-projects-reopen",
+            "sample": 2,
+            "inputPaintMs": 31.099999999976717,
+            "automationObservedPaintMs": 31.900000000023283,
+            "browserReadyMs": 5.199999999953434,
+            "automationObservationOverheadMs": 0.8000000000465661,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 984.2000000000698,
+              "pointerEventTimeStamp": 983.7000000000698,
+              "popupVisibleAt": 989.4000000000233,
+              "firstDateVisibleAt": 989.4000000000233,
+              "calendarReadyAt": 989.4000000000233,
+              "firstFrameAfterReadyAt": 998.4000000000233,
+              "paintedAt": 1015.3000000000466,
+              "automationObservedAt": 1016.1000000000931
+            },
+            "observationEndMs": 1049.2000000000698,
+            "domContentLoadedMs": 105,
+            "loadMs": 105.20000000006985,
+            "firstContentfulPaintMs": 160,
+            "largestContentfulPaintMs": 216,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.8000000000465661,
+            "firstInputHandlerMs": 0.39999999990686774,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "cold-workplace",
+            "sample": 3,
+            "readyMs": 222,
+            "inputPaintMs": 29.099999999976717,
+            "observationEndMs": 772.1999999999534,
+            "domContentLoadedMs": 90.09999999997672,
+            "loadMs": 92.29999999993015,
+            "firstContentfulPaintMs": 152,
+            "largestContentfulPaintMs": 152,
+            "clsMaxSession": 0.08182699870461463,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.5,
+            "firstInputHandlerMs": 0.40000000002328306,
+            "assetRequests": 2,
+            "assetTransferBytes": 326890,
+            "assetEncodedBytes": 326290,
+            "assetDecodedBytes": 1328477
+          },
+          {
+            "scenario": "cold-projects",
+            "sample": 3,
+            "readyMs": 238,
+            "inputPaintMs": 30.5,
+            "observationEndMs": 788.7999999999302,
+            "domContentLoadedMs": 95.89999999990687,
+            "loadMs": 97.89999999990687,
+            "firstContentfulPaintMs": 148,
+            "largestContentfulPaintMs": 192,
+            "clsMaxSession": 0.07549034438898534,
+            "longTaskCount": 1,
+            "longTaskTotalMs": 51,
+            "longestTaskMs": 51,
+            "firstInputDelayMs": 1.599999999976717,
+            "firstInputHandlerMs": 0.2999999999301508,
+            "assetRequests": 2,
+            "assetTransferBytes": 326890,
+            "assetEncodedBytes": 326290,
+            "assetDecodedBytes": 1328477
+          },
+          {
+            "scenario": "calendar-before-projects",
+            "sample": 3,
+            "readyMs": 220.69999999995343,
+            "sameDocument": null,
+            "inputPaintMs": 29.20000000006985,
+            "automationObservedPaintMs": 47.5,
+            "browserReadyMs": 9.70000000006985,
+            "automationObservationOverheadMs": 18.29999999993015,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 690.6999999999534,
+              "pointerEventTimeStamp": 688.7999999999302,
+              "popupVisibleAt": 700.4000000000233,
+              "firstDateVisibleAt": 700.4000000000233,
+              "calendarReadyAt": 700.4000000000233,
+              "firstFrameAfterReadyAt": 703.5,
+              "paintedAt": 719.9000000000233,
+              "automationObservedAt": 738.1999999999534
+            },
+            "observationEndMs": 770.6999999999534,
+            "domContentLoadedMs": 90.29999999993015,
+            "loadMs": 90.5,
+            "firstContentfulPaintMs": 160,
+            "largestContentfulPaintMs": 160,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.5,
+            "firstInputHandlerMs": 1.6000000000931323,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-before-projects-reopen",
+            "sample": 3,
+            "inputPaintMs": 31.29999999993015,
+            "automationObservedPaintMs": 32.199999999953434,
+            "browserReadyMs": 5.299999999930151,
+            "automationObservationOverheadMs": 0.9000000000232831,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 805.5,
+              "pointerEventTimeStamp": 805,
+              "popupVisibleAt": 810.7999999999302,
+              "firstDateVisibleAt": 810.7999999999302,
+              "calendarReadyAt": 810.7999999999302,
+              "firstFrameAfterReadyAt": 820,
+              "paintedAt": 836.7999999999302,
+              "automationObservedAt": 837.6999999999534
+            },
+            "observationEndMs": 870.5999999999767,
+            "domContentLoadedMs": 90.29999999993015,
+            "loadMs": 90.5,
+            "firstContentfulPaintMs": 160,
+            "largestContentfulPaintMs": 160,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.5,
+            "firstInputHandlerMs": 1.6000000000931323,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-after-projects",
+            "sample": 3,
+            "readyMs": 101.40000000002328,
+            "sameDocument": true,
+            "inputPaintMs": 29.900000000023283,
+            "automationObservedPaintMs": 47.29999999993015,
+            "browserReadyMs": 7.799999999930151,
+            "automationObservationOverheadMs": 17.399999999906868,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 850.7000000000698,
+              "pointerEventTimeStamp": 849.7000000000698,
+              "popupVisibleAt": 858.5,
+              "firstDateVisibleAt": 858.5,
+              "calendarReadyAt": 858.5,
+              "firstFrameAfterReadyAt": 864.1000000000931,
+              "paintedAt": 880.6000000000931,
+              "automationObservedAt": 898
+            },
+            "observationEndMs": 931.5,
+            "domContentLoadedMs": 98.5,
+            "loadMs": 101.5,
+            "firstContentfulPaintMs": 156,
+            "largestContentfulPaintMs": 216,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.900000000023283,
+            "firstInputHandlerMs": 0.5999999999767169,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-after-projects-reopen",
+            "sample": 3,
+            "inputPaintMs": 31.400000000023283,
+            "automationObservedPaintMs": 32.10000000009313,
+            "browserReadyMs": 5.400000000023283,
+            "automationObservationOverheadMs": 0.7000000000698492,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 966,
+              "pointerEventTimeStamp": 965.5,
+              "popupVisibleAt": 971.4000000000233,
+              "firstDateVisibleAt": 971.4000000000233,
+              "calendarReadyAt": 971.4000000000233,
+              "firstFrameAfterReadyAt": 980.5,
+              "paintedAt": 997.4000000000233,
+              "automationObservedAt": 998.1000000000931
+            },
+            "observationEndMs": 1031.3000000000466,
+            "domContentLoadedMs": 98.5,
+            "loadMs": 101.5,
+            "firstContentfulPaintMs": 156,
+            "largestContentfulPaintMs": 216,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.900000000023283,
+            "firstInputHandlerMs": 0.5999999999767169,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          }
+        ],
+        "errors": []
+      },
+      {
+        "mode": "pilot",
+        "appCommit": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+        "samples": [
+          {
+            "scenario": "cold-workplace",
+            "sample": 1,
+            "readyMs": 248.90000000002328,
+            "inputPaintMs": 45.59999999997672,
+            "observationEndMs": 815.4000000000233,
+            "domContentLoadedMs": 102.5,
+            "loadMs": 105.19999999995343,
+            "firstContentfulPaintMs": 192,
+            "largestContentfulPaintMs": 192,
+            "clsMaxSession": 0.07811015347034678,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.7999999999301508,
+            "firstInputHandlerMs": 0.40000000002328306,
+            "assetRequests": 3,
+            "assetTransferBytes": 253773,
+            "assetEncodedBytes": 252873,
+            "assetDecodedBytes": 939674
+          },
+          {
+            "scenario": "cold-projects",
+            "sample": 1,
+            "readyMs": 418.0999999999767,
+            "inputPaintMs": 28.29999999993015,
+            "observationEndMs": 968.6999999999534,
+            "domContentLoadedMs": 84.90000000002328,
+            "loadMs": 121.19999999995343,
+            "firstContentfulPaintMs": 188,
+            "largestContentfulPaintMs": 320,
+            "clsMaxSession": 0.054446610899455586,
+            "longTaskCount": 1,
+            "longTaskTotalMs": 99,
+            "longestTaskMs": 99,
+            "firstInputDelayMs": 2.700000000069849,
+            "firstInputHandlerMs": 0.5999999999767169,
+            "assetRequests": 16,
+            "assetTransferBytes": 511642,
+            "assetEncodedBytes": 506842,
+            "assetDecodedBytes": 1912530
+          },
+          {
+            "scenario": "calendar-before-projects",
+            "sample": 1,
+            "readyMs": 213.60000000009313,
+            "sameDocument": null,
+            "inputPaintMs": 95,
+            "automationObservedPaintMs": 112.59999999997672,
+            "browserReadyMs": 79.5,
+            "automationObservationOverheadMs": 17.599999999976717,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 701.1000000000931,
+              "pointerEventTimeStamp": 698.8000000000466,
+              "popupVisibleAt": 708.9000000000233,
+              "firstDateVisibleAt": 770.9000000000233,
+              "calendarReadyAt": 780.6000000000931,
+              "firstFrameAfterReadyAt": 780.6000000000931,
+              "paintedAt": 796.1000000000931,
+              "automationObservedAt": 813.7000000000698
+            },
+            "observationEndMs": 847,
+            "domContentLoadedMs": 80.5,
+            "loadMs": 101.70000000006985,
+            "firstContentfulPaintMs": 176,
+            "largestContentfulPaintMs": 176,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.8000000000465661,
+            "firstInputHandlerMs": 0.5,
+            "assetRequests": 5,
+            "assetTransferBytes": 137282,
+            "assetEncodedBytes": 135782,
+            "assetDecodedBytes": 579827
+          },
+          {
+            "scenario": "calendar-before-projects-reopen",
+            "sample": 1,
+            "inputPaintMs": 47.300000000046566,
+            "automationObservedPaintMs": 48.10000000009313,
+            "browserReadyMs": 20.20000000006985,
+            "automationObservationOverheadMs": 0.8000000000465661,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 882,
+              "pointerEventTimeStamp": 881.4000000000233,
+              "popupVisibleAt": 893.2000000000698,
+              "firstDateVisibleAt": 893.2000000000698,
+              "calendarReadyAt": 902.2000000000698,
+              "firstFrameAfterReadyAt": 912.7000000000698,
+              "paintedAt": 929.3000000000466,
+              "automationObservedAt": 930.1000000000931
+            },
+            "observationEndMs": 963.3000000000466,
+            "domContentLoadedMs": 80.5,
+            "loadMs": 101.70000000006985,
+            "firstContentfulPaintMs": 176,
+            "largestContentfulPaintMs": 176,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.8000000000465661,
+            "firstInputHandlerMs": 0.5,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-after-projects",
+            "sample": 1,
+            "readyMs": 163,
+            "sameDocument": true,
+            "inputPaintMs": 63.300000000046566,
+            "automationObservedPaintMs": 80.70000000006985,
+            "browserReadyMs": 44.800000000046566,
+            "automationObservationOverheadMs": 17.400000000023283,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 1080.6999999999534,
+              "pointerEventTimeStamp": 1079.5999999999767,
+              "popupVisibleAt": 1085,
+              "firstDateVisibleAt": 1116.6999999999534,
+              "calendarReadyAt": 1125.5,
+              "firstFrameAfterReadyAt": 1127.2999999999302,
+              "paintedAt": 1144,
+              "automationObservedAt": 1161.4000000000233
+            },
+            "observationEndMs": 1195.1999999999534,
+            "domContentLoadedMs": 97.5,
+            "loadMs": 132.5,
+            "firstContentfulPaintMs": 200,
+            "largestContentfulPaintMs": 328,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2,
+            "firstInputHandlerMs": 0.6999999999534339,
+            "assetRequests": 2,
+            "assetTransferBytes": 14099,
+            "assetEncodedBytes": 13499,
+            "assetDecodedBytes": 35365
+          },
+          {
+            "scenario": "calendar-after-projects-reopen",
+            "sample": 1,
+            "inputPaintMs": 47.59999999997672,
+            "automationObservedPaintMs": 48.70000000006985,
+            "browserReadyMs": 18.70000000006985,
+            "automationObservationOverheadMs": 1.1000000000931323,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 1229.6999999999534,
+              "pointerEventTimeStamp": 1229.0999999999767,
+              "popupVisibleAt": 1238.7999999999302,
+              "firstDateVisibleAt": 1238.7999999999302,
+              "calendarReadyAt": 1248.4000000000233,
+              "firstFrameAfterReadyAt": 1260.6999999999534,
+              "paintedAt": 1277.2999999999302,
+              "automationObservedAt": 1278.4000000000233
+            },
+            "observationEndMs": 1311.5999999999767,
+            "domContentLoadedMs": 97.5,
+            "loadMs": 132.5,
+            "firstContentfulPaintMs": 200,
+            "largestContentfulPaintMs": 328,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2,
+            "firstInputHandlerMs": 0.6999999999534339,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "cold-workplace",
+            "sample": 2,
+            "readyMs": 197.79999999993015,
+            "inputPaintMs": 46.5,
+            "observationEndMs": 764.4000000000233,
+            "domContentLoadedMs": 74.79999999993015,
+            "loadMs": 76.19999999995343,
+            "firstContentfulPaintMs": 148,
+            "largestContentfulPaintMs": 148,
+            "clsMaxSession": 0.07811015347034678,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.6999999999534339,
+            "firstInputHandlerMs": 0.5999999999767169,
+            "assetRequests": 3,
+            "assetTransferBytes": 253773,
+            "assetEncodedBytes": 252873,
+            "assetDecodedBytes": 939674
+          },
+          {
+            "scenario": "cold-projects",
+            "sample": 2,
+            "readyMs": 405.20000000006985,
+            "inputPaintMs": 29.599999999976717,
+            "observationEndMs": 955.6000000000931,
+            "domContentLoadedMs": 84.60000000009313,
+            "loadMs": 116.40000000002328,
+            "firstContentfulPaintMs": 188,
+            "largestContentfulPaintMs": 312,
+            "clsMaxSession": 0.054446610899455586,
+            "longTaskCount": 1,
+            "longTaskTotalMs": 88,
+            "longestTaskMs": 88,
+            "firstInputDelayMs": 1.8000000000465661,
+            "firstInputHandlerMs": 0.6999999999534339,
+            "assetRequests": 16,
+            "assetTransferBytes": 511642,
+            "assetEncodedBytes": 506842,
+            "assetDecodedBytes": 1912530
+          },
+          {
+            "scenario": "calendar-before-projects",
+            "sample": 2,
+            "readyMs": 219.20000000006985,
+            "sameDocument": null,
+            "inputPaintMs": 95.69999999995343,
+            "automationObservedPaintMs": 96.5,
+            "browserReadyMs": 75.09999999997672,
+            "automationObservationOverheadMs": 0.8000000000465661,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 705.8000000000466,
+              "pointerEventTimeStamp": 703.9000000000233,
+              "popupVisibleAt": 713.0999999999767,
+              "firstDateVisibleAt": 770.2000000000698,
+              "calendarReadyAt": 780.9000000000233,
+              "firstFrameAfterReadyAt": 785,
+              "paintedAt": 801.5,
+              "automationObservedAt": 802.3000000000466
+            },
+            "observationEndMs": 835.9000000000233,
+            "domContentLoadedMs": 79.80000000004657,
+            "loadMs": 101.20000000006985,
+            "firstContentfulPaintMs": 172,
+            "largestContentfulPaintMs": 172,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.5,
+            "firstInputHandlerMs": 1.6999999999534339,
+            "assetRequests": 5,
+            "assetTransferBytes": 137282,
+            "assetEncodedBytes": 135782,
+            "assetDecodedBytes": 579827
+          },
+          {
+            "scenario": "calendar-before-projects-reopen",
+            "sample": 2,
+            "inputPaintMs": 45.90000000002328,
+            "automationObservedPaintMs": 63.40000000002328,
+            "browserReadyMs": 24.5,
+            "automationObservationOverheadMs": 17.5,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 872.4000000000233,
+              "pointerEventTimeStamp": 871.7000000000698,
+              "popupVisibleAt": 891.0999999999767,
+              "firstDateVisibleAt": 891.0999999999767,
+              "calendarReadyAt": 896.9000000000233,
+              "firstFrameAfterReadyAt": 902,
+              "paintedAt": 918.3000000000466,
+              "automationObservedAt": 935.8000000000466
+            },
+            "observationEndMs": 969.0999999999767,
+            "domContentLoadedMs": 79.80000000004657,
+            "loadMs": 101.20000000006985,
+            "firstContentfulPaintMs": 172,
+            "largestContentfulPaintMs": 172,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.5,
+            "firstInputHandlerMs": 1.6999999999534339,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-after-projects",
+            "sample": 2,
+            "readyMs": 164.59999999997672,
+            "sameDocument": true,
+            "inputPaintMs": 64.19999999995343,
+            "automationObservedPaintMs": 65,
+            "browserReadyMs": 40.40000000002328,
+            "automationObservationOverheadMs": 0.8000000000465661,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 1050.5,
+              "pointerEventTimeStamp": 1049.5,
+              "popupVisibleAt": 1054.5,
+              "firstDateVisibleAt": 1083.9000000000233,
+              "calendarReadyAt": 1090.9000000000233,
+              "firstFrameAfterReadyAt": 1097.5999999999767,
+              "paintedAt": 1114.6999999999534,
+              "automationObservedAt": 1115.5
+            },
+            "observationEndMs": 1148.6999999999534,
+            "domContentLoadedMs": 82.40000000002328,
+            "loadMs": 123.19999999995343,
+            "firstContentfulPaintMs": 192,
+            "largestContentfulPaintMs": 328,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.200000000069849,
+            "firstInputHandlerMs": 0.7999999999301508,
+            "assetRequests": 2,
+            "assetTransferBytes": 14099,
+            "assetEncodedBytes": 13499,
+            "assetDecodedBytes": 35365
+          },
+          {
+            "scenario": "calendar-after-projects-reopen",
+            "sample": 2,
+            "inputPaintMs": 47.800000000046566,
+            "automationObservedPaintMs": 48.70000000006985,
+            "browserReadyMs": 19.099999999976717,
+            "automationObservationOverheadMs": 0.9000000000232831,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 1183.1999999999534,
+              "pointerEventTimeStamp": 1182.6999999999534,
+              "popupVisibleAt": 1191.9000000000233,
+              "firstDateVisibleAt": 1191.9000000000233,
+              "calendarReadyAt": 1202.2999999999302,
+              "firstFrameAfterReadyAt": 1214.5,
+              "paintedAt": 1231,
+              "automationObservedAt": 1231.9000000000233
+            },
+            "observationEndMs": 1264.9000000000233,
+            "domContentLoadedMs": 82.40000000002328,
+            "loadMs": 123.19999999995343,
+            "firstContentfulPaintMs": 192,
+            "largestContentfulPaintMs": 328,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.200000000069849,
+            "firstInputHandlerMs": 0.7999999999301508,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "cold-workplace",
+            "sample": 3,
+            "readyMs": 204.20000000006985,
+            "inputPaintMs": 29.899999999906868,
+            "observationEndMs": 754.6000000000931,
+            "domContentLoadedMs": 81,
+            "loadMs": 82.5,
+            "firstContentfulPaintMs": 156,
+            "largestContentfulPaintMs": 156,
+            "clsMaxSession": 0.07811015347034678,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.599999999976717,
+            "firstInputHandlerMs": 0.40000000002328306,
+            "assetRequests": 3,
+            "assetTransferBytes": 253773,
+            "assetEncodedBytes": 252873,
+            "assetDecodedBytes": 939674
+          },
+          {
+            "scenario": "cold-projects",
+            "sample": 3,
+            "readyMs": 369.9000000000233,
+            "inputPaintMs": 29.599999999976717,
+            "observationEndMs": 920.4000000000233,
+            "domContentLoadedMs": 82.19999999995343,
+            "loadMs": 118.19999999995343,
+            "firstContentfulPaintMs": 196,
+            "largestContentfulPaintMs": 312,
+            "clsMaxSession": 0.054446610899455586,
+            "longTaskCount": 1,
+            "longTaskTotalMs": 92,
+            "longestTaskMs": 92,
+            "firstInputDelayMs": 1.7000000000698492,
+            "firstInputHandlerMs": 0.5999999999767169,
+            "assetRequests": 16,
+            "assetTransferBytes": 511642,
+            "assetEncodedBytes": 506842,
+            "assetDecodedBytes": 1912530
+          },
+          {
+            "scenario": "calendar-before-projects",
+            "sample": 3,
+            "readyMs": 217.40000000002328,
+            "sameDocument": null,
+            "inputPaintMs": 78.5,
+            "automationObservedPaintMs": 96.5,
+            "browserReadyMs": 68.09999999997672,
+            "automationObservationOverheadMs": 18,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 687.7000000000698,
+              "pointerEventTimeStamp": 685.5,
+              "popupVisibleAt": 694.2000000000698,
+              "firstDateVisibleAt": 746.8000000000466,
+              "calendarReadyAt": 755.8000000000466,
+              "firstFrameAfterReadyAt": 755.9000000000233,
+              "paintedAt": 766.2000000000698,
+              "automationObservedAt": 784.2000000000698
+            },
+            "observationEndMs": 817.2000000000698,
+            "domContentLoadedMs": 81.80000000004657,
+            "loadMs": 102.80000000004657,
+            "firstContentfulPaintMs": 168,
+            "largestContentfulPaintMs": 168,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.7000000000698492,
+            "firstInputHandlerMs": 0.5999999999767169,
+            "assetRequests": 5,
+            "assetTransferBytes": 137282,
+            "assetEncodedBytes": 135782,
+            "assetDecodedBytes": 579827
+          },
+          {
+            "scenario": "calendar-before-projects-reopen",
+            "sample": 3,
+            "inputPaintMs": 47.40000000002328,
+            "automationObservedPaintMs": 48.09999999997672,
+            "browserReadyMs": 19.900000000023283,
+            "automationObservationOverheadMs": 0.6999999999534339,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 852.2000000000698,
+              "pointerEventTimeStamp": 851.7000000000698,
+              "popupVisibleAt": 861.7000000000698,
+              "firstDateVisibleAt": 861.7000000000698,
+              "calendarReadyAt": 872.1000000000931,
+              "firstFrameAfterReadyAt": 882.9000000000233,
+              "paintedAt": 899.6000000000931,
+              "automationObservedAt": 900.3000000000466
+            },
+            "observationEndMs": 933.7000000000698,
+            "domContentLoadedMs": 81.80000000004657,
+            "loadMs": 102.80000000004657,
+            "firstContentfulPaintMs": 168,
+            "largestContentfulPaintMs": 168,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.7000000000698492,
+            "firstInputHandlerMs": 0.5999999999767169,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-after-projects",
+            "sample": 3,
+            "readyMs": 171.90000000002328,
+            "sameDocument": true,
+            "inputPaintMs": 63.5,
+            "automationObservedPaintMs": 64.29999999993015,
+            "browserReadyMs": 40.199999999953434,
+            "automationObservationOverheadMs": 0.7999999999301508,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 1053.8000000000466,
+              "pointerEventTimeStamp": 1052.9000000000233,
+              "popupVisibleAt": 1057.6999999999534,
+              "firstDateVisibleAt": 1086.9000000000233,
+              "calendarReadyAt": 1094,
+              "firstFrameAfterReadyAt": 1100.5,
+              "paintedAt": 1117.3000000000466,
+              "automationObservedAt": 1118.0999999999767
+            },
+            "observationEndMs": 1151.5,
+            "domContentLoadedMs": 86.69999999995343,
+            "loadMs": 121.19999999995343,
+            "firstContentfulPaintMs": 188,
+            "largestContentfulPaintMs": 324,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.8999999999068677,
+            "firstInputHandlerMs": 0.8000000000465661,
+            "assetRequests": 2,
+            "assetTransferBytes": 14099,
+            "assetEncodedBytes": 13499,
+            "assetDecodedBytes": 35365
+          },
+          {
+            "scenario": "calendar-after-projects-reopen",
+            "sample": 3,
+            "inputPaintMs": 47.79999999993015,
+            "automationObservedPaintMs": 64.89999999990687,
+            "browserReadyMs": 18.79999999993015,
+            "automationObservationOverheadMs": 17.099999999976717,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 1186.3000000000466,
+              "pointerEventTimeStamp": 1185.8000000000466,
+              "popupVisibleAt": 1195.5,
+              "firstDateVisibleAt": 1195.5,
+              "calendarReadyAt": 1205.0999999999767,
+              "firstFrameAfterReadyAt": 1217.5,
+              "paintedAt": 1234.0999999999767,
+              "automationObservedAt": 1251.1999999999534
+            },
+            "observationEndMs": 1284.6999999999534,
+            "domContentLoadedMs": 86.69999999995343,
+            "loadMs": 121.19999999995343,
+            "firstContentfulPaintMs": 188,
+            "largestContentfulPaintMs": 324,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.8999999999068677,
+            "firstInputHandlerMs": 0.8000000000465661,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          }
+        ],
+        "errors": []
+      }
+    ],
+    "nativeZoom": {
+      "schemaVersion": 1,
+      "sourceCommit": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+      "workflowRunId": "49081554289",
+      "browser": "chromium",
+      "method": "Native tabs.setZoom(2), confirmed with tabs.getZoom and CSS viewport/DPR changes",
+      "screenshotMethod": "Unclipped native compositor viewport through CDP Page.captureScreenshot",
+      "captures": [
+        "test-results/release-zoom-chromium-login-light-200-focus.png",
+        "test-results/release-zoom-chromium-login-dark-200-focus.png",
+        "test-results/release-zoom-chromium-workplace-light-200-focus.png",
+        "test-results/release-zoom-chromium-workplace-dark-200-focus.png",
+        "test-results/release-zoom-chromium-projects-light-200-focus.png",
+        "test-results/release-zoom-chromium-projects-dark-200-focus.png",
+        "test-results/release-zoom-chromium-projects-new-light-200-focus.png",
+        "test-results/release-zoom-chromium-projects-new-dark-200-focus.png",
+        "test-results/release-zoom-chromium-admin-design-system-light-200-focus.png",
+        "test-results/release-zoom-chromium-dialog-light-200.png",
+        "test-results/release-zoom-chromium-calendar-light-200.png",
+        "test-results/release-zoom-chromium-admin-design-system-dark-200-focus.png",
+        "test-results/release-zoom-chromium-dialog-dark-200.png",
+        "test-results/release-zoom-chromium-calendar-dark-200.png"
+      ],
+      "captureProof": [
+        {
+          "path": "test-results/release-zoom-chromium-login-light-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 95,
+            "top": 249.71875,
+            "right": 625,
+            "bottom": 293.71875,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 1,
+              "offset": 0,
+              "left": 94,
+              "top": 248.71875,
+              "right": 626,
+              "bottom": 294.71875
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 374,
+              "nonUniformFraction": 0.3248889882758841
+            },
+            "target": {
+              "width": 1076,
+              "height": 106,
+              "samples": 114056,
+              "colours": 408,
+              "nonUniformFraction": 0.10937609595286524
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-login-dark-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 95,
+            "top": 249.71875,
+            "right": 625,
+            "bottom": 293.71875,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 1,
+              "offset": 0,
+              "left": 94,
+              "top": 248.71875,
+              "right": 626,
+              "bottom": 294.71875
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 367,
+              "nonUniformFraction": 0.4605948311663419
+            },
+            "target": {
+              "width": 1076,
+              "height": 106,
+              "samples": 114056,
+              "colours": 355,
+              "nonUniformFraction": 0.25388405695447847
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-workplace-light-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 660,
+            "top": 4,
+            "right": 704,
+            "bottom": 48,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": true,
+              "width": 2,
+              "offset": 2,
+              "left": 656,
+              "top": 0,
+              "right": 708,
+              "bottom": 52
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 449,
+              "nonUniformFraction": 0.2971280707919369
+            },
+            "target": {
+              "width": 104,
+              "height": 105,
+              "samples": 10920,
+              "colours": 84,
+              "nonUniformFraction": 0.1774725274725275
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-workplace-dark-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 660,
+            "top": 4,
+            "right": 704,
+            "bottom": 48,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": true,
+              "width": 2,
+              "offset": 2,
+              "left": 656,
+              "top": 0,
+              "right": 708,
+              "bottom": 52
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 450,
+              "nonUniformFraction": 0.29791074337922885
+            },
+            "target": {
+              "width": 104,
+              "height": 105,
+              "samples": 10920,
+              "colours": 82,
+              "nonUniformFraction": 0.1784798534798535
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-projects-light-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 16,
+            "top": 392.859375,
+            "right": 504,
+            "bottom": 436.859375,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 1,
+              "offset": 0,
+              "left": 15,
+              "top": 391.859375,
+              "right": 505,
+              "bottom": 437.859375
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 413,
+              "nonUniformFraction": 0.3897390026515031
+            },
+            "target": {
+              "width": 992,
+              "height": 105,
+              "samples": 104160,
+              "colours": 332,
+              "nonUniformFraction": 0.11028225806451608
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-projects-dark-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 16,
+            "top": 392.859375,
+            "right": 504,
+            "bottom": 436.859375,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 1,
+              "offset": 0,
+              "left": 15,
+              "top": 391.859375,
+              "right": 505,
+              "bottom": 437.859375
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 440,
+              "nonUniformFraction": 0.473484969491742
+            },
+            "target": {
+              "width": 992,
+              "height": 105,
+              "samples": 104160,
+              "colours": 312,
+              "nonUniformFraction": 0.24044738863287252
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-projects-new-light-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 41,
+            "top": 408.515625,
+            "right": 353,
+            "bottom": 452.515625,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 1,
+              "offset": 0,
+              "left": 40,
+              "top": 407.515625,
+              "right": 354,
+              "bottom": 453.515625
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 489,
+              "nonUniformFraction": 0.3762898124780373
+            },
+            "target": {
+              "width": 640,
+              "height": 104,
+              "samples": 66560,
+              "colours": 400,
+              "nonUniformFraction": 0.11589543269230773
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-projects-new-dark-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 41,
+            "top": 408.515625,
+            "right": 353,
+            "bottom": 452.515625,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 1,
+              "offset": 0,
+              "left": 40,
+              "top": 407.515625,
+              "right": 354,
+              "bottom": 453.515625
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 504,
+              "nonUniformFraction": 0.5320256844391911
+            },
+            "target": {
+              "width": 640,
+              "height": 104,
+              "samples": 66560,
+              "colours": 396,
+              "nonUniformFraction": 0.25160757211538465
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-admin-design-system-light-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 41,
+            "top": 206.0703125,
+            "right": 679,
+            "bottom": 250.0703125,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 2,
+              "offset": 2,
+              "left": 37,
+              "top": 202.0703125,
+              "right": 683,
+              "bottom": 254.0703125
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 409,
+              "nonUniformFraction": 0.24371465993674724
+            },
+            "target": {
+              "width": 1292,
+              "height": 105,
+              "samples": 67830,
+              "colours": 231,
+              "nonUniformFraction": 0.11577473094500956
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 4157.5,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 4157.5,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-dialog-light-200.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 30,
+            "top": 83.7421875,
+            "right": 690,
+            "bottom": 372.7578125,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 3,
+              "offset": 0,
+              "left": 30,
+              "top": 83.7421875,
+              "right": 690,
+              "bottom": 372.7578125
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 294,
+              "nonUniformFraction": 0.463885250614957
+            },
+            "target": {
+              "width": 1336,
+              "height": 596,
+              "samples": 61251,
+              "colours": 217,
+              "nonUniformFraction": 0.11510016163001424
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 4157.5,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 4157.5,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-calendar-light-200.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 41,
+            "top": 16,
+            "right": 361,
+            "bottom": 403,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 3,
+              "offset": 0,
+              "left": 41,
+              "top": 16,
+              "right": 361,
+              "bottom": 403
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 573,
+              "nonUniformFraction": 0.22949877008593422
+            },
+            "target": {
+              "width": 656,
+              "height": 791,
+              "samples": 64862,
+              "colours": 155,
+              "nonUniformFraction": 0.09679010822978018
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 3720.5,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 3720.5,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-admin-design-system-dark-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 41,
+            "top": 206.0703125,
+            "right": 679,
+            "bottom": 250.0703125,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 2,
+              "offset": 2,
+              "left": 37,
+              "top": 202.0703125,
+              "right": 683,
+              "bottom": 254.0703125
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 409,
+              "nonUniformFraction": 0.24515222183177332
+            },
+            "target": {
+              "width": 1292,
+              "height": 105,
+              "samples": 67830,
+              "colours": 280,
+              "nonUniformFraction": 0.23563320064868054
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 4157.5,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 4157.5,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-dialog-dark-200.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 30,
+            "top": 83.7421875,
+            "right": 690,
+            "bottom": 372.7578125,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 3,
+              "offset": 0,
+              "left": 30,
+              "top": 83.7421875,
+              "right": 690,
+              "bottom": 372.7578125
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 275,
+              "nonUniformFraction": 0.5432226943104494
+            },
+            "target": {
+              "width": 1336,
+              "height": 596,
+              "samples": 61251,
+              "colours": 218,
+              "nonUniformFraction": 0.2462653670960474
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 4157.5,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 4157.5,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-calendar-dark-200.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 41,
+            "top": 16,
+            "right": 361,
+            "bottom": 403,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 3,
+              "offset": 0,
+              "left": 41,
+              "top": 16,
+              "right": 361,
+              "bottom": 403
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 569,
+              "nonUniformFraction": 0.3516276395233684
+            },
+            "target": {
+              "width": 656,
+              "height": 791,
+              "samples": 64862,
+              "colours": 141,
+              "nonUniformFraction": 0.10049027165366475
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 3720.5,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 3720.5,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        }
+      ],
+      "checks": [
+        {
+          "label": "/login native200",
+          "before": {
+            "width": 1440,
+            "height": 913,
+            "dpr": 1,
+            "scroll": 1440,
+            "visualScale": 1
+          },
+          "after": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "login light 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "login dark 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/workplace native200",
+          "before": {
+            "width": 1440,
+            "height": 913,
+            "dpr": 1,
+            "scroll": 1440,
+            "visualScale": 1
+          },
+          "after": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/workplace light 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/workplace dark 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/projects native200",
+          "before": {
+            "width": 1440,
+            "height": 913,
+            "dpr": 1,
+            "scroll": 1440,
+            "visualScale": 1
+          },
+          "after": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/projects light 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/projects dark 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/projects/new native200",
+          "before": {
+            "width": 1440,
+            "height": 913,
+            "dpr": 1,
+            "scroll": 1440,
+            "visualScale": 1
+          },
+          "after": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/projects/new light 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/projects/new dark 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/admin/design-system native200",
+          "before": {
+            "width": 1440,
+            "height": 913,
+            "dpr": 1,
+            "scroll": 1440,
+            "visualScale": 1
+          },
+          "after": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/admin/design-system light 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "native200 preview dialog light",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "native200 calendar light",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/admin/design-system dark 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "native200 preview dialog dark",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "native200 calendar dark",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        }
+      ],
+      "errors": [],
+      "browserVersion": "160.0.8195.19"
+    },
+    "wizardCompactMeasurements": [
+      {
+        "browser": "chromium",
+        "theme": "light",
+        "width": 1440,
+        "state": "workflow-focus",
+        "compactOwner": ".planning-identity .planning-status",
+        "compactSurfaces": [
+          {
+            "text": "planning",
+            "width": 63,
+            "height": 22,
+            "radii": [
+              "4px",
+              "4px",
+              "4px",
+              "4px"
+            ]
+          },
+          {
+            "text": "Waterfall",
+            "width": 65,
+            "height": 22,
+            "radii": [
+              "4px",
+              "4px",
+              "4px",
+              "4px"
+            ]
+          }
+        ],
+        "bodyComplete": true,
+        "companions": 0,
+        "controls": [
+          {
+            "text": "Project info",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": true,
+            "focusVisible": true
+          },
+          {
+            "text": "2Workflow & schedule",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          },
+          {
+            "text": "3Review",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "theme": "light",
+        "width": 1440,
+        "state": "review-focus",
+        "compactOwner": ".charter-review .review-identity",
+        "compactSurfaces": [
+          {
+            "text": "Native wizard navigation chromium1 team member · 0 tasks · 0 h planned",
+            "width": 1142.40625,
+            "height": 73.390625,
+            "radii": [
+              "4px",
+              "4px",
+              "4px",
+              "4px"
+            ]
+          }
+        ],
+        "bodyComplete": true,
+        "companions": 0,
+        "controls": [
+          {
+            "text": "Project info",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          },
+          {
+            "text": "Workflow & schedule",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": true,
+            "focusVisible": true
+          },
+          {
+            "text": "3Review",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "theme": "dark",
+        "width": 1440,
+        "state": "workflow-focus",
+        "compactOwner": ".planning-identity .planning-status",
+        "compactSurfaces": [
+          {
+            "text": "planning",
+            "width": 63,
+            "height": 22,
+            "radii": [
+              "4px",
+              "4px",
+              "4px",
+              "4px"
+            ]
+          },
+          {
+            "text": "Waterfall",
+            "width": 65,
+            "height": 22,
+            "radii": [
+              "4px",
+              "4px",
+              "4px",
+              "4px"
+            ]
+          }
+        ],
+        "bodyComplete": true,
+        "companions": 0,
+        "controls": [
+          {
+            "text": "Project info",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": true,
+            "focusVisible": true
+          },
+          {
+            "text": "2Workflow & schedule",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          },
+          {
+            "text": "3Review",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "theme": "dark",
+        "width": 1440,
+        "state": "review-focus",
+        "compactOwner": ".charter-review .review-identity",
+        "compactSurfaces": [
+          {
+            "text": "Native wizard navigation chromium1 team member · 0 tasks · 0 h planned",
+            "width": 1142.40625,
+            "height": 73.390625,
+            "radii": [
+              "4px",
+              "4px",
+              "4px",
+              "4px"
+            ]
+          }
+        ],
+        "bodyComplete": true,
+        "companions": 0,
+        "controls": [
+          {
+            "text": "Project info",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          },
+          {
+            "text": "Workflow & schedule",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": true,
+            "focusVisible": true
+          },
+          {
+            "text": "3Review",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "theme": "light",
+        "width": 390,
+        "state": "workflow-focus",
+        "compactOwner": ".planning-identity .planning-status",
+        "compactSurfaces": [
+          {
+            "text": "planning",
+            "width": 63,
+            "height": 22,
+            "radii": [
+              "4px",
+              "4px",
+              "4px",
+              "4px"
+            ]
+          },
+          {
+            "text": "Waterfall",
+            "width": 65,
+            "height": 22,
+            "radii": [
+              "4px",
+              "4px",
+              "4px",
+              "4px"
+            ]
+          }
+        ],
+        "bodyComplete": true,
+        "companions": 1,
+        "controls": [
+          {
+            "text": "Project info",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": true,
+            "focusVisible": true
+          },
+          {
+            "text": "2Workflow & schedule",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          },
+          {
+            "text": "3Review",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "theme": "light",
+        "width": 390,
+        "state": "review-focus",
+        "compactOwner": ".charter-review .review-identity",
+        "compactSurfaces": [
+          {
+            "text": "Native wizard navigation chromium1 team member · 0 tasks · 0 h planned",
+            "width": 358,
+            "height": 73.390625,
+            "radii": [
+              "4px",
+              "4px",
+              "4px",
+              "4px"
+            ]
+          }
+        ],
+        "bodyComplete": true,
+        "companions": 1,
+        "controls": [
+          {
+            "text": "Project info",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          },
+          {
+            "text": "Workflow & schedule",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": true,
+            "focusVisible": true
+          },
+          {
+            "text": "3Review",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "theme": "dark",
+        "width": 390,
+        "state": "workflow-focus",
+        "compactOwner": ".planning-identity .planning-status",
+        "compactSurfaces": [
+          {
+            "text": "planning",
+            "width": 63,
+            "height": 22,
+            "radii": [
+              "4px",
+              "4px",
+              "4px",
+              "4px"
+            ]
+          },
+          {
+            "text": "Waterfall",
+            "width": 65,
+            "height": 22,
+            "radii": [
+              "4px",
+              "4px",
+              "4px",
+              "4px"
+            ]
+          }
+        ],
+        "bodyComplete": true,
+        "companions": 1,
+        "controls": [
+          {
+            "text": "Project info",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": true,
+            "focusVisible": true
+          },
+          {
+            "text": "2Workflow & schedule",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          },
+          {
+            "text": "3Review",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "theme": "dark",
+        "width": 390,
+        "state": "review-focus",
+        "compactOwner": ".charter-review .review-identity",
+        "compactSurfaces": [
+          {
+            "text": "Native wizard navigation chromium1 team member · 0 tasks · 0 h planned",
+            "width": 358,
+            "height": 73.390625,
+            "radii": [
+              "4px",
+              "4px",
+              "4px",
+              "4px"
+            ]
+          }
+        ],
+        "bodyComplete": true,
+        "companions": 1,
+        "controls": [
+          {
+            "text": "Project info",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          },
+          {
+            "text": "Workflow & schedule",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": true,
+            "focusVisible": true
+          },
+          {
+            "text": "3Review",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "theme": "light",
+        "width": 320,
+        "state": "workflow-focus",
+        "compactOwner": ".planning-identity .planning-status",
+        "compactSurfaces": [
+          {
+            "text": "planning",
+            "width": 63,
+            "height": 22,
+            "radii": [
+              "4px",
+              "4px",
+              "4px",
+              "4px"
+            ]
+          },
+          {
+            "text": "Waterfall",
+            "width": 65,
+            "height": 22,
+            "radii": [
+              "4px",
+              "4px",
+              "4px",
+              "4px"
+            ]
+          }
+        ],
+        "bodyComplete": true,
+        "companions": 1,
+        "controls": [
+          {
+            "text": "Project info",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": true,
+            "focusVisible": true
+          },
+          {
+            "text": "2Workflow & schedule",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          },
+          {
+            "text": "3Review",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "theme": "light",
+        "width": 320,
+        "state": "review-focus",
+        "compactOwner": ".charter-review .review-identity",
+        "compactSurfaces": [
+          {
+            "text": "Native wizard navigation chromium1 team member · 0 tasks · 0 h planned",
+            "width": 288,
+            "height": 73.390625,
+            "radii": [
+              "4px",
+              "4px",
+              "4px",
+              "4px"
+            ]
+          }
+        ],
+        "bodyComplete": true,
+        "companions": 1,
+        "controls": [
+          {
+            "text": "Project info",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          },
+          {
+            "text": "Workflow & schedule",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": true,
+            "focusVisible": true
+          },
+          {
+            "text": "3Review",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "theme": "dark",
+        "width": 320,
+        "state": "workflow-focus",
+        "compactOwner": ".planning-identity .planning-status",
+        "compactSurfaces": [
+          {
+            "text": "planning",
+            "width": 63,
+            "height": 22,
+            "radii": [
+              "4px",
+              "4px",
+              "4px",
+              "4px"
+            ]
+          },
+          {
+            "text": "Waterfall",
+            "width": 65,
+            "height": 22,
+            "radii": [
+              "4px",
+              "4px",
+              "4px",
+              "4px"
+            ]
+          }
+        ],
+        "bodyComplete": true,
+        "companions": 1,
+        "controls": [
+          {
+            "text": "Project info",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": true,
+            "focusVisible": true
+          },
+          {
+            "text": "2Workflow & schedule",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          },
+          {
+            "text": "3Review",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "theme": "dark",
+        "width": 320,
+        "state": "review-focus",
+        "compactOwner": ".charter-review .review-identity",
+        "compactSurfaces": [
+          {
+            "text": "Native wizard navigation chromium1 team member · 0 tasks · 0 h planned",
+            "width": 288,
+            "height": 73.390625,
+            "radii": [
+              "4px",
+              "4px",
+              "4px",
+              "4px"
+            ]
+          }
+        ],
+        "bodyComplete": true,
+        "companions": 1,
+        "controls": [
+          {
+            "text": "Project info",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          },
+          {
+            "text": "Workflow & schedule",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": true,
+            "focusVisible": true
+          },
+          {
+            "text": "3Review",
+            "radii": [
+              "6px",
+              "6px",
+              "6px",
+              "6px"
+            ],
+            "unobscured": true,
+            "focused": false,
+            "focusVisible": false
+          }
+        ]
+      }
+    ],
+    "quiescence": {
+      "browser": "chromium",
+      "method": "GET",
+      "path": "/api/profile",
+      "status": 200,
+      "heldMs": 600.0499979999986,
+      "quietAfterCompletionMs": 500.1611300000004,
+      "elapsedMs": 1107.429404999999,
+      "quietMs": 500.1611300000004,
+      "activeCount": 0,
+      "lastActivityMonotonicMs": 16656.485296,
+      "resolvedAtMonotonicMs": 17156.646426,
+      "complete": true
+    },
+    "mfaManifestPath": "docs/design/evidence/pr58-ccd2b69-chromium-mfa-state-manifest.json"
+  },
+  "acceptance": {
+    "sourceJobsInThisReport": "passed",
+    "aggregateGate": "pending separate terminal review",
+    "actualScreenshots": "pending separate actual inspection and exact-pixel reconciliation",
+    "wholeRelease": false
+  },
+  "historicalFailureLimit": "The original run484 approval HTTP500 exception was not retained. Exact partial-payload regression and all current browser business lifecycles pass; no original cause or production API fix is claimed."
+}
