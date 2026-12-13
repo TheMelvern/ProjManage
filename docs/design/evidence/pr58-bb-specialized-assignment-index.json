@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "repository": "TheMelvern/ProjManage",
+  "pullRequest": 58,
+  "headSha": "bb5231d68e391444201628649e4068b58c737b75",
+  "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "sourceRunId": 49079914567,
+  "readerRunId": 49079914686,
+  "sourceAggregateJobId": 150976815614,
+  "sourceArtifactId": 16662935206,
+  "planSha256": "5bae7ccb7373fd6ca17c14eebf2de417254df6f6a65882b92d9fab5b6a2b0041",
+  "coreCount": 64,
+  "specializedCount": 1027,
+  "sourceStateCount": 949,
+  "counts": {
+    "visual_first_half": {
+      "total": 303,
+      "transferEligible": 119,
+      "actualNow": 124,
+      "defer": 60
+    },
+    "integrity_performance": {
+      "total": 235,
+      "transferEligible": 140,
+      "actualNow": 95,
+      "defer": 0
+    },
+    "root": {
+      "total": 233,
+      "transferEligible": 134,
+      "actualNow": 99,
+      "defer": 0
+    },
+    "visual_auth_final": {
+      "total": 256,
+      "transferEligible": 154,
+      "actualNow": 102,
+      "defer": 0
+    }
+  },
+  "assignmentFiles": {
+    "root": "docs/design/evidence/pr58-bb-specialized-assignment-root.json",
+    "visual_first_half": "docs/design/evidence/pr58-bb-specialized-assignment-visual_first_half.json",
+    "integrity_performance": "docs/design/evidence/pr58-bb-specialized-assignment-integrity_performance.json",
+    "visual_auth_final": "docs/design/evidence/pr58-bb-specialized-assignment-visual_auth_final.json"
+  },
+  "currentReleaseCandidate": "ccd2b69ae3764ac5f7da29a649e839c5ec60b191",
+  "releaseAccepted": false,
+  "method": "This is an assignment, not a completed inspection. All 64 core sheets and all 60 wizard views are deferred to the corrected release candidate. Other changed or previously defective panels require actual image display. Exact unchanged pixels retain their prior actual-review evidence only under the explicit transfer policy."
+}
