@@ -1,0 +1,3903 @@
+{
+  "schemaVersion": 1,
+  "kind": "native-route-network-diagnostic",
+  "acceptance": "failed-source diagnostic only",
+  "repository": "TheMelvern/ProjManage",
+  "pullRequest": 58,
+  "headSha": "f16baaf7acbde8f9e774444fdaf66e11460b8e00",
+  "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "sourceRunId": 49076739775,
+  "jobId": 150962389660,
+  "browser": "webkit",
+  "sourceUrl": "https://github.com/TheMelvern/ProjManage/actions/runs/49076739775/job/150962389660",
+  "recordCount": 10,
+  "findings": [
+    "Every native lifecycle timeout occurred before tearing down the previous document, not while waiting for the destination document.",
+    "Every diagnostic snapshot has zero observed active requests. The first snapshot is 21131 ms after its last observed request completion; the last is 201904 ms after that completion.",
+    "The Google Fonts /css2 request completed HTTP 200 in 235 ms. All five observed Inter font requests completed HTTP 200 in 54–78 ms. An outstanding observed font request is not supported as the timeout cause.",
+    "The first 1440px light native wizard appearance completed its two required captures. Later missing wizard, composer and user-dialog appearances are failures; no acceptance is inferred from the partial images.",
+    "The exact internal Playwright event sequence that made the historical old-document networkidle signal unavailable remains unproven. The trace supports changing that teardown guard to directly measured observed request quiescence while keeping destination readiness checks."
+  ],
+  "firstFailure": {
+    "timestamp": "2026-12-13T06:36:51.4961333Z",
+    "stage": "previous-document-before-teardown",
+    "requestedPath": "/projects/new",
+    "documentPath": "/",
+    "stack": "page.waitForLoadState: Timeout 20000ms exceeded.\n    at routeNetworkIdle (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:114:16)\n    at open (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:130:9)\n    at /home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:931:15\n    at async check (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1028:7)\n    at async checkNativeMemberPickers (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:928:7)\n    at async file:///home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1132:5",
+    "lastObservedCompletion": {
+      "event": "finished",
+      "method": "GET",
+      "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+      "resourceType": "font",
+      "startedAt": 1797143790284,
+      "status": 200,
+      "completedAt": 1797143790362,
+      "durationMs": 78
+    }
+  },
+  "summaries": [
+    {
+      "timestamp": "2026-12-13T06:36:51.4961333Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects/new",
+      "documentPath": "/",
+      "activeCount": 0,
+      "quietSinceLastObservedCompletionMs": 21131,
+      "lastObservedCompletion": {
+        "event": "finished",
+        "method": "GET",
+        "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+        "resourceType": "font",
+        "startedAt": 1797143790284,
+        "status": 200,
+        "completedAt": 1797143790362,
+        "durationMs": 78
+      }
+    },
+    {
+      "timestamp": "2026-12-13T06:37:11.6327509Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects/new",
+      "documentPath": "/",
+      "activeCount": 0,
+      "quietSinceLastObservedCompletionMs": 41267,
+      "lastObservedCompletion": {
+        "event": "finished",
+        "method": "GET",
+        "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+        "resourceType": "font",
+        "startedAt": 1797143790284,
+        "status": 200,
+        "completedAt": 1797143790362,
+        "durationMs": 78
+      }
+    },
+    {
+      "timestamp": "2026-12-13T06:37:31.7030958Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects/new",
+      "documentPath": "/",
+      "activeCount": 0,
+      "quietSinceLastObservedCompletionMs": 61336,
+      "lastObservedCompletion": {
+        "event": "finished",
+        "method": "GET",
+        "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+        "resourceType": "font",
+        "startedAt": 1797143790284,
+        "status": 200,
+        "completedAt": 1797143790362,
+        "durationMs": 78
+      }
+    },
+    {
+      "timestamp": "2026-12-13T06:37:51.7759308Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects/new",
+      "documentPath": "/",
+      "activeCount": 0,
+      "quietSinceLastObservedCompletionMs": 81410,
+      "lastObservedCompletion": {
+        "event": "finished",
+        "method": "GET",
+        "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+        "resourceType": "font",
+        "startedAt": 1797143790284,
+        "status": 200,
+        "completedAt": 1797143790362,
+        "durationMs": 78
+      }
+    },
+    {
+      "timestamp": "2026-12-13T06:38:11.8401666Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects/new",
+      "documentPath": "/",
+      "activeCount": 0,
+      "quietSinceLastObservedCompletionMs": 101474,
+      "lastObservedCompletion": {
+        "event": "finished",
+        "method": "GET",
+        "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+        "resourceType": "font",
+        "startedAt": 1797143790284,
+        "status": 200,
+        "completedAt": 1797143790362,
+        "durationMs": 78
+      }
+    },
+    {
+      "timestamp": "2026-12-13T06:38:31.9130841Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects/332a3df7-92a1-496e-aed3-a471946cdf03/workspace",
+      "documentPath": "/",
+      "activeCount": 0,
+      "quietSinceLastObservedCompletionMs": 121547,
+      "lastObservedCompletion": {
+        "event": "finished",
+        "method": "GET",
+        "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+        "resourceType": "font",
+        "startedAt": 1797143790284,
+        "status": 200,
+        "completedAt": 1797143790362,
+        "durationMs": 78
+      }
+    },
+    {
+      "timestamp": "2026-12-13T06:38:52.0090524Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects/332a3df7-92a1-496e-aed3-a471946cdf03/workspace",
+      "documentPath": "/",
+      "activeCount": 0,
+      "quietSinceLastObservedCompletionMs": 141642,
+      "lastObservedCompletion": {
+        "event": "finished",
+        "method": "GET",
+        "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+        "resourceType": "font",
+        "startedAt": 1797143790284,
+        "status": 200,
+        "completedAt": 1797143790362,
+        "durationMs": 78
+      }
+    },
+    {
+      "timestamp": "2026-12-13T06:39:12.1230622Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects/332a3df7-92a1-496e-aed3-a471946cdf03/workspace",
+      "documentPath": "/",
+      "activeCount": 0,
+      "quietSinceLastObservedCompletionMs": 161757,
+      "lastObservedCompletion": {
+        "event": "finished",
+        "method": "GET",
+        "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+        "resourceType": "font",
+        "startedAt": 1797143790284,
+        "status": 200,
+        "completedAt": 1797143790362,
+        "durationMs": 78
+      }
+    },
+    {
+      "timestamp": "2026-12-13T06:39:32.1868216Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects/332a3df7-92a1-496e-aed3-a471946cdf03/workspace",
+      "documentPath": "/",
+      "activeCount": 0,
+      "quietSinceLastObservedCompletionMs": 181821,
+      "lastObservedCompletion": {
+        "event": "finished",
+        "method": "GET",
+        "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+        "resourceType": "font",
+        "startedAt": 1797143790284,
+        "status": 200,
+        "completedAt": 1797143790362,
+        "durationMs": 78
+      }
+    },
+    {
+      "timestamp": "2026-12-13T06:39:52.2703428Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects",
+      "documentPath": "/",
+      "activeCount": 0,
+      "quietSinceLastObservedCompletionMs": 201904,
+      "lastObservedCompletion": {
+        "event": "finished",
+        "method": "GET",
+        "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+        "resourceType": "font",
+        "startedAt": 1797143790284,
+        "status": 200,
+        "completedAt": 1797143790362,
+        "durationMs": 78
+      }
+    }
+  ],
+  "coverage": {
+    "uiRouteMatrix": {
+      "checks": 1044,
+      "findings": 0
+    },
+    "route": {
+      "captures": 228,
+      "findings": 27
+    },
+    "wizard": {
+      "expectedAppearances": 6,
+      "completedAppearances": 1,
+      "captures": 2
+    },
+    "composer": {
+      "expectedAppearances": 4,
+      "completedAppearances": 0,
+      "captures": 0
+    },
+    "userAccess": {
+      "expectedAppearances": 12,
+      "completedAppearances": 4
+    },
+    "navigation": {
+      "expectedAppearances": 22,
+      "completedAppearances": 22
+    },
+    "pilot": {
+      "baseline": {
+        "appearances": 18,
+        "checks": 3,
+        "captures": 36
+      },
+      "candidate": {
+        "appearances": 18,
+        "checks": 13,
+        "captures": 53
+      }
+    }
+  },
+  "privacy": "Observer retains method, resource type, HTTP status, timing and URL pathname only; no headers, response/request bodies, origin, query strings or fragments.",
+  "records": [
+    {
+      "timestamp": "2026-12-13T06:36:51.4961333Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects/new",
+      "documentPath": "/",
+      "frames": [
+        {
+          "main": true,
+          "path": "/"
+        }
+      ],
+      "network": {
+        "observedAt": 1797143811493,
+        "activeCount": 0,
+        "active": [],
+        "recent": [
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/profile",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/projects/team-options",
+            "resourceType": "xhr",
+            "startedAt": 1797143787799,
+            "status": 200,
+            "completedAt": 1797143787826,
+            "durationMs": 27
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157,
+            "status": 200,
+            "completedAt": 1797143789392,
+            "durationMs": 235
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 25
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926,
+            "status": 304,
+            "completedAt": 1797143789927,
+            "durationMs": 1
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929,
+            "status": 304,
+            "completedAt": 1797143789930,
+            "durationMs": 1
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790263,
+            "durationMs": 25
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790294,
+            "durationMs": 56
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790337,
+            "durationMs": 54
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790360,
+            "durationMs": 76
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 77
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 78
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790362,
+            "durationMs": 78
+          }
+        ]
+      },
+      "error": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded.",
+      "stack": "page.waitForLoadState: Timeout 20000ms exceeded.\n    at routeNetworkIdle (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:114:16)\n    at open (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:130:9)\n    at /home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:931:15\n    at async check (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1028:7)\n    at async checkNativeMemberPickers (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:928:7)\n    at async file:///home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1132:5"
+    },
+    {
+      "timestamp": "2026-12-13T06:37:11.6327509Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects/new",
+      "documentPath": "/",
+      "frames": [
+        {
+          "main": true,
+          "path": "/"
+        }
+      ],
+      "network": {
+        "observedAt": 1797143831629,
+        "activeCount": 0,
+        "active": [],
+        "recent": [
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/profile",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/projects/team-options",
+            "resourceType": "xhr",
+            "startedAt": 1797143787799,
+            "status": 200,
+            "completedAt": 1797143787826,
+            "durationMs": 27
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157,
+            "status": 200,
+            "completedAt": 1797143789392,
+            "durationMs": 235
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 25
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926,
+            "status": 304,
+            "completedAt": 1797143789927,
+            "durationMs": 1
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929,
+            "status": 304,
+            "completedAt": 1797143789930,
+            "durationMs": 1
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790263,
+            "durationMs": 25
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790294,
+            "durationMs": 56
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790337,
+            "durationMs": 54
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790360,
+            "durationMs": 76
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 77
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 78
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790362,
+            "durationMs": 78
+          }
+        ]
+      },
+      "error": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded.",
+      "stack": "page.waitForLoadState: Timeout 20000ms exceeded.\n    at routeNetworkIdle (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:114:16)\n    at open (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:130:9)\n    at /home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:931:15\n    at async check (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1028:7)\n    at async checkNativeMemberPickers (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:928:7)\n    at async file:///home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1132:5"
+    },
+    {
+      "timestamp": "2026-12-13T06:37:31.7030958Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects/new",
+      "documentPath": "/",
+      "frames": [
+        {
+          "main": true,
+          "path": "/"
+        }
+      ],
+      "network": {
+        "observedAt": 1797143851698,
+        "activeCount": 0,
+        "active": [],
+        "recent": [
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/profile",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/projects/team-options",
+            "resourceType": "xhr",
+            "startedAt": 1797143787799,
+            "status": 200,
+            "completedAt": 1797143787826,
+            "durationMs": 27
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157,
+            "status": 200,
+            "completedAt": 1797143789392,
+            "durationMs": 235
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 25
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926,
+            "status": 304,
+            "completedAt": 1797143789927,
+            "durationMs": 1
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929,
+            "status": 304,
+            "completedAt": 1797143789930,
+            "durationMs": 1
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790263,
+            "durationMs": 25
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790294,
+            "durationMs": 56
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790337,
+            "durationMs": 54
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790360,
+            "durationMs": 76
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 77
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 78
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790362,
+            "durationMs": 78
+          }
+        ]
+      },
+      "error": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded.",
+      "stack": "page.waitForLoadState: Timeout 20000ms exceeded.\n    at routeNetworkIdle (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:114:16)\n    at open (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:130:9)\n    at /home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:931:15\n    at async check (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1028:7)\n    at async checkNativeMemberPickers (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:928:7)\n    at async file:///home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1132:5"
+    },
+    {
+      "timestamp": "2026-12-13T06:37:51.7759308Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects/new",
+      "documentPath": "/",
+      "frames": [
+        {
+          "main": true,
+          "path": "/"
+        }
+      ],
+      "network": {
+        "observedAt": 1797143871772,
+        "activeCount": 0,
+        "active": [],
+        "recent": [
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/profile",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/projects/team-options",
+            "resourceType": "xhr",
+            "startedAt": 1797143787799,
+            "status": 200,
+            "completedAt": 1797143787826,
+            "durationMs": 27
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157,
+            "status": 200,
+            "completedAt": 1797143789392,
+            "durationMs": 235
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 25
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926,
+            "status": 304,
+            "completedAt": 1797143789927,
+            "durationMs": 1
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929,
+            "status": 304,
+            "completedAt": 1797143789930,
+            "durationMs": 1
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790263,
+            "durationMs": 25
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790294,
+            "durationMs": 56
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790337,
+            "durationMs": 54
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790360,
+            "durationMs": 76
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 77
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 78
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790362,
+            "durationMs": 78
+          }
+        ]
+      },
+      "error": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded.",
+      "stack": "page.waitForLoadState: Timeout 20000ms exceeded.\n    at routeNetworkIdle (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:114:16)\n    at open (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:130:9)\n    at /home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:931:15\n    at async check (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1028:7)\n    at async checkNativeMemberPickers (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:928:7)\n    at async file:///home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1132:5"
+    },
+    {
+      "timestamp": "2026-12-13T06:38:11.8401666Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects/new",
+      "documentPath": "/",
+      "frames": [
+        {
+          "main": true,
+          "path": "/"
+        }
+      ],
+      "network": {
+        "observedAt": 1797143891836,
+        "activeCount": 0,
+        "active": [],
+        "recent": [
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/profile",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/projects/team-options",
+            "resourceType": "xhr",
+            "startedAt": 1797143787799,
+            "status": 200,
+            "completedAt": 1797143787826,
+            "durationMs": 27
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157,
+            "status": 200,
+            "completedAt": 1797143789392,
+            "durationMs": 235
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 25
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926,
+            "status": 304,
+            "completedAt": 1797143789927,
+            "durationMs": 1
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929,
+            "status": 304,
+            "completedAt": 1797143789930,
+            "durationMs": 1
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790263,
+            "durationMs": 25
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790294,
+            "durationMs": 56
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790337,
+            "durationMs": 54
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790360,
+            "durationMs": 76
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 77
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 78
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790362,
+            "durationMs": 78
+          }
+        ]
+      },
+      "error": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded.",
+      "stack": "page.waitForLoadState: Timeout 20000ms exceeded.\n    at routeNetworkIdle (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:114:16)\n    at open (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:130:9)\n    at /home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:931:15\n    at async check (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1028:7)\n    at async checkNativeMemberPickers (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:928:7)\n    at async file:///home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1132:5"
+    },
+    {
+      "timestamp": "2026-12-13T06:38:31.9130841Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects/332a3df7-92a1-496e-aed3-a471946cdf03/workspace",
+      "documentPath": "/",
+      "frames": [
+        {
+          "main": true,
+          "path": "/"
+        }
+      ],
+      "network": {
+        "observedAt": 1797143911909,
+        "activeCount": 0,
+        "active": [],
+        "recent": [
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/profile",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/projects/team-options",
+            "resourceType": "xhr",
+            "startedAt": 1797143787799,
+            "status": 200,
+            "completedAt": 1797143787826,
+            "durationMs": 27
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157,
+            "status": 200,
+            "completedAt": 1797143789392,
+            "durationMs": 235
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 25
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926,
+            "status": 304,
+            "completedAt": 1797143789927,
+            "durationMs": 1
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929,
+            "status": 304,
+            "completedAt": 1797143789930,
+            "durationMs": 1
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790263,
+            "durationMs": 25
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790294,
+            "durationMs": 56
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790337,
+            "durationMs": 54
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790360,
+            "durationMs": 76
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 77
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 78
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790362,
+            "durationMs": 78
+          }
+        ]
+      },
+      "error": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded.",
+      "stack": "page.waitForLoadState: Timeout 20000ms exceeded.\n    at routeNetworkIdle (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:114:16)\n    at open (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:130:9)\n    at /home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1139:15\n    at async check (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1028:7)\n    at async file:///home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1137:7"
+    },
+    {
+      "timestamp": "2026-12-13T06:38:52.0090524Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects/332a3df7-92a1-496e-aed3-a471946cdf03/workspace",
+      "documentPath": "/",
+      "frames": [
+        {
+          "main": true,
+          "path": "/"
+        }
+      ],
+      "network": {
+        "observedAt": 1797143932004,
+        "activeCount": 0,
+        "active": [],
+        "recent": [
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/profile",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/projects/team-options",
+            "resourceType": "xhr",
+            "startedAt": 1797143787799,
+            "status": 200,
+            "completedAt": 1797143787826,
+            "durationMs": 27
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157,
+            "status": 200,
+            "completedAt": 1797143789392,
+            "durationMs": 235
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 25
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926,
+            "status": 304,
+            "completedAt": 1797143789927,
+            "durationMs": 1
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929,
+            "status": 304,
+            "completedAt": 1797143789930,
+            "durationMs": 1
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790263,
+            "durationMs": 25
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790294,
+            "durationMs": 56
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790337,
+            "durationMs": 54
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790360,
+            "durationMs": 76
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 77
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 78
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790362,
+            "durationMs": 78
+          }
+        ]
+      },
+      "error": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded.",
+      "stack": "page.waitForLoadState: Timeout 20000ms exceeded.\n    at routeNetworkIdle (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:114:16)\n    at open (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:130:9)\n    at /home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1139:15\n    at async check (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1028:7)\n    at async file:///home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1137:7"
+    },
+    {
+      "timestamp": "2026-12-13T06:39:12.1230622Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects/332a3df7-92a1-496e-aed3-a471946cdf03/workspace",
+      "documentPath": "/",
+      "frames": [
+        {
+          "main": true,
+          "path": "/"
+        }
+      ],
+      "network": {
+        "observedAt": 1797143952119,
+        "activeCount": 0,
+        "active": [],
+        "recent": [
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/profile",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/projects/team-options",
+            "resourceType": "xhr",
+            "startedAt": 1797143787799,
+            "status": 200,
+            "completedAt": 1797143787826,
+            "durationMs": 27
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157,
+            "status": 200,
+            "completedAt": 1797143789392,
+            "durationMs": 235
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 25
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926,
+            "status": 304,
+            "completedAt": 1797143789927,
+            "durationMs": 1
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929,
+            "status": 304,
+            "completedAt": 1797143789930,
+            "durationMs": 1
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790263,
+            "durationMs": 25
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790294,
+            "durationMs": 56
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790337,
+            "durationMs": 54
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790360,
+            "durationMs": 76
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 77
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 78
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790362,
+            "durationMs": 78
+          }
+        ]
+      },
+      "error": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded.",
+      "stack": "page.waitForLoadState: Timeout 20000ms exceeded.\n    at routeNetworkIdle (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:114:16)\n    at open (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:130:9)\n    at /home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1139:15\n    at async check (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1028:7)\n    at async file:///home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1137:7"
+    },
+    {
+      "timestamp": "2026-12-13T06:39:32.1868216Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects/332a3df7-92a1-496e-aed3-a471946cdf03/workspace",
+      "documentPath": "/",
+      "frames": [
+        {
+          "main": true,
+          "path": "/"
+        }
+      ],
+      "network": {
+        "observedAt": 1797143972183,
+        "activeCount": 0,
+        "active": [],
+        "recent": [
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/profile",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/projects/team-options",
+            "resourceType": "xhr",
+            "startedAt": 1797143787799,
+            "status": 200,
+            "completedAt": 1797143787826,
+            "durationMs": 27
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157,
+            "status": 200,
+            "completedAt": 1797143789392,
+            "durationMs": 235
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 25
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926,
+            "status": 304,
+            "completedAt": 1797143789927,
+            "durationMs": 1
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929,
+            "status": 304,
+            "completedAt": 1797143789930,
+            "durationMs": 1
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790263,
+            "durationMs": 25
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790294,
+            "durationMs": 56
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790337,
+            "durationMs": 54
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790360,
+            "durationMs": 76
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 77
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 78
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790362,
+            "durationMs": 78
+          }
+        ]
+      },
+      "error": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded.",
+      "stack": "page.waitForLoadState: Timeout 20000ms exceeded.\n    at routeNetworkIdle (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:114:16)\n    at open (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:130:9)\n    at /home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1139:15\n    at async check (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1028:7)\n    at async file:///home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1137:7"
+    },
+    {
+      "timestamp": "2026-12-13T06:39:52.2703428Z",
+      "stage": "previous-document-before-teardown",
+      "requestedPath": "/projects",
+      "documentPath": "/",
+      "frames": [
+        {
+          "main": true,
+          "path": "/"
+        }
+      ],
+      "network": {
+        "observedAt": 1797143992266,
+        "activeCount": 0,
+        "active": [],
+        "recent": [
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/profile",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/notifications",
+            "resourceType": "xhr",
+            "startedAt": 1797143787800,
+            "status": 200,
+            "completedAt": 1797143787821,
+            "durationMs": 21
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/api/projects/team-options",
+            "resourceType": "xhr",
+            "startedAt": 1797143787799,
+            "status": 200,
+            "completedAt": 1797143787826,
+            "durationMs": 27
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/css2",
+            "resourceType": "xhr",
+            "startedAt": 1797143789157,
+            "status": 200,
+            "completedAt": 1797143789392,
+            "durationMs": 235
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789876,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/index-DomzkWzh.js",
+            "resourceType": "script",
+            "startedAt": 1797143789877,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 25
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789902,
+            "durationMs": 24
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx-BN3l36ka.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789878,
+            "status": 304,
+            "completedAt": 1797143789904,
+            "durationMs": 26
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/PmoCalendarPopover-DRTLEZj8.js",
+            "resourceType": "script",
+            "startedAt": 1797143789926,
+            "status": 304,
+            "completedAt": 1797143789927,
+            "durationMs": 1
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/astryx--8f14YgQ.js",
+            "resourceType": "script",
+            "startedAt": 1797143789929,
+            "status": 304,
+            "completedAt": 1797143789930,
+            "durationMs": 1
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/useCalendarDays-DjNz4SJS.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/characters-Cqi1HZ-T.js",
+            "resourceType": "script",
+            "startedAt": 1797143789930,
+            "status": 304,
+            "completedAt": 1797143789936,
+            "durationMs": 6
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-8H2BpEiw.css",
+            "resourceType": "stylesheet",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790263,
+            "durationMs": 25
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "started",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/assets/DhtmlxSchedule-BrkBMQTY.js",
+            "resourceType": "script",
+            "startedAt": 1797143790238,
+            "status": 200,
+            "completedAt": 1797143790294,
+            "durationMs": 56
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790337,
+            "durationMs": 54
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790360,
+            "durationMs": 76
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 77
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790283,
+            "status": 200,
+            "completedAt": 1797143790361,
+            "durationMs": 78
+          },
+          {
+            "event": "finished",
+            "method": "GET",
+            "path": "/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf",
+            "resourceType": "font",
+            "startedAt": 1797143790284,
+            "status": 200,
+            "completedAt": 1797143790362,
+            "durationMs": 78
+          }
+        ]
+      },
+      "error": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded.",
+      "stack": "page.waitForLoadState: Timeout 20000ms exceeded.\n    at routeNetworkIdle (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:114:16)\n    at open (/home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:130:9)\n    at /home/runner/work/ProjManage/ProjManage/frontend/e2e/route-compliance.mjs:1155:13"
+    }
+  ]
+}
