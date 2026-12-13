@@ -125,7 +125,7 @@ export function PortfolioOverview({ canCreateProject, link }: { canCreateProject
             aria-pressed={healthFilter === item.health} onClick={() => setHealthFilter(healthFilter === item.health ? '' : item.health)}>
             <span>{item.label}</span>
             <strong data-tone={item.tone}>{item.health ? projects.filter(project => project.health === item.health).length : report.summary?.activeProjects ?? '—'}</strong>
-            <small>{item.health ? 'Of ' + projects.length + ' active projects' : 'All project health statuses'}</small>
+            <small>{item.health ? 'Of ' + projects.length + (projects.length === 1 ? ' project' : ' projects') : 'All project health statuses'}</small>
           </button>)}
         </section>
         <section className="portfolio-panel portfolio-health">

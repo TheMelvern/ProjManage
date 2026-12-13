@@ -477,7 +477,7 @@ export function ProjectCreate({ revise, draftIdentity, link, setLeaveGuard }: Pr
           <div className="composer-body">
             <div className="composer-field composer-span-all">
               <label className="composer-label-line" htmlFor={fieldId('name')}>Project name <span className="required-asterisk" aria-hidden="true">*</span></label>
-              <input {...fieldErrorProps(fieldId('name'), infoErrors?.name)} value={name} onChange={event => update("name", event.target.value)} required minLength={2} maxLength={140} placeholder="e.g. Customer self-service portal" />
+              <input {...fieldErrorProps(fieldId('name'), infoErrors?.name)} value={name} onChange={event => update("name", event.target.value)} required minLength={2} maxLength={140} placeholder="e.g. Customer portal" />
               <FieldError fieldId={fieldId('name')} message={infoErrors?.name} />
             </div>
 

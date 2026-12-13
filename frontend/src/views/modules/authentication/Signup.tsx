@@ -86,7 +86,7 @@ export function Signup({ link }: { link: (path: string) => string }) {
             <label>Last name <input value={form.lastName} onChange={event => setField("lastName", event.target.value)} autoComplete="family-name" required minLength={1} maxLength={70} /></label>
           </div>
           <label>Work email address <input value={form.email} onChange={event => setField("email", event.target.value)} type="email" autoComplete="email" placeholder="name@company.com" required /></label>
-          <label>Organization name <input value={form.organization} onChange={event => setField("organization", event.target.value)} autoComplete="organization" placeholder="Organization provided by your administrator" required minLength={2} /></label>
+          <label>Organization name <input value={form.organization} onChange={event => setField("organization", event.target.value)} autoComplete="organization" placeholder="Ask your administrator" required minLength={2} /></label>
           <div className="auth-grid">
             <label>Password <input value={form.password} onChange={event => setField("password", event.target.value)} type="password" autoComplete="new-password" placeholder="At least 12 characters" minLength={12} required /></label>
             <label>Confirm password <input ref={confirmationInput} aria-invalid={confirmationInvalid || undefined} aria-describedby={confirmationInvalid ? "signup-error" : undefined} value={form.confirm} onChange={event => setField("confirm", event.target.value)} type="password" autoComplete="new-password" minLength={12} required /></label>

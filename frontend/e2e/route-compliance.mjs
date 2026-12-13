@@ -62,11 +62,72 @@ async function shot(page,name){
   await page.screenshot({path:file,animations:'disabled',caret:'hide'});
   captures.push(file);
 }
+// A failed idle guard must identify the actual document/resource boundary.
+// Retain only pathnames and timing/status metadata: never headers, bodies,
+// query strings or URL fragments from authenticated browser traffic.
+const routeNetworkDiagnostics=new WeakMap();
+function routeDiagnosticPath(value){
+  try{
+    const url=new URL(value,frontend);
+    return ['http:','https:','about:'].includes(url.protocol)?url.pathname:'<non-http-resource>';
+  }catch{return '<unparseable-path>';}
+}
+function observeRouteNetwork(page){
+  const active=new Map(),recent=[];
+  const describe=request=>({method:request.method(),path:routeDiagnosticPath(request.url()),resourceType:request.resourceType()});
+  const remember=event=>{recent.push(event);if(recent.length>40)recent.shift();};
+  const requestStarted=request=>{
+    const entry={...describe(request),startedAt:Date.now()};
+    active.set(request,entry);
+    remember({event:'started',...entry});
+  };
+  const responseReceived=response=>{
+    const entry=active.get(response.request());
+    if(entry)entry.status=response.status();
+  };
+  const completed=(request,event)=>{
+    const now=Date.now(),entry=active.get(request);
+    active.delete(request);
+    remember({event,...(entry||describe(request)),completedAt:now,durationMs:entry?now-entry.startedAt:null});
+  };
+  const requestFinished=request=>completed(request,'finished');
+  const requestFailed=request=>completed(request,'failed');
+  const snapshot=()=>{
+    const now=Date.now();
+    return {observedAt:now,activeCount:active.size,
+      active:[...active.values()].map(entry=>({...entry,ageMs:now-entry.startedAt})).sort((a,b)=>b.ageMs-a.ageMs).slice(0,40),
+      recent:[...recent]};
+  };
+  routeNetworkDiagnostics.set(page,snapshot);
+  page.on('request',requestStarted);
+  page.on('response',responseReceived);
+  page.on('requestfinished',requestFinished);
+  page.on('requestfailed',requestFailed);
+  page.once('close',()=>{
+    page.off('request',requestStarted);page.off('response',responseReceived);
+    page.off('requestfinished',requestFinished);page.off('requestfailed',requestFailed);
+    routeNetworkDiagnostics.delete(page);
+  });
+}
+async function routeNetworkIdle(page,path,stage){
+  try{
+    await page.waitForLoadState('networkidle',{timeout:20000});
+  }catch(error){
+    console.log('PMO_ROUTE_NETWORK_DIAGNOSTIC '+JSON.stringify({
+      stage,requestedPath:routeDiagnosticPath(path),documentPath:routeDiagnosticPath(page.url()),
+      frames:page.frames().map(frame=>({main:frame===page.mainFrame(),path:routeDiagnosticPath(frame.url())})),
+      network:routeNetworkDiagnostics.get(page)?.()||null,
+      error:String(error),stack:error instanceof Error?error.stack:null
+    }));
+    throw error;
+  }
+}
+
 async function open(page,path,authenticated=true){
   // Start exactly one document per route. A hash change immediately followed by a
   // reload cancels the first mount's authenticated requests (especially in WebKit).
   // Preserve real CORS enforcement and verify the new mount's authenticated profile.
-  await page.waitForLoadState('networkidle',{timeout:20000});
+  await routeNetworkIdle(page,path,'previous-document-before-teardown');
   await page.goto('about:blank',{waitUntil:'load'});
   if(authenticated){
     const [profile]=await Promise.all([
@@ -79,7 +140,7 @@ async function open(page,path,authenticated=true){
     assert.ok(/^Bearer\s+\S+$/.test(headers.authorization||''),'Profile request was not authenticated');
     assert.ok(profile.ok()||profile.status()===304,'Authenticated profile API failed: '+profile.status());
   }else await page.goto(frontend+'/#'+path,{waitUntil:'domcontentloaded'});
-  await page.waitForLoadState('networkidle',{timeout:20000});
+  await routeNetworkIdle(page,path,'destination-document-after-navigation');
   await page.locator('main').first().waitFor({state:'visible',timeout:15000});
   if(authenticated){
     await page.locator('.app-content').waitFor({state:'visible'});
@@ -463,6 +524,27 @@ async function checkStandaloneNavigation(page,path,scope,width,browser,theme){
   const workspace=/^\/projects\/[^/]+\/workspace(?:\?|$)/.test(path)&&new URL(path,frontend).searchParams.get('view')==='info';
   const kind=path==='/workplace'?'workplace':path==='/my-work'?'my-work':path==='/portfolio'?'portfolio':workspace?'project-back':null;
   if(!kind)return;
+  if(kind==='portfolio'){
+    // Health metrics cover the complete real portfolio; ACTIVE is a separate status count.
+    const token=await page.evaluate(()=>localStorage.getItem('access_token'));
+    assert.ok(token,'Portfolio wording check uses the authenticated real fixture');
+    const report=await request('/reports/portfolio',token);
+    assert.ok(Array.isArray(report.projects)&&report.projects.length>0,'Portfolio fixture must contain real projects');
+    assert.ok(report.projects.some(project=>project.status!=='ACTIVE'),'The fixture must distinguish all projects from active projects');
+    assert.equal(report.summary.activeProjects,report.projects.filter(project=>project.status==='ACTIVE').length,'ACTIVE count keeps its existing status definition');
+    const expected=[
+      {label:'Active projects',value:String(report.summary.activeProjects),context:'All project health statuses'},
+      ...[['On track','GREEN'],['At risk','AMBER'],['Critical','RED']].map(([label,health])=>({
+        label,value:String(report.projects.filter(project=>project.health===health).length),
+        context:'Of '+report.projects.length+(report.projects.length===1?' project':' projects')
+      }))
+    ];
+    const actual=await page.locator('.portfolio-page [aria-label="Portfolio metrics"] button').evaluateAll(buttons=>buttons.map(button=>({
+      label:button.querySelector('span')?.textContent?.trim(),value:button.querySelector('strong')?.textContent?.trim(),
+      context:button.querySelector('small')?.textContent?.trim()
+    })));
+    assert.deepEqual(actual,expected,'Rendered portfolio health counts and denominator labels must match the actual unfiltered report without calling every project ACTIVE');
+  }
   const links=kind==='workplace'?page.locator('.workplace-attention > header > a'):
     kind==='my-work'?page.locator('.personal-list a').first():
     kind==='portfolio'?page.locator('.portfolio-page a.panel-link'):page.locator('.hub-header').getByRole('link',{name:'Project Delivery',exact:true});
@@ -951,6 +1033,7 @@ for(const name of selected){
   try{
     const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
     const page=await context.newPage();
+    observeRouteNetwork(page);
     page.on('pageerror',error=>issues(name+' '+page.url(),{rule:'runtime-error',message:error.message}));
     for(const path of publicRoutes){
       await check(name+' public '+path,async()=>{

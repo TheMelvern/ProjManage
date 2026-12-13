@@ -267,6 +267,38 @@ original baseline and candidate PNG hashes are identical; every changed,
 missing or new source image requires actual inspection. Historical defects
 remain recorded with the exact source that exposed them.
 
+## Failed resumed verification — 386893bc
+
+Candidate 386893bc826fceac473104fbc0ccd47e6648655c is not accepted.
+[Run 483](https://github.com/TheMelvern/ProjManage/actions/runs/49074895512)
+passed build, dependency audit, disposable database integrity, Chromium and
+Firefox. WebKit failed the existing 20-second page network-idle guard after its
+first light desktop member/wizard lifecycle. That lifecycle rendered both new
+wizard views and passed its geometry, keyboard, preserved-draft and no-write
+assertions. Later navigation failures produced 27 route findings and 82 missing
+source images. The aggregate correctly failed; diagnostic images and a passing
+runtime comparator do not override that failure.
+
+The next bounded correction batch addresses findings from actual 2ff330d3 image
+review: shared one-item summaries use the singular noun based on the unchanged
+total; the portfolio health helper says "projects" because its unchanged real
+API denominator includes every status, while the separate Active metric keeps
+its existing status filter; the narrow project example becomes "e.g. Customer
+portal"; and the organization-name hint becomes "Ask your administrator" while
+its explicit field label and signup behavior remain unchanged. The portfolio
+assertion independently checks the live projects response against the displayed
+health denominator and the separate Active count. The shared summary retains
+all seven caller meanings, filtering, live-region and focus behavior.
+
+To identify the WebKit failure, route compliance now tracks bounded request
+metadata before navigation and reports whether the unchanged 20-second wait
+failed before old-document teardown or after destination navigation. Diagnostics
+record pathnames, methods, resource types, status and durations; they omit
+headers, bodies, query strings and fragments. Both waits, all required captures
+and assertions remain unchanged, and the original failure is rethrown. This
+instrumentation is not a claimed fix; a fresh exact-source run must expose or
+clear the blocker before release acceptance.
+
 ## Phase 5 — data patterns
 
 Shared table/metric, status, local scroll and numeric alignment patterns remain

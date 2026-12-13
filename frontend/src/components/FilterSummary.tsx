@@ -2,6 +2,17 @@ import { Icon } from './Icon';
 import { useRef } from 'react';
 import '../styles/shared/filter-controls.css';
 
+// The existing callers provide plural English nouns; keep unfamiliar labels unchanged.
+const singularNouns = new Map<string, string>([
+  ['results', 'result'],
+  ['requests', 'request'],
+  ['events', 'event'],
+  ['claims', 'claim'],
+  ['projects', 'project'],
+  ['entries', 'entry'],
+  ['example records', 'example record'],
+]);
+
 export interface FilterChip {
   key: string;
   label: string;
@@ -45,7 +56,7 @@ export function FilterSummary({ chips, count, total, noun = 'results', onRemove,
         </div>
       )}
       <span ref={resultCount} className="filter-result-count" role="status" tabIndex={-1}>
-        {count} of {total} {noun}
+        {count} of {total} {total === 1 ? singularNouns.get(noun) ?? noun : noun}
       </span>
     </div>
   );
