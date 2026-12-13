@@ -21,13 +21,17 @@ export async function settleAppearance(page){
       document.documentElement.getBoundingClientRect();
       style.remove();
     };
+    const liveTransitions=()=>transitions().filter(animation=>animation.pending||!['finished','idle'].includes(animation.playState));
     const started=performance.now(),history=[];
-    let remaining=[],pass=0;
-    // Finishing inherited colours can start descendant transitions on the next paint.
-    // Keep processing those follow-on transitions within a finite settling budget.
+    let remaining=[],pass=0,phase='drain',paintConfirmed=false;
+    // getAnimations processes pending style changes. Finish/flush/re-enumerate
+    // inherited-colour cascades before spending frames on the final confirmation.
+    // This retains Playwright's WebKit flush and real rendering/event boundaries.
     while(pass<20&&performance.now()-started<2000){
       pass++;
-      synchronizeAnimations();
+      phase='drain';paintConfirmed=false;
+      // Later passes already follow the previous post-finish or post-paint flush.
+      if(pass===1)synchronizeAnimations();
       const current=transitions();
       for(const animation of current){
         const timing=animation.effect?.getComputedTiming();
@@ -37,14 +41,25 @@ export async function settleAppearance(page){
           throw new Error('Could not finish CSS transition: '+JSON.stringify({pass,...describeTransition(animation)})+'; '+String(error));
         }
       }
-      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
       synchronizeAnimations();
-      remaining=transitions().filter(animation=>animation.pending||!['finished','idle'].includes(animation.playState));
-      history.push({pass,finished:current.length,remaining:remaining.length,elapsedMs:Math.round(performance.now()-started)});
-      if(!remaining.length)return;
+      remaining=liveTransitions();
+      const beforePaint=remaining.length;
+      if(!remaining.length){
+        phase='paint confirmation';
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        paintConfirmed=true;
+        synchronizeAnimations();
+        remaining=liveTransitions();
+      }
+      const elapsedMs=performance.now()-started;
+      history.push({pass,finished:current.length,beforePaint,remaining:remaining.length,phase,paintConfirmed,elapsedMs:Math.round(elapsedMs)});
+      // The budget gates another drain pass; like the original helper, an entered
+      // pass completes its two real frames and accepts only a quiet final recheck.
+      if(paintConfirmed&&!remaining.length)return;
     }
+    const reason=pass>=20?'pass limit exhausted':'time budget exhausted';
     throw new Error('CSS transitions did not stabilize within 20 passes or 2000ms: '+JSON.stringify({
-      passes:pass,elapsedMs:Math.round(performance.now()-started),history,count:remaining.length,transitions:remaining.map(describeTransition)
+      reason,phase,paintConfirmed,passes:pass,elapsedMs:Math.round(performance.now()-started),history,count:remaining.length,transitions:remaining.map(describeTransition)
     }));
   });
 }

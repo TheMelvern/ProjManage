@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
 import { FilterSummary } from '../../../components/FilterSummary';
 import { SmartSelect } from '../../../components/SmartSelect';
+import { SmartDatePicker } from '../../../components/SmartDatePicker';
 import api from '../../../api/axiosConfig';
 import './AuditLog.css';
 
@@ -99,14 +100,14 @@ export function AuditLog({ reference }: { reference?: string }) {
             options={[{ value: '', label: 'All actions' }, ...actions.map(value => ({ value, label: humanize(value) }))]}
             onChange={value => updateFilter('action', String(value))} />
           <label>Search audit events <SearchField value={search} placeholder="Find an event" onChange={event => updateFilter('search', event.target.value)} /></label>
-          <label>From <input type="date" value={from} max={to || undefined} onChange={event => updateFilter('from', event.target.value)} /></label>
-          <label>To <input type="date" value={to} min={from || undefined} onChange={event => updateFilter('to', event.target.value)} /></label>
+          <label htmlFor="audit-from">From <SmartDatePicker id="audit-from" ariaLabel="From" modelValue={from} max={to || undefined} onChange={value => updateFilter('from', value)} /></label>
+          <label htmlFor="audit-to">To <SmartDatePicker id="audit-to" ariaLabel="To" modelValue={to} min={from || undefined} onChange={value => updateFilter('to', value)} /></label>
         </div>
         {!loading && !error && <FilterSummary chips={chips} count={visible.length} total={rows.length} noun="events"
           onRemove={key => updateFilter(key as Filter, '')} onClear={() => setFilters(emptyFilters)} />}
         {loading ? <p role="status">Loading audit records{'\u2026'}</p> : (
-          <div className="scroll" tabIndex={0} role="region" aria-label="Administrative audit events">
-            <table>
+          <div className="scroll pmo-table-region" tabIndex={0} role="region" aria-label="Administrative audit events">
+            <table className="pmo-data-table">
               <thead><tr>{['Timestamp', 'Actor', 'Event', 'Entity', 'Reference'].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
               <tbody>
                 {visible.map(record => (

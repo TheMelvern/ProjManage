@@ -1,8 +1,27 @@
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import type CalendarRenderer from './astryx/PmoCalendarPopover';
 import { Icon } from './Icon';
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
-import './SmartDatePicker.css';
+import { displayCalendarDate, isCalendarDate, type CalendarDateConstraint } from './calendarDate';
+import '../styles/shared/calendar.css';
 
-interface Props {
+type CalendarComponent = typeof CalendarRenderer;
+type CalendarLoadState =
+  | { status: 'loading' }
+  | { status: 'loaded'; Component: CalendarComponent }
+  | { status: 'failed'; error: unknown };
+let loadedCalendar: CalendarComponent | undefined;
+let calendarImport: Promise<CalendarComponent> | undefined;
+
+// Keep the JS/CSS boundary deferred until opening. Explicit loaded state avoids
+// React's Suspense retry throttle after a visible loading fallback.
+function loadCalendar() {
+  return calendarImport ??= import('./astryx/PmoCalendarPopover').then(module => {
+    loadedCalendar = module.default;
+    return loadedCalendar;
+  });
+}
+
+export interface SmartDatePickerProps {
   modelValue?: string;
   id?: string;
   ariaLabel?: string;
@@ -10,149 +29,147 @@ interface Props {
   max?: string;
   disabled?: boolean;
   required?: boolean;
+  dateConstraints?: ReadonlyArray<CalendarDateConstraint>;
   'aria-invalid'?: boolean;
   'aria-describedby'?: string;
   onChange: (value: string) => void;
 }
 
-const weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-const offsets: Partial<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
-
-function iso(date: Date) {
-  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
-}
-
-function parse(date: string) {
-  return new Date(date + 'T12:00:00');
-}
-
-function calendarCells(view: Date) {
-  const year = view.getFullYear();
-  const month = view.getMonth();
-  const start = (new Date(year, month, 1).getDay() + 6) % 7;
-  return Array.from({ length: 42 }, (_, index) => {
-    const date = new Date(year, month, 1 - start + index);
-    return {
-      key: iso(date),
-      day: date.getDate(),
-      current: date.getMonth() === month,
-      label: date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
-    };
-  });
-}
-
-export function SmartDatePicker({ modelValue = '', id, ariaLabel, min, max, disabled, required, onChange, 'aria-invalid': invalid, 'aria-describedby': describedBy }: Props) {
-  const today = iso(new Date());
+/** Shared date-only facade. Calendar behavior and CSS have one owner. */
+export function SmartDatePicker({
+  modelValue = '', id, ariaLabel, min, max, disabled, required, dateConstraints,
+  onChange, 'aria-invalid': invalid, 'aria-describedby': describedBy,
+}: SmartDatePickerProps) {
   const requiredHint = useId();
+  const popupId = useId();
   const [open, setOpen] = useState(false);
-  const [view, setView] = useState(() => parse(modelValue || today));
-  const [focusedDate, setFocusedDate] = useState('');
+  const [ready, setReady] = useState(false);
+  const [calendar, setCalendar] = useState<CalendarLoadState>(() => loadedCalendar
+    ? { status: 'loaded', Component: loadedCalendar }
+    : { status: 'loading' });
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const pendingFocus = useRef(false);
-  const cells = calendarCells(view);
+  const popup = useRef<HTMLDivElement>(null);
+  const onReady = useCallback(() => setReady(true), []);
 
-  function bounded(date: string) {
-    if (min && date < min) return min;
-    if (max && date > max) return max;
-    return date;
-  }
-
-  function focusDate(date: string) {
-    pendingFocus.current = true;
-    setFocusedDate(date);
-    setView(parse(date));
-  }
-
-  useLayoutEffect(() => {
-    if (!open || !pendingFocus.current) return;
-    pendingFocus.current = false;
-    root.current?.querySelector<HTMLElement>(`[data-date="${focusedDate}"]`)?.focus();
-  }, [open, focusedDate, view]);
+  const close = useCallback(() => {
+    setOpen(false);
+    trigger.current?.focus();
+  }, []);
 
   useEffect(() => {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(modelValue)) setView(parse(modelValue));
-  }, [modelValue]);
+    if (disabled) setOpen(false);
+  }, [disabled]);
+
+  useEffect(() => {
+    if (!open || disabled || calendar.status !== 'loading') return;
+    let cancelled = false;
+    loadCalendar().then(Component => {
+      if (!cancelled) setCalendar({ status: 'loaded', Component });
+    }, error => {
+      // Active load failures still reach the existing route error boundary.
+      if (!cancelled) setCalendar({ status: 'failed', error });
+    });
+    // A closed, disabled or unmounted field must not acquire focus on resolution.
+    return () => { cancelled = true; };
+  }, [open, disabled, calendar.status]);
 
   useEffect(() => {
     if (!open) return;
-    function outside(event: PointerEvent) {
+    const outside = (event: PointerEvent) => {
       if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
-    }
+    };
     document.addEventListener('pointerdown', outside);
     return () => document.removeEventListener('pointerdown', outside);
   }, [open]);
 
-  function close() {
-    setOpen(false);
-    trigger.current?.focus();
-  }
+  useLayoutEffect(() => {
+    if (!open || !popup.current || !trigger.current) return;
+    const panel = popup.current;
+    const anchor = trigger.current;
+    // The native top layer keeps nested form calendars out of clipping ancestors,
+    // while the DOM ancestry keeps the current PMO appearance and dialog focus scope.
+    panel.showPopover();
+    const viewport = window.visualViewport;
+    let frame = 0;
+    const place = () => {
+      const styles = getComputedStyle(panel);
+      const gutter = parseFloat(styles.getPropertyValue('--pmo-space-4')) || 16;
+      const gap = parseFloat(styles.getPropertyValue('--pmo-space-2')) || 8;
+      const width = viewport?.width ?? window.innerWidth;
+      const height = viewport?.height ?? window.innerHeight;
+      const leftEdge = (viewport?.offsetLeft ?? 0) + gutter;
+      const topEdge = (viewport?.offsetTop ?? 0) + gutter;
+      const rightEdge = leftEdge + width - gutter * 2;
+      const bottomEdge = topEdge + height - gutter * 2;
+      panel.style.maxWidth = Math.max(0, width - gutter * 2) + 'px';
+      panel.style.maxHeight = Math.max(0, height - gutter * 2) + 'px';
+      const anchorRect = anchor.getBoundingClientRect();
+      const panelRect = panel.getBoundingClientRect();
+      const below = anchorRect.bottom + gap;
+      const above = anchorRect.top - gap - panelRect.height;
+      const preferredTop = below + panelRect.height <= bottomEdge ? below : above;
+      const preferredLeft = styles.direction === 'rtl' ? anchorRect.right - panelRect.width : anchorRect.left;
+      panel.style.left = Math.max(leftEdge, Math.min(preferredLeft, rightEdge - panelRect.width)) + 'px';
+      panel.style.top = Math.max(topEdge, Math.min(preferredTop, bottomEdge - panelRect.height)) + 'px';
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(place);
+    };
+    place();
+    const observer = new ResizeObserver(schedule);
+    observer.observe(panel);
+    observer.observe(anchor);
+    window.addEventListener('resize', schedule);
+    window.addEventListener('scroll', schedule, true);
+    viewport?.addEventListener('resize', schedule);
+    viewport?.addEventListener('scroll', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('scroll', schedule, true);
+      viewport?.removeEventListener('resize', schedule);
+      viewport?.removeEventListener('scroll', schedule);
+      if (panel.isConnected && panel.matches(':popover-open')) panel.hidePopover();
+    };
+  }, [open]);
 
-  function shift(months: number) {
-    const next = new Date(view.getFullYear(), view.getMonth() + months, 1);
-    setView(next);
-    setFocusedDate(calendarCells(next).find(date => date.current && bounded(date.key) === date.key)?.key || '');
-  }
+  if (open && !disabled && calendar.status === 'failed') throw calendar.error;
+  const PmoCalendarPopover = calendar.status === 'loaded' ? calendar.Component : null;
 
-  function moveDay(event: KeyboardEvent, date: string) {
-    const offset = offsets[event.key];
-    if (!offset) return;
-    event.preventDefault();
-    const next = parse(date);
-    next.setDate(next.getDate() + offset);
-    focusDate(bounded(iso(next)));
-  }
-
-  function pick(date: string) {
-    if (date && bounded(date) !== date) return;
-    onChange(date);
-    close();
-  }
-
-  useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
-
-  return (
-    <div ref={root} className={disabled ? 'date-select disabled' : 'date-select'} onBlur={event => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-    }} onKeyDown={event => {
+  return <div ref={root} className={disabled ? 'date-select disabled' : 'date-select'}
+    onBlur={event => {
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }}
+    onKeyDown={event => {
       if (!open || event.key !== 'Escape') return;
       event.preventDefault();
       event.stopPropagation();
       close();
     }}>
-      <button id={id} ref={trigger} type="button" className="date-trigger" disabled={disabled}
-        aria-label={ariaLabel || 'Choose date'} aria-expanded={open} aria-haspopup="dialog"
-        aria-invalid={invalid} aria-describedby={[describedBy, required ? requiredHint : undefined].filter(Boolean).join(' ') || undefined}
-        onClick={() => {
-          if (open) close();
-          else {
-            setOpen(true);
-            focusDate(bounded(modelValue || today));
-          }
-        }}>
-        <span>{modelValue ? parse(modelValue).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Select date'}</span>
-        <Icon name="calendar_month" />
-      </button>
-      {required && <span id={requiredHint} className="date-required-hint">Required</span>}
-      {open && <div className="date-popover" role="dialog" aria-label={ariaLabel || 'Date picker'}>
-        <div className="calendar-heading">
-          <button type="button" aria-label="Previous month" onClick={() => shift(-1)}><Icon name="chevron_left" /></button>
-          <strong>{view.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</strong>
-          <button type="button" aria-label="Next month" onClick={() => shift(1)}><Icon name="chevron_right" /></button>
-        </div>
-        <div className="calendar-grid">
-          {weekdays.map((day, index) => <span key={index} className="weekday">{day}</span>)}
-          {cells.map(date => <button key={date.key} type="button" disabled={!date.current || bounded(date.key) !== date.key}
-            aria-label={date.label} data-date={date.key} tabIndex={focusedDate === date.key ? 0 : -1}
-            onKeyDown={event => moveDay(event, date.key)} aria-pressed={modelValue === date.key}
-            className={modelValue === date.key ? 'selected' : date.key === today ? 'today' : undefined}
-            onClick={() => pick(date.key)}>{date.day}</button>)}
-        </div>
-        <div className="date-footer">
-          <button type="button" disabled={required} onClick={() => pick('')}>Clear</button>
-          <button type="button" disabled={bounded(today) !== today} onClick={() => pick(today)}>Today</button>
-        </div>
-      </div>}
-    </div>
-  );
+    <button id={id} ref={trigger} type="button" className="date-trigger" disabled={disabled}
+      aria-label={ariaLabel || 'Choose date'} aria-expanded={open} aria-haspopup="dialog"
+      aria-controls={open ? popupId : undefined}
+      aria-invalid={invalid || (!!modelValue && !isCalendarDate(modelValue)) || undefined}
+      aria-describedby={[describedBy, required ? requiredHint : undefined].filter(Boolean).join(' ') || undefined}
+      onClick={() => {
+        if (open) close();
+        else { setReady(false); setOpen(true); }
+      }}>
+      <span>{displayCalendarDate(modelValue)}</span>
+      <Icon name="calendar_month" purpose="action" selected={open} />
+    </button>
+    {required && <span id={requiredHint} className="date-required-hint">Required</span>}
+    {open && <div ref={popup} id={popupId} popover="manual" tabIndex={-1}
+      className="date-popover pmo-calendar pmo-calendar-scope"
+      role="dialog" aria-label={ariaLabel || 'Date picker'} aria-busy={!ready}>
+      {PmoCalendarPopover
+        ? <PmoCalendarPopover modelValue={modelValue} min={min} max={max}
+            required={required} dateConstraints={dateConstraints} onReady={onReady}
+            onChange={value => { onChange(value); close(); }} />
+        : <p className="pmo-calendar-loading" role="status">Loading calendar…</p>}
+    </div>}
+  </div>;
 }

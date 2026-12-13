@@ -3,9 +3,7 @@
 .workflow-settings .workflow-config-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:16px; }
 .workflow-settings fieldset { min-width:0; padding:12px; border:1px solid var(--pmo-border); border-radius:var(--pmo-radius-control); display:grid; gap:8px; align-content:start; }
 .workflow-settings legend { padding:0 5px; font-weight:600; }
-.workflow-settings label.workflow-toggle { display:flex; align-items:center; gap:8px; color:var(--pmo-text); }
-.workflow-settings input[type=checkbox] { inline-size:16px; min-height:16px; block-size:16px; flex:none; accent-color:var(--pmo-accent); }
-.workflow-settings .alert { grid-column:1/-1; margin:0; }
+.workflow-settings .pmo-inline-notice { grid-column:1/-1; margin:0; }
 .workflow-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:12px 0; }
 .workflow-summary > div { padding:12px; min-width:0; border:1px solid var(--pmo-border); border-radius:var(--pmo-radius-control); overflow-wrap:anywhere; }
 .workflow-summary dt { color:var(--pmo-muted); font-size:var(--pmo-type-caption); } .workflow-summary dd { margin:4px 0 0; }

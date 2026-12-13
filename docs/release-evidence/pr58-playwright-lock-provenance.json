@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "scope": "Pinned test harness correction for confirmed Firefox content-process SIGSEGVs; final acceptance still requires complete exact-head CI and actual images",
+  "applicationBaseSha": "1ddf02f72a156e83a426919b922e3a53375661b1",
+  "generatorBranch": "ci/pr58-playwright-lock-1_66_0",
+  "generatorSha": "06dea99d4d6032b23ea73e3d201408525afd4fe4",
+  "sourceRunId": 48963263735,
+  "sourceJobId": 150597162701,
+  "sourceConclusion": "success",
+  "node": "v22.23.5",
+  "playwright": "1.66.0",
+  "playwrightCore": "1.66.0",
+  "firefox": {
+    "revision": "1586",
+    "version": "162.0"
+  },
+  "sources": [
+    "https://github.com/microsoft/playwright/issues/43967",
+    "https://github.com/microsoft/playwright/releases/tag/v1.66.0",
+    "https://github.com/microsoft/playwright/blob/v1.66.0/browser_patches/firefox/patches/bootstrap.diff",
+    "https://github.com/microsoft/playwright/blob/v1.66.0/packages/playwright-core/browsers.json"
+  ],
+  "files": [
+    {
+      "filename": "frontend/package.json",
+      "sourceSha": "06dea99d4d6032b23ea73e3d201408525afd4fe4",
+      "baseCandidateSha": "1ddf02f72a156e83a426919b922e3a53375661b1",
+      "byteCount": 1004,
+      "sha256": "63aaae06df64dc626aeceb15e14099fd381264edac6b72fbfc3f4085d339e59a",
+      "parts": 1,
+      "encoding": "base64"
+    },
+    {
+      "filename": "frontend/package-lock.json",
+      "sourceSha": "06dea99d4d6032b23ea73e3d201408525afd4fe4",
+      "baseCandidateSha": "1ddf02f72a156e83a426919b922e3a53375661b1",
+      "byteCount": 176095,
+      "sha256": "b7065422f2a31385b5d4d997ecefcda96a463b47403ce2013d4049c0b7acd44f",
+      "parts": 40,
+      "encoding": "base64"
+    }
+  ],
+  "verification": {
+    "allPartsPresent": true,
+    "byteCountsMatched": true,
+    "sha256Matched": true,
+    "completeParsedDiffReviewed": true,
+    "productionDependenciesChanged": false,
+    "onlyPlaywrightRootAndCoreLockEntriesChanged": true,
+    "thresholdsChanged": false,
+    "selectorsOrAxeChecksDisabled": false
+  },
+  "changes": [
+    {
+      "path": "package.json/devDependencies/playwright",
+      "before": "^1.65.1",
+      "after": "1.66.0"
+    },
+    {
+      "path": "package-lock.json/packages//devDependencies/playwright",
+      "before": "^1.65.1",
+      "after": "1.66.0"
+    },
+    {
+      "path": "package-lock.json/packages/node_modules/playwright/version",
+      "before": "1.65.1",
+      "after": "1.66.0"
+    },
+    {
+      "path": "package-lock.json/packages/node_modules/playwright/resolved",
+      "before": "https://registry.npmjs.org/playwright/-/playwright-1.65.1.tgz",
+      "after": "https://registry.npmjs.org/playwright/-/playwright-1.66.0.tgz"
+    },
+    {
+      "path": "package-lock.json/packages/node_modules/playwright/integrity",
+      "before": "sha512-vJ1FuoOrNwOKHUIVEvSt3jT1L+wjjDpwhwIstKtfvTh8XIG4FG4bIFuvNdMxi81LGfAhUgUZleVFaOLY4RIUUw==",
+      "after": "sha512-GG19jftmeefQi14e+ovv4xQP+ZSZubqV7ZMcszvP27vE9Ke2SX/RlwmToHvq+IWCTZnidHuEWgdG3j8tqgwTfg=="
+    },
+    {
+      "path": "package-lock.json/packages/node_modules/playwright/dependencies/playwright-core",
+      "before": "1.65.1",
+      "after": "1.66.0"
+    },
+    {
+      "path": "package-lock.json/packages/node_modules/playwright-core/version",
+      "before": "1.65.1",
+      "after": "1.66.0"
+    },
+    {
+      "path": "package-lock.json/packages/node_modules/playwright-core/resolved",
+      "before": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.65.1.tgz",
+      "after": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.66.0.tgz"
+    },
+    {
+      "path": "package-lock.json/packages/node_modules/playwright-core/integrity",
+      "before": "sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==",
+      "after": "sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67YLQGdXQgYvG4YV2DivtSDRaKnVuJuRYhqE6lBs/Mbq7B0FELupSjA=="
+    }
+  ]
+}

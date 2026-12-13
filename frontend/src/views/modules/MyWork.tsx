@@ -1,3 +1,4 @@
+import { InlineNotice, LoadingState } from '../../components/Feedback';
 import { reviewArea, reviewPath } from '../../utils/reviewNavigation';
 import { useWorkRequests } from './useWorkRequests';
 
@@ -25,8 +26,8 @@ export function MyWork({ userId, resolveLink }: { userId?: string; resolveLink: 
         </div>
         <button type="button" className="pmo-control quiet" disabled={loading} onClick={refresh}>Refresh</button>
       </header>
-      {loading && <p role="status">Loading your work…</p>}
-      {error && <p role="alert">Could not refresh your requests. Try again.</p>}
+      {loading && <LoadingState label="Loading your work…" />}
+      {error && <InlineNotice tone="danger">Could not refresh your requests. Try again.</InlineNotice>}
       <div className="personal-queues">
         {queues.map(queue => (
           <section key={queue.title} className="review-card personal-queue">

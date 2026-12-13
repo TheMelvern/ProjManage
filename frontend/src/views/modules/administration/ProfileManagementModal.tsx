@@ -1,4 +1,6 @@
 import { Icon } from '../../../components/Icon';
+import { ActionButton } from '../../../components/ActionButton';
+import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
@@ -12,6 +14,8 @@ export interface Profile {
   themeMode?: string; accentColor?: string;
 }
 interface Props { onClose: () => void; onUpdated: (profile: Profile) => void; onPasswordChanged: () => void }
+type PasswordField = 'current' | 'new' | 'confirm';
+interface PasswordIssue { field: PasswordField | null; message: string }
 const defaults = { themeMode: 'system', accentColor: 'blue' };
 const sections = ['Profile', 'Appearance', 'Security'] as const;
 const modes = [
@@ -56,15 +60,25 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
   const [name, setName] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [passwordBusy, setPasswordBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordIssue, setPasswordIssue] = useState<PasswordIssue | null>(null);
+  const pendingPasswordFocus = useRef<PasswordField | null>(null);
   const [appearance, setAppearance] = useState(defaults);
   const [recoveryPending,setRecoveryPending]=useState(false);
   const appearanceDirty = appearance.themeMode !== savedAppearance.current.themeMode || appearance.accentColor !== savedAppearance.current.accentColor;
   const initials = (name || profile.email || 'PM').split(/[\s@.]+/).slice(0, 2).map(part => part.slice(0, 1).toUpperCase()).join('');
+
+  useLayoutEffect(() => {
+    const field = pendingPasswordFocus.current;
+    if (!field) return;
+    pendingPasswordFocus.current = null;
+    dialog.current?.querySelector<HTMLInputElement>('#profile-' + field + '-password')?.focus();
+  });
 
   useLayoutEffect(() => {
     const previous = document.activeElement;
@@ -102,7 +116,7 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
       return;
     }
     if (event.key !== 'Tab' || !dialog.current) return;
-    const controls = [...dialog.current.querySelectorAll<HTMLElement>('button,input,a[href]')]
+    const controls = [...dialog.current.querySelectorAll<HTMLElement>('button,input,textarea,a[href]')]
       .filter(node => !node.matches(':disabled') && node.getClientRects().length);
     const first = controls[0];
     const last = controls.at(-1);
@@ -112,16 +126,18 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
     }
   }
 
-  async function perform(action: () => Promise<void>) {
+  async function perform(action: () => Promise<void>, onFailure?: (failure: unknown) => void) {
     if (pending.current) return;
     pending.current = true;
     setBusy(true);
     setError('');
+    setPasswordIssue(null);
     setNotice('');
     try {
       await action();
     } catch (failure) {
-      setError(describe(failure));
+      if (onFailure) onFailure(failure);
+      else setError(describe(failure));
     } finally {
       pending.current = false;
       setBusy(false);
@@ -178,19 +194,44 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
     });
   }
 
+  function passwordFailure(field: PasswordField | null, message: string) {
+    setPasswordIssue({ field, message });
+    pendingPasswordFocus.current = field;
+  }
+
+  function clearPasswordIssue(field: PasswordField) {
+    if (passwordIssue && (!passwordIssue.field || passwordIssue.field === field ||
+      (passwordIssue.field === 'confirm' && field === 'new') ||
+      (passwordIssue.field === 'new' && field === 'current' && passwordIssue.message === 'New password must differ from your current password'))) setPasswordIssue(null);
+  }
+
   function changePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending.current) return;
     setNotice('');
+    setError('');
     if (newPassword !== confirmPassword || newPassword.length < 12) {
-      setError(newPassword !== confirmPassword ? 'New passwords do not match.' : 'Password must have at least 12 characters.');
+      passwordFailure(newPassword !== confirmPassword ? 'confirm' : 'new',
+        newPassword !== confirmPassword ? 'New passwords do not match.' : 'Password must have at least 12 characters.');
       return;
     }
     void perform(async () => {
-      await api.post('/profile/change-password', { currentPassword, newPassword });
-      setCurrentPassword('');
-      setNewPassword('');
-      setConfirmPassword('');
-      onPasswordChanged();
+      setPasswordBusy(true);
+      try {
+        await api.post('/profile/change-password', { currentPassword, newPassword });
+        setCurrentPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
+        onPasswordChanged();
+      } finally {
+        setPasswordBusy(false);
+      }
+    }, failure => {
+      const message = describe(failure);
+      const field = message === 'Current password is incorrect' ? 'current' :
+        message === 'New password must differ from your current password' ||
+        message === 'Password must not exceed 72 UTF-8 bytes' ? 'new' : null;
+      passwordFailure(field, message);
     });
   }
 
@@ -205,16 +246,16 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
             <h2 id="profile-modal-heading">Profile management</h2>
             <p>Manage your account information and credentials.</p></div>
         </div>
-        <button type="button" className="close-modal" aria-label="Close profile management" disabled={busy||recoveryPending} onClick={close}>
-          <Icon name="close" />
-        </button>
+        <ActionButton variant="tertiary" className="close-modal" data-icon-only="true" aria-label="Close profile management" disabled={busy||recoveryPending} onClick={close}>
+          <Icon name="close" purpose="action"/>
+        </ActionButton>
       </header>
       <div className="profile-content">
-        {error && <p className="profile-message error" role="alert">{error}</p>}
-        {notice && <p className="profile-message success" role="status">{notice}</p>}
-        {loading ? <p role="status">Loading profile…</p> : <>
+        {error && <InlineNotice tone="danger">{error}</InlineNotice>}
+        {notice && <InlineNotice tone="success">{notice}</InlineNotice>}
+        {loading ? <LoadingState label="Loading profile…"/> : <>
           <div className="work-actions profile-navigation" role="group" aria-label="Account settings section">
-            {sections.map(item => <button key={item} type="button" className="pmo-control quiet" aria-pressed={section === item} disabled={busy||recoveryPending} onClick={() => setSection(item)}>{item}</button>)}
+            {sections.map(item => <ActionButton key={item} variant="tertiary" aria-pressed={section === item} disabled={busy||recoveryPending} onClick={() => setSection(item)}>{item}</ActionButton>)}
           </div>
           <section hidden={section !== "Profile"} className="profile-section avatar-section">
             <div className="section-heading"><h3>Profile photo</h3><p>Use a square, clear photo for your workspace identity.</p></div>
@@ -242,9 +283,9 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
             <div className="section-heading"><h3>Appearance</h3><p>Your theme follows you across modules and devices after sign-in.</p></div>
             <fieldset className="appearance-fieldset"><legend>Display mode</legend>
               <div className="appearance-options">
-                {modes.map(mode => <button key={mode.value} type="button" className="pmo-control" disabled={busy} aria-pressed={appearance.themeMode === mode.value} onClick={() => chooseAppearance("themeMode", mode.value)}>
-                  <Icon name={mode.icon} />{mode.label}
-                </button>)}
+                {modes.map(mode => <ActionButton key={mode.value} disabled={busy} aria-pressed={appearance.themeMode === mode.value} onClick={() => chooseAppearance("themeMode", mode.value)}>
+                  <Icon name={mode.icon} selected={appearance.themeMode === mode.value} />{mode.label}
+                </ActionButton>)}
               </div>
             </fieldset>
             <fieldset className="appearance-fieldset"><legend>Accent color</legend>
@@ -257,25 +298,32 @@ export function ProfileManagementModal({ onClose, onUpdated, onPasswordChanged }
             </fieldset>
             <p className="profile-hint">Changes preview instantly. Save to keep them on your account.</p>
           </section>
-          <form hidden={section !== "Security"||recoveryPending} id="change-password-form" className="profile-section" onSubmit={changePassword}>
+          <form hidden={section !== "Security"||recoveryPending} id="change-password-form" className="profile-section" aria-busy={busy} aria-describedby={passwordIssue ? "profile-password-error" : undefined} onSubmit={changePassword}>
             <div className="section-heading"><h3>Change password</h3><p>For security, changing your password signs out other sessions and this device.</p></div>
+            {passwordIssue && <div id="profile-password-error"><InlineNotice tone="danger">{passwordIssue.message}</InlineNotice></div>}
             <label htmlFor="profile-current-password">Current password</label>
-            <input id="profile-current-password" value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} type="password" autoComplete="current-password" required />
+            <input id="profile-current-password" value={currentPassword} aria-invalid={passwordIssue?.field === 'current' || undefined} aria-describedby={passwordIssue?.field === 'current' ? "profile-password-error" : undefined} disabled={busy} onChange={event => { setCurrentPassword(event.target.value); clearPasswordIssue('current'); }} type="password" autoComplete="current-password" required />
             <label htmlFor="profile-new-password">New password</label>
-            <input id="profile-new-password" value={newPassword} onChange={event => setNewPassword(event.target.value)} type="password" autoComplete="new-password" minLength={12} maxLength={128} required />
+            <input id="profile-new-password" value={newPassword} aria-invalid={passwordIssue?.field === 'new' || undefined} aria-describedby={passwordIssue?.field === 'new' ? "profile-password-error" : undefined} disabled={busy} onChange={event => { setNewPassword(event.target.value); clearPasswordIssue('new'); }} type="password" autoComplete="new-password" minLength={12} maxLength={128} required />
             <label htmlFor="profile-confirm-password">Confirm new password</label>
-            <input id="profile-confirm-password" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} type="password" autoComplete="new-password" minLength={12} maxLength={128} required />
+            <input id="profile-confirm-password" value={confirmPassword} aria-invalid={passwordIssue?.field === 'confirm' || undefined} aria-describedby={passwordIssue?.field === 'confirm' ? "profile-password-error" : undefined} disabled={busy} onChange={event => { setConfirmPassword(event.target.value); clearPasswordIssue('confirm'); }} type="password" autoComplete="new-password" minLength={12} maxLength={128} required />
           </form>
           {section==="Security"&&<MfaSettings busy={busy} perform={perform} onRecoveryPending={setRecoveryPending} onSecurityChanged={onPasswordChanged}/>}
         </>}
       </div>
       <footer className="profile-foot">
-        <button type="button" className="pmo-control quiet" disabled={busy||recoveryPending} onClick={close}>Close</button>
+        <ActionButton disabled={busy||recoveryPending} onClick={close}>Close</ActionButton>
         {!loading&&!recoveryPending && (section === "Profile" ?
-          <button type="submit" form="save-profile-form" className="pmo-control primary" disabled={busy || name.trim().length < 2 || name.trim() === profile.name}>Save changes</button>
-          : section === "Appearance" ? <button type="button" className="pmo-control primary" disabled={busy || !appearanceDirty} onClick={saveAppearancePreferences}>Save appearance</button>
-          : <button type="submit" form="change-password-form" className="pmo-control primary" disabled={busy || !currentPassword || newPassword.length<12 || !confirmPassword}>Update password</button>
+          <ActionButton type="submit" form="save-profile-form" variant="primary" disabled={busy || name.trim().length < 2 || name.trim() === profile.name}>Save changes</ActionButton>
+          : section === "Appearance" ? <ActionButton variant="primary" disabled={busy || !appearanceDirty} onClick={saveAppearancePreferences}>Save appearance</ActionButton>
+          : <ActionButton type="submit" form="change-password-form" variant="primary" aria-label={passwordBusy ? "Updating password…" : "Update password"} aria-busy={passwordBusy || undefined} aria-describedby={passwordBusy ? "profile-password-progress" : undefined} disabled={busy || !currentPassword || newPassword.length<12 || !confirmPassword}>
+              <span className="profile-password-labels" aria-hidden="true">
+                <span data-visible={!passwordBusy}>Update password</span>
+                <span data-visible={passwordBusy}><span className="pmo-loading-spinner" />Updating password…</span>
+              </span>
+            </ActionButton>
         )}
+        <span id="profile-password-progress" className="profile-password-announcement" role="status" aria-live="polite" aria-atomic="true">{passwordBusy ? "Updating password…" : ""}</span>
       </footer>
     </section>
   </div>

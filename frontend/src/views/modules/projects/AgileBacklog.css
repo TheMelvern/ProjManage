@@ -11,9 +11,7 @@
 .agile-plan small, .agile-empty { color: var(--pmo-muted); font-size: var(--pmo-type-caption); }
 .agile-empty { margin: 0; padding: 12px; }
 .agile-tools { border-bottom: 1px solid var(--pmo-border); gap: 6px; }
-.agile-tabs { display: flex; align-self: stretch; }
-.agile-tabs button { border: 0; border-bottom: 2px solid transparent; background: transparent; padding: 10px 14px; color: var(--pmo-muted); font: inherit; cursor: pointer; }
-.agile-tabs button[aria-pressed=true] { color: var(--pmo-accent-ink); border-bottom-color: var(--pmo-accent); font-weight: 600; }
+.agile-tabs {align-self:stretch;}
 .agile-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 0; }
 .agile-filters .search-field-shell { width: min(270px,100%); }
 .agile-filters .smart-select { width: 125px; }
@@ -56,9 +54,6 @@
 .agile-legacy summary { cursor: pointer; }
 @media (max-width: 640px) {
   .agile-matrix { --id-width: 72px; --summary-width: 102px; }
-  .agile-filters { flex-wrap: nowrap; }
-  .agile-filters .search-field-shell { min-width: 0; flex: 1; }
-  .agile-filters:has(.agile-paging) { flex-wrap: wrap; }
 }
 .agile-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
 .agile-fields label { display: grid; gap: 6px; align-content: start; }
@@ -69,6 +64,7 @@
 
 @media (max-width: 640px) {
   .agile-plan .agile-filters { flex-wrap: wrap; gap: 8px; }
+  .agile-plan .agile-filters .search-field-shell { flex: 1 1 100%; width: 100%; min-width: 0; }
   .agile-filter-actions { flex-basis: 100%; margin: 0; }
   .agile-register, .agile-register tbody, .agile-register tr, .agile-register :is(td,th) { display: block; }
   .agile-register colgroup { display: none; }
@@ -80,10 +76,9 @@
   .agile-story-row td::before { content: attr(data-label); display: block; font-size: var(--pmo-type-caption); }
 }
 
-.agile-tabs { flex-wrap:wrap; min-width:0; }
 .agile-flow-board { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; min-width:0; }
 .agile-flow-queue { min-width:0; }
-.agile-flow-column { min-width:0; border-radius:8px; padding:8px; background:var(--pmo-surface-alt); }
+.agile-flow-column { min-width:0; border-radius:var(--pmo-radius-card); padding:8px; background:var(--pmo-surface-alt); }
 .agile-flow-column > header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 4px 8px; }
 .agile-flow-column h3 { font-size:.875rem; margin:0; color:var(--pmo-text); }
 .agile-flow-story { display:grid; gap:6px; min-width:0; border:1px solid var(--pmo-border); border-radius:var(--pmo-radius-control); background:var(--pmo-surface); padding:10px; margin-bottom:6px; overflow-wrap:anywhere; }

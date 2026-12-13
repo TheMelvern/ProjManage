@@ -14,7 +14,21 @@ const mailServer = createServer((req,res)=>{
     catch { res.writeHead(400);res.end(); }
   });
 });
-await new Promise(resolve=>mailServer.listen(39222,'127.0.0.1',resolve));
+async function listenForTestMail(server){
+  assert.ok(process.env.MAIL_API_URL,'MAIL_API_URL must configure the local test mailbox');
+  const endpoint=new URL(process.env.MAIL_API_URL);
+  assert.equal(endpoint.protocol,'http:','Test mail delivery must use local HTTP');
+  assert.equal(endpoint.hostname,'127.0.0.1','Test mail delivery must stay on the loopback fixture');
+  const port=Number(endpoint.port);
+  assert.ok(Number.isInteger(port)&&port>0,'MAIL_API_URL must include an explicit listener port');
+  await new Promise((resolve,reject)=>{
+    const onError=error=>reject(new Error('Test mailbox could not listen on 127.0.0.1:'+port,{cause:error}));
+    server.once('error',onError);
+    server.listen(port,'127.0.0.1',()=>{server.off('error',onError);resolve();});
+  });
+  console.log('PMO_TEST_MAILBOX '+JSON.stringify({host:'127.0.0.1',port,path:endpoint.pathname}));
+}
+
 const tokenFromMail = (email,kind) => {
   const message=delivered.filter(e=>e.to?.includes(email) && e.subject?.includes(kind)).at(-1);
   assert.ok(message,'Missing email for '+email+' '+kind);
@@ -59,6 +73,7 @@ for (let i=0;i<35;i++) {
 }
 assert.ok(ready, 'API did not start');
 try {
+  await listenForTestMail(mailServer);
   await request('GET','/projects',null,undefined,401);
   // Signup must be mounted: invalid payload is 400, never an endpoint 404.
   await request('POST','/auth/register',null,{},400);
@@ -237,6 +252,37 @@ try {
   assert.equal(approvedStory.sprintNumber,2);
   assert.equal(approvedStory.plannedHours,null);
   assert.equal(agileTasks.find(task=>task.title===unsized.title).storyPoints,null);
+  // ProjectHub.saveDetails submits only the changed sprint field. Keeping the
+  // existing five-point estimate is a separate path from the zero-point replan below.
+  const preserveEstimate = await proposal(maker,'TASK_UPDATE',agileProject.id,
+    {sprintNumber:null},'Edit work item '+approvedStory.title,approvedStory.id);
+  // POST returns only the submission receipt; the authorized detail read exposes
+  // the persisted proposal that the checker will decide.
+  const pendingPreserveEstimate=(await request('GET','/reviews?id='+preserveEstimate.id,maker,undefined,200)).data;
+  assert.equal(pendingPreserveEstimate.length,1,'The maker can read the exact submitted backlog proposal');
+  assert.equal(pendingPreserveEstimate[0].id,preserveEstimate.id);
+  assert.equal(pendingPreserveEstimate[0].kind,'TASK_UPDATE');
+  assert.equal(pendingPreserveEstimate[0].status,'PENDING');
+  assert.deepEqual(pendingPreserveEstimate[0].proposed.values,{sprintNumber:null});
+  assert.equal(pendingPreserveEstimate[0].proposed.previousUpdatedAt,approvedStory.updatedAt);
+  const whilePending=(await request('GET','/projects/'+agileProject.id+'/tasks',maker,undefined,200)).data.find(task=>task.id===approvedStory.id);
+  assert.deepEqual(whilePending,approvedStory,'A pending backlog proposal must not change approved task data');
+  const preservedReview=await approve(checker,preserveEstimate.id);
+  assert.equal(preservedReview.status,'APPROVED');
+  assert.notEqual(preservedReview.checkerId,preservedReview.makerId,'The backlog move requires an independent checker');
+  const preservedStory=(await request('GET','/projects/'+agileProject.id+'/tasks',maker,undefined,200)).data.find(task=>task.id===approvedStory.id);
+  const {updatedAt:originalVersion,...originalStoryFields}=approvedStory;
+  const {updatedAt:preservedVersion,...preservedStoryFields}=preservedStory;
+  assert.deepEqual(preservedStoryFields,{...originalStoryFields,sprintNumber:null},
+    'The exact UI backlog payload clears sprint membership and preserves five points and every other approved field');
+  assert.ok(Date.parse(preservedVersion)>=Date.parse(originalVersion),'Approved move exposes a non-regressing task version');
+  const restoreSprint=await proposal(maker,'TASK_UPDATE',agileProject.id,{sprintNumber:2},'Restore integration sprint membership',approvedStory.id);
+  await approve(checker,restoreSprint.id);
+  const restoredStory=(await request('GET','/projects/'+agileProject.id+'/tasks',maker,undefined,200)).data.find(task=>task.id===approvedStory.id);
+  const {updatedAt:restoredVersion,...restoredStoryFields}=restoredStory;
+  assert.deepEqual(restoredStoryFields,originalStoryFields,'Restoring Sprint 2 must also preserve the five-point story');
+  assert.ok(Date.parse(restoredVersion)>=Date.parse(preservedVersion),'Restored membership exposes a non-regressing task version');
+  console.log('PASS exact UI partial TASK_UPDATE moves a five-point story to Backlog only after independent approval');
   const replan = await proposal(maker,'TASK_UPDATE',agileProject.id,{sprintNumber:null,storyPoints:0},'Move story to backlog',approvedStory.id);
   await approve(checker,replan.id);
   const replanned = (await request('GET','/projects/'+agileProject.id+'/tasks',maker,undefined,200)).data.find(task=>task.id===approvedStory.id);
@@ -693,4 +739,9 @@ try {
   const managerAdmin=(await request('GET','/reviews?module=admin',refreshedChecker,undefined,200)).data;
   assert.ok(managerAdmin.every(item=>approvalGroups.admin.includes(item.kind)));
   console.log('PASS: claims, tenant isolation, registration, projects/tasks, RAID, timesheets, reports, leave, parameters, users, role approvals, audit, JWT revocation');
-} finally { await db.$disconnect(); await new Promise(resolve=>mailServer.close(resolve)); }
+} finally {
+  try { await db.$disconnect(); }
+  finally {
+    if(mailServer.listening)await new Promise((resolve,reject)=>mailServer.close(error=>error?reject(error):resolve()));
+  }
+}

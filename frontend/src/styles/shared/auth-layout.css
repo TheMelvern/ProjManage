@@ -22,7 +22,7 @@
 .app-shell-login .mobile-brand{display:none}
 .app-shell-login :is(.auth-eyebrow,.eyebrow,.story-kicker,.story-version){font-size:var(--pmo-type-kicker);font-weight:var(--pmo-weight-semibold);color:var(--pmo-accent-ink);letter-spacing:.04em}
 .app-shell-login :is(.auth-story-title,.account-story-title){font-size:var(--pmo-type-display);font-weight:var(--pmo-weight-bold);line-height:var(--pmo-line-heading);letter-spacing:var(--pmo-tracking-heading);margin:var(--pmo-space-4) 0}
-.app-shell-login :is(.auth-form-card h2,.auth-form-card #login-heading,.account-card h1){font-size:var(--pmo-type-page)!important;line-height:var(--pmo-line-heading);letter-spacing:var(--pmo-tracking-heading);margin:var(--pmo-space-2) 0}
+.app-shell-login :is(.auth-form-card h2,.auth-form-card #login-heading,.account-card h1){font-size:var(--pmo-type-auth-heading)!important;line-height:var(--pmo-line-heading);letter-spacing:var(--pmo-tracking-heading);margin:var(--pmo-space-2) 0}
 .app-shell-login :is(.auth-intro,.intro,.story-intro,.auth-story>p:not(.auth-story-title),.brand>p:not(.account-story-title)){color:var(--pmo-muted);line-height:var(--pmo-line-body);font-size:var(--pmo-type-body)}
 .app-shell-login :is(.auth-form-card,.account-card) form{display:grid;gap:var(--pmo-space-3);min-width:0}
 .app-shell-login :is(.auth-form-card,.account-card) label{color:var(--pmo-field-label);font-size:var(--pmo-type-label);font-weight:var(--pmo-weight-semibold)}

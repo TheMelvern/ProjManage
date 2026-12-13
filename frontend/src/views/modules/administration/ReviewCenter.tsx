@@ -4,6 +4,7 @@ import { CharterBacklogReview, charterSprints } from '../projects/AgileBacklog';
 import { TaskPlan, TeamPlan, TimelinePreview, type ProjectSetup } from '../projects/ProjectPlan';
 import { deliveryMethodLabel, normalizePlanningApproach, planningApproachLabel } from '../projects/deliveryMethod';
 import { EmptyState } from '../../../components/EmptyState';
+import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import { ModuleTabs } from '../ModuleTabs';
 import { Icon } from '../../../components/Icon';
 import { useEffect, useRef, useState } from 'react';
@@ -257,10 +258,10 @@ export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuer
       <button type="button" className="pmo-control quiet" disabled={loading} onClick={() => refresh(value => value + 1)}>{requestedId ? 'Refresh request' : 'Refresh queue'}</button>
     </header>
       <ModuleTabs />
-    {error && <p className="feedback error" role="alert">{error}</p>}
-    {notice && <p className="feedback" role="status">{notice}</p>}
-    {!requestedId && <section className="approval-totals" aria-label="Filter by approval status">
-      {statuses.map(item => <button key={item.value} type="button" className="approval-total"
+    {error && <InlineNotice tone="danger">{error}</InlineNotice>}
+    {notice && <InlineNotice tone="info">{notice}</InlineNotice>}
+    {!requestedId && <section className="pmo-metrics pmo-metrics-four" aria-label="Filter by approval status">
+      {statuses.map(item => <button key={item.value} type="button" className="pmo-metric pmo-metric-filter"
         aria-pressed={filter === item.value} onClick={() => setFilter(filter === item.value ? 'ALL' : item.value)}>
         <span>{item.label}</span><strong>{(loading || error) && reviews.length === 0 ? '—' : (pageInfo ? (pageInfo.counts[item.value] ?? 0) : scoped.filter(review => review.status === item.value).length)}</strong>
       </button>)}
@@ -276,7 +277,7 @@ export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuer
       {!loading && (!error || reviews.length > 0) && <FilterSummary chips={chips} count={pageInfo?.filtered ?? visible.length} total={pageInfo?.total ?? reviews.length}
         noun="requests" onRemove={key => key === 'scope' ? setScope('ALL') : setFilter('ALL')}
         onClear={() => { setScope('ALL'); setFilter('ALL'); }} />}
-      {loading ? <div role="status">Loading review requests…</div>
+      {loading ? <LoadingState label="Loading review requests…"/>
         : error && reviews.length === 0 ? <div className="empty">Use Refresh queue to try again.</div>
         : visible.length === 0 ? <EmptyState icon="fact_check" title={scope === 'CHECK' && filter === 'ALL' ? 'No requests need your review.'
           : scope === 'MINE' && filter === 'ALL' ? 'You have no requests in this queue.' : 'No requests match this view.'} />
@@ -298,7 +299,7 @@ export function ReviewCenter({ module, base, requestedId, scopeQuery, statusQuer
     </section>
     {!requestedId && <details className="review-policy"><summary>How approvals work</summary>
       <p>An authorized checker reviews each request independently. Decisions are recorded in the audit history.</p></details>}
-    {requestedId && loading && <p role="status">Loading request…</p>}
+    {requestedId && loading && <LoadingState label="Loading request…"/>}
     {requestedId && !loading && !error && !selected && <p role="status">This request is unavailable. <a href={link(base + queueQuery)}>Back to approvals</a></p>}
     {requestedId && selected && <div className="approval-detail-stack">
       <section id="review-detail" className="review-card approval-detail" aria-labelledby="review-title">

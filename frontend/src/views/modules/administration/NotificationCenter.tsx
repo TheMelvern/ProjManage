@@ -1,4 +1,5 @@
 import { EmptyState } from '../../../components/EmptyState';
+import { InlineNotice, LoadingState } from '../../../components/Feedback';
 import { notificationLink } from '../../../utils/notificationLink';
 import { Icon } from '../../../components/Icon';
 import { useEffect, useRef, useState } from 'react';
@@ -90,7 +91,7 @@ export function NotificationCenter({ link }: { link: (path: string) => string })
         </div>
         <button type="button" className="pmo-control quiet" disabled={loading || busy} onClick={refresh}>Refresh</button>
       </header>
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && <InlineNotice tone="danger">{error}</InlineNotice>}
       <section className="panel">
         <div className="panel-header">
           <h2>Inbox</h2>
@@ -105,7 +106,7 @@ export function NotificationCenter({ link }: { link: (path: string) => string })
             {inbox.unread > 0 && <button type="button" className="pmo-control quiet" disabled={busy || loading} onClick={() => markRead()}>Mark all read</button>}
           </div>
         </div>
-        {loading ? <p role="status">{'Loading notifications\u2026'}</p>
+        {loading ? <LoadingState label="Loading notifications…"/>
           : visibleItems.length === 0 ? <EmptyState icon="notifications" title={filter === 'unread'
             ? 'You\u2019re caught up. There are no unread notifications.'
             : filter === 'activity' ? 'No activity yet.' : 'No notifications or activity yet.'} />
@@ -125,7 +126,7 @@ export function NotificationCenter({ link }: { link: (path: string) => string })
                       <small>{kind} {'\u00b7'} {new Date(item.createdAt).toLocaleString()}</small>
                     </div>
                     {!item.readAt && <>
-                      <span className="unread-marker" role="img" aria-label="Unread" />
+                      <span className="unread-marker" role="img" aria-label="Unread"><Icon name="unread" /></span>
                       <button type="button" className="pmo-control quiet" disabled={busy} aria-label={'Mark read: ' + item.title} onClick={() => markRead(item)}>Mark read</button>
                     </>}
                     {notificationLink(item.link) &&

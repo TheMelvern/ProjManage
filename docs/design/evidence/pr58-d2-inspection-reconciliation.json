@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "sourceRunId": "48955649620",
+  "headSha": "d2c23b05478b1476c6a7928d13c723c5efbd53b0",
+  "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "coreActuallyInspected": 64,
+  "specializedPanelsActuallyInspected": 770,
+  "unique": 834,
+  "missing": [],
+  "duplicates": [],
+  "unexpected": [],
+  "status": "inspection complete; defects awaiting corrected candidate execution and image review",
+  "ledgers": [
+    "docs/design/evidence/pr58-d2-root-visual-review.json",
+    "docs/design/reviews/pr58-d2-first-half-visual-ledger.json",
+    "docs/design/evidence/pr58-d2-auth-visual-review.json",
+    "docs/release-evidence/pr58-d2-specialized-integrity-review.json",
+    "docs/release-evidence/pr58-d2-pilot-integrity-review.json"
+  ],
+  "supplementalCrossReview": "docs/release-evidence/pr58-d2-analytics-readability-review.json"
+}

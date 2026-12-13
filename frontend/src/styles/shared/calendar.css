@@ -1,0 +1,138 @@
+/*
+ * Reusable PMO calendar contract.
+ * Date fields: SmartDatePicker. Read-only event months: CalendarMonthView.
+ * Domain rules belong in props/data; modules do not restyle calendar internals.
+ */
+.pmo-calendar-scope {
+  --color-accent:var(--pmo-accent);
+  --color-on-accent:var(--pmo-on-accent);
+  --color-accent-muted:var(--pmo-selection-fill);
+  --color-text-primary:var(--pmo-text);
+  --color-text-secondary:var(--pmo-muted);
+  --color-text-disabled:var(--pmo-muted);
+  --color-icon-primary:var(--pmo-text);
+  --color-icon-secondary:var(--pmo-muted);
+  --color-icon-disabled:var(--pmo-muted);
+  --color-border-emphasized:var(--pmo-text);
+  --color-background-surface:var(--pmo-surface);
+  --color-overlay-hover:color-mix(in srgb,var(--pmo-text) 5%,transparent);
+  --color-overlay-pressed:color-mix(in srgb,var(--pmo-text) 10%,transparent);
+  --spacing-1:var(--pmo-space-1);
+  --spacing-2:var(--pmo-space-2);
+  --spacing-3:var(--pmo-space-3);
+  --spacing-4:var(--pmo-space-4);
+  --size-element-sm:var(--pmo-control-compact);
+  --size-element-md:var(--pmo-control-medium);
+  --radius-element:var(--pmo-radius-control);
+  --radius-full:9999px;
+  --font-family-body:var(--pmo-font-body);
+  --text-body-size:var(--pmo-type-body);
+  --text-body-leading:var(--pmo-line-body);
+  --text-label-size:var(--pmo-type-label);
+  --text-label-leading:var(--pmo-line-body);
+  --text-supporting-size:var(--pmo-type-caption);
+  --text-supporting-leading:var(--pmo-line-body);
+  --font-weight-normal:var(--pmo-weight-normal);
+  --font-weight-semibold:var(--pmo-weight-semibold);
+  --focus-outline-width:var(--pmo-keyboard-ring-width);
+  --focus-outline-style:solid;
+  --focus-outline-color:var(--pmo-focus-color);
+  --focus-outline-offset:var(--pmo-keyboard-ring-offset);
+  --pmo-calendar-picker-width:20rem;
+  font-family:var(--pmo-font-body);
+  color:var(--pmo-text);
+}
+
+/* The field's fill, border and flush focus ring belong to field-controls.css. */
+.date-select {position:relative;inline-size:100%;min-inline-size:0;}
+.date-trigger {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:var(--pmo-space-2);inline-size:100%;text-align:start;cursor:pointer;
+}
+.date-trigger > span:first-child {min-inline-size:0;overflow-wrap:anywhere;}
+.date-trigger .pmo-icon {flex:none;font-size:var(--pmo-icon-action);color:var(--pmo-muted);}
+.date-required-hint {
+  position:absolute;inline-size:1px;block-size:1px;padding:0;margin:-1px;
+  overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;
+}
+.date-popover {
+  position:fixed;inset:auto;margin:0;padding:0;box-sizing:border-box;
+  inline-size:var(--pmo-calendar-picker-width);
+  max-inline-size:calc(100dvw - 2 * var(--pmo-space-4));
+  max-block-size:calc(100dvh - 2 * var(--pmo-space-4));
+  overflow:auto;overscroll-behavior:contain;
+  border:1px solid var(--pmo-border);border-radius:var(--pmo-radius-control);
+  background:var(--pmo-panel);box-shadow:var(--pmo-overlay-shadow);
+}
+.date-popover::backdrop {background:transparent;pointer-events:none;}
+.pmo-calendar-content {min-inline-size:0;}
+.pmo-calendar-picker {inline-size:100%;box-sizing:border-box;}
+.pmo-calendar-loading {
+  display:grid;place-items:center;min-block-size:calc(9 * var(--pmo-control-medium));
+  margin:0;padding:var(--pmo-space-4);color:var(--pmo-muted);font-size:var(--pmo-type-body);
+}
+.pmo-calendar-message {margin:0;padding:0 var(--pmo-space-3) var(--pmo-space-3);font-size:var(--pmo-type-caption);color:var(--pmo-muted);}
+.date-footer {
+  display:flex;align-items:center;justify-content:space-between;gap:var(--pmo-space-2);
+  padding:var(--pmo-space-2) var(--pmo-space-3);border-block-start:1px solid var(--pmo-border);
+}
+/* Astryx owns grid geometry, selected/today/disabled states, roving focus,
+   reduced motion and forced colors. Only public tokens/classes are used here. */
+
+/* Shared read-only event-month presentation. The enclosing page owns its card. */
+.pmo-calendar-frame {min-inline-size:0;}
+.pmo-calendar-toolbar {
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:var(--pmo-space-3);
+}
+.pmo-calendar-title {
+  margin:0;min-inline-size:0;overflow-wrap:anywhere;
+  color:var(--pmo-text);font-size:var(--pmo-type-section);
+  font-weight:var(--pmo-weight-semibold);line-height:var(--pmo-line-heading);
+}
+.pmo-calendar-navigation {display:flex;flex-wrap:wrap;align-items:center;gap:var(--pmo-space-2);}
+.pmo-calendar-scroll {overflow:auto;margin-block-start:var(--pmo-space-4);overscroll-behavior-inline:contain;}
+.pmo-calendar-month-grid {
+  display:grid;gap:var(--pmo-space-1);
+  min-inline-size:calc(7 * (2 * var(--pmo-control-size) + var(--pmo-space-3)) + 6 * var(--pmo-space-1));
+}
+.pmo-calendar-weekdays,.pmo-calendar-week {
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--pmo-space-1);
+}
+.pmo-calendar-weekdays > * {
+  padding:var(--pmo-space-2);text-align:center;color:var(--pmo-muted);
+  font-size:var(--pmo-type-caption);font-weight:var(--pmo-weight-semibold);
+}
+.pmo-calendar-cell {
+  display:flex;flex-direction:column;align-items:stretch;gap:var(--pmo-space-1);
+  min-inline-size:0;min-block-size:calc(2 * var(--pmo-control-size) + var(--pmo-space-6));
+  padding:var(--pmo-space-2);border:1px solid var(--pmo-border);
+  border-radius:var(--pmo-radius-status);background:var(--pmo-panel);
+}
+.pmo-calendar-day-label {
+  display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;
+  min-inline-size:var(--pmo-control-compact);min-block-size:var(--pmo-control-compact);
+  border-radius:50%;font-size:var(--pmo-type-body);line-height:var(--pmo-line-body);
+  color:var(--pmo-text);
+}
+.pmo-calendar-cell[data-outside] {background:var(--pmo-surface-alt);}
+.pmo-calendar-cell[data-outside] .pmo-calendar-day-label {color:var(--pmo-muted);}
+.pmo-calendar-cell[data-today] .pmo-calendar-day-label {box-shadow:inset 0 0 0 1px var(--pmo-text);}
+.pmo-calendar-event {
+  display:flex;align-items:center;gap:var(--pmo-space-1);min-inline-size:0;
+  padding:var(--pmo-space-1);border-radius:var(--pmo-radius-status);
+  background:var(--pmo-selection-fill);color:var(--pmo-accent-ink);font-size:var(--pmo-type-caption);
+}
+.pmo-calendar-event-avatar {
+  display:inline-grid;place-items:center;flex:none;
+  inline-size:var(--pmo-space-6);block-size:var(--pmo-space-6);border-radius:50%;
+  background:var(--pmo-accent);color:var(--pmo-on-accent);
+  font-size:var(--pmo-type-kicker);font-weight:var(--pmo-weight-semibold);
+}
+.pmo-calendar-event-label {min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pmo-calendar-event-more {font-size:var(--pmo-type-caption);color:var(--pmo-muted);padding-inline:var(--pmo-space-1);}
+@media(forced-colors:active) {
+  .date-popover,.pmo-calendar-cell {border-color:CanvasText;box-shadow:none;}
+  .pmo-calendar-cell[data-today] .pmo-calendar-day-label {outline:1px solid CanvasText;outline-offset:-1px;}
+  .pmo-calendar-event {border:1px solid CanvasText;}
+}

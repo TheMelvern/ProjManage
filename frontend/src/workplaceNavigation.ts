@@ -20,7 +20,7 @@ export const workplaceGroups: WorkplaceGroup[] = [
     icon: 'dashboard',
     items: [
       { to: '/portfolio', label: 'Portfolio Overview', icon: 'dashboard' },
-      { to: '/projects', label: 'Project Delivery', icon: 'task_alt' },
+      { to: '/projects', label: 'Project Delivery', icon: 'delivery' },
       { to: '/raid', label: 'RAID Register', icon: 'warning_amber' },
       { to: '/timesheets', label: 'Timesheets', icon: 'schedule' },
       { to: '/reports', label: 'Executive Reports', icon: 'summarize' }

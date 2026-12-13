@@ -1,0 +1,67 @@
+/* FilterSummary owns the shared removable filter controls. */
+.filter-summary {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--pmo-space-2) var(--pmo-space-3);min-height:var(--pmo-control-compact);margin-block:var(--pmo-space-2);}
+:is(.ledger-panel,.claims-ledger,.register) .filter-summary {padding-inline:var(--pmo-space-4);}
+.filter-chips {display:flex;flex-wrap:wrap;align-items:center;gap:var(--pmo-space-2);min-width:0;max-inline-size:100%;}
+.app-shell .app-content .filter-summary :is(.filter-chip,.filter-clear) {
+  display:inline-flex;align-items:center;gap:var(--pmo-space-1);min-block-size:var(--pmo-control-compact);min-inline-size:var(--pmo-control-compact);max-inline-size:100%;
+  padding:var(--pmo-space-1) var(--pmo-space-2);border-radius:var(--pmo-radius-control);border:1px solid var(--pmo-control-border);
+  color:var(--pmo-accent-ink);background:var(--pmo-selection-fill);cursor:pointer;
+}
+.app-shell .app-content .filter-summary .filter-chip > span:first-child {min-width:0;overflow-wrap:anywhere;}
+.app-shell .app-content .filter-summary .filter-chip small {color:var(--pmo-muted);}
+.filter-chip .pmo-icon {font-size:var(--pmo-icon-action);flex:none;}
+.app-shell .app-content .filter-summary .filter-clear {border-color:transparent;background:transparent;}
+.app-shell .app-content .filter-summary .filter-chip:hover {background:var(--pmo-selection-strong);}
+.app-shell .app-content .filter-summary .filter-clear:hover {background:var(--pmo-hover-fill);}
+.filter-result-count {margin-inline-start:auto;color:var(--pmo-muted);font-size:var(--pmo-type-caption);white-space:nowrap;}
+@media(max-width:900px),(pointer:coarse) {
+  .app-shell .app-content .filter-summary :is(.filter-chip,.filter-clear) {min-block-size:var(--pmo-control-size);min-inline-size:var(--pmo-control-size);}
+}
+
+/* Give the filter labels and values a single, consistent field layout. */
+.app-shell .app-content .filter-toolbar {
+  display:flex; flex-wrap:wrap; align-items:end; justify-content:flex-start; gap:var(--pmo-space-2) var(--pmo-space-3);
+  margin:12px 0 16px; padding:10px 0 12px; border:0; border-block-end:1px solid var(--pmo-border);
+  border-radius:0; background:transparent;
+}
+.app-shell .app-content :is(.ledger-panel,.settings-catalogue,.claims-ledger) .filter-toolbar { margin-inline:16px; }
+.app-shell .app-content .filter-toolbar label {
+  display:grid; align-content:start; gap:5px; min-width:0; margin:0; color:var(--pmo-muted);
+  font-size:var(--pmo-type-label); font-weight:var(--pmo-weight-semibold); line-height:var(--pmo-line-body);
+}
+.app-shell .app-content .filter-toolbar label:has(.smart-select) { flex:0 1 160px; min-width:min(100%,135px); }
+.app-shell .app-content .filter-toolbar :is(.smart-select,input) { width:100%; min-width:0; }
+.app-shell .app-content .filter-toolbar input { max-width:248px; }
+.app-shell .app-content .filter-switch {
+  gap:3px; padding:3px; border:1px solid var(--pmo-border); border-radius:11px; background:var(--pmo-surface-alt);
+}
+.app-shell .app-content .filter-switch .pmo-control { border:1px solid transparent; border-radius:8px; min-height:36px; }
+.app-shell .app-content .filter-switch .pmo-control[aria-pressed=true] {
+  background:var(--pmo-panel); color:var(--pmo-accent-ink); border-color:var(--pmo-border);
+}
+
+.app-shell .app-content .filter-toolbar .smart-select-filter {
+  inline-size:auto;
+  max-inline-size:100%;
+}
+.smart-filter-label {
+  flex:none;
+  color:var(--pmo-muted);
+  font-weight:500;
+}
+
+/* A standalone caption must not gain a vertical flex basis in a stacked toolbar. */
+.app-shell .app-content .filter-toolbar > label:not(:has(input,button,select,textarea)) { flex:none; }
+@media(max-width:700px) {
+  .app-shell .app-content .filter-toolbar > label:not(:has(input,button,select,textarea)) { align-self:flex-start; }
+}
+@media(max-width:600px) {
+  .app-shell .app-content .filter-toolbar label:has(input,button,select,textarea) { flex:1 1 130px; }
+  .app-shell .app-content .filter-toolbar :is(.smart-select,input) { width:100%; }
+  .app-shell .app-content .filter-toolbar label:has(.search-field-shell) { flex-basis:100%; }
+  .app-shell .app-content .filter-toolbar label:has(.search-field-shell) .search-field-shell { inline-size:100%; max-inline-size:none; }
+  /* Keep the project identity on its own row before the ledger links. */
+  .app-shell .app-content .timesheets .work-filters.filter-toolbar > label:has(.smart-select) {
+    flex:1 1 100%; inline-size:100%;
+  }
+}

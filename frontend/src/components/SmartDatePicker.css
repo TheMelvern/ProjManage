@@ -1,10 +1,2 @@
-.date-select{position:relative;min-width:0;width:100%}
-.date-trigger{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:10px;min-height:var(--pmo-control-size);width:100%;background:var(--pmo-input);border:1px solid var(--pmo-border);border-radius:var(--pmo-radius-control);color:var(--pmo-text);padding:10px 13px;cursor:pointer;font:inherit;font-size:13px}
-.date-trigger .pmo-icon{font-size:16px;color:var(--pmo-muted)}
-.date-popover{position:absolute;z-index:180;top:calc(100% + 6px);left:0;width:min(310px,calc(100vw - 35px));padding:14px;background:var(--pmo-surface);border:1px solid var(--pmo-border);border-radius:var(--pmo-radius-dialog);box-shadow:var(--pmo-overlay-shadow);color:var(--pmo-text)}
-.calendar-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.calendar-heading strong{font-size:13px}.calendar-heading button{font-size:21px}
-.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.calendar-grid .weekday{text-align:center;color:var(--pmo-muted);font-size:11px;padding:8px 0}.calendar-grid button{font-size:12px}
-.date-popover button{border:0;background:none;border-radius:var(--pmo-radius-control);min-height:var(--pmo-control-medium);cursor:pointer;color:inherit}.calendar-grid button:hover:not(:disabled){background:var(--pmo-accent-soft)}.calendar-grid button.selected{background:var(--pmo-accent);color:var(--pmo-on-accent)}.calendar-grid button.today:not(.selected){box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--pmo-accent) 18%, transparent)}.calendar-grid button:disabled{color:var(--pmo-muted);opacity:.5;cursor:default}
-.date-footer{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--pmo-border)}.date-footer button{font-size:12px;color:var(--pmo-accent-ink);font-weight:700}
-
-.date-required-hint { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+/* Compatibility entry point. Shared calendar presentation has one owner. */
+@import '../styles/shared/calendar.css';

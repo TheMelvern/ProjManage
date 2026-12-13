@@ -1,6 +1,8 @@
+import { InlineNotice, LoadingState, StatusBadge } from '../../../components/Feedback';
 import { EmptyState } from '../../../components/EmptyState';
 import { ModuleTabs } from '../ModuleTabs';
-import { Icon } from '../../../components/Icon';
+import { ActionButton } from '../../../components/ActionButton';
+import { CalendarMonthView, useCalendarMonthView } from '../../../components/CalendarMonthView';
 import { useEffect, useState } from 'react';
 import { isAxiosError } from 'axios';
 import api from '../../../api/axiosConfig';
@@ -15,10 +17,6 @@ interface Absence {
   endDate: string;
   dayType?:'FULL'|'AM'|'PM';
   workingDates?:string[];
-}
-
-function dayKey(date: Date) {
-  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
 }
 
 function initials(name: string) {
@@ -44,24 +42,15 @@ function countConflicts(records: Absence[],dates:string[]) {
 function session(item:Absence){return item.dayType==='AM'?' (AM)':item.dayType==='PM'?' (PM)':'';}
 
 export function TeamAvailability() {
-  const [view, setView] = useState(() => new Date());
+  const calendar = useCalendarMonthView();
   const [records, setRecords] = useState<Absence[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
-  const year = view.getFullYear();
-  const month = view.getMonth();
-  const first = new Date(year, month, 1);
-  const start = dayKey(first);
-  const end = dayKey(new Date(year, month + 1, 0));
-  const monthDates=Array.from({length:new Date(year,month+1,0).getDate()},(_,i)=>dayKey(new Date(year,month,i+1)));
-  const monthly = records?.filter(item => item.startDate <= end && item.endDate >= start&&monthDates.some(day=>absentOn(item,day))) ?? [];
-  const offset = (first.getDay() + 6) % 7;
-  const cells = Array.from({ length: 42 }, (_, index) => {
-    const date = new Date(year, month, index + 1 - offset);
-    const key = dayKey(date);
-    return { date, key, events: monthly.filter(item => absentOn(item,key)) };
-  });
+  const monthDates = calendar.days.filter(day => !day.isOutside).map(day => day.iso);
+  const start = monthDates[0];
+  const end = monthDates[monthDates.length - 1];
+  const monthly = records?.filter(item => item.startDate <= end && item.endDate >= start && monthDates.some(day => absentOn(item, day))) ?? [];
 
   useEffect(() => {
     const controller = new AbortController();
@@ -85,54 +74,43 @@ export function TeamAvailability() {
     return () => controller.abort();
   }, [revision]);
 
-  function changeMonth(change: number) {
-    setView(current => new Date(current.getFullYear(), current.getMonth() + change, 1));
-  }
-
   return (
     <main className="availability operational-page">
       <header className="head operational-heading"><div><h1>Team Leave Calendar</h1>
         <p>Approved absences across the organization, available to authorized project and people managers.</p></div>
       </header>
       <ModuleTabs />
-      {error && <p className="error" role="alert">{error}</p>}
-      <section className="metrics calendar-summary" aria-label="Coverage summary">
-        <article><small>Approved leave records</small><strong>{records?.length ?? '\u2014'}</strong></article>
-        <article><small>People away this month</small><strong>{records ? new Set(monthly.map(item => item.employeeId)).size : '\u2014'}</strong></article>
-        <article><small>Team coverage conflicts</small><strong>{records ? countConflicts(monthly,monthDates) : '\u2014'}</strong></article>
+      {error && <InlineNotice tone="danger">{error}</InlineNotice>}
+      <section className="pmo-metrics calendar-summary" aria-label="Coverage summary">
+        <article className="pmo-metric"><small>Approved leave records</small><strong>{records?.length ?? '\u2014'}</strong></article>
+        <article className="pmo-metric"><small>People away this month</small><strong>{records ? new Set(monthly.map(item => item.employeeId)).size : '\u2014'}</strong></article>
+        <article className="pmo-metric"><small>Team coverage conflicts</small><strong>{records ? countConflicts(monthly,monthDates) : '\u2014'}</strong></article>
       </section>
       <section className="card">
-        <div className="calendar-head">
-          <h2 aria-live="polite">{view.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</h2>
-          <div className="controls">
-            <button type="button" onClick={() => changeMonth(-1)} className="pmo-control" aria-label="Previous month"><Icon name="chevron_left" /></button>
-            <button type="button" onClick={() => changeMonth(1)} className="pmo-control" aria-label="Next month"><Icon name="chevron_right" /></button>
-            <button type="button" className="pmo-control" disabled={loading} onClick={() => setRevision(current => current + 1)}>Refresh</button>
-          </div>
-        </div>
-        {loading && <p role="status">{records ? 'Refreshing approved absences\u2026' : 'Loading approved absences\u2026'}</p>}
-        {records && <div className="calendar-scroll month-grid" tabIndex={0} role="region" aria-label="Monthly team leave calendar">
-          <div className="calendar-grid">
-            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => <span key={day} className="day-name">{day}</span>)}
-            {cells.map(cell => <div key={cell.key} className={['day', cell.date.getMonth() !== month && 'muted', cell.events.length > 0 && 'hasLeave'].filter(Boolean).join(' ')}>
-              <span className="number">{cell.date.getDate()}</span>
-              {cell.events.slice(0, 3).map(item => <span key={item.id} className="event" title={item.employeeName + ' \u00b7 ' + item.type + session(item)}>
-                <span className="avatar">{initials(item.employeeName)}</span>{item.employeeName}{session(item)}
+        <CalendarMonthView calendar={calendar} ariaLabel="Monthly team leave calendar" scrollClassName="calendar-scroll month-grid" showGrid={Boolean(records)}
+          actions={<ActionButton disabled={loading} onClick={() => setRevision(current => current + 1)}>Refresh</ActionButton>}
+          renderDay={day => {
+            const events = monthly.filter(item => absentOn(item, day.iso));
+            return <>
+              {events.slice(0, 3).map(item => <span key={item.id} className="pmo-calendar-event" title={item.employeeName + ' · ' + item.type + session(item)}>
+                <span className="pmo-calendar-event-avatar">{initials(item.employeeName)}</span>
+                <span className="pmo-calendar-event-label">{item.employeeName}{session(item)}</span>
               </span>)}
-              {cell.events.length > 3 && <small>+{cell.events.length - 3} more</small>}
-            </div>)}
-          </div>
-        </div>}
+              {events.length > 3 && <small className="pmo-calendar-event-more">+{events.length - 3} more</small>}
+            </>;
+          }}>
+          {loading && <LoadingState label={records ? 'Refreshing approved absences…' : 'Loading approved absences…'}/>}
+        </CalendarMonthView>
       </section>
       <section className="card calendar-agenda">
-        <div className="calendar-head"><h2><span className="agenda-name">Agenda {'\u00b7'} </span>Absences this month</h2>
-          {records && <span>{monthly.length} records</span>}
+        <div className="calendar-agenda-heading"><h2><span className="agenda-name">Agenda {'\u00b7'} </span>Absences this month</h2>
+          {records && <span>{monthly.length} {monthly.length === 1 ? 'record' : 'records'}</span>}
         </div>
         {records && monthly.length === 0 && !loading && !error && <EmptyState icon="calendar_month" title="No approved leave this month" />}
         {monthly.length > 0 && <div className="absence-list">{monthly.map(item => <article key={item.id}>
           <span className="avatar">{initials(item.employeeName)}</span>
           <div><strong>{item.employeeName}</strong><small>{item.type}{session(item)} {'\u00b7'} {item.startDate} to {item.endDate}</small></div>
-          <span className="approved">Approved</span>
+          <StatusBadge tone="success" icon="task_alt">Approved</StatusBadge>
         </article>)}</div>}
       </section>
     </main>

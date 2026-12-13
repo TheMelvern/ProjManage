@@ -1,0 +1,35 @@
+/* Native data presentation. Keep business rows, sorting, paging and adaptive layouts with their owners. */
+.pmo-table-region{min-inline-size:0;max-inline-size:100%;overflow:auto}
+.pmo-data-table{inline-size:100%;border-collapse:collapse;text-align:start;background:var(--pmo-surface);color:var(--pmo-text);font-size:var(--pmo-type-label);line-height:var(--pmo-line-body);font-variant-numeric:tabular-nums}
+.pmo-data-table :where(th,td){padding:var(--pmo-space-3) var(--pmo-space-4);text-align:start;vertical-align:middle;border-block-end:1px solid var(--pmo-border);overflow-wrap:anywhere}
+.pmo-data-table :where(thead th){background:var(--pmo-surface-alt);color:var(--pmo-muted);font-size:var(--pmo-type-caption);font-weight:var(--pmo-weight-semibold);text-transform:none;letter-spacing:normal;overflow-wrap:normal}
+.pmo-data-table :where(tbody th){background:transparent;color:var(--pmo-text);font-weight:var(--pmo-weight-semibold)}
+.pmo-data-table :where(tbody tr:hover){background:var(--pmo-hover-fill)}
+.pmo-data-table .pmo-data-numeric{font-variant-numeric:tabular-nums;text-align:end}
+
+/* Metric groups keep labels, values and necessary context together. */
+.pmo-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--pmo-metric-min-width)),1fr));gap:var(--pmo-space-3);margin-block:var(--pmo-space-4)}
+.pmo-metric{display:grid;align-content:start;gap:var(--pmo-space-2);min-width:0;padding:var(--pmo-space-3);border:1px solid var(--pmo-border);border-radius:var(--pmo-radius-card);background:var(--pmo-surface);overflow-wrap:anywhere}
+.pmo-metric > :is(span,small){font-size:var(--pmo-type-caption);color:var(--pmo-muted);line-height:var(--pmo-line-body)}
+.pmo-metric > strong{font-size:var(--pmo-type-metric);line-height:var(--pmo-line-heading);font-weight:var(--pmo-weight-bold);color:var(--pmo-text);font-variant-numeric:tabular-nums}
+
+/* Four summary figures retain their 2x2 reading order on smaller screens. */
+.pmo-metrics-four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pmo-metric-label{display:flex;align-items:center;gap:var(--pmo-space-2);min-inline-size:0;overflow-wrap:anywhere}
+.pmo-metric-label .pmo-icon{flex:none;color:var(--pmo-muted)}
+.pmo-metric[data-tone=green] .pmo-metric-label .pmo-icon{color:var(--pmo-success-ink)}
+.pmo-metric[data-tone=amber] .pmo-metric-label .pmo-icon{color:var(--pmo-warning-ink)}
+@media(max-width:1050px){.pmo-metrics-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Interactive metric filters keep the same geometry as read-only metrics. */
+.pmo-metrics-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pmo-metric-filter{appearance:none;text-align:start;font:inherit;color:var(--pmo-text);cursor:pointer;min-block-size:44px;justify-items:start}
+.pmo-metric-filter:hover:not(:disabled){background:var(--pmo-hover-fill)}
+.pmo-metric-filter[aria-pressed=true]{background:var(--pmo-selection-fill);border-color:var(--pmo-accent)}
+.pmo-metric-filter[aria-pressed=true]:hover:not(:disabled){background:var(--pmo-selection-strong)}
+.pmo-metric-filter:disabled{cursor:not-allowed;opacity:.6}
+.app-shell .app-content .pmo-metric > strong[data-tone=blue]{color:var(--pmo-accent-ink)}
+.app-shell .app-content .pmo-metric > strong[data-tone=green]{color:var(--pmo-success-ink)}
+.app-shell .app-content .pmo-metric > strong[data-tone=amber]{color:var(--pmo-warning-ink)}
+.app-shell .app-content .pmo-metric > strong[data-tone=red]{color:var(--pmo-danger-ink)}
+@media(max-width:580px){.pmo-metrics-two{grid-template-columns:minmax(0,1fr)}}

@@ -85,7 +85,8 @@ export function SmartSelect({
     const bounds = trigger.current.getBoundingClientRect();
     const below = window.innerHeight - bounds.bottom - 12;
     const above = bounds.top - 12;
-    const opensUp = below < Math.min(248, options.length * 44 + 12) && above > below;
+    const rowHeight = parseFloat(getComputedStyle(trigger.current).getPropertyValue('--pmo-field-height')) || trigger.current.getBoundingClientRect().height;
+    const opensUp = below < Math.min(248, options.length * rowHeight + 12) && above > below;
     setPlacement({ opensUp, height: Math.max(40, Math.min(248, opensUp ? above : below)) });
   }, [open, options.length]);
 
@@ -124,7 +125,7 @@ export function SmartSelect({
         <span className={selected ? 'smart-value' : 'smart-value placeholder'} title={selected?.label}>
           {selected?.label || placeholder}
         </span>
-        <Icon name="expand_more" className="smart-chevron" />
+        <Icon name="expand_more" purpose="disclosure" selected={open} className="smart-chevron" />
       </button>
       {open && (
         <div ref={menu} id={listId} className={placement.opensUp ? 'smart-menu opens-up' : 'smart-menu'}
