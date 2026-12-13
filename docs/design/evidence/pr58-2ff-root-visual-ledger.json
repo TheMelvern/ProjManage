@@ -8,7 +8,7 @@
   "sourceRunId": 48965146654,
   "readerRunId": 48965146643,
   "planSha256": "9811a0c6426bd4fc719ca0f0607d43b1e1e0db491b19459953bc4973b7a12852",
-  "status": "in-progress; not final release acceptance",
+  "status": "Complete assigned actual review: 32 core and 233 specialized images; historical verified defects remain; not final release acceptance",
   "method": "Actual image inspection through complete Actions log JPEGs; prior exact-source inspection observations recovered from retained handoff where explicitly recorded. Recovered entries are labelled separately from newly displayed entries. Original PNG hashes and JPEG hashes verified against immutable source metadata. Truncated outputs are never counted.",
   "core": [
     {
@@ -4365,10 +4365,12 @@
       "jobId": 150607430098,
       "inspected": true,
       "inspectionOrigin": "actual-display-after-resumption",
-      "observations": "Actual dark390 Hybrid Work queue: both ranked item cards and status selectors fit in the viewport. Search field has adequate outer width but its leading text/icon appears clipped; source/native-state investigation is pending.",
-      "findings": [
-        "SEARCH-LEFT-PENDING: actual leading Search/icon content appears clipped; independent source/visual trace requested."
-      ]
+      "observations": "Actual dark390 Hybrid Work queue: both ranked item cards and status selectors fit in the viewport. Isolated full-image re-display confirms the complete Search placeholder and leading magnifier within the field; the earlier composite-display clipping concern is resolved and no CSS change is warranted.",
+      "findings": [],
+      "investigation": {
+        "initialConcern": "Leading search text/icon appeared clipped in a composite display",
+        "resolution": "Resolved by actual isolated re-display of the same exact JPEG; no verified defect"
+      }
     },
     {
       "filename": "route-compliance-chromium-approved-hybrid-390-light-Board-panel-1.jpg",
@@ -5033,9 +5035,13 @@
       "jobId": 150607430177,
       "inspected": true,
       "inspectionOrigin": "actual-display-after-resumption",
-      "observations": "Actual dark390 Sprints comparison: candidate wraps status badges and Start sprint/edit controls into readable separate lines, with clear empty Sprint1 body and Add story. Sprint2 continues below viewport. Search field leading text/icon appears flush to or clipped by the left edge in this display; explicitly pending independent exact-image review.",
+      "observations": "Actual dark390 Sprints comparison: candidate wraps status badges and Start sprint/edit controls into readable separate lines, with clear empty Sprint1 body and Add story. Sprint2 continues below viewport. Independent exact-JPEG cross-review confirms the leading magnifier and Search backlog text are complete within positive field insets; the earlier composite-display concern is resolved.",
       "findings": [],
-      "investigation": "Independent single-image review by visual_first_half validated exact JPEG SHA5102a5ad… and raw candidate PNG ff53bbfc25cb380a5b3122014f3b2cc88c36ec6065bc25f8fb27e48e46c66971. Reviewer observed complete magnifier at x≈451 and Search backlog from x≈466, inset from field edge x≈430; clipping concern is not supported. No source change."
+      "investigation": {
+        "initialConcern": "Search leading text/icon appeared flush or clipped in a composite display",
+        "resolution": "Independent visual_first_half exact-JPEG review confirms complete icon/text and positive insets",
+        "reviewEvidenceCommit": "c561a280ce0dd25bead436d4043a5fc888f4741e"
+      }
     },
     {
       "filename": "route-compliance-chromium-approved-sprint-390-dark-Team-panel-1.jpg",
@@ -8874,6 +8880,7 @@
     }
   ],
   "limitations": [
-    "Only visible unmasked content is accepted. Historical fixture data differences are noted. Current head has known pending analytics and wizard findings owned by other reviewers."
+    "Only visible unmasked content is reviewed; accompanying scroll panels and native geometry establish separately recorded coverage.",
+    "Historical fixture data differences are noted. Verified defects on 2ff330d3 require fresh correction evidence; neither a later commit nor passing unrelated jobs transfers acceptance."
   ]
 }

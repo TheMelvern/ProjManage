@@ -1,0 +1,4713 @@
+{
+  "schemaVersion": 1,
+  "repository": "TheMelvern/ProjManage",
+  "pr": 58,
+  "headSha": "386893bc826fceac473104fbc0ccd47e6648655c",
+  "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "sourceRunId": 49074895512,
+  "sourceRunNumber": 483,
+  "readerRunId": 49074895522,
+  "acceptance": false,
+  "reason": "Source483 failed WebKit route compliance and full matching inventory. Successful build/backend/audit/Chromium/Firefox/runtime/zoom checks are diagnostic evidence only; no final acceptance is inferred.",
+  "sourceJobs": [
+    {
+      "name": "dependency-audit",
+      "id": 150956516258,
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "number": 3,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci --ignore-scripts",
+          "number": 4,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Fail on high severity production dependency vulnerabilities",
+          "number": 5,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Fail on high severity backend production dependency vulnerabilities",
+          "number": 6,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Fail on all frontend development and production advisories",
+          "number": 7,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Fail on all backend development and production advisories",
+          "number": 8,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "number": 15,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "number": 16,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "number": 17,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "browser-engine (chromium)",
+      "id": 150956516380,
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Initialize containers",
+          "number": 2,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "number": 3,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "number": 4,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install backend",
+          "number": 5,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare PostgreSQL",
+          "number": 6,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Launch API",
+          "number": 7,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install frontend and Playwright",
+          "number": 8,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Launch frontend",
+          "number": 9,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Wait for services",
+          "number": 10,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Require exact candidate identity at the approved preview origin",
+          "number": 11,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Shared controls and text resizing in actual browser engine",
+          "number": 12,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Existing business lifecycles and member selection",
+          "number": 13,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Real public account lifecycle and visual states",
+          "number": 14,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete design-contract matrix in actual browser engine",
+          "number": 15,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Route design, shell interaction and accessibility matrix",
+          "number": 16,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Seed dedicated authenticator browser fixture",
+          "number": 17,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Authenticator lifecycle in actual browser engine",
+          "number": 18,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Seed independent operational workflow fixture",
+          "number": 19,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Approval paging and cross-device drafts in actual browser engine",
+          "number": 20,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build the exact-base frontend for the pilot characterization",
+          "number": 21,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Seed the independent Astryx pilot organization",
+          "number": 22,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Switch the approved origin to the exact-base preview",
+          "number": 23,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Capture read-only directory and inline-edit baseline in the actual engine",
+          "number": 24,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Measure exact-base runtime in Chromium",
+          "number": 25,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Restore the exact candidate preview on the approved origin",
+          "number": 26,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Measure exact-candidate runtime in Chromium",
+          "number": 27,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify actual browser zoom and keyboard access in Chromium",
+          "number": 28,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify Astryx pilot states and independent approval in the actual engine",
+          "number": 29,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare per-engine evidence",
+          "number": 30,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload engine evidence",
+          "number": 31,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "number": 60,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "number": 61,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Stop containers",
+          "number": 62,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "number": 63,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "browser-engine (webkit)",
+      "id": 150956516396,
+      "status": "completed",
+      "conclusion": "failure",
+      "steps": [
+        {
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Initialize containers",
+          "number": 2,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "number": 3,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "number": 4,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install backend",
+          "number": 5,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare PostgreSQL",
+          "number": 6,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Launch API",
+          "number": 7,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install frontend and Playwright",
+          "number": 8,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Launch frontend",
+          "number": 9,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Wait for services",
+          "number": 10,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Require exact candidate identity at the approved preview origin",
+          "number": 11,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Shared controls and text resizing in actual browser engine",
+          "number": 12,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Existing business lifecycles and member selection",
+          "number": 13,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Real public account lifecycle and visual states",
+          "number": 14,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete design-contract matrix in actual browser engine",
+          "number": 15,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Route design, shell interaction and accessibility matrix",
+          "number": 16,
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Seed dedicated authenticator browser fixture",
+          "number": 17,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Authenticator lifecycle in actual browser engine",
+          "number": 18,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Seed independent operational workflow fixture",
+          "number": 19,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Approval paging and cross-device drafts in actual browser engine",
+          "number": 20,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build the exact-base frontend for the pilot characterization",
+          "number": 21,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Seed the independent Astryx pilot organization",
+          "number": 22,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Switch the approved origin to the exact-base preview",
+          "number": 23,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Capture read-only directory and inline-edit baseline in the actual engine",
+          "number": 24,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Measure exact-base runtime in Chromium",
+          "number": 25,
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Restore the exact candidate preview on the approved origin",
+          "number": 26,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Measure exact-candidate runtime in Chromium",
+          "number": 27,
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Verify actual browser zoom and keyboard access in Chromium",
+          "number": 28,
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Verify Astryx pilot states and independent approval in the actual engine",
+          "number": 29,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare per-engine evidence",
+          "number": 30,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload engine evidence",
+          "number": 31,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "number": 60,
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "number": 61,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Stop containers",
+          "number": 62,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "number": 63,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "backend-smoke",
+      "id": 150956516426,
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Initialize containers",
+          "number": 2,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "number": 3,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "number": 4,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci --no-audit --no-fund",
+          "number": 5,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run db:generate",
+          "number": 6,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Apply committed PostgreSQL migrations",
+          "number": 7,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run db:seed",
+          "number": 8,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build backend from a clean generated-client state",
+          "number": 9,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify authenticated organization-scoped API",
+          "number": 10,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Rehearse PostgreSQL backup and restore in disposable CI",
+          "number": 11,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "number": 20,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "number": 21,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Stop containers",
+          "number": 22,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "number": 23,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "browser-engine (firefox)",
+      "id": 150956516492,
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Initialize containers",
+          "number": 2,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "number": 3,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "number": 4,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install backend",
+          "number": 5,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare PostgreSQL",
+          "number": 6,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Launch API",
+          "number": 7,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install frontend and Playwright",
+          "number": 8,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Launch frontend",
+          "number": 9,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Wait for services",
+          "number": 10,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Require exact candidate identity at the approved preview origin",
+          "number": 11,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Shared controls and text resizing in actual browser engine",
+          "number": 12,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Existing business lifecycles and member selection",
+          "number": 13,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Real public account lifecycle and visual states",
+          "number": 14,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete design-contract matrix in actual browser engine",
+          "number": 15,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Route design, shell interaction and accessibility matrix",
+          "number": 16,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Seed dedicated authenticator browser fixture",
+          "number": 17,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Authenticator lifecycle in actual browser engine",
+          "number": 18,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Seed independent operational workflow fixture",
+          "number": 19,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Approval paging and cross-device drafts in actual browser engine",
+          "number": 20,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build the exact-base frontend for the pilot characterization",
+          "number": 21,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Seed the independent Astryx pilot organization",
+          "number": 22,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Switch the approved origin to the exact-base preview",
+          "number": 23,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Capture read-only directory and inline-edit baseline in the actual engine",
+          "number": 24,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Measure exact-base runtime in Chromium",
+          "number": 25,
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Restore the exact candidate preview on the approved origin",
+          "number": 26,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Measure exact-candidate runtime in Chromium",
+          "number": 27,
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Verify actual browser zoom and keyboard access in Chromium",
+          "number": 28,
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Verify Astryx pilot states and independent approval in the actual engine",
+          "number": 29,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare per-engine evidence",
+          "number": 30,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload engine evidence",
+          "number": 31,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "number": 60,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "number": 61,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Stop containers",
+          "number": 62,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "number": 63,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "frontend-build",
+      "id": 150956516493,
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "number": 3,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "number": 4,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Enforce repository-wide UI design contract",
+          "number": 5,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run typecheck",
+          "number": 6,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build the exact candidate with a size manifest",
+          "number": 7,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Measure candidate production bundle",
+          "number": 8,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build and measure the exact base with its immutable lockfile",
+          "number": 9,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compare measured bundle sizes without assuming a passing budget",
+          "number": 10,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload exact-commit bundle evidence",
+          "number": 11,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "number": 21,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "number": 22,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "number": 23,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "browser-e2e",
+      "id": 150960479901,
+      "status": "completed",
+      "conclusion": "failure",
+      "steps": [
+        {
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "number": 3,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Download all engine evidence",
+          "number": 4,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Require complete route and design-contract reports from all three engines",
+          "number": 5,
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Require exact baseline and pilot state evidence from all three engines",
+          "number": 6,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compare exact-base and candidate runtime measurements",
+          "number": 7,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify stable screenshot identity across browser engines",
+          "number": 8,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install screenshot comparison runtime",
+          "number": 9,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Locate passing visual baseline for exact PR base",
+          "number": 10,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Download exact-base visual artifacts",
+          "number": 11,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compare complete matching visual inventory",
+          "number": 12,
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Compare all matching before-and-after pilot captures",
+          "number": 13,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare representative before-and-after review sheets",
+          "number": 14,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare all specialized state review sheets",
+          "number": 15,
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Upload specialized state review sheets",
+          "number": 16,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload representative review sheets",
+          "number": 17,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload unified visual verification captures",
+          "number": 18,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Require all browser jobs to have passed",
+          "number": 19,
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "number": 37,
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "number": 38,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "number": 39,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "inventory": {
+    "main": {
+      "paired": 1489,
+      "missing": 82,
+      "added": 985
+    },
+    "pilot": {
+      "paired": 108,
+      "missing": 0,
+      "added": 51
+    },
+    "corePanels": 64,
+    "coreUnavailablePairs": 0,
+    "specializedPanels": 993,
+    "specializedSourcePngs": 915,
+    "artifactId": 16660556333,
+    "limitation": "Missing82 captures are reported by the complete inventory guard; exact filename list is not printed in its current log. The diagnostic review artifact does not substitute for missing capture coverage."
+  },
+  "build": {
+    "jobId": 150956516493,
+    "sourceContracts": [
+      "Icon source contract passed for 130 application files; chart SVG remains a data visualization.",
+      "Calendar source contract passed: lazy released Calendar/constraints, shared read-only month, canonical styles and no native date fields.",
+      "UI contract passed for 57 stylesheets; zero raw visual declarations or competing focus overrides. Browser verification remains required."
+    ],
+    "bundleLines": [
+      "Bundle 386893bc826fceac473104fbc0ccd47e6648655c: 3515316 total JS/CSS bytes; 183625 initial gzip bytes; 428743 initial + ProjectWorkspace gzip bytes; 245118 additional route gzip bytes; 319409 initial + Calendar popup gzip bytes; 135784 additional popup gzip bytes; 441825 initial + ProjectWorkspace + Calendar popup gzip bytes; 13082 additional popup after ProjectWorkspace gzip bytes.",
+      "Bundle 5b973adc5b707b2e185514d6055944bf6954960e: 2279350 total JS/CSS bytes; 242255 initial gzip bytes; 242255 initial + ProjectWorkspace gzip bytes; 0 additional route gzip bytes; 242255 initial + Calendar popup gzip bytes; 0 additional popup gzip bytes; 242255 initial + ProjectWorkspace + Calendar popup gzip bytes; 0 additional popup after ProjectWorkspace gzip bytes."
+    ],
+    "limitation": "Compression estimates are per-file build artifacts, not measured transfer or runtime. Initial gzip is smaller, but Projects, Calendar and combined closures are larger than the baseline static/inline facade."
+  },
+  "backend": {
+    "jobId": 150956516426,
+    "passChecks": [
+      "PASS Timesheet reads enforce explicit capabilities and tenant boundaries",
+      "PASS RISK_UPDATE rejects unsupported task statuses",
+      "PASS RISK_UPDATE applies explicitly cleared fields only after approval",
+      "PASS RISK_UPDATE rejects a concurrent stale source version",
+      "PASS ISSUE_UPDATE rejects unsupported task statuses",
+      "PASS ISSUE_UPDATE applies explicitly cleared fields only after approval",
+      "PASS ISSUE_UPDATE rejects a concurrent stale source version",
+      "PASS ACTION_UPDATE rejects unsupported task statuses",
+      "PASS ACTION_UPDATE applies explicitly cleared fields only after approval",
+      "PASS ACTION_UPDATE rejects a concurrent stale source version",
+      "PASS Future and impossible calendar dates cannot enter timesheet approval",
+      "PASS Concurrent failed logins enforce the account lock and reset its counter after expiry",
+      "PASS Next-year leave uses next-year entitlement, not the exhausted current year",
+      "PASS Concurrent overlapping leave proposals cannot create two pending absences",
+      "PASS Approval rejects leave made non-working by a later holiday policy",
+      "PASS Concurrent registration submissions cannot duplicate pending applications",
+      "PASS Parameter proposals reject invalid risk threshold and session duration",
+      "PASS Directly assigned independent checkers receive their review notification",
+      "PASS User access changes preserve independent administrative governance at submission and approval",
+      "PASS Project amendments reject null required fields and whitespace-only names or reasons",
+      "PASS Approved escalation policy affects live and immutable published report metrics",
+      "PASS Team availability retains half-day sessions and actual working dates",
+      "PASS New passwords cannot be silently truncated by bcrypt",
+      "PASS Concurrent password changes cannot both overwrite the proven current credential",
+      "PASS Partial task relationship changes cannot make a parent its own dependency",
+      "PASS Operation updates require a non-empty change and a meaningful rationale",
+      "PASS Submission and audit records roll back together if activity cannot be written",
+      "PASS Bootstrap is idempotent and cannot reset an existing credential",
+      "PASS Returned project charters permit only one successor under concurrent submission",
+      "PASS Returned leave requests permit only one successor even across different dates",
+      "PASS Approval queue filters before paging and retains old pending requests without cross-tenant leakage",
+      "PASS Workspace drafts are private, conflict-safe and atomically cleared only after successful submission",
+      "PASS Database invariant: task references stay within their project and form an acyclic graph",
+      "PASS Database invariant: sprint assignment and active-sprint lifecycle remain consistent",
+      "PASS Database invariant: approved hours stay within per-entry and daily limits",
+      "PASS Database invariant: independent reviews and single pending registration per organization and email",
+      "PASS persisted atomic rate limiting across two independent service instances",
+      "PASS readiness, safe response headers and production configuration rejection",
+      "PASS encrypted enrollment, one-time recovery storage and session revocation",
+      "PASS second-factor requirement, TOTP replay protection and concurrent recovery-code single use",
+      "PASS challenge attempt limit, expiry, revoked-session binding, disable and audit trail",
+      "PASS disposable database backup/restore: 24 table content digests, 62 constraints, 64 indexes"
+    ],
+    "restore": {
+      "tableContentDigests": 24,
+      "constraints": 62,
+      "indexes": 64
+    },
+    "limitation": "No production database or tenant data was accessed."
+  },
+  "dependencyAudit": {
+    "jobId": 150956516258,
+    "result": "Both production dependency audits and both full dependency audits reported zero vulnerabilities at execution time.",
+    "limitation": "This is the recorded audit result, not a guarantee against unknown vulnerabilities.",
+    "auditLogZeroVulnerabilityLines": 6
+  },
+  "runtime": {
+    "producerJobId": 150956516380,
+    "comparatorJobId": 150960479901,
+    "reports": [
+      {
+        "mode": "baseline",
+        "appCommit": "5b973adc5b707b2e185514d6055944bf6954960e",
+        "samples": [
+          {
+            "scenario": "cold-workplace",
+            "sample": 1,
+            "readyMs": 313.5999999999767,
+            "inputPaintMs": 44.89999999990687,
+            "observationEndMs": 897,
+            "domContentLoadedMs": 150,
+            "loadMs": 153,
+            "firstContentfulPaintMs": 240,
+            "largestContentfulPaintMs": 240,
+            "clsMaxSession": 0.0818597440408254,
+            "longTaskCount": 1,
+            "longTaskTotalMs": 68,
+            "longestTaskMs": 68,
+            "firstInputDelayMs": 1.6000000000931323,
+            "firstInputHandlerMs": 0.5,
+            "assetRequests": 2,
+            "assetTransferBytes": 326890,
+            "assetEncodedBytes": 326290,
+            "assetDecodedBytes": 1328477
+          },
+          {
+            "scenario": "cold-projects",
+            "sample": 1,
+            "readyMs": 276.29999999993015,
+            "inputPaintMs": 29.399999999906868,
+            "observationEndMs": 826.9000000000233,
+            "domContentLoadedMs": 122.19999999995343,
+            "loadMs": 125.09999999997672,
+            "firstContentfulPaintMs": 192,
+            "largestContentfulPaintMs": 244,
+            "clsMaxSession": 0.06748360172057184,
+            "longTaskCount": 1,
+            "longTaskTotalMs": 52,
+            "longestTaskMs": 52,
+            "firstInputDelayMs": 2.300000000046566,
+            "firstInputHandlerMs": 0.40000000002328306,
+            "assetRequests": 2,
+            "assetTransferBytes": 326890,
+            "assetEncodedBytes": 326290,
+            "assetDecodedBytes": 1328477
+          },
+          {
+            "scenario": "calendar-before-projects",
+            "sample": 1,
+            "readyMs": 289.4000000000233,
+            "sameDocument": null,
+            "inputPaintMs": 27.29999999993015,
+            "automationObservedPaintMs": 45,
+            "browserReadyMs": 10.699999999953434,
+            "automationObservationOverheadMs": 17.70000000006985,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 777.9000000000233,
+              "pointerEventTimeStamp": 774.5,
+              "popupVisibleAt": 788.5999999999767,
+              "firstDateVisibleAt": 788.5999999999767,
+              "calendarReadyAt": 788.5999999999767,
+              "firstFrameAfterReadyAt": 789.3000000000466,
+              "paintedAt": 805.1999999999534,
+              "automationObservedAt": 822.9000000000233
+            },
+            "observationEndMs": 856.5,
+            "domContentLoadedMs": 125.30000000004657,
+            "loadMs": 128.40000000002328,
+            "firstContentfulPaintMs": 216,
+            "largestContentfulPaintMs": 216,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.699999999953434,
+            "firstInputHandlerMs": 0.7000000000698492,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-before-projects-reopen",
+            "sample": 1,
+            "inputPaintMs": 30.099999999976717,
+            "automationObservedPaintMs": 47.29999999993015,
+            "browserReadyMs": 6.799999999930151,
+            "automationObservationOverheadMs": 17.199999999953434,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 891.9000000000233,
+              "pointerEventTimeStamp": 891.3000000000466,
+              "popupVisibleAt": 898.6999999999534,
+              "firstDateVisibleAt": 898.6999999999534,
+              "calendarReadyAt": 898.6999999999534,
+              "firstFrameAfterReadyAt": 905.3000000000466,
+              "paintedAt": 922,
+              "automationObservedAt": 939.1999999999534
+            },
+            "observationEndMs": 972.6999999999534,
+            "domContentLoadedMs": 125.30000000004657,
+            "loadMs": 128.40000000002328,
+            "firstContentfulPaintMs": 216,
+            "largestContentfulPaintMs": 216,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.699999999953434,
+            "firstInputHandlerMs": 0.7000000000698492,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-after-projects",
+            "sample": 1,
+            "readyMs": 105.90000000002328,
+            "sameDocument": true,
+            "inputPaintMs": 30.100000000093132,
+            "automationObservedPaintMs": 47.90000000002328,
+            "browserReadyMs": 8.5,
+            "automationObservationOverheadMs": 17.79999999993015,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 889.3999999999069,
+              "pointerEventTimeStamp": 887.8999999999069,
+              "popupVisibleAt": 897.8999999999069,
+              "firstDateVisibleAt": 897.8999999999069,
+              "calendarReadyAt": 897.8999999999069,
+              "firstFrameAfterReadyAt": 904,
+              "paintedAt": 919.5,
+              "automationObservedAt": 937.2999999999302
+            },
+            "observationEndMs": 970.5999999999767,
+            "domContentLoadedMs": 118.69999999995343,
+            "loadMs": 122.59999999997672,
+            "firstContentfulPaintMs": 184,
+            "largestContentfulPaintMs": 228,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.300000000046566,
+            "firstInputHandlerMs": 0.5999999999767169,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-after-projects-reopen",
+            "sample": 1,
+            "inputPaintMs": 30.29999999993015,
+            "automationObservedPaintMs": 47.5,
+            "browserReadyMs": 5.900000000023283,
+            "automationObservationOverheadMs": 17.20000000006985,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 1006.0999999999767,
+              "pointerEventTimeStamp": 1005.5,
+              "popupVisibleAt": 1012,
+              "firstDateVisibleAt": 1012,
+              "calendarReadyAt": 1012,
+              "firstFrameAfterReadyAt": 1019.5999999999767,
+              "paintedAt": 1036.3999999999069,
+              "automationObservedAt": 1053.5999999999767
+            },
+            "observationEndMs": 1086.8999999999069,
+            "domContentLoadedMs": 118.69999999995343,
+            "loadMs": 122.59999999997672,
+            "firstContentfulPaintMs": 184,
+            "largestContentfulPaintMs": 228,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.300000000046566,
+            "firstInputHandlerMs": 0.5999999999767169,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "cold-workplace",
+            "sample": 2,
+            "readyMs": 271,
+            "inputPaintMs": 46.40000000002328,
+            "observationEndMs": 854.5999999999767,
+            "domContentLoadedMs": 123.19999999995343,
+            "loadMs": 126,
+            "firstContentfulPaintMs": 196,
+            "largestContentfulPaintMs": 196,
+            "clsMaxSession": 0.0818597440408254,
+            "longTaskCount": 1,
+            "longTaskTotalMs": 51,
+            "longestTaskMs": 51,
+            "firstInputDelayMs": 1.3000000000465661,
+            "firstInputHandlerMs": 2.199999999953434,
+            "assetRequests": 2,
+            "assetTransferBytes": 326890,
+            "assetEncodedBytes": 326290,
+            "assetDecodedBytes": 1328477
+          },
+          {
+            "scenario": "cold-projects",
+            "sample": 2,
+            "readyMs": 299.9000000000233,
+            "inputPaintMs": 29.5,
+            "observationEndMs": 833.5999999999767,
+            "domContentLoadedMs": 127,
+            "loadMs": 130.90000000002328,
+            "firstContentfulPaintMs": 200,
+            "largestContentfulPaintMs": 252,
+            "clsMaxSession": 0.06748360172057184,
+            "longTaskCount": 1,
+            "longTaskTotalMs": 52,
+            "longestTaskMs": 52,
+            "firstInputDelayMs": 2.400000000023283,
+            "firstInputHandlerMs": 0.39999999990686774,
+            "assetRequests": 2,
+            "assetTransferBytes": 326890,
+            "assetEncodedBytes": 326290,
+            "assetDecodedBytes": 1328477
+          },
+          {
+            "scenario": "calendar-before-projects",
+            "sample": 2,
+            "readyMs": 285,
+            "sameDocument": null,
+            "inputPaintMs": 28,
+            "automationObservedPaintMs": 45.59999999997672,
+            "browserReadyMs": 10,
+            "automationObservationOverheadMs": 17.599999999976717,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 772.8000000000466,
+              "pointerEventTimeStamp": 769.9000000000233,
+              "popupVisibleAt": 782.8000000000466,
+              "firstDateVisibleAt": 782.8000000000466,
+              "calendarReadyAt": 782.8000000000466,
+              "firstFrameAfterReadyAt": 784.4000000000233,
+              "paintedAt": 800.8000000000466,
+              "automationObservedAt": 818.4000000000233
+            },
+            "observationEndMs": 851.8000000000466,
+            "domContentLoadedMs": 123.40000000002328,
+            "loadMs": 127.5,
+            "firstContentfulPaintMs": 208,
+            "largestContentfulPaintMs": 208,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.299999999930151,
+            "firstInputHandlerMs": 0.6000000000931323,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-before-projects-reopen",
+            "sample": 2,
+            "inputPaintMs": 30.400000000023283,
+            "automationObservedPaintMs": 47.800000000046566,
+            "browserReadyMs": 6.599999999976717,
+            "automationObservationOverheadMs": 17.400000000023283,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 887.0999999999767,
+              "pointerEventTimeStamp": 886.6999999999534,
+              "popupVisibleAt": 893.6999999999534,
+              "firstDateVisibleAt": 893.6999999999534,
+              "calendarReadyAt": 893.6999999999534,
+              "firstFrameAfterReadyAt": 900.8000000000466,
+              "paintedAt": 917.5,
+              "automationObservedAt": 934.9000000000233
+            },
+            "observationEndMs": 968.1999999999534,
+            "domContentLoadedMs": 123.40000000002328,
+            "loadMs": 127.5,
+            "firstContentfulPaintMs": 208,
+            "largestContentfulPaintMs": 208,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.299999999930151,
+            "firstInputHandlerMs": 0.6000000000931323,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-after-projects",
+            "sample": 2,
+            "readyMs": 96,
+            "sameDocument": true,
+            "inputPaintMs": 30.300000000046566,
+            "automationObservedPaintMs": 47.800000000046566,
+            "browserReadyMs": 8.400000000023283,
+            "automationObservationOverheadMs": 17.5,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 887,
+              "pointerEventTimeStamp": 885.8000000000466,
+              "popupVisibleAt": 895.4000000000233,
+              "firstDateVisibleAt": 895.4000000000233,
+              "calendarReadyAt": 895.4000000000233,
+              "firstFrameAfterReadyAt": 901,
+              "paintedAt": 917.3000000000466,
+              "automationObservedAt": 934.8000000000466
+            },
+            "observationEndMs": 968.4000000000233,
+            "domContentLoadedMs": 122.90000000002328,
+            "loadMs": 125.90000000002328,
+            "firstContentfulPaintMs": 188,
+            "largestContentfulPaintMs": 256,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.599999999976717,
+            "firstInputHandlerMs": 0.6999999999534339,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-after-projects-reopen",
+            "sample": 2,
+            "inputPaintMs": 30.29999999993015,
+            "automationObservedPaintMs": 31.099999999976717,
+            "browserReadyMs": 6.199999999953434,
+            "automationObservationOverheadMs": 0.8000000000465661,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 1003.8000000000466,
+              "pointerEventTimeStamp": 1003.1999999999534,
+              "popupVisibleAt": 1010,
+              "firstDateVisibleAt": 1010,
+              "calendarReadyAt": 1010,
+              "firstFrameAfterReadyAt": 1017.5,
+              "paintedAt": 1034.0999999999767,
+              "automationObservedAt": 1034.9000000000233
+            },
+            "observationEndMs": 1068,
+            "domContentLoadedMs": 122.90000000002328,
+            "loadMs": 125.90000000002328,
+            "firstContentfulPaintMs": 188,
+            "largestContentfulPaintMs": 256,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.599999999976717,
+            "firstInputHandlerMs": 0.6999999999534339,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "cold-workplace",
+            "sample": 3,
+            "readyMs": 270.9000000000233,
+            "inputPaintMs": 46.699999999953434,
+            "observationEndMs": 835.7999999999302,
+            "domContentLoadedMs": 122.09999999997672,
+            "loadMs": 125.19999999995343,
+            "firstContentfulPaintMs": 192,
+            "largestContentfulPaintMs": 192,
+            "clsMaxSession": 0.0826916404776449,
+            "longTaskCount": 1,
+            "longTaskTotalMs": 53,
+            "longestTaskMs": 53,
+            "firstInputDelayMs": 1.599999999976717,
+            "firstInputHandlerMs": 2.199999999953434,
+            "assetRequests": 2,
+            "assetTransferBytes": 326890,
+            "assetEncodedBytes": 326290,
+            "assetDecodedBytes": 1328477
+          },
+          {
+            "scenario": "cold-projects",
+            "sample": 3,
+            "readyMs": 312.80000000004657,
+            "inputPaintMs": 29.300000000046566,
+            "observationEndMs": 846.7000000000698,
+            "domContentLoadedMs": 128.90000000002328,
+            "loadMs": 132.80000000004657,
+            "firstContentfulPaintMs": 196,
+            "largestContentfulPaintMs": 236,
+            "clsMaxSession": 0.06994681920599709,
+            "longTaskCount": 1,
+            "longTaskTotalMs": 52,
+            "longestTaskMs": 52,
+            "firstInputDelayMs": 2.300000000046566,
+            "firstInputHandlerMs": 0.5,
+            "assetRequests": 2,
+            "assetTransferBytes": 326890,
+            "assetEncodedBytes": 326290,
+            "assetDecodedBytes": 1328477
+          },
+          {
+            "scenario": "calendar-before-projects",
+            "sample": 3,
+            "readyMs": 287,
+            "sameDocument": null,
+            "inputPaintMs": 27.800000000046566,
+            "automationObservedPaintMs": 45.40000000002328,
+            "browserReadyMs": 10.599999999976717,
+            "automationObservationOverheadMs": 17.599999999976717,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 791.6999999999534,
+              "pointerEventTimeStamp": 788.3999999999069,
+              "popupVisibleAt": 802.2999999999302,
+              "firstDateVisibleAt": 802.2999999999302,
+              "calendarReadyAt": 802.2999999999302,
+              "firstFrameAfterReadyAt": 803.0999999999767,
+              "paintedAt": 819.5,
+              "automationObservedAt": 837.0999999999767
+            },
+            "observationEndMs": 870.5,
+            "domContentLoadedMs": 124.39999999990687,
+            "loadMs": 127.29999999993015,
+            "firstContentfulPaintMs": 216,
+            "largestContentfulPaintMs": 216,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.6000000000931323,
+            "firstInputHandlerMs": 0.7999999999301508,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-before-projects-reopen",
+            "sample": 3,
+            "inputPaintMs": 30.599999999976717,
+            "automationObservedPaintMs": 47.90000000002328,
+            "browserReadyMs": 6.900000000023283,
+            "automationObservationOverheadMs": 17.300000000046566,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 905.6999999999534,
+              "pointerEventTimeStamp": 905.1999999999534,
+              "popupVisibleAt": 912.5999999999767,
+              "firstDateVisibleAt": 912.5999999999767,
+              "calendarReadyAt": 912.5999999999767,
+              "firstFrameAfterReadyAt": 919.5,
+              "paintedAt": 936.2999999999302,
+              "automationObservedAt": 953.5999999999767
+            },
+            "observationEndMs": 987,
+            "domContentLoadedMs": 124.39999999990687,
+            "loadMs": 127.29999999993015,
+            "firstContentfulPaintMs": 216,
+            "largestContentfulPaintMs": 216,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.6000000000931323,
+            "firstInputHandlerMs": 0.7999999999301508,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-after-projects",
+            "sample": 3,
+            "readyMs": 103.79999999993015,
+            "sameDocument": true,
+            "inputPaintMs": 30.300000000046566,
+            "automationObservedPaintMs": 48,
+            "browserReadyMs": 8.400000000023283,
+            "automationObservationOverheadMs": 17.699999999953434,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 889.9000000000233,
+              "pointerEventTimeStamp": 888.7000000000698,
+              "popupVisibleAt": 898.3000000000466,
+              "firstDateVisibleAt": 898.3000000000466,
+              "calendarReadyAt": 898.3000000000466,
+              "firstFrameAfterReadyAt": 903.8000000000466,
+              "paintedAt": 920.2000000000698,
+              "automationObservedAt": 937.9000000000233
+            },
+            "observationEndMs": 971.2000000000698,
+            "domContentLoadedMs": 123.70000000006985,
+            "loadMs": 126.60000000009313,
+            "firstContentfulPaintMs": 188,
+            "largestContentfulPaintMs": 264,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 3.599999999976717,
+            "firstInputHandlerMs": 0.5999999999767169,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-after-projects-reopen",
+            "sample": 3,
+            "inputPaintMs": 30.599999999976717,
+            "automationObservedPaintMs": 31.300000000046566,
+            "browserReadyMs": 6,
+            "automationObservationOverheadMs": 0.7000000000698492,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 1006.3000000000466,
+              "pointerEventTimeStamp": 1005.8000000000466,
+              "popupVisibleAt": 1012.3000000000466,
+              "firstDateVisibleAt": 1012.3000000000466,
+              "calendarReadyAt": 1012.3000000000466,
+              "firstFrameAfterReadyAt": 1020.2000000000698,
+              "paintedAt": 1036.9000000000233,
+              "automationObservedAt": 1037.6000000000931
+            },
+            "observationEndMs": 1070.7000000000698,
+            "domContentLoadedMs": 123.70000000006985,
+            "loadMs": 126.60000000009313,
+            "firstContentfulPaintMs": 188,
+            "largestContentfulPaintMs": 264,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 3.599999999976717,
+            "firstInputHandlerMs": 0.5999999999767169,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          }
+        ],
+        "errors": []
+      },
+      {
+        "mode": "pilot",
+        "appCommit": "386893bc826fceac473104fbc0ccd47e6648655c",
+        "samples": [
+          {
+            "scenario": "cold-workplace",
+            "sample": 1,
+            "readyMs": 320.29999999993015,
+            "inputPaintMs": 61.09999999997672,
+            "observationEndMs": 904,
+            "domContentLoadedMs": 137.09999999997672,
+            "loadMs": 140.29999999993015,
+            "firstContentfulPaintMs": 236,
+            "largestContentfulPaintMs": 236,
+            "clsMaxSession": 0.07713741280093932,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.199999999953434,
+            "firstInputHandlerMs": 0.5999999999767169,
+            "assetRequests": 3,
+            "assetTransferBytes": 253772,
+            "assetEncodedBytes": 252872,
+            "assetDecodedBytes": 939676
+          },
+          {
+            "scenario": "cold-projects",
+            "sample": 1,
+            "readyMs": 473.80000000004657,
+            "inputPaintMs": 28.599999999976717,
+            "observationEndMs": 1024.0999999999767,
+            "domContentLoadedMs": 115.20000000006985,
+            "loadMs": 155.59999999997672,
+            "firstContentfulPaintMs": 236,
+            "largestContentfulPaintMs": 380,
+            "clsMaxSession": 0.054446610899455586,
+            "longTaskCount": 1,
+            "longTaskTotalMs": 102,
+            "longestTaskMs": 102,
+            "firstInputDelayMs": 2.6000000000931323,
+            "firstInputHandlerMs": 0.8999999999068677,
+            "assetRequests": 16,
+            "assetTransferBytes": 511549,
+            "assetEncodedBytes": 506749,
+            "assetDecodedBytes": 1912339
+          },
+          {
+            "scenario": "calendar-before-projects",
+            "sample": 1,
+            "readyMs": 268.29999999993015,
+            "sameDocument": null,
+            "inputPaintMs": 111,
+            "automationObservedPaintMs": 111.90000000002328,
+            "browserReadyMs": 90.30000000004657,
+            "automationObservationOverheadMs": 0.9000000000232831,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 773.1999999999534,
+              "pointerEventTimeStamp": 770.0999999999767,
+              "popupVisibleAt": 780.2999999999302,
+              "firstDateVisibleAt": 852.5999999999767,
+              "calendarReadyAt": 863.5,
+              "firstFrameAfterReadyAt": 867.5,
+              "paintedAt": 884.1999999999534,
+              "automationObservedAt": 885.0999999999767
+            },
+            "observationEndMs": 918.9000000000233,
+            "domContentLoadedMs": 109.29999999993015,
+            "loadMs": 133.90000000002328,
+            "firstContentfulPaintMs": 216,
+            "largestContentfulPaintMs": 216,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.5,
+            "firstInputHandlerMs": 0.8000000000465661,
+            "assetRequests": 5,
+            "assetTransferBytes": 137281,
+            "assetEncodedBytes": 135781,
+            "assetDecodedBytes": 579827
+          },
+          {
+            "scenario": "calendar-before-projects-reopen",
+            "sample": 1,
+            "inputPaintMs": 47.09999999997672,
+            "automationObservedPaintMs": 47.90000000002328,
+            "browserReadyMs": 20.70000000006985,
+            "automationObservationOverheadMs": 0.8000000000465661,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 953.6999999999534,
+              "pointerEventTimeStamp": 953,
+              "popupVisibleAt": 965,
+              "firstDateVisibleAt": 965,
+              "calendarReadyAt": 974.4000000000233,
+              "firstFrameAfterReadyAt": 984.1999999999534,
+              "paintedAt": 1000.7999999999302,
+              "automationObservedAt": 1001.5999999999767
+            },
+            "observationEndMs": 1035.2999999999302,
+            "domContentLoadedMs": 109.29999999993015,
+            "loadMs": 133.90000000002328,
+            "firstContentfulPaintMs": 216,
+            "largestContentfulPaintMs": 216,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.5,
+            "firstInputHandlerMs": 0.8000000000465661,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-after-projects",
+            "sample": 1,
+            "readyMs": 162.5,
+            "sameDocument": true,
+            "inputPaintMs": 63.40000000002328,
+            "automationObservedPaintMs": 81,
+            "browserReadyMs": 46.300000000046566,
+            "automationObservationOverheadMs": 17.599999999976717,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 1112.0999999999767,
+              "pointerEventTimeStamp": 1110.9000000000233,
+              "popupVisibleAt": 1116.6999999999534,
+              "firstDateVisibleAt": 1149.6999999999534,
+              "calendarReadyAt": 1158.4000000000233,
+              "firstFrameAfterReadyAt": 1159.1999999999534,
+              "paintedAt": 1175.5,
+              "automationObservedAt": 1193.0999999999767
+            },
+            "observationEndMs": 1226.5999999999767,
+            "domContentLoadedMs": 123.80000000004657,
+            "loadMs": 164.90000000002328,
+            "firstContentfulPaintMs": 256,
+            "largestContentfulPaintMs": 392,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.099999999976717,
+            "firstInputHandlerMs": 0.9000000000232831,
+            "assetRequests": 2,
+            "assetTransferBytes": 14098,
+            "assetEncodedBytes": 13498,
+            "assetDecodedBytes": 35365
+          },
+          {
+            "scenario": "calendar-after-projects-reopen",
+            "sample": 1,
+            "inputPaintMs": 47.699999999953434,
+            "automationObservedPaintMs": 48.5,
+            "browserReadyMs": 20.099999999976717,
+            "automationObservationOverheadMs": 0.8000000000465661,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 1261.3000000000466,
+              "pointerEventTimeStamp": 1260.8000000000466,
+              "popupVisibleAt": 1271.6999999999534,
+              "firstDateVisibleAt": 1271.6999999999534,
+              "calendarReadyAt": 1281.4000000000233,
+              "firstFrameAfterReadyAt": 1292.1999999999534,
+              "paintedAt": 1309,
+              "automationObservedAt": 1309.8000000000466
+            },
+            "observationEndMs": 1343.1999999999534,
+            "domContentLoadedMs": 123.80000000004657,
+            "loadMs": 164.90000000002328,
+            "firstContentfulPaintMs": 256,
+            "largestContentfulPaintMs": 392,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.099999999976717,
+            "firstInputHandlerMs": 0.9000000000232831,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "cold-workplace",
+            "sample": 2,
+            "readyMs": 274.9000000000233,
+            "inputPaintMs": 44.89999999990687,
+            "observationEndMs": 858.7000000000698,
+            "domContentLoadedMs": 109.59999999997672,
+            "loadMs": 111.90000000002328,
+            "firstContentfulPaintMs": 196,
+            "largestContentfulPaintMs": 196,
+            "clsMaxSession": 0.07713741280093932,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2,
+            "firstInputHandlerMs": 0.5,
+            "assetRequests": 3,
+            "assetTransferBytes": 253772,
+            "assetEncodedBytes": 252872,
+            "assetDecodedBytes": 939676
+          },
+          {
+            "scenario": "cold-projects",
+            "sample": 2,
+            "readyMs": 476.70000000006985,
+            "inputPaintMs": 28.900000000023283,
+            "observationEndMs": 1027.0999999999767,
+            "domContentLoadedMs": 115.30000000004657,
+            "loadMs": 156.80000000004657,
+            "firstContentfulPaintMs": 236,
+            "largestContentfulPaintMs": 384,
+            "clsMaxSession": 0.054446610899455586,
+            "longTaskCount": 1,
+            "longTaskTotalMs": 109,
+            "longestTaskMs": 109,
+            "firstInputDelayMs": 2.5,
+            "firstInputHandlerMs": 0.7999999999301508,
+            "assetRequests": 16,
+            "assetTransferBytes": 511549,
+            "assetEncodedBytes": 506749,
+            "assetDecodedBytes": 1912339
+          },
+          {
+            "scenario": "calendar-before-projects",
+            "sample": 2,
+            "readyMs": 276.20000000006985,
+            "sameDocument": null,
+            "inputPaintMs": 110.90000000002328,
+            "automationObservedPaintMs": 111.90000000002328,
+            "browserReadyMs": 86.19999999995343,
+            "automationObservationOverheadMs": 1,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 781.3000000000466,
+              "pointerEventTimeStamp": 778.3000000000466,
+              "popupVisibleAt": 789.3000000000466,
+              "firstDateVisibleAt": 856.4000000000233,
+              "calendarReadyAt": 867.5,
+              "firstFrameAfterReadyAt": 875.4000000000233,
+              "paintedAt": 892.2000000000698,
+              "automationObservedAt": 893.2000000000698
+            },
+            "observationEndMs": 926.5,
+            "domContentLoadedMs": 107.40000000002328,
+            "loadMs": 132.59999999997672,
+            "firstContentfulPaintMs": 208,
+            "largestContentfulPaintMs": 208,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.299999999930151,
+            "firstInputHandlerMs": 0.8000000000465661,
+            "assetRequests": 5,
+            "assetTransferBytes": 137281,
+            "assetEncodedBytes": 135781,
+            "assetDecodedBytes": 579827
+          },
+          {
+            "scenario": "calendar-before-projects-reopen",
+            "sample": 2,
+            "inputPaintMs": 46.90000000002328,
+            "automationObservedPaintMs": 47.800000000046566,
+            "browserReadyMs": 20,
+            "automationObservationOverheadMs": 0.9000000000232831,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 978.5999999999767,
+              "pointerEventTimeStamp": 977.8000000000466,
+              "popupVisibleAt": 991.0999999999767,
+              "firstDateVisibleAt": 991.0999999999767,
+              "calendarReadyAt": 998.5999999999767,
+              "firstFrameAfterReadyAt": 1008.8000000000466,
+              "paintedAt": 1025.5,
+              "automationObservedAt": 1026.4000000000233
+            },
+            "observationEndMs": 1059.9000000000233,
+            "domContentLoadedMs": 107.40000000002328,
+            "loadMs": 132.59999999997672,
+            "firstContentfulPaintMs": 208,
+            "largestContentfulPaintMs": 208,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.299999999930151,
+            "firstInputHandlerMs": 0.8000000000465661,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-after-projects",
+            "sample": 2,
+            "readyMs": 177.39999999990687,
+            "sameDocument": true,
+            "inputPaintMs": 63.09999999997672,
+            "automationObservedPaintMs": 63.90000000002328,
+            "browserReadyMs": 43.09999999997672,
+            "automationObservationOverheadMs": 0.8000000000465661,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 1130.9000000000233,
+              "pointerEventTimeStamp": 1129.8000000000466,
+              "popupVisibleAt": 1136,
+              "firstDateVisibleAt": 1165.9000000000233,
+              "calendarReadyAt": 1174,
+              "firstFrameAfterReadyAt": 1177.4000000000233,
+              "paintedAt": 1194,
+              "automationObservedAt": 1194.8000000000466
+            },
+            "observationEndMs": 1228.4000000000233,
+            "domContentLoadedMs": 117.69999999995343,
+            "loadMs": 163.59999999997672,
+            "firstContentfulPaintMs": 240,
+            "largestContentfulPaintMs": 392,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.199999999953434,
+            "firstInputHandlerMs": 0.8000000000465661,
+            "assetRequests": 2,
+            "assetTransferBytes": 14098,
+            "assetEncodedBytes": 13498,
+            "assetDecodedBytes": 35365
+          },
+          {
+            "scenario": "calendar-after-projects-reopen",
+            "sample": 2,
+            "inputPaintMs": 47.70000000006985,
+            "automationObservedPaintMs": 48.5,
+            "browserReadyMs": 20.70000000006985,
+            "automationObservationOverheadMs": 0.7999999999301508,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 1263.0999999999767,
+              "pointerEventTimeStamp": 1262.5999999999767,
+              "popupVisibleAt": 1272.8000000000466,
+              "firstDateVisibleAt": 1272.8000000000466,
+              "calendarReadyAt": 1283.8000000000466,
+              "firstFrameAfterReadyAt": 1294,
+              "paintedAt": 1310.8000000000466,
+              "automationObservedAt": 1311.5999999999767
+            },
+            "observationEndMs": 1344.8000000000466,
+            "domContentLoadedMs": 117.69999999995343,
+            "loadMs": 163.59999999997672,
+            "firstContentfulPaintMs": 240,
+            "largestContentfulPaintMs": 392,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.199999999953434,
+            "firstInputHandlerMs": 0.8000000000465661,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "cold-workplace",
+            "sample": 3,
+            "readyMs": 260.4000000000233,
+            "inputPaintMs": 46.5,
+            "observationEndMs": 827.7000000000698,
+            "domContentLoadedMs": 109.59999999997672,
+            "loadMs": 111.90000000002328,
+            "firstContentfulPaintMs": 184,
+            "largestContentfulPaintMs": 184,
+            "clsMaxSession": 0.07713741280093932,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 1.7999999999301508,
+            "firstInputHandlerMs": 1.8000000000465661,
+            "assetRequests": 3,
+            "assetTransferBytes": 253772,
+            "assetEncodedBytes": 252872,
+            "assetDecodedBytes": 939676
+          },
+          {
+            "scenario": "cold-projects",
+            "sample": 3,
+            "readyMs": 472.69999999995343,
+            "inputPaintMs": 28.79999999993015,
+            "observationEndMs": 1023.3000000000466,
+            "domContentLoadedMs": 108.40000000002328,
+            "loadMs": 161.69999999995343,
+            "firstContentfulPaintMs": 236,
+            "largestContentfulPaintMs": 376,
+            "clsMaxSession": 0.054446610899455586,
+            "longTaskCount": 1,
+            "longTaskTotalMs": 104,
+            "longestTaskMs": 104,
+            "firstInputDelayMs": 2.5,
+            "firstInputHandlerMs": 0.6999999999534339,
+            "assetRequests": 16,
+            "assetTransferBytes": 511549,
+            "assetEncodedBytes": 506749,
+            "assetDecodedBytes": 1912339
+          },
+          {
+            "scenario": "calendar-before-projects",
+            "sample": 3,
+            "readyMs": 289.9000000000233,
+            "sameDocument": null,
+            "inputPaintMs": 94.80000000004657,
+            "automationObservedPaintMs": 112.40000000002328,
+            "browserReadyMs": 84.80000000004657,
+            "automationObservationOverheadMs": 17.599999999976717,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 794.2999999999302,
+              "pointerEventTimeStamp": 791.2999999999302,
+              "popupVisibleAt": 801.5999999999767,
+              "firstDateVisibleAt": 868,
+              "calendarReadyAt": 879.0999999999767,
+              "firstFrameAfterReadyAt": 879.1999999999534,
+              "paintedAt": 889.0999999999767,
+              "automationObservedAt": 906.6999999999534
+            },
+            "observationEndMs": 940.1999999999534,
+            "domContentLoadedMs": 124,
+            "loadMs": 147.59999999997672,
+            "firstContentfulPaintMs": 228,
+            "largestContentfulPaintMs": 228,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.300000000046566,
+            "firstInputHandlerMs": 0.8000000000465661,
+            "assetRequests": 5,
+            "assetTransferBytes": 137281,
+            "assetEncodedBytes": 135781,
+            "assetDecodedBytes": 579827
+          },
+          {
+            "scenario": "calendar-before-projects-reopen",
+            "sample": 3,
+            "inputPaintMs": 47.20000000006985,
+            "automationObservedPaintMs": 48.10000000009313,
+            "browserReadyMs": 20.600000000093132,
+            "automationObservationOverheadMs": 0.9000000000232831,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 975.2999999999302,
+              "pointerEventTimeStamp": 974.5,
+              "popupVisibleAt": 985.9000000000233,
+              "firstDateVisibleAt": 985.9000000000233,
+              "calendarReadyAt": 995.9000000000233,
+              "firstFrameAfterReadyAt": 1005.7999999999302,
+              "paintedAt": 1022.5,
+              "automationObservedAt": 1023.4000000000233
+            },
+            "observationEndMs": 1056.7999999999302,
+            "domContentLoadedMs": 124,
+            "loadMs": 147.59999999997672,
+            "firstContentfulPaintMs": 228,
+            "largestContentfulPaintMs": 228,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.300000000046566,
+            "firstInputHandlerMs": 0.8000000000465661,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          },
+          {
+            "scenario": "calendar-after-projects",
+            "sample": 3,
+            "readyMs": 145.90000000002328,
+            "sameDocument": true,
+            "inputPaintMs": 63.59999999997672,
+            "automationObservedPaintMs": 81.29999999993015,
+            "browserReadyMs": 46,
+            "automationObservationOverheadMs": 17.699999999953434,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 1092.5,
+              "pointerEventTimeStamp": 1091.2999999999302,
+              "popupVisibleAt": 1097.0999999999767,
+              "firstDateVisibleAt": 1129.6999999999534,
+              "calendarReadyAt": 1138.5,
+              "firstFrameAfterReadyAt": 1139.5999999999767,
+              "paintedAt": 1156.0999999999767,
+              "automationObservedAt": 1173.7999999999302
+            },
+            "observationEndMs": 1207.2999999999302,
+            "domContentLoadedMs": 116.5,
+            "loadMs": 164.79999999993015,
+            "firstContentfulPaintMs": 256,
+            "largestContentfulPaintMs": 388,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.400000000023283,
+            "firstInputHandlerMs": 0.7999999999301508,
+            "assetRequests": 2,
+            "assetTransferBytes": 14098,
+            "assetEncodedBytes": 13498,
+            "assetDecodedBytes": 35365
+          },
+          {
+            "scenario": "calendar-after-projects-reopen",
+            "sample": 3,
+            "inputPaintMs": 47.699999999953434,
+            "automationObservedPaintMs": 48.39999999990687,
+            "browserReadyMs": 20.399999999906868,
+            "automationObservationOverheadMs": 0.6999999999534339,
+            "readinessTimestamps": {
+              "trusted": true,
+              "pointerDownAt": 1242,
+              "pointerEventTimeStamp": 1241.3999999999069,
+              "popupVisibleAt": 1251.5,
+              "firstDateVisibleAt": 1251.5,
+              "calendarReadyAt": 1262.3999999999069,
+              "firstFrameAfterReadyAt": 1272.8999999999069,
+              "paintedAt": 1289.6999999999534,
+              "automationObservedAt": 1290.3999999999069
+            },
+            "observationEndMs": 1323.5999999999767,
+            "domContentLoadedMs": 116.5,
+            "loadMs": 164.79999999993015,
+            "firstContentfulPaintMs": 256,
+            "largestContentfulPaintMs": 388,
+            "clsMaxSession": 0,
+            "longTaskCount": 0,
+            "longTaskTotalMs": 0,
+            "longestTaskMs": 0,
+            "firstInputDelayMs": 2.400000000023283,
+            "firstInputHandlerMs": 0.7999999999301508,
+            "assetRequests": 0,
+            "assetTransferBytes": 0,
+            "assetEncodedBytes": 0,
+            "assetDecodedBytes": 0
+          }
+        ],
+        "errors": []
+      }
+    ],
+    "comparison": {
+      "schemaVersion": 1,
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "386893bc826fceac473104fbc0ccd47e6648655c",
+      "workflowRunId": "49074895512",
+      "browser": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "environment": {
+        "playwrightVersion": "1.66.0",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "locale": "en-GB",
+        "timezoneId": "UTC",
+        "reducedMotion": "reduce",
+        "colorScheme": "light",
+        "cache": "new browser context for each scenario",
+        "network": "unthrottled loopback",
+        "cpuThrottle": 1,
+        "samples": 3
+      },
+      "engineeringSmokeCeilings": {
+        "routeReadyMs": 5000,
+        "inputPaintMs": 1500,
+        "firstInputDelayMs": 200,
+        "longestTaskMs": 1000
+      },
+      "interpretation": "Three-sample medians on unthrottled loopback CI. Ceilings detect pathological blocking and are not device or production service guarantees. Relative flags require more than 3x baseline plus a material absolute increase. Calendar inputPaintMs is the browser readiness plus two-frame observation; browserReadyMs and the original automationObservedPaintMs expose render and locator timing separately. Signed automationObservationOverheadMs is diagnostic only. Bundle bytes and runtime are distinct evidence.",
+      "rows": [
+        {
+          "scenario": "cold-workplace",
+          "metrics": {
+            "readyMs": {
+              "baselineMedian": 271,
+              "candidateMedian": 274.9000000000233,
+              "delta": 3.900000000023283,
+              "ratio": 1.014391143911525
+            },
+            "inputPaintMs": {
+              "baselineMedian": 46.40000000002328,
+              "candidateMedian": 46.5,
+              "delta": 0.09999999997671694,
+              "ratio": 1.0021551724132902
+            },
+            "firstContentfulPaintMs": {
+              "baselineMedian": 196,
+              "candidateMedian": 196,
+              "delta": 0,
+              "ratio": 1
+            },
+            "largestContentfulPaintMs": {
+              "baselineMedian": 196,
+              "candidateMedian": 196,
+              "delta": 0,
+              "ratio": 1
+            },
+            "clsMaxSession": {
+              "baselineMedian": 0.0818597440408254,
+              "candidateMedian": 0.07713741280093932,
+              "delta": -0.0047223312398860795,
+              "ratio": 0.9423119227256447
+            },
+            "longTaskCount": {
+              "baselineMedian": 1,
+              "candidateMedian": 0,
+              "delta": -1,
+              "ratio": 0
+            },
+            "longTaskTotalMs": {
+              "baselineMedian": 53,
+              "candidateMedian": 0,
+              "delta": -53,
+              "ratio": 0
+            },
+            "longestTaskMs": {
+              "baselineMedian": 53,
+              "candidateMedian": 0,
+              "delta": -53,
+              "ratio": 0
+            },
+            "firstInputDelayMs": {
+              "baselineMedian": 1.599999999976717,
+              "candidateMedian": 2,
+              "delta": 0.40000000002328306,
+              "ratio": 1.25000000001819
+            },
+            "assetRequests": {
+              "baselineMedian": 2,
+              "candidateMedian": 3,
+              "delta": 1,
+              "ratio": 1.5
+            },
+            "assetTransferBytes": {
+              "baselineMedian": 326890,
+              "candidateMedian": 253772,
+              "delta": -73118,
+              "ratio": 0.776322310257273
+            },
+            "assetEncodedBytes": {
+              "baselineMedian": 326290,
+              "candidateMedian": 252872,
+              "delta": -73418,
+              "ratio": 0.7749915719145546
+            },
+            "assetDecodedBytes": {
+              "baselineMedian": 1328477,
+              "candidateMedian": 939676,
+              "delta": -388801,
+              "ratio": 0.7073332846560385
+            }
+          }
+        },
+        {
+          "scenario": "cold-projects",
+          "metrics": {
+            "readyMs": {
+              "baselineMedian": 299.9000000000233,
+              "candidateMedian": 473.80000000004657,
+              "delta": 173.90000000002328,
+              "ratio": 1.5798599533178053
+            },
+            "inputPaintMs": {
+              "baselineMedian": 29.399999999906868,
+              "candidateMedian": 28.79999999993015,
+              "delta": -0.5999999999767169,
+              "ratio": 0.9795918367354212
+            },
+            "firstContentfulPaintMs": {
+              "baselineMedian": 196,
+              "candidateMedian": 236,
+              "delta": 40,
+              "ratio": 1.2040816326530612
+            },
+            "largestContentfulPaintMs": {
+              "baselineMedian": 244,
+              "candidateMedian": 380,
+              "delta": 136,
+              "ratio": 1.5573770491803278
+            },
+            "clsMaxSession": {
+              "baselineMedian": 0.06748360172057184,
+              "candidateMedian": 0.054446610899455586,
+              "delta": -0.013036990821116257,
+              "ratio": 0.8068124627506058
+            },
+            "longTaskCount": {
+              "baselineMedian": 1,
+              "candidateMedian": 1,
+              "delta": 0,
+              "ratio": 1
+            },
+            "longTaskTotalMs": {
+              "baselineMedian": 52,
+              "candidateMedian": 104,
+              "delta": 52,
+              "ratio": 2
+            },
+            "longestTaskMs": {
+              "baselineMedian": 52,
+              "candidateMedian": 104,
+              "delta": 52,
+              "ratio": 2
+            },
+            "firstInputDelayMs": {
+              "baselineMedian": 2.300000000046566,
+              "candidateMedian": 2.5,
+              "delta": 0.19999999995343387,
+              "ratio": 1.0869565217171238
+            },
+            "assetRequests": {
+              "baselineMedian": 2,
+              "candidateMedian": 16,
+              "delta": 14,
+              "ratio": 8
+            },
+            "assetTransferBytes": {
+              "baselineMedian": 326890,
+              "candidateMedian": 511549,
+              "delta": 184659,
+              "ratio": 1.5648964483465386
+            },
+            "assetEncodedBytes": {
+              "baselineMedian": 326290,
+              "candidateMedian": 506749,
+              "delta": 180459,
+              "ratio": 1.5530632259646326
+            },
+            "assetDecodedBytes": {
+              "baselineMedian": 1328477,
+              "candidateMedian": 1912339,
+              "delta": 583862,
+              "ratio": 1.4394972588911965
+            }
+          }
+        },
+        {
+          "scenario": "calendar-before-projects",
+          "metrics": {
+            "readyMs": {
+              "baselineMedian": 287,
+              "candidateMedian": 276.20000000006985,
+              "delta": -10.79999999993015,
+              "ratio": 0.9623693379793374
+            },
+            "inputPaintMs": {
+              "baselineMedian": 27.800000000046566,
+              "candidateMedian": 110.90000000002328,
+              "delta": 83.09999999997672,
+              "ratio": 3.9892086330876806
+            },
+            "browserReadyMs": {
+              "baselineMedian": 10.599999999976717,
+              "candidateMedian": 86.19999999995343,
+              "delta": 75.59999999997672,
+              "ratio": 8.132075471711582
+            },
+            "automationObservedPaintMs": {
+              "baselineMedian": 45.40000000002328,
+              "candidateMedian": 111.90000000002328,
+              "delta": 66.5,
+              "ratio": 2.46475770925035
+            },
+            "automationObservationOverheadMs": {
+              "baselineMedian": 17.599999999976717,
+              "candidateMedian": 1,
+              "delta": -16.599999999976717,
+              "ratio": null
+            },
+            "firstContentfulPaintMs": {
+              "baselineMedian": 216,
+              "candidateMedian": 216,
+              "delta": 0,
+              "ratio": 1
+            },
+            "largestContentfulPaintMs": {
+              "baselineMedian": 216,
+              "candidateMedian": 216,
+              "delta": 0,
+              "ratio": 1
+            },
+            "clsMaxSession": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longTaskCount": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longTaskTotalMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longestTaskMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "firstInputDelayMs": {
+              "baselineMedian": 2.6000000000931323,
+              "candidateMedian": 2.300000000046566,
+              "delta": -0.30000000004656613,
+              "ratio": 0.8846153846016076
+            },
+            "assetRequests": {
+              "baselineMedian": 0,
+              "candidateMedian": 5,
+              "delta": 5,
+              "ratio": null
+            },
+            "assetTransferBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 137281,
+              "delta": 137281,
+              "ratio": null
+            },
+            "assetEncodedBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 135781,
+              "delta": 135781,
+              "ratio": null
+            },
+            "assetDecodedBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 579827,
+              "delta": 579827,
+              "ratio": null
+            }
+          }
+        },
+        {
+          "scenario": "calendar-after-projects",
+          "metrics": {
+            "readyMs": {
+              "baselineMedian": 103.79999999993015,
+              "candidateMedian": 162.5,
+              "delta": 58.70000000006985,
+              "ratio": 1.5655105973035583
+            },
+            "inputPaintMs": {
+              "baselineMedian": 30.300000000046566,
+              "candidateMedian": 63.40000000002328,
+              "delta": 33.09999999997672,
+              "ratio": 2.0924092409216453
+            },
+            "browserReadyMs": {
+              "baselineMedian": 8.400000000023283,
+              "candidateMedian": 46,
+              "delta": 37.59999999997672,
+              "ratio": 5.476190476175297
+            },
+            "automationObservedPaintMs": {
+              "baselineMedian": 47.90000000002328,
+              "candidateMedian": 81,
+              "delta": 33.09999999997672,
+              "ratio": 1.6910229645085726
+            },
+            "automationObservationOverheadMs": {
+              "baselineMedian": 17.699999999953434,
+              "candidateMedian": 17.599999999976717,
+              "delta": -0.09999999997671694,
+              "ratio": null
+            },
+            "firstContentfulPaintMs": {
+              "baselineMedian": 188,
+              "candidateMedian": 256,
+              "delta": 68,
+              "ratio": 1.3617021276595744
+            },
+            "largestContentfulPaintMs": {
+              "baselineMedian": 256,
+              "candidateMedian": 392,
+              "delta": 136,
+              "ratio": 1.53125
+            },
+            "clsMaxSession": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longTaskCount": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longTaskTotalMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longestTaskMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "firstInputDelayMs": {
+              "baselineMedian": 2.599999999976717,
+              "candidateMedian": 2.199999999953434,
+              "delta": -0.40000000002328306,
+              "ratio": 0.8461538461435134
+            },
+            "assetRequests": {
+              "baselineMedian": 0,
+              "candidateMedian": 2,
+              "delta": 2,
+              "ratio": null
+            },
+            "assetTransferBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 14098,
+              "delta": 14098,
+              "ratio": null
+            },
+            "assetEncodedBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 13498,
+              "delta": 13498,
+              "ratio": null
+            },
+            "assetDecodedBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 35365,
+              "delta": 35365,
+              "ratio": null
+            }
+          }
+        },
+        {
+          "scenario": "calendar-before-projects-reopen",
+          "metrics": {
+            "inputPaintMs": {
+              "baselineMedian": 30.400000000023283,
+              "candidateMedian": 47.09999999997672,
+              "delta": 16.699999999953434,
+              "ratio": 1.5493421052612053
+            },
+            "browserReadyMs": {
+              "baselineMedian": 6.799999999930151,
+              "candidateMedian": 20.600000000093132,
+              "delta": 13.800000000162981,
+              "ratio": 3.029411764750696
+            },
+            "automationObservedPaintMs": {
+              "baselineMedian": 47.800000000046566,
+              "candidateMedian": 47.90000000002328,
+              "delta": 0.09999999997671694,
+              "ratio": 1.0020920502087158
+            },
+            "automationObservationOverheadMs": {
+              "baselineMedian": 17.300000000046566,
+              "candidateMedian": 0.9000000000232831,
+              "delta": -16.400000000023283,
+              "ratio": null
+            },
+            "firstContentfulPaintMs": {
+              "baselineMedian": 216,
+              "candidateMedian": 216,
+              "delta": 0,
+              "ratio": 1
+            },
+            "largestContentfulPaintMs": {
+              "baselineMedian": 216,
+              "candidateMedian": 216,
+              "delta": 0,
+              "ratio": 1
+            },
+            "clsMaxSession": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longTaskCount": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longTaskTotalMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longestTaskMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "firstInputDelayMs": {
+              "baselineMedian": 2.6000000000931323,
+              "candidateMedian": 2.300000000046566,
+              "delta": -0.30000000004656613,
+              "ratio": 0.8846153846016076
+            },
+            "assetRequests": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "assetTransferBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "assetEncodedBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "assetDecodedBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            }
+          }
+        },
+        {
+          "scenario": "calendar-after-projects-reopen",
+          "metrics": {
+            "inputPaintMs": {
+              "baselineMedian": 30.29999999993015,
+              "candidateMedian": 47.699999999953434,
+              "delta": 17.400000000023283,
+              "ratio": 1.5742574257446664
+            },
+            "browserReadyMs": {
+              "baselineMedian": 6,
+              "candidateMedian": 20.399999999906868,
+              "delta": 14.399999999906868,
+              "ratio": 3.399999999984478
+            },
+            "automationObservedPaintMs": {
+              "baselineMedian": 31.300000000046566,
+              "candidateMedian": 48.5,
+              "delta": 17.199999999953434,
+              "ratio": 1.5495207667708577
+            },
+            "automationObservationOverheadMs": {
+              "baselineMedian": 0.8000000000465661,
+              "candidateMedian": 0.7999999999301508,
+              "delta": -1.1641532182693481e-10,
+              "ratio": null
+            },
+            "firstContentfulPaintMs": {
+              "baselineMedian": 188,
+              "candidateMedian": 256,
+              "delta": 68,
+              "ratio": 1.3617021276595744
+            },
+            "largestContentfulPaintMs": {
+              "baselineMedian": 256,
+              "candidateMedian": 392,
+              "delta": 136,
+              "ratio": 1.53125
+            },
+            "clsMaxSession": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longTaskCount": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longTaskTotalMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "longestTaskMs": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "firstInputDelayMs": {
+              "baselineMedian": 2.599999999976717,
+              "candidateMedian": 2.199999999953434,
+              "delta": -0.40000000002328306,
+              "ratio": 0.8461538461435134
+            },
+            "assetRequests": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "assetTransferBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "assetEncodedBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            },
+            "assetDecodedBytes": {
+              "baselineMedian": 0,
+              "candidateMedian": 0,
+              "delta": 0,
+              "ratio": null
+            }
+          }
+        }
+      ],
+      "failures": []
+    },
+    "guards": {
+      "absoluteMedianCeilings": {
+        "readyMs": 5000,
+        "inputPaintMs": 1500,
+        "firstInputDelayMs": 200,
+        "longestTaskMs": 1000
+      },
+      "relativeRule": "candidate median >3x baseline AND absolute increase beyond material delta",
+      "materialDeltaMs": {
+        "readyMs": 500,
+        "inputPaintMs": 250,
+        "firstInputDelayMs": 100
+      },
+      "coldClsRule": "candidate >0.1 AND increase >0.02"
+    },
+    "comparatorSource": {
+      "path": "frontend/scripts/compare-runtime.mjs",
+      "blobSha": "826881527f04e4687bb5fc069d7544eee9bea339",
+      "byteIdenticalToHistorical482": true
+    },
+    "interpretation": "Three samples per six scenarios per build, same browser and isolated run. Cold Projects ready median rises299.9→473.8ms; first Calendar inputPaint27.8→110.9ms; after Projects30.3→63.4ms; reopens30.4→47.1 and30.3→47.7ms. Entry transfer decreases326890→253772B, while cold Projects transfer increases326890→511549B. Candidate first Calendar transfers137281B/5assets, after Projects14098B/2assets, reopening0B. All after-Projects samples preserve the same document. Strict comparator failures=[]; passing the declared engineering guards does not mean every interaction is faster or establish real-user latency."
+  },
+  "nativeEngines": {
+    "chromium": {
+      "jobId": 150956516380,
+      "summary": [
+        "chromium Calendar deferred loading: announced busy state, cancelled opening without focus theft, one cached request and reopened focus passed.",
+        "chromium UI reference: all canonical Bootstrap icons through Astryx before Projects and throughout twelve accent/theme pairs, purpose-specific slots and artwork sizes, accessible icon-only actions, control geometry and focus, keyboard skip navigation, selection, native keyboard controls, disabled/read-only fields, validity, long content, modal trapping, actual Astryx Calendar constraints/ISO selection/keyboard/dynamic bounds/clear/today, viewport-safe popup, tablet/mobile/narrow reflow and system mode passed.",
+        "chromium UI route audit: 1044 matrix checks; 0 findings",
+        "Route compliance: 431 screenshots, 0 findings",
+        "PASS chromium actual authenticator lifecycle and protected password validation, change, sign-out and session revocation",
+        "PASS chromium workspace draft keyboard disclosure, focus transfer and twelve appearance pairs",
+        "PASS chromium full approval paging and independent-device draft lifecycle",
+        "chromium baseline Astryx pilot: 18 appearance cases; 3 checks; 36 captures.",
+        "chromium pilot Astryx pilot: 18 appearance cases; 13 checks; 53 captures."
+      ]
+    },
+    "firefox": {
+      "jobId": 150956516492,
+      "summary": [
+        "firefox Calendar deferred loading: announced busy state, cancelled opening without focus theft, one cached request and reopened focus passed.",
+        "firefox UI reference: all canonical Bootstrap icons through Astryx before Projects and throughout twelve accent/theme pairs, purpose-specific slots and artwork sizes, accessible icon-only actions, control geometry and focus, keyboard skip navigation, selection, native keyboard controls, disabled/read-only fields, validity, long content, modal trapping, actual Astryx Calendar constraints/ISO selection/keyboard/dynamic bounds/clear/today, viewport-safe popup, tablet/mobile/narrow reflow and system mode passed.",
+        "firefox UI route audit: 1044 matrix checks; 0 findings",
+        "Route compliance: 335 screenshots, 0 findings",
+        "PASS firefox actual authenticator lifecycle and protected password validation, change, sign-out and session revocation",
+        "PASS firefox workspace draft keyboard disclosure, focus transfer and twelve appearance pairs",
+        "PASS firefox full approval paging and independent-device draft lifecycle",
+        "firefox baseline Astryx pilot: 18 appearance cases; 3 checks; 36 captures.",
+        "firefox pilot Astryx pilot: 18 appearance cases; 13 checks; 53 captures."
+      ]
+    },
+    "webkit": {
+      "jobId": 150956516396,
+      "summary": [
+        "webkit Calendar deferred loading: announced busy state, cancelled opening without focus theft, one cached request and reopened focus passed.",
+        "webkit UI reference: all canonical Bootstrap icons through Astryx before Projects and throughout twelve accent/theme pairs, purpose-specific slots and artwork sizes, accessible icon-only actions, control geometry and focus, keyboard skip navigation, selection, native keyboard controls, disabled/read-only fields, validity, long content, modal trapping, actual Astryx Calendar constraints/ISO selection/keyboard/dynamic bounds/clear/today, viewport-safe popup, tablet/mobile/narrow reflow and system mode passed.",
+        "webkit UI route audit: 1044 matrix checks; 0 findings",
+        "Route compliance: 228 screenshots, 27 findings",
+        "PASS webkit actual authenticator lifecycle and protected password validation, change, sign-out and session revocation",
+        "PASS webkit workspace draft keyboard disclosure, focus transfer and twelve appearance pairs",
+        "PASS webkit full approval paging and independent-device draft lifecycle",
+        "webkit baseline Astryx pilot: 18 appearance cases; 3 checks; 36 captures.",
+        "webkit pilot Astryx pilot: 18 appearance cases; 13 checks; 53 captures."
+      ],
+      "findings": [
+        {
+          "scope": "webkit member popup dark 1440",
+          "rule": "test-error",
+          "message": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded."
+        },
+        {
+          "scope": "webkit member popup light 390",
+          "rule": "test-error",
+          "message": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded."
+        },
+        {
+          "scope": "webkit member popup dark 390",
+          "rule": "test-error",
+          "message": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded."
+        },
+        {
+          "scope": "webkit member popup light 320",
+          "rule": "test-error",
+          "message": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded."
+        },
+        {
+          "scope": "webkit member popup dark 320",
+          "rule": "test-error",
+          "message": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded."
+        },
+        {
+          "scope": "webkit work-item composer 1440 light",
+          "rule": "test-error",
+          "message": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded."
+        },
+        {
+          "scope": "webkit work-item composer 1440 dark",
+          "rule": "test-error",
+          "message": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded."
+        },
+        {
+          "scope": "webkit work-item composer 390 light",
+          "rule": "test-error",
+          "message": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded."
+        },
+        {
+          "scope": "webkit work-item composer 390 dark",
+          "rule": "test-error",
+          "message": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded."
+        },
+        {
+          "scope": "webkit",
+          "rule": "browser-setup-or-lifecycle",
+          "message": "TimeoutError: page.waitForLoadState: Timeout 20000ms exceeded."
+        },
+        {
+          "scope": "wizard steps {\"browser\":\"webkit\",\"theme\":\"light\",\"width\":390}",
+          "rule": "wizard-step-coverage-missing",
+          "message": "Every native appearance requires measured enabled-stage geometry and actual keyboard navigation"
+        },
+        {
+          "scope": "wizard steps {\"browser\":\"webkit\",\"theme\":\"light\",\"width\":320}",
+          "rule": "wizard-step-coverage-missing",
+          "message": "Every native appearance requires measured enabled-stage geometry and actual keyboard navigation"
+        },
+        {
+          "scope": "wizard steps {\"browser\":\"webkit\",\"theme\":\"dark\",\"width\":1440}",
+          "rule": "wizard-step-coverage-missing",
+          "message": "Every native appearance requires measured enabled-stage geometry and actual keyboard navigation"
+        },
+        {
+          "scope": "wizard steps {\"browser\":\"webkit\",\"theme\":\"dark\",\"width\":390}",
+          "rule": "wizard-step-coverage-missing",
+          "message": "Every native appearance requires measured enabled-stage geometry and actual keyboard navigation"
+        },
+        {
+          "scope": "wizard steps {\"browser\":\"webkit\",\"theme\":\"dark\",\"width\":320}",
+          "rule": "wizard-step-coverage-missing",
+          "message": "Every native appearance requires measured enabled-stage geometry and actual keyboard navigation"
+        },
+        {
+          "scope": "webkit real dialogs light 1440 edit access",
+          "rule": "user-access-coverage-missing",
+          "message": "Every user dialog appearance requires one complete measured capture plan"
+        },
+        {
+          "scope": "webkit real dialogs light 1440 add user",
+          "rule": "user-access-coverage-missing",
+          "message": "Every user dialog appearance requires one complete measured capture plan"
+        },
+        {
+          "scope": "webkit real dialogs light 390 edit access",
+          "rule": "user-access-coverage-missing",
+          "message": "Every user dialog appearance requires one complete measured capture plan"
+        },
+        {
+          "scope": "webkit real dialogs light 390 add user",
+          "rule": "user-access-coverage-missing",
+          "message": "Every user dialog appearance requires one complete measured capture plan"
+        },
+        {
+          "scope": "webkit real dialogs dark 1440 edit access",
+          "rule": "user-access-coverage-missing",
+          "message": "Every user dialog appearance requires one complete measured capture plan"
+        },
+        {
+          "scope": "webkit real dialogs dark 1440 add user",
+          "rule": "user-access-coverage-missing",
+          "message": "Every user dialog appearance requires one complete measured capture plan"
+        },
+        {
+          "scope": "webkit real dialogs dark 390 edit access",
+          "rule": "user-access-coverage-missing",
+          "message": "Every user dialog appearance requires one complete measured capture plan"
+        },
+        {
+          "scope": "webkit real dialogs dark 390 add user",
+          "rule": "user-access-coverage-missing",
+          "message": "Every user dialog appearance requires one complete measured capture plan"
+        },
+        {
+          "scope": "webkit work-item composer 1440 light",
+          "rule": "composer-coverage-missing",
+          "message": "Every actual composer appearance requires complete body/field coverage"
+        },
+        {
+          "scope": "webkit work-item composer 1440 dark",
+          "rule": "composer-coverage-missing",
+          "message": "Every actual composer appearance requires complete body/field coverage"
+        },
+        {
+          "scope": "webkit work-item composer 390 light",
+          "rule": "composer-coverage-missing",
+          "message": "Every actual composer appearance requires complete body/field coverage"
+        },
+        {
+          "scope": "webkit work-item composer 390 dark",
+          "rule": "composer-coverage-missing",
+          "message": "Every actual composer appearance requires complete body/field coverage"
+        }
+      ]
+    }
+  },
+  "textScaling": {
+    "source": "frontend/e2e/design-system.mjs",
+    "nativeEngines": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "description": "Separate 200% text-token resizing doubles control font sizes, checks text fit and real Tab focus/viewport bounds, captures both themes and restores original tokens. Existing720x450 equivalent viewport remains separate. Actual native browser zoom is proven by release-zoom.mjs.",
+    "limitation": "Text scaling uses controlled CSS token changes in the reference; it is not described as native browser zoom.",
+    "sourceBlobSha": "71673c317cafc225e7e9fed0576020319c2fea0b",
+    "byteIdenticalToHistorical482": true
+  },
+  "nativeZoom": {
+    "producerJobId": 150956516380,
+    "report": {
+      "schemaVersion": 1,
+      "sourceCommit": "386893bc826fceac473104fbc0ccd47e6648655c",
+      "workflowRunId": "49074895512",
+      "browser": "chromium",
+      "method": "Native tabs.setZoom(2), confirmed with tabs.getZoom and CSS viewport/DPR changes",
+      "screenshotMethod": "Unclipped native compositor viewport through CDP Page.captureScreenshot",
+      "captures": [
+        "test-results/release-zoom-chromium-login-light-200-focus.png",
+        "test-results/release-zoom-chromium-login-dark-200-focus.png",
+        "test-results/release-zoom-chromium-workplace-light-200-focus.png",
+        "test-results/release-zoom-chromium-workplace-dark-200-focus.png",
+        "test-results/release-zoom-chromium-projects-light-200-focus.png",
+        "test-results/release-zoom-chromium-projects-dark-200-focus.png",
+        "test-results/release-zoom-chromium-projects-new-light-200-focus.png",
+        "test-results/release-zoom-chromium-projects-new-dark-200-focus.png",
+        "test-results/release-zoom-chromium-admin-design-system-light-200-focus.png",
+        "test-results/release-zoom-chromium-dialog-light-200.png",
+        "test-results/release-zoom-chromium-calendar-light-200.png",
+        "test-results/release-zoom-chromium-admin-design-system-dark-200-focus.png",
+        "test-results/release-zoom-chromium-dialog-dark-200.png",
+        "test-results/release-zoom-chromium-calendar-dark-200.png"
+      ],
+      "captureProof": [
+        {
+          "path": "test-results/release-zoom-chromium-login-light-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 95,
+            "top": 249.71875,
+            "right": 625,
+            "bottom": 293.71875,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 1,
+              "offset": 0,
+              "left": 94,
+              "top": 248.71875,
+              "right": 626,
+              "bottom": 294.71875
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 374,
+              "nonUniformFraction": 0.3248889882758841
+            },
+            "target": {
+              "width": 1076,
+              "height": 106,
+              "samples": 114056,
+              "colours": 408,
+              "nonUniformFraction": 0.10937609595286524
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-login-dark-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 95,
+            "top": 249.71875,
+            "right": 625,
+            "bottom": 293.71875,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 1,
+              "offset": 0,
+              "left": 94,
+              "top": 248.71875,
+              "right": 626,
+              "bottom": 294.71875
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 367,
+              "nonUniformFraction": 0.4605948311663419
+            },
+            "target": {
+              "width": 1076,
+              "height": 106,
+              "samples": 114056,
+              "colours": 355,
+              "nonUniformFraction": 0.25388405695447847
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-workplace-light-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 660,
+            "top": 4,
+            "right": 704,
+            "bottom": 48,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": true,
+              "width": 2,
+              "offset": 2,
+              "left": 656,
+              "top": 0,
+              "right": 708,
+              "bottom": 52
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 449,
+              "nonUniformFraction": 0.2971280707919369
+            },
+            "target": {
+              "width": 104,
+              "height": 105,
+              "samples": 10920,
+              "colours": 84,
+              "nonUniformFraction": 0.1774725274725275
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-workplace-dark-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 660,
+            "top": 4,
+            "right": 704,
+            "bottom": 48,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": true,
+              "width": 2,
+              "offset": 2,
+              "left": 656,
+              "top": 0,
+              "right": 708,
+              "bottom": 52
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 450,
+              "nonUniformFraction": 0.29791074337922885
+            },
+            "target": {
+              "width": 104,
+              "height": 105,
+              "samples": 10920,
+              "colours": 82,
+              "nonUniformFraction": 0.1784798534798535
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-projects-light-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 16,
+            "top": 392.859375,
+            "right": 504,
+            "bottom": 436.859375,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 1,
+              "offset": 0,
+              "left": 15,
+              "top": 391.859375,
+              "right": 505,
+              "bottom": 437.859375
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 413,
+              "nonUniformFraction": 0.3897390026515031
+            },
+            "target": {
+              "width": 992,
+              "height": 105,
+              "samples": 104160,
+              "colours": 332,
+              "nonUniformFraction": 0.11028225806451608
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-projects-dark-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 16,
+            "top": 392.859375,
+            "right": 504,
+            "bottom": 436.859375,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 1,
+              "offset": 0,
+              "left": 15,
+              "top": 391.859375,
+              "right": 505,
+              "bottom": 437.859375
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 440,
+              "nonUniformFraction": 0.473484969491742
+            },
+            "target": {
+              "width": 992,
+              "height": 105,
+              "samples": 104160,
+              "colours": 312,
+              "nonUniformFraction": 0.24044738863287252
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-projects-new-light-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 41,
+            "top": 408.515625,
+            "right": 353,
+            "bottom": 452.515625,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 1,
+              "offset": 0,
+              "left": 40,
+              "top": 407.515625,
+              "right": 354,
+              "bottom": 453.515625
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 508,
+              "nonUniformFraction": 0.37735999744433446
+            },
+            "target": {
+              "width": 640,
+              "height": 104,
+              "samples": 66560,
+              "colours": 400,
+              "nonUniformFraction": 0.11589543269230773
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-projects-new-dark-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 41,
+            "top": 408.515625,
+            "right": 353,
+            "bottom": 452.515625,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 1,
+              "offset": 0,
+              "left": 40,
+              "top": 407.515625,
+              "right": 354,
+              "bottom": 453.515625
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 522,
+              "nonUniformFraction": 0.5320256844391911
+            },
+            "target": {
+              "width": 640,
+              "height": 104,
+              "samples": 66560,
+              "colours": 396,
+              "nonUniformFraction": 0.25160757211538465
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 0,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-admin-design-system-light-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 41,
+            "top": 206.0703125,
+            "right": 679,
+            "bottom": 250.0703125,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 2,
+              "offset": 2,
+              "left": 37,
+              "top": 202.0703125,
+              "right": 683,
+              "bottom": 254.0703125
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 409,
+              "nonUniformFraction": 0.24371465993674724
+            },
+            "target": {
+              "width": 1292,
+              "height": 105,
+              "samples": 67830,
+              "colours": 231,
+              "nonUniformFraction": 0.11577473094500956
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 4157.5,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 4157.5,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-dialog-light-200.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 30,
+            "top": 83.7421875,
+            "right": 690,
+            "bottom": 372.7578125,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 3,
+              "offset": 0,
+              "left": 30,
+              "top": 83.7421875,
+              "right": 690,
+              "bottom": 372.7578125
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 294,
+              "nonUniformFraction": 0.463885250614957
+            },
+            "target": {
+              "width": 1336,
+              "height": 596,
+              "samples": 61251,
+              "colours": 217,
+              "nonUniformFraction": 0.11510016163001424
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 4157.5,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 4157.5,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-calendar-light-200.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 41,
+            "top": 16,
+            "right": 361,
+            "bottom": 403,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 3,
+              "offset": 0,
+              "left": 41,
+              "top": 16,
+              "right": 361,
+              "bottom": 403
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 573,
+              "nonUniformFraction": 0.22949877008593422
+            },
+            "target": {
+              "width": 656,
+              "height": 791,
+              "samples": 64862,
+              "colours": 155,
+              "nonUniformFraction": 0.09679010822978018
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 3720.5,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 3720.5,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-admin-design-system-dark-200-focus.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 41,
+            "top": 206.0703125,
+            "right": 679,
+            "bottom": 250.0703125,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 2,
+              "offset": 2,
+              "left": 37,
+              "top": 202.0703125,
+              "right": 683,
+              "bottom": 254.0703125
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 409,
+              "nonUniformFraction": 0.24515222183177332
+            },
+            "target": {
+              "width": 1292,
+              "height": 105,
+              "samples": 67830,
+              "colours": 280,
+              "nonUniformFraction": 0.23563320064868054
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 4157.5,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 4157.5,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-dialog-dark-200.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 30,
+            "top": 83.7421875,
+            "right": 690,
+            "bottom": 372.7578125,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 3,
+              "offset": 0,
+              "left": 30,
+              "top": 83.7421875,
+              "right": 690,
+              "bottom": 372.7578125
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 275,
+              "nonUniformFraction": 0.5432226943104494
+            },
+            "target": {
+              "width": 1336,
+              "height": 596,
+              "samples": 61251,
+              "colours": 218,
+              "nonUniformFraction": 0.2462653670960474
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 4157.5,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 4157.5,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        },
+        {
+          "path": "test-results/release-zoom-chromium-calendar-dark-200.png",
+          "viewport": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          },
+          "targetRect": {
+            "left": 41,
+            "top": 16,
+            "right": 361,
+            "bottom": 403,
+            "focused": true,
+            "obscured": [],
+            "focusOutline": {
+              "inTopbar": false,
+              "width": 3,
+              "offset": 0,
+              "left": 41,
+              "top": 16,
+              "right": 361,
+              "bottom": 403
+            }
+          },
+          "pixels": {
+            "width": 1440,
+            "height": 913,
+            "page": {
+              "width": 1440,
+              "height": 913,
+              "samples": 62606,
+              "colours": 569,
+              "nonUniformFraction": 0.3516276395233684
+            },
+            "target": {
+              "width": 656,
+              "height": 791,
+              "samples": 64862,
+              "colours": 141,
+              "nonUniformFraction": 0.10049027165366475
+            }
+          },
+          "cssVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 3720.5,
+            "clientWidth": 720,
+            "clientHeight": 456.5,
+            "scale": 1,
+            "zoom": 2
+          },
+          "deviceVisualViewport": {
+            "offsetX": 0,
+            "offsetY": 0,
+            "pageX": 0,
+            "pageY": 3720.5,
+            "clientWidth": 1440,
+            "clientHeight": 913,
+            "scale": 1,
+            "zoom": 2
+          }
+        }
+      ],
+      "checks": [
+        {
+          "label": "/login native200",
+          "before": {
+            "width": 1440,
+            "height": 913,
+            "dpr": 1,
+            "scroll": 1440,
+            "visualScale": 1
+          },
+          "after": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "login light 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "login dark 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/workplace native200",
+          "before": {
+            "width": 1440,
+            "height": 913,
+            "dpr": 1,
+            "scroll": 1440,
+            "visualScale": 1
+          },
+          "after": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/workplace light 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/workplace dark 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/projects native200",
+          "before": {
+            "width": 1440,
+            "height": 913,
+            "dpr": 1,
+            "scroll": 1440,
+            "visualScale": 1
+          },
+          "after": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/projects light 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/projects dark 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/projects/new native200",
+          "before": {
+            "width": 1440,
+            "height": 913,
+            "dpr": 1,
+            "scroll": 1440,
+            "visualScale": 1
+          },
+          "after": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/projects/new light 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/projects/new dark 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/admin/design-system native200",
+          "before": {
+            "width": 1440,
+            "height": 913,
+            "dpr": 1,
+            "scroll": 1440,
+            "visualScale": 1
+          },
+          "after": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/admin/design-system light 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "native200 preview dialog light",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "native200 calendar light",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "/admin/design-system dark 200%",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "native200 preview dialog dark",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        },
+        {
+          "label": "native200 calendar dark",
+          "zoom": 2,
+          "geometry": {
+            "width": 720,
+            "height": 456,
+            "dpr": 2,
+            "scroll": 720,
+            "visualScale": 1
+          }
+        }
+      ],
+      "errors": [],
+      "browserVersion": "160.0.8195.19"
+    },
+    "visualAcceptance": false
+  },
+  "analyticsRenderedMeasurements": [
+    {
+      "label": "desktop",
+      "viewport": 1440,
+      "minimumRenderedFont": 16.822429906542055,
+      "labels": 7,
+      "series": [
+        2,
+        2
+      ],
+      "points": 2,
+      "history": {
+        "tabIndex": 0,
+        "width": 1108,
+        "scrollWidth": 1108,
+        "cells": [
+          {
+            "text": "START",
+            "lines": 1,
+            "contained": true
+          },
+          {
+            "text": "points",
+            "lines": 1,
+            "contained": true
+          },
+          {
+            "text": "COMPLETE",
+            "lines": 1,
+            "contained": true
+          },
+          {
+            "text": "points",
+            "lines": 1,
+            "contained": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "desktop dark",
+      "viewport": 1440,
+      "minimumRenderedFont": 16.822429906542055,
+      "labels": 7,
+      "series": [
+        2,
+        2
+      ],
+      "points": 2,
+      "history": {
+        "tabIndex": 0,
+        "width": 1108,
+        "scrollWidth": 1108,
+        "cells": [
+          {
+            "text": "START",
+            "lines": 1,
+            "contained": true
+          },
+          {
+            "text": "points",
+            "lines": 1,
+            "contained": true
+          },
+          {
+            "text": "COMPLETE",
+            "lines": 1,
+            "contained": true
+          },
+          {
+            "text": "points",
+            "lines": 1,
+            "contained": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "390 light",
+      "viewport": 390,
+      "minimumRenderedFont": 12,
+      "labels": 7,
+      "series": [
+        2,
+        2
+      ],
+      "points": 2,
+      "history": {
+        "tabIndex": 0,
+        "width": 324,
+        "scrollWidth": 650,
+        "cells": [
+          {
+            "text": "START",
+            "lines": 1,
+            "contained": true
+          },
+          {
+            "text": "points",
+            "lines": 1,
+            "contained": true
+          },
+          {
+            "text": "COMPLETE",
+            "lines": 1,
+            "contained": true
+          },
+          {
+            "text": "points",
+            "lines": 1,
+            "contained": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "390 dark",
+      "viewport": 390,
+      "minimumRenderedFont": 12,
+      "labels": 7,
+      "series": [
+        2,
+        2
+      ],
+      "points": 2,
+      "history": {
+        "tabIndex": 0,
+        "width": 324,
+        "scrollWidth": 650,
+        "cells": [
+          {
+            "text": "START",
+            "lines": 1,
+            "contained": true
+          },
+          {
+            "text": "points",
+            "lines": 1,
+            "contained": true
+          },
+          {
+            "text": "COMPLETE",
+            "lines": 1,
+            "contained": true
+          },
+          {
+            "text": "points",
+            "lines": 1,
+            "contained": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "320 light",
+      "viewport": 320,
+      "minimumRenderedFont": 12,
+      "labels": 7,
+      "series": [
+        2,
+        2
+      ],
+      "points": 2,
+      "history": {
+        "tabIndex": 0,
+        "width": 254,
+        "scrollWidth": 650,
+        "cells": [
+          {
+            "text": "START",
+            "lines": 1,
+            "contained": true
+          },
+          {
+            "text": "points",
+            "lines": 1,
+            "contained": true
+          },
+          {
+            "text": "COMPLETE",
+            "lines": 1,
+            "contained": true
+          },
+          {
+            "text": "points",
+            "lines": 1,
+            "contained": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "320 dark",
+      "viewport": 320,
+      "minimumRenderedFont": 12,
+      "labels": 7,
+      "series": [
+        2,
+        2
+      ],
+      "points": 2,
+      "history": {
+        "tabIndex": 0,
+        "width": 254,
+        "scrollWidth": 650,
+        "cells": [
+          {
+            "text": "START",
+            "lines": 1,
+            "contained": true
+          },
+          {
+            "text": "points",
+            "lines": 1,
+            "contained": true
+          },
+          {
+            "text": "COMPLETE",
+            "lines": 1,
+            "contained": true
+          },
+          {
+            "text": "points",
+            "lines": 1,
+            "contained": true
+          }
+        ]
+      }
+    }
+  ],
+  "surfaceCoverage": {
+    "chromium": [
+      {
+        "browsers": [
+          "chromium"
+        ],
+        "surfaces": [
+          {
+            "selector": ".premium-add-bar",
+            "expected": "12px",
+            "count": 10,
+            "distinctScopes": 10
+          },
+          {
+            "selector": ".availability .absence-list article",
+            "expected": "12px",
+            "count": 4,
+            "distinctScopes": 4
+          },
+          {
+            "selector": ".user-directory-page #users-directory .scroll",
+            "expected": "12px",
+            "count": 18,
+            "distinctScopes": 18
+          },
+          {
+            "selector": ".audit-screen .action",
+            "expected": "4px",
+            "count": 330,
+            "distinctScopes": 6
+          },
+          {
+            "selector": ".hub .information > div",
+            "expected": "12px",
+            "count": 40,
+            "distinctScopes": 4
+          },
+          {
+            "selector": ".hub .work-row",
+            "expected": "12px",
+            "count": 20,
+            "distinctScopes": 20
+          },
+          {
+            "selector": ".sprint-group",
+            "expected": "12px",
+            "count": 40,
+            "distinctScopes": 24
+          },
+          {
+            "selector": ".detail-screen .metric-grid article",
+            "expected": "12px",
+            "count": 16,
+            "distinctScopes": 4
+          },
+          {
+            "selector": ".user-access-dialog .user-access-details",
+            "expected": "12px",
+            "count": 12,
+            "distinctScopes": 12
+          },
+          {
+            "selector": ".app-content .item-form",
+            "expected": "12px",
+            "count": 4,
+            "distinctScopes": 4
+          },
+          {
+            "selector": ".agile-flow-column",
+            "expected": "12px",
+            "count": 40,
+            "distinctScopes": 16
+          }
+        ]
+      }
+    ],
+    "firefox": [
+      {
+        "browsers": [
+          "firefox"
+        ],
+        "surfaces": [
+          {
+            "selector": ".premium-add-bar",
+            "expected": "12px",
+            "count": 10,
+            "distinctScopes": 10
+          },
+          {
+            "selector": ".availability .absence-list article",
+            "expected": "12px",
+            "count": 4,
+            "distinctScopes": 4
+          },
+          {
+            "selector": ".user-directory-page #users-directory .scroll",
+            "expected": "12px",
+            "count": 18,
+            "distinctScopes": 18
+          },
+          {
+            "selector": ".audit-screen .action",
+            "expected": "4px",
+            "count": 330,
+            "distinctScopes": 6
+          },
+          {
+            "selector": ".hub .information > div",
+            "expected": "12px",
+            "count": 40,
+            "distinctScopes": 4
+          },
+          {
+            "selector": ".hub .work-row",
+            "expected": "12px",
+            "count": 20,
+            "distinctScopes": 20
+          },
+          {
+            "selector": ".sprint-group",
+            "expected": "12px",
+            "count": 40,
+            "distinctScopes": 24
+          },
+          {
+            "selector": ".detail-screen .metric-grid article",
+            "expected": "12px",
+            "count": 16,
+            "distinctScopes": 4
+          },
+          {
+            "selector": ".user-access-dialog .user-access-details",
+            "expected": "12px",
+            "count": 12,
+            "distinctScopes": 12
+          },
+          {
+            "selector": ".app-content .item-form",
+            "expected": "12px",
+            "count": 4,
+            "distinctScopes": 4
+          },
+          {
+            "selector": ".agile-flow-column",
+            "expected": "12px",
+            "count": 40,
+            "distinctScopes": 16
+          }
+        ]
+      }
+    ],
+    "webkit": [
+      {
+        "browsers": [
+          "webkit"
+        ],
+        "surfaces": [
+          {
+            "selector": ".premium-add-bar",
+            "expected": "12px",
+            "count": 10,
+            "distinctScopes": 10
+          },
+          {
+            "selector": ".availability .absence-list article",
+            "expected": "12px",
+            "count": 4,
+            "distinctScopes": 4
+          },
+          {
+            "selector": ".user-directory-page #users-directory .scroll",
+            "expected": "12px",
+            "count": 10,
+            "distinctScopes": 10
+          },
+          {
+            "selector": ".audit-screen .action",
+            "expected": "4px",
+            "count": 330,
+            "distinctScopes": 6
+          },
+          {
+            "selector": ".hub .information > div",
+            "expected": "12px",
+            "count": 40,
+            "distinctScopes": 4
+          },
+          {
+            "selector": ".hub .work-row",
+            "expected": "12px",
+            "count": 12,
+            "distinctScopes": 12
+          },
+          {
+            "selector": ".sprint-group",
+            "expected": "12px",
+            "count": 12,
+            "distinctScopes": 12
+          },
+          {
+            "selector": ".detail-screen .metric-grid article",
+            "expected": "12px",
+            "count": 16,
+            "distinctScopes": 4
+          },
+          {
+            "selector": ".user-access-dialog .user-access-details",
+            "expected": "12px",
+            "count": 4,
+            "distinctScopes": 4
+          }
+        ]
+      }
+    ]
+  },
+  "verificationLimitations": [
+    "The business-lifecycle smoke script invokes Chromium even when repeated in allthree browser jobs; native route,reference,text,popup and pilot suites run their named engines.",
+    "No human PR approval gate is inferred. Independent approval evidence refers to application maker/checker and administrative governance.",
+    "The WebKit timeout location is not yet distinguished between previous-document and destination-document network-idle waits. Proposed diagnostics retain both20s guards and no threshold is waived.",
+    "All images from this failed source remain diagnostic until a complete passing source is available. No source483 image acceptance is claimed in this numeric file."
+  ]
+}

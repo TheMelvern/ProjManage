@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "repository": "TheMelvern/ProjManage",
+  "pr": 58,
+  "headSha": "386893bc826fceac473104fbc0ccd47e6648655c",
+  "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+  "sourceRunId": 49074895512,
+  "readerRunId": 49074895522,
+  "sourceConclusion": "failure",
+  "status": "diagnostic actual image review only; not final acceptance",
+  "reviewer": "visual_first_half",
+  "actualImageCount": 3,
+  "entries": [
+    {
+      "filename": "route-compliance-webkit-wizard-steps-review-focus-light-1440-panel-1.jpg",
+      "source": "route-compliance/webkit-wizard-steps-review-focus-light-1440.png",
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "386893bc826fceac473104fbc0ccd47e6648655c",
+      "diagnostic": false,
+      "baselineAvailable": false,
+      "baselineSource": null,
+      "baselineFile": null,
+      "baselinePngSha256": null,
+      "candidatePngSha256": "b8c01ebf9686ae2024e2c07fb57c6f73618fffb788b6ceb5eb72dbaa82b1961d",
+      "missingBaseline": false,
+      "panel": 1,
+      "panels": 1,
+      "before": null,
+      "after": [
+        1440,
+        900
+      ],
+      "jpegBytes": 50578,
+      "jpegSha256": "000d7a8ac6386dbb89527da9909bf086e4a11a49c76e4405ac9e950d9f95de64",
+      "parts": 12,
+      "inline": true,
+      "sourceRunId": "49074895512",
+      "sourceConclusion": "failure",
+      "planSha256": "bb1d25d9b370d03bb898fe8153397f749f3327d1fe8c5a5f4f7f1067c55970e0",
+      "chunkId": "chunk-0026",
+      "readerRunId": 49074895522,
+      "reviewJobId": 150961145552,
+      "inspection": "Actual source483 failed-run diagnostic JPEG successfully displayed and visually inspected; not final acceptance",
+      "observations": [
+        "The Review stage displays the draft identity,1team member/0tasks, retained client/country/date/delivery method and Browser Colleague role.",
+        "The earlier Workflow & schedule step has a visible contained keyboard outline; the existing Submit project for approval is visible and was not activated."
+      ],
+      "verifiedDefects": [],
+      "limits": [
+        "Source run49074895512 failed later WebKit network-idle readiness; these images are diagnostic evidence only.",
+        "The rendered Gantt does not prove every related stylesheet/font request has completed. Actual pending-request causality requires the authorized instrumentation.",
+        "This candidate-only new state has no historical baseline image."
+      ]
+    },
+    {
+      "filename": "route-compliance-webkit-wizard-steps-workflow-focus-light-1440-panel-1.jpg",
+      "source": "route-compliance/webkit-wizard-steps-workflow-focus-light-1440.png",
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "386893bc826fceac473104fbc0ccd47e6648655c",
+      "diagnostic": false,
+      "baselineAvailable": false,
+      "baselineSource": null,
+      "baselineFile": null,
+      "baselinePngSha256": null,
+      "candidatePngSha256": "202c6fadac46e5effa8e8899930950bebc4c4c5a0b1ab7d5188215d1593ec852",
+      "missingBaseline": false,
+      "panel": 1,
+      "panels": 1,
+      "before": null,
+      "after": [
+        1440,
+        900
+      ],
+      "jpegBytes": 46360,
+      "jpegSha256": "a912c54579b6aa4732e2cf04f00dcf861da8cac6317c0cd9494650dc53cd8771",
+      "parts": 11,
+      "inline": true,
+      "sourceRunId": "49074895512",
+      "sourceConclusion": "failure",
+      "planSha256": "bb1d25d9b370d03bb898fe8153397f749f3327d1fe8c5a5f4f7f1067c55970e0",
+      "chunkId": "chunk-0026",
+      "readerRunId": 49074895522,
+      "reviewJobId": 150961145552,
+      "inspection": "Actual source483 failed-run diagnostic JPEG successfully displayed and visually inspected; not final acceptance",
+      "observations": [
+        "The Workflow & schedule stage displays the fully rendered empty Gantt, date/grid header and Gantt/List/Today/Filter/scale/Add work controls. It is not a Loading schedule fallback.",
+        "The enabled Project info step has a visible contained keyboard outline; Back, Discard draft and Next remain visible."
+      ],
+      "verifiedDefects": [],
+      "limits": [
+        "Source run49074895512 failed later WebKit network-idle readiness; these images are diagnostic evidence only.",
+        "The rendered Gantt does not prove every related stylesheet/font request has completed. Actual pending-request causality requires the authorized instrumentation.",
+        "This candidate-only new state has no historical baseline image."
+      ]
+    },
+    {
+      "filename": "route-compliance-webkit-member-popup-dark-1440-failure-panel-1.jpg",
+      "source": "route-compliance/webkit-member-popup-dark-1440-failure.png",
+      "baseSha": "5b973adc5b707b2e185514d6055944bf6954960e",
+      "headSha": "386893bc826fceac473104fbc0ccd47e6648655c",
+      "diagnostic": true,
+      "baselineAvailable": false,
+      "baselineSource": null,
+      "baselineFile": null,
+      "baselinePngSha256": null,
+      "candidatePngSha256": "c9abaed4f137d74ba973cdeead5ac634f6fd8656439d4b98ca40979487e75a8f",
+      "missingBaseline": false,
+      "panel": 1,
+      "panels": 1,
+      "before": null,
+      "after": [
+        1440,
+        900
+      ],
+      "jpegBytes": 55692,
+      "jpegSha256": "0e3d7b29e3a6c5d88a0b224b70de6934adae01181cbd0e7d1cb60808f333a2b7",
+      "parts": 13,
+      "inline": true,
+      "sourceRunId": "49074895512",
+      "sourceConclusion": "failure",
+      "planSha256": "bb1d25d9b370d03bb898fe8153397f749f3327d1fe8c5a5f4f7f1067c55970e0",
+      "chunkId": "chunk-0025",
+      "readerRunId": 49074895522,
+      "reviewJobId": 150961145528,
+      "inspection": "Actual source483 failed-run diagnostic JPEG successfully displayed and visually inspected; not final acceptance",
+      "observations": [
+        "The first dark1440 member-case failure screenshot shows the cleared light Project info form after the preceding successful wizard/discard lifecycle.",
+        "There is no open member popup, loading fallback or error overlay. Project fields, member trigger and Next are visibly rendered; dark appearance has not been applied."
+      ],
+      "verifiedDefects": [],
+      "limits": [
+        "This supports failure inside open() before appearance(), but cannot distinguish the old-document versus destination networkidle waits.",
+        "The outstanding resource and original timeout cause remain unproven until the stage-labelled request diagnostics run."
+      ]
+    }
+  ]
+}
